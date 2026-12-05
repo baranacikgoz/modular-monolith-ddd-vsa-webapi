@@ -8,8 +8,7 @@ namespace Common.Tests.RateLimiting;
 
 // Only the Redis-free logic paths: constructor validation and the synchronous AttemptAcquireCore, which
 // never touches Redis by design (see the comment on that method). The Lua-backed AcquireAsyncCore path
-// needs a real Redis instance and, consistent with RedisOtpService (Notifications.Infrastructure), is
-// verified manually rather than via a container in CI.
+// runs against a real server in RedisIntegrationTests.
 public class RedisFixedWindowRateLimiterTests
 {
     private static RedisFixedWindowRateLimiter CreateSut(int permitLimit = 5, TimeSpan? window = null, bool failOpen = true) =>

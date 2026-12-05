@@ -9,8 +9,8 @@ namespace Notifications.Infrastructure.Otp;
 /// <summary>
 ///     Redis-backed OTP store. Verification is a single atomic Lua script so concurrent attempts
 ///     cannot bypass the failed-attempt cap or consume the same OTP twice: across all instances.
-///     No automated test covers this class (no Redis container in CI); the scripts were verified manually
-///     against a local Redis instance. Do not "optimize" the scripts: keep them exactly as written.
+///     The scripts run against a real server in Notifications.Tests/RedisBackedNotificationsTests.
+///     Do not "optimize" the scripts: keep them exactly as written.
 /// </summary>
 internal sealed class RedisOtpService(
     IConnectionMultiplexer redis,
