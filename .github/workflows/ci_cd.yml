@@ -1,16 +1,14 @@
 name: CI/CD Workflow
 
+# No path filter: the jobs below are required status checks, and a pull request whose workflow was filtered out
+# waits for them forever.
 on:
   push:
-    paths:
-      - 'src/**'
-      - 'migrations/**'
-      - 'Makefile'
-      - 'Directory.Build.props'
-      - 'Directory.Packages.props'
-      - 'ModularMonolith.sln'
-      - 'global.json'
-      - '.github/workflows/ci_cd.yml'
+    branches:
+      - main
+      - 'release/**'
+      - 'hotfix/**'
+  pull_request:
   workflow_dispatch:
     inputs:
       tag:
@@ -40,6 +38,10 @@ jobs:
 
       - name: Migration drift check (model migrations must all have committed SQL)
         run: make check-migration-drift
+
+      # The deploy job publishes this image; building it here catches an SDK or Dockerfile mismatch before merge.
+      - name: Docker image build
+        run: docker build --file src/Host/Host/Dockerfile --tag webapi:ci .
 
   # One module per runner (separate VM/process): each spins its own Testcontainers
   # Postgres on a dynamically assigned port, so no shared state/port collision across
