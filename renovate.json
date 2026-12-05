@@ -57,16 +57,24 @@
       "description": "The dotnet image major must match TargetFramework and the global.json SDK. Bump all three together by hand."
     },
     {
+      "matchPackageNames": [
+        "dotnet-sdk",
+        "Microsoft.AspNetCore.{/,}**",
+        "Microsoft.EntityFrameworkCore{/,}**",
+        "Microsoft.Extensions.{/,}**",
+        "Npgsql{/,}**",
+        "EntityFrameworkCore.Exceptions.{/,}**",
+        "Serilog.AspNetCore",
+        "Serilog.Extensions.Logging"
+      ],
+      "allowedVersions": "<11.0.0",
+      "description": "The SDK and the packages whose major follows the .NET major stay on the TargetFramework major (Directory.Build.props). Raise this limit only together with TargetFramework."
+    },
+    {
       "matchUpdateTypes": ["patch"],
       "automerge": true,
       "automergeType": "pr",
       "platformAutomerge": true
-    },
-    {
-      "matchPackageNames": ["Microsoft.OpenApi"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false,
-      "description": "Swashbuckle.AspNetCore 10.2.3 (latest) is binary-incompatible with Microsoft.OpenApi v3 (MissingMethodException on IOpenApiRequestBody.Content at runtime). Re-enable once Swashbuckle ships v3 support."
     }
   ]
 }
