@@ -28,7 +28,7 @@ This architecture removes "extract later" from the equation entirely, because th
 
 ## Design Goals
 
-1. **Develop as a monolith, deploy as microservices**: same codebase, same binary, one environment variable controls the process topology.
+1. **Develop as a monolith, deploy as separate services**: same codebase, same binary, one environment variable controls the process topology.
 2. **Boundaries enforced by the compiler, not convention**: a developer cannot accidentally create a cross-module dependency that the build does not catch.
 3. **Communication contracts that survive split deployment without rewriting**: the call site that works in-process must work cross-process identically.
 4. **Complexity arrives when the business earns it**: a shared database with a schema per module, a single binary and a single pipeline are the defaults. Running modules as separate processes is a config change (`EnabledModules`). A database per module is not: every module context shares one data source built from the single `DatabaseOptions.ConnectionString`, so giving a module its own database takes a code change, and a separate binary or pipeline takes build and delivery work.

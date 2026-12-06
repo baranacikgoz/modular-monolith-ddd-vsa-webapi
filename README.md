@@ -2,7 +2,7 @@
 
 # Modular Monolith · DDD · Vertical Slices
 
-**Build it as a monolith. Ship it as microservices. Change one environment variable.**
+**Build it as a monolith. Ship it as separate services. Change one environment variable.**
 
 [![CI/CD](https://github.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/actions/workflows/ci_cd.yml/badge.svg)](https://github.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/actions/workflows/ci_cd.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)

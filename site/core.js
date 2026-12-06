@@ -200,7 +200,7 @@
   function banner() {
     if (!window.console || !console.log) return;
     console.log(
-      '%c  ▌▐  \n  ▌▐  Build it as a monolith.\n  ▌▐  Ship it as microservices.',
+      '%c  ▌▐  \n  ▌▐  Build it as a monolith.\n  ▌▐  Ship it as separate services.',
       'color:#ff6a1f;font:600 13px/1.4 ui-monospace,monospace'
     );
   }
