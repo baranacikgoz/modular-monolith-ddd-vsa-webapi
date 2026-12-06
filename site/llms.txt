@@ -1,0 +1,28 @@
+# modular-monolith-ddd-vsa-webapi
+
+> Index of the documents an agent needs, with links to the raw Markdown. The project description is in the README, section "The idea". Source repository: https://github.com/baranacikgoz/modular-monolith-ddd-vsa-webapi
+
+## Start here
+
+- [README](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/README.md)
+- [Getting started](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/getting-started.md)
+- [Architecture decision record](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/ARCHITECTURE.md)
+
+## Reference
+
+- [Modules](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/modules.md)
+- [Platform building blocks](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/platform.md)
+- [Split deployment proof of concept](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/split-deployment-poc.md)
+- [Full-text search](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/full-text-search.md)
+- [Keycloak realm as code](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/keycloak/README.md)
+- [Configuration and deployment](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/src/Host/Host/Configurations/README.md)
+
+## Working on the code
+
+- [Agent rulebook](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/CLAUDE.md)
+- [AI-assisted development workflow](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/ai-workflow.md)
+- [Contributing](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/CONTRIBUTING.md)
+
+## Optional
+
+- [Security policy](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/SECURITY.md)
