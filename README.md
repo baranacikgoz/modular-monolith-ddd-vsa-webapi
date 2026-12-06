@@ -2,7 +2,7 @@
 
 # Modular Monolith · DDD · Vertical Slices
 
-**Build it as a monolith. Ship it as microservices. Change one environment variable.**
+**Build it as a monolith. Ship it as separate services. Change one environment variable.**
 
 [![CI/CD](https://github.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/actions/workflows/ci_cd.yml/badge.svg)](https://github.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/actions/workflows/ci_cd.yml)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
@@ -329,6 +329,7 @@ This repository treats AI agents as first-class contributors, because strict arc
 - [`.claude/commands/`](.claude/commands) holds 15 slash commands that encode the workflow: `plan-feature`, `scaffold-feature`, `scaffold-module`, `scaffold-test`, `execute-feature`, `add-integration-event`, `add-inter-module-request`, `manage-feature-flag`, `manage-migration`, `fix-bug`, `plan-refactor`, `execute-refactor`, `audit-architecture`, `verify-feature` and `update-dependencies`.
 - Two hooks in [`.claude/hooks/`](.claude/hooks) stop an agent from creating a cross-module project reference, after a project file edit and again before a commit.
 - A generated knowledge graph in `graphify-out/` lets an agent answer "where does this live" without grepping the tree.
+- [`AGENTS.md`](AGENTS.md) points agents that look for that file to the rulebook, and the live site publishes an [`llms.txt`](site/llms.txt) index of the documents.
 
 Details are in [`docs/ai-workflow.md`](docs/ai-workflow.md). None of it is required: the code is ordinary .NET and works with any editor.
 

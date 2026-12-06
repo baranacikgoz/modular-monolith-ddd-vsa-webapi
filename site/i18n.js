@@ -17,7 +17,7 @@
     'slab.aria': 'Monoliti böl',
     'slab.hint': 'monolite tıkla',
     'h1.a': 'Monolit olarak geliştir.',
-    'h1.b': '<em>Mikroservis</em> olarak yayınla.',
+    'h1.b': '<em>Ayrı servisler</em> olarak yayınla.',
     'hero.lede': 'Tek imaj. Tek ortam değişkeni. Modüller aradaki farkı hiç anlamadı.',
     'hero.cta1': 'Monoliti böl',
     'hero.cta2': 'Dört adımda çalıştır',
