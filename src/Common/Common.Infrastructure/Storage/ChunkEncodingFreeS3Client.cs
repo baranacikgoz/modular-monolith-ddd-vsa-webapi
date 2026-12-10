@@ -6,13 +6,14 @@ using Amazon.S3.Model;
 namespace Common.Infrastructure.Storage;
 
 /// <summary>
-///     Over plain HTTP the AWS SDK sends every upload (<c>PutObject</c>, <c>UploadPart</c>) as
-///     <c>Content-Encoding: aws-chunked</c> with signed chunk headers. Self-hosted S3 engines (SeaweedFS 3.x) store
-///     such a body as received, framing included, so the object is unreadable and the framing header is served back
-///     to browsers. <c>UseChunkEncoding</c> is the SDK's own switch, but <c>TransferUtility</c> builds its requests
-///     internally and a <c>BeforeRequestEvent</c> fires only after the request is marshalled, so the flag is cleared
-///     by a pipeline handler placed in front of the marshaller, where every upload of this client passes. Over HTTPS
-///     the SDK does not chunk and nothing changes.
+///     The AWS SDK sends every upload (<c>PutObject</c>, <c>UploadPart</c>) as <c>Content-Encoding: aws-chunked</c>
+///     with signed chunk headers. Not every S3-compatible engine handles that: self-hosted ones (SeaweedFS 3.x, over
+///     plain HTTP) store such a body as received, framing included, so the object is unreadable and the framing
+///     header is served back to browsers, and Cloudflare R2 refuses it with <c>501 NotImplemented</c>
+///     (<c>STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER</c>). <c>UseChunkEncoding</c> is the SDK's own switch, but
+///     <c>TransferUtility</c> builds its requests internally and a <c>BeforeRequestEvent</c> fires only after the
+///     request is marshalled, so the flag is cleared by a pipeline handler placed in front of the marshaller, where
+///     every upload of this client passes.
 /// </summary>
 internal sealed class ChunkEncodingFreeS3Client(AWSCredentials credentials, AmazonS3Config config)
     : AmazonS3Client(credentials, config)

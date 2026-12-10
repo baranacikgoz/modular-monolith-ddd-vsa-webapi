@@ -92,6 +92,23 @@ public sealed class S3ObjectStoreCoreUnitTests
     }
 
     [Fact]
+    public async Task ListAsync_WhenNoObjectMatchesThePrefix_ReturnsAnEmptyLastPage()
+    {
+        var s3Client = Substitute.For<IAmazonS3>();
+        // The SDK leaves S3Objects null (not an empty list) when the response holds no <Contents> element, which is
+        // what a prefix without objects returns from Cloudflare R2.
+        s3Client.ListObjectsV2Async(Arg.Any<ListObjectsV2Request>(), Arg.Any<CancellationToken>())
+            .Returns(new ListObjectsV2Response { S3Objects = null!, IsTruncated = false });
+
+        var core = new S3ObjectStoreCore(s3Client, ValidOptions());
+
+        var page = await core.ListAsync("public-bucket", "no-such-prefix/", null, 100, CancellationToken.None);
+
+        Assert.Empty(page.Items);
+        Assert.Null(page.ContinuationToken);
+    }
+
+    [Fact]
     public void IsTransientS3Failure_StatusAtOrAboveDefaultThreshold_IsTransient()
     {
         var core = new S3ObjectStoreCore(Substitute.For<IAmazonS3>(), ValidOptions());
