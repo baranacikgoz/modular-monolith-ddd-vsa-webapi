@@ -92,6 +92,10 @@ internal sealed class S3ObjectStoreCore
                     Key = state.Request.Key,
                     InputStream = state.Request.Content,
                     ContentType = state.Request.ContentType,
+                    // Named explicitly: left unset, the SDK asks CreateMultipartUpload for a checksum of type
+                    // FULL_OBJECT, which Cloudflare R2 refuses (400 UnsupportedChecksumType). Naming the algorithm
+                    // keeps the integrity check.
+                    ChecksumAlgorithm = ChecksumAlgorithm.CRC32,
                     AutoCloseStream = false // caller owns the stream's lifetime, not this store
                 };
 
@@ -207,7 +211,9 @@ internal sealed class S3ObjectStoreCore
                     MaxKeys = state.PageSize
                 }, ct);
 
-                var items = response.S3Objects
+                // The SDK leaves S3Objects null, not empty, when the response has no <Contents> element (a prefix
+                // without objects, as Cloudflare R2 answers it).
+                var items = (response.S3Objects ?? [])
                     .Select(o => new ObjectListItem(o.Key, o.Size ?? 0, o.LastModified))
                     .ToList();
 
