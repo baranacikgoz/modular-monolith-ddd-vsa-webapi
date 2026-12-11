@@ -26,7 +26,6 @@ obj/
 .containers/
 
 # ══ Re-ignore generated SQL migration bundles (root-level) ═════
-# The EF C# migration files inside *.Infrastructure/Migrations/ are kept.
 migrations/
 
 # ══ Re-ignore logs and binary artifacts ════════════════════════
