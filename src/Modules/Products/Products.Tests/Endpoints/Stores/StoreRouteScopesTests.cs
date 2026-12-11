@@ -21,6 +21,8 @@ public class StoreRouteScopesTests(IntegrationTestWebAppFactory factory) : BaseI
         { "GET", "/applications", KeycloakScopes.Stores.Approve },
         { "GET", "/search", KeycloakScopes.Stores.Search },
         { "GET", "/{id}", KeycloakScopes.Stores.View },
+        { "GET", "/{id}/audit-log", KeycloakScopes.Stores.ViewAll },
+        { "GET", "/my/audit-log", KeycloakScopes.Stores.ViewOwn },
         { "GET", "/my", KeycloakScopes.Stores.ViewOwn }
     };
 

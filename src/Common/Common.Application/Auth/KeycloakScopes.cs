@@ -47,6 +47,7 @@ public static class KeycloakScopes
     {
         public const string Create = "products:create";
         public const string View = "products:view";
+        public const string ViewAll = "products:view-all";
         public const string Search = "products:search";
         public const string Update = "products:update";
         public const string Delete = "products:delete";

@@ -335,6 +335,9 @@
                 "name": "products:view"
               },
               {
+                "name": "products:view-all"
+              },
+              {
                 "name": "products:search"
               },
               {
@@ -652,7 +655,7 @@
             "decisionStrategy": "AFFIRMATIVE",
             "config": {
               "resources": "[\"products\"]",
-              "scopes": "[\"products:create\",\"products:update\",\"products:delete\",\"products:export\"]",
+              "scopes": "[\"products:view-all\",\"products:create\",\"products:update\",\"products:delete\",\"products:export\"]",
               "applyPolicies": "[\"System Admin Role Policy\"]"
             }
           },
@@ -794,6 +797,9 @@
           },
           {
             "name": "products:view"
+          },
+          {
+            "name": "products:view-all"
           },
           {
             "name": "products:search"

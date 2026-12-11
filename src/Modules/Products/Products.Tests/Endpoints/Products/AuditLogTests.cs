@@ -190,4 +190,43 @@ public class AuditLogTests : BaseIntegrationTest
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task MyAuditLog_OfOwnProduct_ReturnsOk()
+    {
+        var productId = await SeedProductAsync(new ApplicationUserId(TestAuthHandler.DefaultUserId));
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
+
+        var response = await client.GetAsync(new Uri($"/v1/products/my/{productId}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MyAuditLog_OfAnotherOwnersProduct_ReturnsNotFound()
+    {
+        var productId = await SeedProductAsync(new ApplicationUserId(Guid.NewGuid()));
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
+
+        var response = await client.GetAsync(new Uri($"/v1/products/my/{productId}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private async Task<ProductId> SeedProductAsync(ApplicationUserId ownerId)
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
+
+        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var product = Product.Create(store.Id, template.Id, "Product", "Desc", 10, 10m);
+        store.AddProduct(product);
+        db.Stores.Add(store);
+        db.ProductTemplates.Add(template);
+        await db.SaveChangesAsync();
+        return product.Id;
+    }
 }
