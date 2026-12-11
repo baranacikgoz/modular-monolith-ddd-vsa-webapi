@@ -23,6 +23,7 @@ public static class Setup
         v1.My.SetPackageDimensions.Endpoint.MapEndpoint(v1ProductsApiGroup);
         v1.My.Search.Endpoint.MapEndpoint(v1ProductsApiGroup);
         v1.My.Get.Endpoint.MapEndpoint(v1ProductsApiGroup);
+        v1.My.AuditLog.Endpoint.MapEndpoint(v1ProductsApiGroup);
         v1.Import.Endpoint.MapEndpoint(v1ProductsApiGroup);
         v1.GetImport.Endpoint.MapEndpoint(v1ProductsApiGroup);
         v1.ListImports.Endpoint.MapEndpoint(v1ProductsApiGroup);
