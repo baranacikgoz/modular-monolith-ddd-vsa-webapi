@@ -1,10 +1,12 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Common.Application.Auth;
 using Common.Application.Caching;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
 using IAM.Application.Keycloak;
+using IAM.Tests.Endpoints.Users;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
@@ -132,6 +134,23 @@ public class InventoryPermissionTests(IntegrationTestWebAppFactory factory) : Ba
         var signedInAfterApproval = await IamTestClient.LoginByPhoneAsync(Factory, phone, clientId: "mobile-app-2");
         await WarmPermissionCacheAsync(signedInAfterApproval);
         Assert.Contains(PolicyOf(KeycloakScopes.WarehouseConnections.Connect), await CachedPermissionsOfAsync(signedInAfterApproval));
+    }
+
+    // What a client is told it may do is what the API enforces for that token, also after a role changed.
+    [Fact]
+    public async Task GetMe_AfterARoleChange_ReportsThePermissionsTheApiStillEnforcesForThatToken()
+    {
+        var phone = await IamTestClient.RegisterFreshUserAsync(Factory);
+        var tokens = await IamTestClient.LoginByPhoneAsync(Factory, phone);
+        await WarmPermissionCacheAsync(tokens);
+
+        await AssignStoreOwnerRoleAsync(tokens);
+
+        var me = await IamTestClient.Authorized(Factory, tokens)
+            .GetFromJsonAsync<MeGetTests.MeResponse>(new Uri("/users/me", UriKind.Relative));
+        Assert.NotNull(me);
+        Assert.DoesNotContain(KeycloakScopes.WarehouseConnections.Connect, me.Permissions);
+        Assert.Contains(KeycloakScopes.Users.ViewOwn, me.Permissions);
     }
 
     // Reading any store's stock data is administration; reading one's own is open to every authenticated role (system-admin

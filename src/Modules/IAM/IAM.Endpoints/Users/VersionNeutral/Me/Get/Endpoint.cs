@@ -24,7 +24,7 @@ internal static class Endpoint
     private static async Task<Result<Response>> GetMeAsync(
         ICurrentUser currentUser,
         IKeycloakAdminClient adminClient,
-        IKeycloakPermissionClient permissionClient,
+        GrantedPermissionReader grantedPermissions,
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
@@ -36,10 +36,14 @@ internal static class Endpoint
             {
                 // RequireScope(Users.ViewOwn) already read and validated this same token before the handler ran; it cannot be null here.
                 var accessToken = (await AccessTokenReader.ReadAsync(httpContext))!;
-                var granted = await permissionClient.ListPermissionsAsync(accessToken, cancellationToken);
+                var policyNames = await grantedPermissions.ListAsync(httpContext.User, accessToken, cancellationToken);
 
-                return Result<IReadOnlyCollection<string>>.Success(
-                    granted.SelectMany(p => p.Scopes).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList());
+                return Result<IReadOnlyCollection<string>>.Success(policyNames
+                    .Select(name => KeycloakPermission.TryParse(name, out var permission) ? permission.Scope : null)
+                    .OfType<string>()
+                    .Distinct(StringComparer.Ordinal)
+                    .Order(StringComparer.Ordinal)
+                    .ToList());
             })
             .MapAsync(pair => new Response
             {
