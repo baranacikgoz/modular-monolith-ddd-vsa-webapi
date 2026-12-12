@@ -3,7 +3,6 @@ using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.IAM;
-using IAM.Application.ApiKeys;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.InterModuleRequestHandlers;
 using Microsoft.Extensions.Options;
@@ -24,13 +23,7 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
     private const string PhoneNumber = "905550000001";
 
     private readonly IKeycloakAdminClient _adminClient = Substitute.For<IKeycloakAdminClient>();
-    private readonly IApiKeyNames _apiKeyNames = Substitute.For<IApiKeyNames>();
     private readonly FusionCache _cache = new(new FusionCacheOptions());
-
-    public GetUsersRequestHandlerTests()
-    {
-        ApiKeysNamed([]);
-    }
 
     public void Dispose()
     {
@@ -154,26 +147,6 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
         Assert.Equal([id], response.Users.Select(u => u.Id));
     }
 
-    [Fact]
-    public async Task HandleAsync_IdOfAnApiKey_AnswersItsNameWithoutAskingKeycloak()
-    {
-        var id = NewIds(1)[0];
-        ApiKeysNamed(new Dictionary<ApplicationUserId, string> { [id] = "import-agent" });
-        var handler = CreateHandler(concurrency: 8);
-
-        var response = await handler.HandleAsync(new GetUsersRequest([id]), CancellationToken.None);
-
-        var summary = Assert.Single(response.Users);
-        Assert.Equal("import-agent", summary.FirstName);
-        await _adminClient.DidNotReceive().GetUserAsync(Arg.Any<ApplicationUserId>(), Arg.Any<CancellationToken>());
-    }
-
-    private void ApiKeysNamed(Dictionary<ApplicationUserId, string> names)
-    {
-        _apiKeyNames.FindAsync(Arg.Any<IReadOnlyCollection<ApplicationUserId>>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<IReadOnlyDictionary<ApplicationUserId, string>>(names));
-    }
-
     private GetUsersRequestHandler CreateHandler(int concurrency, int cacheDurationSeconds = 300)
     {
         var options = Options.Create(new KeycloakOptions
@@ -196,7 +169,7 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
             RoleGraphCacheSeconds = 60
         });
 
-        return new GetUsersRequestHandler(_adminClient, _cache, options, _apiKeyNames);
+        return new GetUsersRequestHandler(_adminClient, _cache, options);
     }
 
     private static List<ApplicationUserId> NewIds(int count)

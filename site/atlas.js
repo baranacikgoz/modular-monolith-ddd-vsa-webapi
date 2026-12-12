@@ -28,7 +28,7 @@
       kind: { en: 'optional · starts 3rd', tr: 'isteğe bağlı · 3. başlar' },
       desc: { en: 'Login, registration, tokens, sessions and permissions, brokered through Keycloak. Phone with an SMS code, or email with a password. Creates and removes accounts for other modules (the password travels encrypted), lists the effective members of a role, composite roles and groups included, and grants the store-owner role when a store is approved.',
         tr: 'Giriş, kayıt, token, oturum ve izinler Keycloak üzerinden yönetilir. SMS kodlu telefon ya da parolalı e-posta. Diğer modüller için hesap açar ve siler (parola şifreli taşınır), bir rolün etkin üyelerini, bileşik roller ve gruplar dahil, listeler ve bir mağaza onaylandığında store-owner rolünü verir.' },
-      db: { en: 'schema IAM for API keys only, Keycloak is the identity store', tr: 'yalnız API anahtarları için IAM şeması, kimlik deposu Keycloak' },
+      db: { en: 'none, Keycloak is the identity store', tr: 'yok, kimlik deposu Keycloak' },
       routes: [['POST', '/otp/login', 'anonymous'], ['POST', '/otp/email/verify', 'anonymous'], ['POST', '/tokens', 'anonymous'], ['POST', '/tokens/email', 'anonymous'], ['POST', '/tokens/refresh', 'anonymous'], ['GET', '/users/me', 'users:view-own'], ['GET', '/users/search', 'users:search'], ['POST', '/tokens/sessions/revoke-all', 'sessions:revoke-own']],
       consumes: ['StoreApprovedIntegrationEvent'],
       serves: ['GetSeedUserIds', 'GetActiveSessionIds', 'GetUsersInRolePage', 'GetUsers', 'ProvisionUser', 'DeprovisionUser'],

@@ -7,7 +7,7 @@
 SLNF_BUILD = ModularMonolith.Build.slnf
 
 .PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs sonar \
-        ef-add-IAM ef-add-Notifications ef-add-Products ef-add-Inventory ef-add-Outbox ef-update-all \
+        ef-add-Notifications ef-add-Products ef-add-Inventory ef-add-Outbox ef-update-all \
         ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox ef-script-all \
         check-migration-drift \
         perf perf-smoke perf-down \
@@ -69,14 +69,6 @@ sonar:
 # ── EF Migration Targets ─────────────────────────────────────────────────────
 # Usage: make ef-add-Products name=AddProductSku
 
-ef-add-IAM:
-	dotnet ef migrations add $(name) \
-		--project src/Modules/IAM/IAM.Infrastructure \
-		--startup-project src/Host/Host \
-		--context IamDbContext \
-		--output-dir Persistence/Migrations \
-		--namespace IAM.Infrastructure.Migrations
-
 ef-add-Notifications:
 	dotnet ef migrations add $(name) \
 		--project src/Modules/Notifications/Notifications.Infrastructure \
@@ -115,10 +107,6 @@ ef-add-Outbox:
 
 ef-update-all:
 	dotnet ef database update \
-		--project src/Modules/IAM/IAM.Infrastructure \
-		--startup-project src/Host/Host \
-		--context IamDbContext
-	dotnet ef database update \
 		--project src/Modules/Outbox/Outbox \
 		--startup-project src/Host/Host \
 		--context OutboxDbContext
@@ -148,17 +136,6 @@ ef-script-Notifications:
 		--idempotent \
 		--output "migrations/Notifications/$$output_name.sql"
 	@echo "Script written to migrations/Notifications/"
-
-ef-script-IAM:
-	@mkdir -p migrations/IAM
-	@output_name=$$(echo "$(to)" | sed 's/^[0-9_]*//'); \
-	dotnet ef migrations script $(or $(from),0) $(to) \
-		--project src/Modules/IAM/IAM.Infrastructure \
-		--startup-project src/Host/Host \
-		--context IamDbContext \
-		--idempotent \
-		--output "migrations/IAM/$$output_name.sql"
-	@echo "Script written to migrations/IAM/"
 
 ef-script-Products:
 	@mkdir -p migrations/Products
@@ -193,7 +170,7 @@ ef-script-Outbox:
 		--output "migrations/Outbox/$$output_name.sql"
 	@echo "Script written to migrations/Outbox/"
 
-ef-script-all: ef-script-IAM ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox
+ef-script-all: ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox
 	@echo "All migration scripts generated."
 
 check-migration-drift:

@@ -17,9 +17,8 @@ namespace IAM.Infrastructure.IntegrationEventHandlers;
 ///     Grants the "store owner" realm role once a store passes approval: the Products module does not ask IAM
 ///     synchronously, the role follows the approval through the outbox. Keycloak's role-mapping POST is idempotent
 ///     (an already-held role is accepted), so a redelivery or a second store of the same owner is harmless on top of
-///     the base class's cache pre-filter. It commits nothing to a database, so it uses the
-///     <see cref="StatelessInboxStore" />: no transactional inbox row, idempotency rests on Keycloak's role-mapping
-///     semantics. An owner Keycloak no longer
+///     the base class's cache pre-filter. IAM owns no database, so it uses the <see cref="StatelessInboxStore" />: no
+///     transactional inbox row, idempotency rests on Keycloak's role-mapping semantics. An owner Keycloak no longer
 ///     knows is logged and skipped (the message must not poison the queue); any other failure is thrown so the bus retries.
 /// </summary>
 public sealed partial class AssignStoreOwnerRoleOnStoreApprovedHandler(

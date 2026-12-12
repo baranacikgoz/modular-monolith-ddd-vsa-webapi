@@ -89,7 +89,7 @@ The `OutboxProcessor` then claims a batch with a single `UPDATE ... RETURNING` t
 
 ### 6. Each module owns its own `DbContext`
 
-**Decision:** Each module defines its own `DbContext` interface (`IProductsDbContext`, `INotificationsDbContext`, etc.) and implementation. No module accesses another module's `DbContext`.
+**Decision:** Each module defines its own `DbContext` interface (`IProductsDbContext`, `INotificationsDbContext`, etc.; IAM owns no database, it brokers Keycloak) and implementation. No module accesses another module's `DbContext`.
 
 **Why:** This enforces data boundary ownership at the application layer. When a module is split into its own process, its `DbContext` connection string can be pointed to a separate database with a single configuration change, no code migration required. The data isolation exists architecturally before it exists physically.
 
@@ -147,7 +147,7 @@ The `OutboxProcessor` then claims a batch with a single `UPDATE ... RETURNING` t
 
 ### 12. Keycloak owns identity, the API brokers it
 
-**Decision:** Users, roles, sessions, refresh-token rotation and fine-grained permissions live in Keycloak, versioned as code in `keycloak/realm-modular-monolith.json`. Clients only ever talk to this API. The API verifies a one-time code itself, then asks Keycloak for tokens through a dedicated `trusted-login` flow, and checks each request with a `resource#scope` decision from Keycloak Authorization Services, cached per token. IAM stores no identity data of its own.
+**Decision:** Users, roles, sessions, refresh-token rotation and fine-grained permissions live in Keycloak, versioned as code in `keycloak/realm-modular-monolith.json`. Clients only ever talk to this API. The API verifies a one-time code itself, then asks Keycloak for tokens through a dedicated `trusted-login` flow, and checks each request with a `resource#scope` decision from Keycloak Authorization Services, cached per token. IAM has no database of its own.
 
 **Why:** Passwords, sessions, token rotation and a permission model are expensive to build and easy to get wrong. A policy change in Keycloak takes effect without a deploy, the realm file reviews like code, and tests boot the same realm in a container. `PermissionCoverageTests` keeps endpoint scopes and the realm in sync.
 
