@@ -10,8 +10,8 @@ public enum SecurityAlertType
 }
 
 /// <summary>Best-effort security notification: a SignalR push to any connected client plus an FCM push to every
-/// active device with a token. The caller (IAM) has no database of its own, so this is fire-and-forget from its
-/// side; failures here must never fail the caller's request.</summary>
+/// active device with a token. Fire-and-forget from the caller's side: failures here must never fail the caller's
+/// request.</summary>
 public sealed record SendSecurityAlertRequest(
     ApplicationUserId UserId,
     SecurityAlertType Type

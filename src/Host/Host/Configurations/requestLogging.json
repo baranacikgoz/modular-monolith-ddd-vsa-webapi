@@ -58,6 +58,12 @@
     ],
     "SensitiveResponseBodyPaths": [
       {
+        "Path": "/v1/api-keys",
+        "Methods": [
+          "POST"
+        ]
+      },
+      {
         "Path": "/tokens",
         "Methods": [
           "POST"

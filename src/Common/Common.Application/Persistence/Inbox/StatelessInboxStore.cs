@@ -1,11 +1,11 @@
 namespace Common.Application.Persistence.Inbox;
 
 /// <summary>
-///     Inbox for a module that owns no database (IAM: Keycloak holds every row). There is no transaction to join,
-///     so nothing is marked and nothing is cleaned up; such a module's consumers keep only the cache pre-filter of
-///     <c>IntegrationEventHandlerBase</c> and must be idempotent on their own (an idempotent third-party call, a
-///     conditional write). Register it explicitly in that module's installer; a module with a DbContext gets the
-///     transactional <c>IInboxStore&lt;TDbContext&gt;</c> from <c>AddModuleDbContext</c> instead and must never use this.
+///     Inbox for a consumer that commits nothing to a database (IAM's Keycloak calls). There is no transaction to
+///     join, so nothing is marked and nothing is cleaned up; such a consumer keeps only the cache pre-filter of
+///     <c>IntegrationEventHandlerBase</c> and must be idempotent on its own (an idempotent third-party call, a
+///     conditional write). Register it explicitly in that module's installer. A consumer that writes to its module's
+///     database injects the transactional <c>IInboxStore&lt;TDbContext&gt;</c> of <c>AddModuleDbContext</c> instead.
 /// </summary>
 public sealed class StatelessInboxStore : IInboxStore
 {
@@ -13,7 +13,7 @@ public sealed class StatelessInboxStore : IInboxStore
 
     public void Mark(string consumerName, DefaultIdType messageId)
     {
-        // No database: nothing to mark.
+        // No transaction to join: nothing to mark.
     }
 
     public Task SaveIfPendingAsync(CancellationToken cancellationToken)

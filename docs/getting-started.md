@@ -31,7 +31,7 @@ What each step does:
 
 1. The compose file joins every container to an external network so other compose files (the split deployment, the load test) can reach the same infrastructure by host name.
 2. PostgreSQL, RabbitMQ and Redis start with development credentials. Keycloak starts in `start-dev` mode and imports `keycloak/realm-modular-monolith.json` the first time. Keycloak keeps its state under `.containers/mm.keycloak`. After editing the realm file, delete that folder to import again.
-3. The application never migrates the database itself (see [Database changes](../README.md#database-changes)). `make ef-update-all` is the local-development shortcut: it creates `modular-monolith-db` if missing and applies the Outbox, Notifications, Products and Inventory migrations. IAM has no database. The Hangfire storage schema is created by Hangfire when the API starts.
+3. The application never migrates the database itself (see [Database changes](../README.md#database-changes)). `make ef-update-all` is the local-development shortcut: it creates `modular-monolith-db` if missing and applies the IAM, Outbox, Notifications, Products and Inventory migrations. The Hangfire storage schema is created by Hangfire when the API starts.
 4. The `host` service builds `src/Host/Host/Dockerfile` and listens on `http://localhost:5001`. If you skip step 3 the container exits at startup with a message naming the module and the pending migrations.
 
 ### Run the API from the command line instead
