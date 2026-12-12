@@ -12,7 +12,7 @@ Search order, no exceptions:
 ## 1. Architecture
 
 - Modules talk only via `IntegrationEvents` (async, MassTransit over RabbitMQ) or `Common.InterModuleRequests` (sync). No module `.csproj` references another module `.csproj` (hooks and `ModuleBoundaryTests` enforce this).
-- Bir modül başka modülün verisini istek yolunda okuyorsa projeksiyondur; başka modülde yan etki tetikliyorsa event'tir. `IInterModuleRequestClient` yalnızca cevabı beklemeden ilerlenemeyen ve kaynak modül kapalıyken isteğin zaten anlamsız olduğu çağrılar içindir.
+- Data ownership, where a policy is decided, synchronous or asynchronous calls between modules, and what needs the user's approval are in §14: @.claude/rules/14-architecture-decisions.md
 - `src/Common` is shared kernel only: zero business logic.
 - Modules load from `src/Host/Host/Configurations/modules.json` (`ModulesOptions.EnabledModules`). Never hardcode `.Add{Module}()` in `Setup.Modules.cs`.
 - Infra containers: `mm.postgres`, `mm.rabbitmq`, `mm.redis`, `mm.keycloak`, `mm.aspire-dashboard`.
@@ -58,7 +58,7 @@ Host: `src/Host/Host` (composition root). Contracts: `src/Common/Common.Integrat
 | Aggregate + versioned events | `src/Modules/Products/Products.Domain/Stores/Store.cs`, `Stores/DomainEvents/v1/V1ProductAddedToStoreDomainEvent.cs` (snapshot pattern) |
 | DomainEventHandler publishing an IntegrationEvent | `src/Modules/Products/Products.Application/Products/DomainEventHandlers/v1/V1ProductCreatedDomainEventHandlers.cs` |
 | IntegrationEvent consumer | `src/Modules/Inventory/Inventory.Application/IntegrationEventHandlers/CreateStockLevelOnProductCreatedHandler.cs` |
-| InterModuleRequest contract + handler | `src/Common/Common.InterModuleRequests/Inventory/GetStockLevel.cs`, `src/Modules/Inventory/Inventory.Infrastructure/InterModuleRequestHandlers/GetStockLevelRequestHandler.cs` |
+| InterModuleRequest contract + handler | `src/Common/Common.InterModuleRequests/Notifications/VerifyPhoneOtp.cs`, `src/Modules/Notifications/Notifications.Infrastructure/InterModuleRequestHandlers/VerifyPhoneOtpRequestHandler.cs` |
 | Options + validator | `src/Common/Common.Application/Options/InventoryOptions.cs` |
 | Telemetry class | `src/Modules/Products/Products.Infrastructure/Telemetry/ProductsTelemetry.cs` |
 | Integration test (write, asserts outbox) | `src/Modules/Products/Products.Tests/Endpoints/ProductTemplates/CreateTests.cs` |
@@ -162,6 +162,7 @@ Read shape: `db.Set.AsNoTracking().TagWith(...).Where(...).Select(x => new Respo
 
 ## 6. Cross-module and events
 
+- Whether a change may use a synchronous call, an event or a projection is decided in §14. This section says how to build each.
 - Async: `IntegrationEvent` record in `Common.IntegrationEvents/{Source}.cs`. Publish from a `DomainEventHandlerBase<V1X>` via `outbox.Collect(...)`. Consume via `IntegrationEventHandlerBase<T>`. Consumers auto-register by assembly scan (`Setup.MassTransit.cs`), no manual step.
 - Coalescing: when one `SaveChanges` can raise many domain events whose handlers each collect the same "re-check this target" trigger (a bulk operation touching N rows of one parent), the event implements `ICoalescableIntegrationEvent`. `CoalesceKey` carries everything that makes two payloads differ (usually the target id); `IntegrationEventOutbox.Drain` then writes one `OutboxMessages` row per event type and key per save and keeps the first, and a later save publishes again. Only for a trigger whose consumer recomputes from current state, so one message stands for all. Return a null key for a payload that must not merge (a targeted id list), and never coalesce an event that reports one fact per item.
 - Sync: `XRequest : IInterModuleRequest<XResponse>` + `XResponse` in `Common.InterModuleRequests/{Source}/X.cs`. Handler `InterModuleRequestHandler<Req,Res>` in `{Source}.Infrastructure/InterModuleRequestHandlers/` (also a MassTransit consumer, auto-registered). Caller injects `IInterModuleRequestClient<Req,Res>` and calls `SendAsync`.

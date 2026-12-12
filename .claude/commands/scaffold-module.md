@@ -6,7 +6,7 @@ allowed-tools: Read, Edit, Write, Bash, Glob, Grep
 
 Scaffold module: $ARGUMENTS
 
-Mirror Products file for file (CLAUDE.md §2 exemplars). Layout in §1.
+Mirror Products file for file (CLAUDE.md §2 exemplars). Layout in §1. Stop and ask unless the user approved the module and the facts it owns (§14).
 
 1. Projects: `dotnet new classlib -n {M}.{Layer} -o src/Modules/{M}/{M}.{Layer}` for Domain, Application, Endpoints, Infrastructure. Delete `Class1.cs`, add `public interface IAssemblyReference { }` to each. Reference only `Common.*` projects and the module's own lower layers.
 2. `{M}.Application/Persistence/I{M}DbContext.cs`.

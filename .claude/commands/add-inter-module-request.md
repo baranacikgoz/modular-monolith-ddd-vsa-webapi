@@ -6,7 +6,7 @@ allowed-tools: Read, Edit, Write, Bash, Glob, Grep
 
 Add inter-module request: $ARGUMENTS
 
-Rules in CLAUDE.md §6. Exemplar: `GetStockLevel` (§2).
+Rules in CLAUDE.md §6 and §14. Stop and ask unless the user approved this contract (§14, approval gate) and §14 allows a synchronous call here. Exemplar: `VerifyPhoneOtp` (§2).
 
 1. `src/Common/Common.InterModuleRequests/{Source}/{Name}.cs`: `{Name}Request(...) : IInterModuleRequest<{Name}Response>` and `{Name}Response(...)`.
 2. `src/Modules/{Source}/{Source}.Infrastructure/InterModuleRequestHandlers/{Name}RequestHandler.cs`: `InterModuleRequestHandler<{Name}Request, {Name}Response>`, override `HandleAsync`, read with `.AsNoTracking()`.
