@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using Common.Application.Auth;
 using Common.Application.Caching;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
@@ -28,8 +27,6 @@ namespace IAM.Tests;
 /// </summary>
 public class IntegrationTestWebAppFactory : IntegrationTestFactory
 {
-    public const string UnheldGrantableScope = "users:held-by-nobody";
-
     private string? _keycloakBaseAddress;
 
     public string KeycloakBaseAddress => _keycloakBaseAddress
@@ -82,11 +79,6 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<ICaptchaService, DummyCaptchaService>();
-
-            // Modules that declare grantable scopes are not loaded here. The last one is in no realm permission, so
-            // no caller holds it.
-            services.AddApiKeyGrantableScopes(
-                KeycloakScopes.Users.View, KeycloakScopes.Users.Search, UnheldGrantableScope);
 
             // Bypass MassTransit/RabbitMQ for OTP inter-module requests.
             // The fakes replicate Notifications' OtpService behavior in-process using the same

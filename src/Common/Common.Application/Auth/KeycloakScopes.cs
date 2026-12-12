@@ -106,13 +106,6 @@ public static class KeycloakScopes
         public const string Connect = "warehouse-connections:connect";
     }
 
-    public static class ApiKeys
-    {
-        public const string View = "api-keys:view";
-        public const string Create = "api-keys:create";
-        public const string Revoke = "api-keys:revoke";
-    }
-
     public static class Hangfire
     {
         public const string Manage = "hangfire:manage";

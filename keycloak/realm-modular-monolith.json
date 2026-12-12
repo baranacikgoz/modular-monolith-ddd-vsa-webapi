@@ -405,26 +405,6 @@
                 "name": "hangfire:manage"
               }
             ]
-          },
-          {
-            "name": "api-keys",
-            "displayName": "API keys",
-            "type": "urn:backend-api:resources:api-keys",
-            "ownerManagedAccess": false,
-            "uris": [
-              "/api-keys/*"
-            ],
-            "scopes": [
-              {
-                "name": "api-keys:view"
-              },
-              {
-                "name": "api-keys:create"
-              },
-              {
-                "name": "api-keys:revoke"
-              }
-            ]
           }
         ],
         "policies": [
@@ -713,17 +693,6 @@
             }
           },
           {
-            "name": "API Keys Administration Permission",
-            "type": "scope",
-            "logic": "POSITIVE",
-            "decisionStrategy": "AFFIRMATIVE",
-            "config": {
-              "resources": "[\"api-keys\"]",
-              "scopes": "[\"api-keys:view\",\"api-keys:create\",\"api-keys:revoke\"]",
-              "applyPolicies": "[\"System Admin Role Policy\"]"
-            }
-          },
-          {
             "name": "Machine Integration Permission",
             "description": "Read-only catalog access for service accounts.",
             "type": "scope",
@@ -876,15 +845,6 @@
           },
           {
             "name": "hangfire:manage"
-          },
-          {
-            "name": "api-keys:view"
-          },
-          {
-            "name": "api-keys:create"
-          },
-          {
-            "name": "api-keys:revoke"
           }
         ]
       }

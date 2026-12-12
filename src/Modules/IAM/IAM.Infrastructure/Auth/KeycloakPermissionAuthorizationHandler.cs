@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Common.Application.Auth;
 using IAM.Application.Keycloak;
-using IAM.Infrastructure.Auth.ApiKey;
 using IAM.Infrastructure.Telemetry;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -25,13 +24,6 @@ internal sealed class KeycloakPermissionAuthorizationHandler(
         KeycloakPermissionRequirement requirement)
     {
         if (context.User.Identity?.IsAuthenticated != true)
-        {
-            return;
-        }
-
-        // An API key has no token Keycloak could decide on, even when the request also carries a bearer header:
-        // ApiKeyPermissionAuthorizationHandler decides it from the key's own scopes.
-        if (ApiKeyDefaults.IsApiKeyPrincipal(context.User))
         {
             return;
         }

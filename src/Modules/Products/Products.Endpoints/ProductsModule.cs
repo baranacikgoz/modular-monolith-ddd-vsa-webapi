@@ -1,4 +1,3 @@
-using Common.Application.Auth;
 using Common.Application.Options;
 using Common.Endpoints.Versioning;
 using Common.Infrastructure.Modules;
@@ -32,10 +31,6 @@ public sealed class ProductsModule : IModule
     {
         services.AddPersistence();
         services.AddProductJobs();
-        services.AddApiKeyGrantableScopes(
-            KeycloakScopes.ProductTemplates.Create,
-            KeycloakScopes.ProductTemplates.View,
-            KeycloakScopes.Stores.ViewAll);
     }
 
     public void UseModule(IApplicationBuilder app)

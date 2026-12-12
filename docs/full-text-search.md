@@ -220,7 +220,7 @@ Choose layers by the *kind* of data, not by reflex:
 | **Products · Product** | `Name` (univ), `Description` (prose) | universal + prose | Yes | dual `tsquery` |
 | **Products · Store** | `Name`, `Address` (univ), `Description` (prose) | universal + prose | Yes | dual `tsquery` |
 
-IAM stores no identity data (users, sessions, and permissions live in Keycloak, see `keycloak/README.md`). Its `/users/search` endpoint (`IAM.Endpoints/Users/VersionNeutral/Search/Endpoint.cs`) proxies to Keycloak's Admin REST `?search=` substring query and is deliberately outside this design: it does not stem, accent-fold, or rank. IAM had its own Postgres-backed search until it migrated to Keycloak for identity and authorization; nothing described in this document applies to IAM anymore.
+IAM owns no database (users, sessions, and permissions live in Keycloak, see `keycloak/README.md`). Its `/users/search` endpoint (`IAM.Endpoints/Users/VersionNeutral/Search/Endpoint.cs`) proxies to Keycloak's Admin REST `?search=` substring query and is deliberately outside this design: it does not stem, accent-fold, or rank. IAM had its own Postgres-backed search until it migrated to Keycloak for identity and authorization; nothing described in this document applies to IAM anymore.
 
 Entities with no prose (names, brands, SKUs) need **no `Language` column** and a **single** `simple_unaccent` query, names are language-neutral and must never be stemmed. The two-layer/dual-query machinery applies only where free text exists.
 

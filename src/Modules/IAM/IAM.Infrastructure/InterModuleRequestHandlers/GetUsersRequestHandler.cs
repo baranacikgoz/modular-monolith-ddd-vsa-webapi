@@ -4,7 +4,6 @@ using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
-using IAM.Application.ApiKeys;
 using IAM.Application.Keycloak;
 using Microsoft.Extensions.Options;
 using ZiggyCreatures.Caching.Fusion;
@@ -17,15 +16,13 @@ namespace IAM.Infrastructure.InterModuleRequestHandlers;
 ///     Each id is served from FusionCache first (<c>user_display:v2:{id}</c>, L1 minutes, L2 a day: a name or a phone
 ///     number changes only from the Keycloak console, and <c>DeleteUserAsync</c> evicts the entry), and only the misses go to Keycloak,
 ///     at most <see cref="KeycloakOptions.UserLookupConcurrency" /> in flight.
-///     An API key's id is answered with the key's name, from the module's own table.
 ///     An id Keycloak does not know is cached as a negative entry so a page listing a deleted actor does not re-ask
 ///     on every refresh. Fail-safe is on: while Keycloak is down a stale name beats an empty column.
 /// </summary>
 public class GetUsersRequestHandler(
     IKeycloakAdminClient adminClient,
     IFusionCache cache,
-    IOptions<KeycloakOptions> keycloakOptions,
-    IApiKeyNames apiKeyNames)
+    IOptions<KeycloakOptions> keycloakOptions)
     : InterModuleRequestHandler<GetUsersRequest, GetUsersResponse>
 {
     public override async Task<GetUsersResponse> HandleAsync(GetUsersRequest request, CancellationToken cancellationToken)
@@ -45,16 +42,6 @@ public class GetUsersRequestHandler(
             else
             {
                 misses.Add(id);
-            }
-        }
-
-        // A write made with an API key names the key, which Keycloak does not know.
-        if (misses.Count > 0)
-        {
-            foreach (var (id, name) in await apiKeyNames.FindAsync(misses, cancellationToken))
-            {
-                entries[id] = new UserDisplayCacheEntry(true, null, name, null, null);
-                misses.Remove(id);
             }
         }
 
