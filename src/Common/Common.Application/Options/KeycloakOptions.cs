@@ -160,6 +160,8 @@ public class KeycloakOptionsValidator : CustomValidator<KeycloakOptions>
             .WithMessage("RoleGraphCacheSeconds must be greater than 0.");
 
         RuleFor(o => o.ApiKeyPrefix)
+            .NotEmpty()
+            .WithMessage("ApiKeyPrefix must not be empty.")
             .Matches("^[a-z0-9]{2,12}$")
             .WithMessage("ApiKeyPrefix must be 2 to 12 lowercase letters or digits.")
             .Must(prefix => prefix?.StartsWith("ey", StringComparison.Ordinal) != true)

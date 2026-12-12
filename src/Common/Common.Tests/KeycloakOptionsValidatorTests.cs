@@ -54,10 +54,11 @@ public sealed class KeycloakOptionsValidatorTests
     [InlineData("has_underscore")]
     [InlineData("UPPER")]
     [InlineData("eykey")]
-    public void ApiKeyPrefix_MustBeShortLowercaseAndNotLookLikeAJwt(string value)
+    [InlineData(null)]
+    public void ApiKeyPrefix_MustBeShortLowercaseAndNotLookLikeAJwt(string? value)
     {
         var options = Valid();
-        options.ApiKeyPrefix = value;
+        options.ApiKeyPrefix = value!;
 
         var result = new KeycloakOptionsValidator().Validate(options);
 
