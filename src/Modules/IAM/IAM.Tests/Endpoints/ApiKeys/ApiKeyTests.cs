@@ -61,6 +61,19 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     }
 
     [Fact]
+    public async Task Key_IsDecidedAlone_WhenABearerTokenComesWithIt()
+    {
+        var admin = await AdminClientAsync();
+        var created = await CreateKeyAsync(admin, KeycloakScopes.Users.View);
+        // The administrator's own token would pass this route.
+        admin.DefaultRequestHeaders.Add("X-Api-Key", created.Key);
+
+        using var response = await admin.GetAsync(new Uri("/users/search?pageNumber=1&pageSize=10", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Revoke_StopsTheKeyAtOnce_AndRepeatingItChangesNothing()
     {
         var admin = await AdminClientAsync();

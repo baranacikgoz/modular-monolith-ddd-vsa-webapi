@@ -33,15 +33,21 @@ public class ApiKeyAuditTests(ApiKeyAuditTests.RealAuthHostTestFactory factory)
         await iam.SaveChangesAsync();
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Add("X-Api-Key", secret.Value);
+        var model = Guid.NewGuid().ToString("N");
 
         using var response = await client.PostAsJsonAsync(
             new Uri("/v1/product-templates", UriKind.Relative),
-            new { brand = "Acme", model = Guid.NewGuid().ToString("N"), color = "red" });
+            new { brand = "Acme", model, color = "red" });
 
         Assert.True(response.StatusCode == HttpStatusCode.OK,
             $"Status: {response.StatusCode}. Body: {await response.Content.ReadAsStringAsync()}");
         var products = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
-        var createdBy = await products.ProductTemplates.AsNoTracking().Select(t => t.CreatedBy).SingleAsync();
+        // The products seeder writes templates of its own in the background.
+        var createdBy = await products.ProductTemplates
+            .AsNoTracking()
+            .Where(t => t.Model == model)
+            .Select(t => t.CreatedBy)
+            .SingleAsync();
         Assert.Equal(new ApplicationUserId(apiKey.Id.Value), createdBy);
     }
 }
