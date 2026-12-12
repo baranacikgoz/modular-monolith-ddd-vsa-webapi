@@ -31,4 +31,9 @@ public class RecurringBackgroundJobsService(IRecurringJobManagerV2 recurringJobM
     {
         recurringJobManager.AddOrUpdate(recurringJobId, methodCall, cronExpression, _recurringJobOptions);
     }
+
+    public void RemoveIfExists(string recurringJobId)
+    {
+        recurringJobManager.RemoveIfExists(recurringJobId);
+    }
 }

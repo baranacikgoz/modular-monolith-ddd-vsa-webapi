@@ -42,6 +42,16 @@ public class RecurringBackgroundJobsServiceTests
     }
 
     [Fact]
+    public void RemoveIfExists_WithJobId_ShouldDelegateToHangfireManager()
+    {
+        // Act
+        _sut.RemoveIfExists("retired-job");
+
+        // Assert
+        _recurringJobManager.Received(1).RemoveIfExists("retired-job");
+    }
+
+    [Fact]
     public void AddOrUpdate_WithFuncTask_ShouldDelegateToHangfireManager()
     {
         // Arrange
