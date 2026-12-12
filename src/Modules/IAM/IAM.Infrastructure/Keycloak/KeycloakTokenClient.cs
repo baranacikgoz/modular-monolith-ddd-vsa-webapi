@@ -111,6 +111,52 @@ internal sealed partial class KeycloakTokenClient(
             cancellationToken);
     }
 
+    public async Task<Result<string>> ClientCredentialsAsync(
+        string clientId, string clientSecret, CancellationToken cancellationToken)
+    {
+        var realm = keycloakOptionsProvider.Value.Realm;
+
+        try
+        {
+            using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "client_credentials",
+                ["client_id"] = clientId,
+                ["client_secret"] = clientSecret
+            });
+            using var response = await httpClient.PostAsync(
+                new Uri(KeycloakPaths.Token(realm), UriKind.Relative), content, cancellationToken);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var token = await response.Content.ReadFromJsonAsync<TokenResponseRepresentation>(cancellationToken);
+                return token is null ? IdentityErrors.IdentityProviderUnavailable : token.AccessToken;
+            }
+
+            if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized)
+            {
+                var error = await response.Content.TryReadFromJsonAsync<TokenErrorRepresentation>(cancellationToken);
+                if (error?.Error is OAuthErrors.InvalidClient or OAuthErrors.UnauthorizedClient)
+                {
+                    LogGrantRejected(logger, "client_credentials", error.ErrorDescription);
+                    return IdentityErrors.InvalidCredentials;
+                }
+
+                LogUnexpectedTokenResponse(logger, (int)response.StatusCode, error?.Error, error?.ErrorDescription);
+                return IdentityErrors.IdentityProviderUnavailable;
+            }
+
+            LogUnexpectedTokenResponse(logger, (int)response.StatusCode, null, null);
+            return IdentityErrors.IdentityProviderUnavailable;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException
+                                       or BrokenCircuitException or TimeoutRejectedException)
+        {
+            LogTokenEndpointUnreachable(logger, ex);
+            return IdentityErrors.IdentityProviderUnavailable;
+        }
+    }
+
     private async Task<Result<KeycloakTokens>> RequestTokensAsync(
         Dictionary<string, string> form, Error errorOnInvalidGrant, CancellationToken cancellationToken)
     {

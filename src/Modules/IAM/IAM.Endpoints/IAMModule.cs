@@ -1,5 +1,7 @@
 using Common.Application.Options;
+using Common.Endpoints.Versioning;
 using Common.Infrastructure.Modules;
+using IAM.Endpoints.ApiKeys;
 using IAM.Endpoints.Captcha.VersionNeutral;
 using IAM.Endpoints.Otp.VersionNeutral;
 using IAM.Endpoints.Tokens.VersionNeutral;
@@ -47,6 +49,13 @@ public sealed class IamModule : IModule
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
+        endpoints
+            .MapGroup("/v{version:apiVersion}")
+            .AddFluentValidationAutoValidation()
+            .WithApiVersionSet(endpoints.GetApiVersionSet())
+            .RequireAuthorization()
+            .MapApiKeysEndpoints();
+
         var versionNeutralApiGroup = endpoints
             .MapGroup("/")
             .AddFluentValidationAutoValidation()

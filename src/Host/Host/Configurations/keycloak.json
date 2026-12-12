@@ -15,6 +15,9 @@
     "UserDisplayCacheDurationSeconds": 300,
     "UserDisplayCacheDistributedDurationSeconds": 86400,
     "UserDisplayNegativeCacheDurationSeconds": 300,
-    "RoleGraphCacheSeconds": 60
+    "RoleGraphCacheSeconds": 60,
+    "ApiKeyPrefix": "ak",
+    "ApiKeyTokenCacheSeconds": 60,
+    "ApiKeyFailedAttemptsPerMinute": 10
   }
 }

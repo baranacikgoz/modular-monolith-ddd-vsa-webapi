@@ -1212,4 +1212,28 @@
   <data name="NoReleaseAttempt" xml:space="preserve">
     <value>There is no release attempt with an unknown outcome.</value>
   </data>
+  <data name="ApiKeyScopeNotGrantable" xml:space="preserve">
+    <value>One of the chosen permissions cannot be given to this API key.</value>
+  </data>
+  <data name="ApiKeyRevoked" xml:space="preserve">
+    <value>This API key has been revoked.</value>
+  </data>
+  <data name="ApiKeyUserNotUsable" xml:space="preserve">
+    <value>The user the key would act for does not exist or is disabled.</value>
+  </data>
+  <data name="ApiKeys_Id_Invalid" xml:space="preserve">
+    <value>The API key id is not valid.</value>
+  </data>
+  <data name="ApiKeys_Name_NotEmpty" xml:space="preserve">
+    <value>The API key name must not be empty.</value>
+  </data>
+  <data name="ApiKeys_Name_MaximumLength" xml:space="preserve">
+    <value>The API key name can be at most ({0}) characters.</value>
+  </data>
+  <data name="ApiKeys_Scopes_NotEmpty" xml:space="preserve">
+    <value>Choose at least one permission.</value>
+  </data>
+  <data name="ApiKeys_ExpiresAt_InFuture" xml:space="preserve">
+    <value>The expiry date must be in the future.</value>
+  </data>
 </root>

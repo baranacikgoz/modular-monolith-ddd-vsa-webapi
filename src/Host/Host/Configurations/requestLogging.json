@@ -80,6 +80,12 @@
         "Methods": [
           "POST"
         ]
+      },
+      {
+        "Path": "/v1/api-keys",
+        "Methods": [
+          "POST"
+        ]
       }
     ],
     "SensitiveQueryParamPaths": [

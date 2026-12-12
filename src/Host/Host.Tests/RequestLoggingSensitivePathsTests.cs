@@ -39,6 +39,8 @@ public class RequestLoggingSensitivePathsTests
         { "POST", "/v1/warehouse-connections" },
         { "POST", "/v1/warehouse-connections/my" },
         { "POST", "/v1/warehouse-connections/0192f0aa-0000-7000-8000-000000000001/rotate-webhook-secret" },
+        { "POST", "/v1/api-keys" },
+        { "POST", "/v1/api-keys/0123456789abcdef/rotate" },
     };
 
     private static RequestLoggingOptions CheckedInOptions()

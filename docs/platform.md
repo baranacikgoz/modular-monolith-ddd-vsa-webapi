@@ -184,6 +184,7 @@ For pushing local changes to a third party without a message per change (`Invent
 
 - Protect an endpoint with `.RequireScope(KeycloakScopes.Products.View)`. Scope constants are strings of the form `resource:action`, with `-own` variants for ownership.
 - Add a new scope in `keycloak/realm-modular-monolith.json` first. `PermissionCoverageTests` fails when an endpoint scope is missing from the realm or a realm scope is unused.
+- Say whether an API key may hold the new scope: `ApiKeyScopeCoverageTests` fails until it has a key role or is excluded ([`keycloak/README.md`](../keycloak/README.md), API keys).
 - The API validates the bearer token (`sub`, `sid`, `roles`) and asks Keycloak for a `resource#scope` decision with the same token. Decisions are cached per token id for at most `DecisionCacheMaxDurationSeconds`. Keycloak REST calls live only in `IAM.Infrastructure/Keycloak`.
 - A `-own` scope is decided against the caller's own resource in the query, not by role, so every `-own` permission applies `Any Authenticated User Policy` (`PermissionCoverageTests.AllOwnScopePermissions_ApplyAnyAuthenticatedUserPolicy`). The ownership check of every `my` route of Inventory is a join on the local store access copy.
 - An administration read asks a `-view-all` scope (`stores:view-all`, `stock-levels:view-all`, `stock-reservations:view-all`), held by the `System Admin Role Policy`. Its owner twin asks `-view-own`.

@@ -61,6 +61,8 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
             {
                 { "KeycloakOptions:BaseUrl", KeycloakBaseAddress },
                 { "FeatureManagement:IAM.Captcha", "true" },
+                // Every test client shares one address: the tests that send refused keys must not throttle the others.
+                { "KeycloakOptions:ApiKeyFailedAttemptsPerMinute", "1000" },
                 // This collection covers the PhoneNumber scheme (phone-OTP routes plus the scheme-independent
                 // email-OTP routes), independent of which scheme a given fork actually deploys. The Email
                 // scheme's exclusive routes are covered by EmailSchemeWebAppFactory, which boots serially.

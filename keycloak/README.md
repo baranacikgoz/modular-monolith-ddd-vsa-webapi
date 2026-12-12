@@ -13,10 +13,10 @@ already exists, so a changed file only lands on a fresh database (dev: `rm -rf .
 | Concept | Value |
 | :--- | :--- |
 | Realm roles | `basic` (mobile end users), `staff` (support / management), `system-admin` (composite, includes `staff`), `store-owner` (granted by the backend when a store is approved) |
-| `backend-api` | Resource server + Authorization Services host. Email + password direct grant. Service account with `realm-management` roles `view-realm`, `view-users`, `query-users`, `manage-users` for the Admin REST API. |
+| `backend-api` | Resource server + Authorization Services host. Email + password direct grant. Service account with `realm-management` roles `view-realm`, `view-users`, `query-users`, `manage-users`, `manage-clients`, `view-events` for the Admin REST API. |
 | `backend-trusted-login` | Direct grant flow override `trusted-login`: only `Username Validation`, no credential step. The backend calls it after it has verified a one-time code itself. Its secret is equivalent to every end user's password. |
 | `ci-integration` | Sample machine caller (client credentials). Authorized through `Service Account Policy`. |
-| Resources / scopes | `users`, `sessions`, `devices`, `stores`, `products`, `product-templates`, `stock-levels`, `stock-reservations`, `warehouse-connections`, `hangfire`; scopes named `resource:action`, ownership variants `-own`. |
+| Resources / scopes | `users`, `sessions`, `devices`, `stores`, `products`, `product-templates`, `stock-levels`, `stock-reservations`, `warehouse-connections`, `hangfire`, `api-keys`; scopes named `resource:action`, ownership variants `-own`. |
 | Permissions | Scope-based, grouped per resource and audience (`* Self-Service`, `* Catalog`, `* Administration`, `Machine Integration`). Resource server decision strategy `AFFIRMATIVE`. Administration (the `System Admin Role Policy`) holds `stores:view-all`, `stores:approve`, `stores:suspend`, `stores:reinstate`, `stock-levels:view-all`, `stock-levels:update`, `stock-reservations:view-all`, `warehouse-connections:create`, `warehouse-connections:view`, `warehouse-connections:update` and `products:export`. Any authenticated user (`Any Authenticated User Policy`: `basic`, `staff` or `system-admin`) holds `stock-levels:view-own` (which also covers `GET /v1/stock-levels/my/daily-totals`), `stock-reservations:view-own`, `products:import-own` and `warehouse-connections:view-own`. The `Store Owner Role Policy` (the `store-owner` realm role) holds `warehouse-connections:connect` (`Warehouse Connections Store Owner Permission`). The old `stock-levels:view` and `stock-reservations:view` scopes no longer exist. |
 | Ownership | Every `-own` permission applies `Any Authenticated User Policy`, because the route decides ownership in its query (the `my` routes of Inventory join its store access copy). `PermissionCoverageTests` rejects an `-own` permission without it. `warehouse-connections:connect` is the one right held by a role instead: the `store-owner` role (granted on store approval) says who may ask, and the store access copy decides which store. The role is also read by the Notifications hub (a group per role). The API keeps the permissions Keycloak granted a token for the token's life, so an owner approved after signing in needs a token issued after the role was assigned (refresh or sign in again). |
 | Tokens | Access token 5 min. SSO idle 14 days, SSO max 90 days. Refresh token rotation on, max reuse 1 (one lost-response retry of the same refresh token is tolerated; the next replay makes Keycloak detach the client session and the API revoke the whole user session). |
@@ -86,6 +86,32 @@ and a code can be used once.
 Keycloak detach the client session; the API then revokes the whole user session and sends the user a
 security alert push through the Notifications module.
 
+## API keys
+
+A key is a client of this realm (`apikey-<id>`, client credentials only), created and revoked through `/v1/api-keys`. Nothing
+about a key is stored anywhere else. The caller sends `Authorization: Bearer <prefix>_<id>_<client secret>`
+(`KeycloakOptions.ApiKeyPrefix`), the API exchanges it for that client's access token, and from there on the request is
+an ordinary one. SignalR hubs take no key.
+
+| What | Where it lives |
+| :--- | :--- |
+| A scope a key may hold | A client role of `backend-api` named like the scope, with the attribute `apikey.mode` and a description the key screen shows, plus the policy `Api Key <scope> Policy` (that role) and the permission `Api Key <scope> Permission` |
+| The scopes of one key | Those client roles assigned to the key's service account |
+| Expiry, and the user a key acts for | Hardcoded claim mappers on the key's client (`apikey_exp`, `apikey_user`) |
+| Last use | The newest `CLIENT_LOGIN` event of the client, so it reaches back `eventsExpiration` only |
+| Name shown for what a key wrote | The service account's name |
+
+`apikey.mode` is `platform` (the key is a caller of its own and reaches data by right) or `user` (the key acts for one
+user: the API answers ownership queries and writes the audit trail as that user, while the permissions stay the key's).
+A key holds scopes of one mode only. `api-keys:view` and `api-keys:manage` have no key role, so a key can never manage
+keys. Whoever holds `api-keys:manage` can give a key any grantable scope. A new endpoint scope needs its key role or a
+place in the excluded list of `ApiKeyScopeCoverageTests`.
+
+A revoked key is a disabled client: it stays listed and what it wrote keeps its name. The exchanged token is reused for
+`KeycloakOptions.ApiKeyTokenCacheSeconds`; the instance that handles a change forgets it at once, another instance
+follows within that window. Keycloak keeps client secrets readable through the Admin API, so `manage-clients` is as
+sensitive as the keys themselves.
+
 ## Identity audit trail
 
 IAM has no database of its own (Keycloak is the sole identity store), so "which sessions did user X
@@ -111,6 +137,7 @@ internal network; the `trusted-login` flow is only as safe as that boundary.
 
 Keycloak skips the import when the realm exists, so a realm created from an earlier version of the file does not receive later additions. Bring it in line by hand (admin console or Admin REST API) with whatever the current file has and the live realm lacks:
 
+- for API keys: the resource `api-keys` with `Api Keys Administration Permission`, the client roles of `backend-api` with their description and `apikey.mode` attribute, the `Api Key <scope> Policy` and `Api Key <scope> Permission` pair of each, and the `manage-clients` and `view-events` roles of the `backend-api` service account,
 - the realm role `store-owner` (the API grants it when a store is approved; without it the consumer that grants it throws and the bus retries),
 - the policy `Store Owner Role Policy` (type role, the `store-owner` role) and the permission `Warehouse Connections Store Owner Permission` (scope `warehouse-connections:connect`, policy `Store Owner Role Policy`),
 - the resources `stock-levels`, `stock-reservations` and `warehouse-connections` with their scopes and permissions: `stock-levels:view-all` and `stock-levels:update` in `Stock Levels Administration Permission`, `stock-levels:view-own` in `Stock Levels Self-Service Permission`, `stock-reservations:create`, `stock-reservations:view-all` and `stock-reservations:update` in `Stock Reservations Administration Permission`, `stock-reservations:view-own` in `Stock Reservations Self-Service Permission`, `warehouse-connections:create`, `:view` and `:update` in `Warehouse Connections Administration Permission`, and `warehouse-connections:view-own` in `Warehouse Connections Self-Service Permission`,

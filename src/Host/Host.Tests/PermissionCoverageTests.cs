@@ -61,6 +61,8 @@ public class PermissionCoverageTests(HostTestFactory factory)
     public void AllOwnScopePermissions_ApplyAnyAuthenticatedUserPolicy()
     {
         var misconfigured = LoadScopePermissions()
+            // An API key holds no realm role: its permissions answer to the key role (ApiKeyScopeCoverageTests).
+            .Where(p => !p.Name.StartsWith("Api Key ", StringComparison.Ordinal))
             .Where(p => p.Scopes.Any(s => s.EndsWith("-own", StringComparison.Ordinal)))
             .Where(p => !p.ApplyPolicies.Contains("Any Authenticated User Policy", StringComparer.Ordinal))
             .Select(p => p.Name)

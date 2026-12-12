@@ -31,7 +31,11 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor, IBac
         }
     }
 
-    public string? IdAsString => IsAuthenticated ? Principal?.FindFirstValue(JwtClaimNames.Subject) : BackgroundUserIdAsString;
+    // An API key that acts for a user is that user to everything that reads an identity: ownership queries and the audit
+    // trail. Permissions are still the key's own, decided from its token.
+    public string? IdAsString => IsAuthenticated
+        ? Principal?.ApiKeyActsFor() ?? Principal?.FindFirstValue(JwtClaimNames.Subject)
+        : BackgroundUserIdAsString;
 
     private string BackgroundUserIdAsString => backgroundUser?.UserId is { IsEmpty: false } acting ? acting.Value.ToString() : string.Empty;
 

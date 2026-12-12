@@ -19,6 +19,7 @@ public static class Setup
         services.AddKeycloakHttpClient<IKeycloakTokenClient, KeycloakTokenClient>();
         services.AddKeycloakHttpClient<IKeycloakPermissionClient, KeycloakPermissionClient>();
         services.AddKeycloakHttpClient<IKeycloakAdminClient, KeycloakAdminClient>();
+        services.AddKeycloakHttpClient<IKeycloakApiKeyStore, KeycloakAdminClient>();
 
         return services;
     }

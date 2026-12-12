@@ -166,7 +166,10 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
             UserDisplayCacheDurationSeconds = cacheDurationSeconds,
             UserDisplayCacheDistributedDurationSeconds = 86400,
             UserDisplayNegativeCacheDurationSeconds = 300,
-            RoleGraphCacheSeconds = 60
+            RoleGraphCacheSeconds = 60,
+            ApiKeyPrefix = "ak",
+            ApiKeyTokenCacheSeconds = 60,
+            ApiKeyFailedAttemptsPerMinute = 10
         });
 
         return new GetUsersRequestHandler(_adminClient, _cache, options);

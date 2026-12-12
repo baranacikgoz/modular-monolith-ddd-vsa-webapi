@@ -11,6 +11,7 @@ internal class EnrichLogsWithUserInfoMiddleware(ICurrentUser currentUser) : IMid
 
         using (LogContext.PushProperty("User", userId))
         using (LogContext.PushProperty("SessionId", currentUser.SessionId))
+        using (LogContext.PushProperty("ApiKey", context.User.ApiKeyId()))
         {
             await next(context);
         }

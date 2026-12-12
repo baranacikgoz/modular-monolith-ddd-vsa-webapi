@@ -1,0 +1,277 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Common.Application.Auth;
+using Common.Domain.StronglyTypedIds;
+using Common.Tests;
+using Xunit;
+
+namespace IAM.Tests.Endpoints.ApiKeys;
+
+[Collection("IntegrationTestCollection")]
+public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
+{
+    private static readonly Uri ApiKeys = new("/v1/api-keys", UriKind.Relative);
+    private static readonly Uri Search = new("/users/search?pageNumber=1&pageSize=10", UriKind.Relative);
+
+    private sealed record Secret(string Id, string Key);
+
+    private sealed record Listed(
+        string Id, string Name, string Mode, Guid? ActsForUserId, List<string> Scopes, DateTimeOffset? ExpiresAt,
+        DateTimeOffset? LastUsedAt, bool Revoked);
+
+    private sealed record CatalogEndpoint(string Method, string Route);
+
+    private sealed record CatalogScope(string Name, string Mode, string Description, List<CatalogEndpoint> Endpoints);
+
+    [Fact]
+    public async Task Create_ReturnsTheKeyOnce_AndNeitherListNorGetShowsIt()
+    {
+        var admin = await AdminClientAsync();
+
+        var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+        var list = await admin.GetStringAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=200", UriKind.Relative));
+        var key = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
+
+        var prefix = $"ak_{created.Id}_";
+        Assert.StartsWith(prefix, created.Key, StringComparison.Ordinal);
+        Assert.DoesNotContain(created.Key[prefix.Length..], list, StringComparison.Ordinal);
+        Assert.Contains(created.Id, list, StringComparison.Ordinal);
+        Assert.Equal("Platform", key!.Mode);
+        Assert.Equal([KeycloakScopes.Users.View], key.Scopes);
+        Assert.False(key.Revoked);
+        Assert.Null(key.LastUsedAt);
+    }
+
+    [Fact]
+    public async Task Key_PassesItsOwnScopes_AndNothingElse()
+    {
+        var admin = await AdminClientAsync();
+        var adminId = (await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.AdminPhone)).Subject;
+        var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+        var key = KeyClient(created.Key);
+
+        using var granted = await key.GetAsync(new Uri($"/users/{adminId}", UriKind.Relative));
+        using var otherScope = await key.GetAsync(Search);
+        using var ownSessions = await key.GetAsync(new Uri("/tokens/sessions", UriKind.Relative));
+        using var keyList = await key.GetAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=10", UriKind.Relative));
+        using var keyCreate = await key.PostAsJsonAsync(ApiKeys, new { name = "nested", scopes = new[] { KeycloakScopes.Users.View } });
+        var used = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
+
+        Assert.Equal(HttpStatusCode.OK, granted.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, otherScope.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, ownSessions.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, keyList.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, keyCreate.StatusCode);
+        Assert.NotNull(used!.LastUsedAt);
+    }
+
+    [Fact]
+    public async Task Update_ChangesWhatTheKeyMayDoAtOnce()
+    {
+        var admin = await AdminClientAsync();
+        var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+        var key = KeyClient(created.Key);
+        var expiresAt = DateTimeOffset.UtcNow.AddDays(1);
+        using var before = await key.GetAsync(Search);
+
+        using var widen = await admin.PutAsJsonAsync(KeyUri(created.Id), new
+        {
+            name = "widened (tool)", scopes = new[] { KeycloakScopes.Users.View, KeycloakScopes.Users.Search }, expiresAt
+        });
+        using var widened = await key.GetAsync(Search);
+        var withExpiry = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
+
+        using var narrow = await admin.PutAsJsonAsync(KeyUri(created.Id), new
+        {
+            name = "narrowed", scopes = new[] { KeycloakScopes.Users.View }, expiresAt = (DateTimeOffset?)null
+        });
+        using var narrowed = await key.GetAsync(Search);
+        var withoutExpiry = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
+
+        Assert.Equal(HttpStatusCode.Forbidden, before.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, widen.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, widened.StatusCode);
+        Assert.Equal("widened (tool)", withExpiry!.Name);
+        Assert.Equal(expiresAt.ToUnixTimeSeconds(), withExpiry.ExpiresAt!.Value.ToUnixTimeSeconds());
+        Assert.Equal(HttpStatusCode.NoContent, narrow.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, narrowed.StatusCode);
+        Assert.Equal([KeycloakScopes.Users.View], withoutExpiry!.Scopes);
+        Assert.Null(withoutExpiry.ExpiresAt);
+    }
+
+    [Fact]
+    public async Task Rotate_StopsTheOldKey_AndStartsTheNewOne()
+    {
+        var admin = await AdminClientAsync();
+        var created = await CreateAsync(admin, [KeycloakScopes.Users.Search]);
+        using var before = await KeyClient(created.Key).GetAsync(Search);
+
+        using var response = await admin.PostAsync(new Uri($"/v1/api-keys/{created.Id}/rotate", UriKind.Relative), content: null);
+        var rotated = await response.Content.ReadFromJsonAsync<Secret>();
+        using var oldKey = await KeyClient(created.Key).GetAsync(Search);
+        using var newKey = await KeyClient(rotated!.Key).GetAsync(Search);
+
+        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+        Assert.NotEqual(created.Key, rotated.Key);
+        Assert.Equal(HttpStatusCode.Unauthorized, oldKey.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, newKey.StatusCode);
+    }
+
+    [Fact]
+    public async Task Revoke_StopsTheKeyAtOnce_KeepsItListed_AndRefusesChanges()
+    {
+        var admin = await AdminClientAsync();
+        var created = await CreateAsync(admin, [KeycloakScopes.Users.Search]);
+        var key = KeyClient(created.Key);
+        using var before = await key.GetAsync(Search);
+
+        using var revoke = await admin.DeleteAsync(KeyUri(created.Id));
+        using var after = await key.GetAsync(Search);
+        var listed = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
+        using var update = await admin.PutAsJsonAsync(KeyUri(created.Id),
+            new { name = "again", scopes = new[] { KeycloakScopes.Users.Search } });
+        using var rotate = await admin.PostAsync(new Uri($"/v1/api-keys/{created.Id}/rotate", UriKind.Relative), content: null);
+        using var repeated = await admin.DeleteAsync(KeyUri(created.Id));
+
+        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, after.StatusCode);
+        Assert.True(listed!.Revoked);
+        Assert.Equal(HttpStatusCode.Conflict, update.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, rotate.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, repeated.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("ak_0000000000000000_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
+    [InlineData("ak_not-a-key")]
+    public async Task UnknownKey_Returns401(string unknown)
+    {
+        using var response = await KeyClient(unknown).GetAsync(Search);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UserKey_IsRefusedOnceItsUserIsDisabled()
+    {
+        var admin = await AdminClientAsync();
+        var phone = await IamTestClient.RegisterFreshUserAsync(Factory);
+        var userId = (await IamTestClient.LoginByPhoneAsync(Factory, phone)).Subject;
+        var usedBefore = await CreateAsync(admin, [KeycloakScopes.Stores.ViewOwn], userId);
+        var usedAfter = await CreateAsync(admin, [KeycloakScopes.Stores.ViewOwn], userId);
+        using var whileEnabled = await KeyClient(usedBefore.Key).GetAsync(Search);
+        var listed = await admin.GetFromJsonAsync<Listed>(KeyUri(usedBefore.Id));
+
+        using var realm = await KeycloakRealmAdmin.ConnectAsync("modular-monolith");
+        await realm.SetEnabledAsync(new ApplicationUserId(Guid.Parse(userId)), enabled: false);
+        using var whileDisabled = await KeyClient(usedAfter.Key).GetAsync(Search);
+        using var another = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], userId);
+
+        // Authenticated but without the scope while the user is enabled, not authenticated at all afterwards.
+        Assert.Equal(HttpStatusCode.Forbidden, whileEnabled.StatusCode);
+        Assert.Equal("User", listed!.Mode);
+        Assert.Equal(Guid.Parse(userId), listed.ActsForUserId);
+        Assert.Equal(HttpStatusCode.Unauthorized, whileDisabled.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, another.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(KeycloakScopes.Stores.ViewOwn, false)]
+    [InlineData(KeycloakScopes.Users.View, true)]
+    [InlineData(KeycloakScopes.Users.ViewOwn, true)]
+    [InlineData(KeycloakScopes.ApiKeys.Manage, false)]
+    [InlineData(KeycloakScopes.Hangfire.Manage, false)]
+    [InlineData("nothing:at-all", false)]
+    public async Task Create_WithAScopeTheModeMayNotHold_IsRefused(string scope, bool actsForUser)
+    {
+        var admin = await AdminClientAsync();
+        var userId = actsForUser ? (await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone)).Subject : null;
+
+        using var response = await PostKeyAsync(admin, [scope], userId);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_ForAUserWhoDoesNotExist_IsRefused()
+    {
+        var admin = await AdminClientAsync();
+
+        using var response = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], Guid.NewGuid().ToString());
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Create_WithoutNameScopesOrAFutureExpiry_IsRefused()
+    {
+        var admin = await AdminClientAsync();
+        var scopes = new[] { KeycloakScopes.Users.View };
+
+        using var noName = await admin.PostAsJsonAsync(ApiKeys, new { name = "", scopes });
+        using var noScope = await admin.PostAsJsonAsync(ApiKeys, new { name = "k", scopes = Array.Empty<string>() });
+        using var expired = await admin.PostAsJsonAsync(ApiKeys,
+            new { name = "k", scopes, expiresAt = DateTimeOffset.UtcNow.AddMinutes(-1) });
+
+        Assert.Equal(HttpStatusCode.BadRequest, noName.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, noScope.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, expired.StatusCode);
+    }
+
+    [Fact]
+    public async Task ScopeCatalog_ListsTheGrantableScopesThatOpenAnEndpoint()
+    {
+        var admin = await AdminClientAsync();
+
+        var catalog = await admin.GetFromJsonAsync<List<CatalogScope>>(new Uri("/v1/api-keys/scopes", UriKind.Relative));
+
+        var view = Assert.Single(catalog!, s => s.Name == KeycloakScopes.Users.View);
+        Assert.Equal("Platform", view.Mode);
+        Assert.NotEmpty(view.Description);
+        Assert.Contains(view.Endpoints, e => e is { Method: "GET", Route: "/users/{id}" });
+        // No Products module in this host, and nothing about a key or an own account is ever grantable.
+        Assert.DoesNotContain(catalog!, s => s.Name.StartsWith("stores:", StringComparison.Ordinal));
+        Assert.DoesNotContain(catalog!, s => s.Name.StartsWith("api-keys:", StringComparison.Ordinal));
+        Assert.DoesNotContain(catalog!, s => s.Name == KeycloakScopes.Users.ViewOwn);
+    }
+
+    [Fact]
+    public async Task Administration_IsForSystemAdminsOnly()
+    {
+        var staff = await IamTestClient.LoginByEmailAsync(Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword);
+
+        using var response = await ClientWith(staff.AccessToken)
+            .GetAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=10", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    private static Uri KeyUri(string id) => new($"/v1/api-keys/{id}", UriKind.Relative);
+
+    private async Task<HttpClient> AdminClientAsync()
+    {
+        var tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.AdminPhone);
+        return ClientWith(tokens.AccessToken);
+    }
+
+    private HttpClient KeyClient(string key) => ClientWith(key);
+
+    private HttpClient ClientWith(string bearer)
+    {
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        return client;
+    }
+
+    private static Task<HttpResponseMessage> PostKeyAsync(HttpClient admin, string[] scopes, string? actsForUserId) =>
+        admin.PostAsJsonAsync(ApiKeys, new { name = "test key", scopes, actsForUserId });
+
+    private static async Task<Secret> CreateAsync(HttpClient admin, string[] scopes, string? actsForUserId = null)
+    {
+        using var response = await PostKeyAsync(admin, scopes, actsForUserId);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<Secret>())!;
+    }
+}

@@ -78,7 +78,473 @@
         "composite": false,
         "clientRole": false
       }
-    ]
+    ],
+    "client": {
+      "backend-api": [
+        {
+          "name": "users:view",
+          "description": "Read any user by id.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "users:search",
+          "description": "Search users by username, name or email.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:create",
+          "description": "Create a store for any owner.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:view",
+          "description": "Read any active store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:view-all",
+          "description": "List stores in every status and read any store's audit log.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:search",
+          "description": "Search active stores.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:update",
+          "description": "Update or deactivate any store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:approve",
+          "description": "Read pending store applications and approve them.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:suspend",
+          "description": "Suspend any active store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:reinstate",
+          "description": "Reinstate any suspended store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stock-reservations:create",
+          "description": "Reserve stock for pending orders.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stock-reservations:view-all",
+          "description": "Read any stock reservation.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stock-reservations:update",
+          "description": "Confirm or release any stock reservation.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stock-levels:view-all",
+          "description": "Read every store's stock levels, ledgers and daily totals.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stock-levels:update",
+          "description": "Receive and correct stock, run bulk adjustments and set low stock thresholds.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "warehouse-connections:create",
+          "description": "Connect any store to its warehouse system.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "warehouse-connections:view",
+          "description": "Read every warehouse connection. Credentials are never returned.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "warehouse-connections:update",
+          "description": "Replace the API credential of any warehouse connection.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "products:create",
+          "description": "Add a product to any store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "products:view",
+          "description": "Read any product.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "products:view-all",
+          "description": "Read any product's audit log.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "products:search",
+          "description": "Search products.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "products:update",
+          "description": "Update any product.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "products:delete",
+          "description": "Remove a product from any store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "products:export",
+          "description": "Export products to CSV and download the files.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "product-templates:create",
+          "description": "Create product templates.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "product-templates:view",
+          "description": "Read any product template.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "product-templates:search",
+          "description": "Search product templates.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "product-templates:update",
+          "description": "Activate and deactivate product templates.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "stores:create-own",
+          "description": "Open a store for the user.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "stores:view-own",
+          "description": "Read the user's store and its audit log.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "stores:update-own",
+          "description": "Update the user's store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "stock-reservations:view-own",
+          "description": "Read the reservations of the user's stores.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "stock-levels:view-own",
+          "description": "Read the ledger and daily totals of the user's stock levels.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "warehouse-connections:view-own",
+          "description": "List the warehouse connections of the user's stores.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "warehouse-connections:connect",
+          "description": "Connect one of the user's stores to its warehouse system.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "products:create-own",
+          "description": "Add a product to the user's store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "products:view-own",
+          "description": "Read the user's products and their audit logs.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "products:update-own",
+          "description": "Update the user's products, images, attributes and package size.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "products:delete-own",
+          "description": "Remove a product from the user's store.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "products:search-own",
+          "description": "Search the user's store products.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        },
+        {
+          "name": "products:import-own",
+          "description": "Import products into the user's store and follow the jobs.",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {
+            "apikey.mode": [
+              "user"
+            ]
+          }
+        }
+      ]
+    }
   },
   "authenticationFlows": [
     {
@@ -405,6 +871,23 @@
                 "name": "hangfire:manage"
               }
             ]
+          },
+          {
+            "name": "api-keys",
+            "displayName": "API keys",
+            "type": "urn:backend-api:resources:api-keys",
+            "ownerManagedAccess": false,
+            "uris": [
+              "/api-keys/*"
+            ],
+            "scopes": [
+              {
+                "name": "api-keys:view"
+              },
+              {
+                "name": "api-keys:manage"
+              }
+            ]
           }
         ],
         "policies": [
@@ -702,6 +1185,899 @@
               "scopes": "[\"stores:view\",\"products:view\",\"product-templates:view\"]",
               "applyPolicies": "[\"Service Account Policy\"]"
             }
+          },
+          {
+            "name": "Api Keys Administration Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"api-keys\"]",
+              "scopes": "[\"api-keys:view\",\"api-keys:manage\"]",
+              "applyPolicies": "[\"System Admin Role Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key users:view Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/users:view\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key users:view Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"users\"]",
+              "scopes": "[\"users:view\"]",
+              "applyPolicies": "[\"Api Key users:view Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key users:search Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/users:search\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key users:search Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"users\"]",
+              "scopes": "[\"users:search\"]",
+              "applyPolicies": "[\"Api Key users:search Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:create Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:create\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:create Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:create\"]",
+              "applyPolicies": "[\"Api Key stores:create Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:view Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:view\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:view Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:view\"]",
+              "applyPolicies": "[\"Api Key stores:view Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:view-all Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:view-all\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:view-all Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:view-all\"]",
+              "applyPolicies": "[\"Api Key stores:view-all Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:search Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:search\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:search Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:search\"]",
+              "applyPolicies": "[\"Api Key stores:search Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:update Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:update\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:update Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:update\"]",
+              "applyPolicies": "[\"Api Key stores:update Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:approve Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:approve\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:approve Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:approve\"]",
+              "applyPolicies": "[\"Api Key stores:approve Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:suspend Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:suspend\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:suspend Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:suspend\"]",
+              "applyPolicies": "[\"Api Key stores:suspend Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:reinstate Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:reinstate\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:reinstate Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:reinstate\"]",
+              "applyPolicies": "[\"Api Key stores:reinstate Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:create Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stock-reservations:create\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:create Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stock-reservations\"]",
+              "scopes": "[\"stock-reservations:create\"]",
+              "applyPolicies": "[\"Api Key stock-reservations:create Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:view-all Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stock-reservations:view-all\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:view-all Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stock-reservations\"]",
+              "scopes": "[\"stock-reservations:view-all\"]",
+              "applyPolicies": "[\"Api Key stock-reservations:view-all Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:update Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stock-reservations:update\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:update Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stock-reservations\"]",
+              "scopes": "[\"stock-reservations:update\"]",
+              "applyPolicies": "[\"Api Key stock-reservations:update Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stock-levels:view-all Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stock-levels:view-all\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stock-levels:view-all Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stock-levels\"]",
+              "scopes": "[\"stock-levels:view-all\"]",
+              "applyPolicies": "[\"Api Key stock-levels:view-all Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stock-levels:update Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stock-levels:update\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stock-levels:update Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stock-levels\"]",
+              "scopes": "[\"stock-levels:update\"]",
+              "applyPolicies": "[\"Api Key stock-levels:update Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:create Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/warehouse-connections:create\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:create Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"warehouse-connections\"]",
+              "scopes": "[\"warehouse-connections:create\"]",
+              "applyPolicies": "[\"Api Key warehouse-connections:create Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:view Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/warehouse-connections:view\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:view Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"warehouse-connections\"]",
+              "scopes": "[\"warehouse-connections:view\"]",
+              "applyPolicies": "[\"Api Key warehouse-connections:view Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:update Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/warehouse-connections:update\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:update Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"warehouse-connections\"]",
+              "scopes": "[\"warehouse-connections:update\"]",
+              "applyPolicies": "[\"Api Key warehouse-connections:update Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:create Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:create\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:create Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:create\"]",
+              "applyPolicies": "[\"Api Key products:create Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:view Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:view\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:view Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:view\"]",
+              "applyPolicies": "[\"Api Key products:view Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:view-all Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:view-all\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:view-all Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:view-all\"]",
+              "applyPolicies": "[\"Api Key products:view-all Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:search Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:search\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:search Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:search\"]",
+              "applyPolicies": "[\"Api Key products:search Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:update Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:update\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:update Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:update\"]",
+              "applyPolicies": "[\"Api Key products:update Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:delete Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:delete\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:delete Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:delete\"]",
+              "applyPolicies": "[\"Api Key products:delete Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:export Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:export\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:export Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:export\"]",
+              "applyPolicies": "[\"Api Key products:export Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:create Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/product-templates:create\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:create Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"product-templates\"]",
+              "scopes": "[\"product-templates:create\"]",
+              "applyPolicies": "[\"Api Key product-templates:create Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:view Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/product-templates:view\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:view Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"product-templates\"]",
+              "scopes": "[\"product-templates:view\"]",
+              "applyPolicies": "[\"Api Key product-templates:view Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:search Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/product-templates:search\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:search Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"product-templates\"]",
+              "scopes": "[\"product-templates:search\"]",
+              "applyPolicies": "[\"Api Key product-templates:search Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:update Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/product-templates:update\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key product-templates:update Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"product-templates\"]",
+              "scopes": "[\"product-templates:update\"]",
+              "applyPolicies": "[\"Api Key product-templates:update Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:create-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:create-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:create-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:create-own\"]",
+              "applyPolicies": "[\"Api Key stores:create-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:view-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:view-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:view-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:view-own\"]",
+              "applyPolicies": "[\"Api Key stores:view-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stores:update-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stores:update-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stores:update-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stores\"]",
+              "scopes": "[\"stores:update-own\"]",
+              "applyPolicies": "[\"Api Key stores:update-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:view-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stock-reservations:view-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stock-reservations:view-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stock-reservations\"]",
+              "scopes": "[\"stock-reservations:view-own\"]",
+              "applyPolicies": "[\"Api Key stock-reservations:view-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key stock-levels:view-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/stock-levels:view-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key stock-levels:view-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"stock-levels\"]",
+              "scopes": "[\"stock-levels:view-own\"]",
+              "applyPolicies": "[\"Api Key stock-levels:view-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:view-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/warehouse-connections:view-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:view-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"warehouse-connections\"]",
+              "scopes": "[\"warehouse-connections:view-own\"]",
+              "applyPolicies": "[\"Api Key warehouse-connections:view-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:connect Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/warehouse-connections:connect\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key warehouse-connections:connect Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"warehouse-connections\"]",
+              "scopes": "[\"warehouse-connections:connect\"]",
+              "applyPolicies": "[\"Api Key warehouse-connections:connect Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:create-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:create-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:create-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:create-own\"]",
+              "applyPolicies": "[\"Api Key products:create-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:view-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:view-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:view-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:view-own\"]",
+              "applyPolicies": "[\"Api Key products:view-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:update-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:update-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:update-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:update-own\"]",
+              "applyPolicies": "[\"Api Key products:update-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:delete-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:delete-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:delete-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:delete-own\"]",
+              "applyPolicies": "[\"Api Key products:delete-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:search-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:search-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:search-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:search-own\"]",
+              "applyPolicies": "[\"Api Key products:search-own Policy\"]"
+            }
+          },
+          {
+            "name": "Api Key products:import-own Policy",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "fetchRoles": "false",
+              "roles": "[{\"id\":\"backend-api/products:import-own\",\"required\":true}]"
+            }
+          },
+          {
+            "name": "Api Key products:import-own Permission",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
+              "resources": "[\"products\"]",
+              "scopes": "[\"products:import-own\"]",
+              "applyPolicies": "[\"Api Key products:import-own Policy\"]"
+            }
           }
         ],
         "scopes": [
@@ -845,6 +2221,12 @@
           },
           {
             "name": "hangfire:manage"
+          },
+          {
+            "name": "api-keys:view"
+          },
+          {
+            "name": "api-keys:manage"
           }
         ]
       }
@@ -947,7 +2329,9 @@
           "view-realm",
           "view-users",
           "query-users",
-          "manage-users"
+          "manage-users",
+          "manage-clients",
+          "view-events"
         ]
       }
     },
