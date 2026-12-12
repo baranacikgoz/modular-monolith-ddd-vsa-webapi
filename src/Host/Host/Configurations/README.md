@@ -67,7 +67,7 @@ Each file's top-level key is the options class it binds to (the class lives in
 | `auditLog.json` | `AuditLogOptions` | Audit retention, purge batch and schedule, per-schema overrides |
 | `caching.json` | `CachingOptions` | Memory bound, Redis on/off, entry defaults, idempotency key durations |
 | `secretProtection.json` | `SecretProtectionOptions` | AES-256 current key of `SecretProtector` (base64, 32 bytes) and `PreviousEncryptionKeys`, the keys that only decrypt during a rotation (`[]` when none is in progress) |
-| `keycloak.json` | `KeycloakOptions` | Keycloak address, realm, client ids and secrets, decision cache, timeouts, user display lookup and cache, and the in-memory lifetime of the realm role graph and of the effective member list of a role (`RoleGraphCacheSeconds`) |
+| `keycloak.json` | `KeycloakOptions` | Keycloak address, realm, client ids and secrets, decision cache, timeouts, user display lookup and cache, the in-memory lifetime of the realm role graph and of the effective member list of a role (`RoleGraphCacheSeconds`), and the API key prefix, token cache and refused-key limit |
 | `identityScheme.json` | `IdentitySchemeOptions` | `PhoneNumber` or `Email` self-service scheme |
 | `devices.json` | `DevicesOptions` | Allowed client ids, device reconciliation schedule |
 | `alertRecipients.json` | `AlertRecipientsOptions` | Role whose members get critical alert emails, recipient list reconcile schedule, alert email templates |
@@ -164,11 +164,14 @@ fails validation at startup. Values are the committed ones.
 | `inventory.json` | `InventoryOptions` | `StockPushMaxAttempts` | `5` |
 | `inventory.json` | `InventoryOptions` | `StockPushInitialMarkPageSize` | `1000` |
 | `keycloak.json` | `KeycloakOptions` | `RoleGraphCacheSeconds` | `60` |
+| `keycloak.json` | `KeycloakOptions` | `ApiKeyPrefix` | `ak` |
+| `keycloak.json` | `KeycloakOptions` | `ApiKeyTokenCacheSeconds` | `60` |
+| `keycloak.json` | `KeycloakOptions` | `ApiKeyFailedAttemptsPerMinute` | `10` |
 | `products.json` | `ProductsOptions` | `StoresPageMaxSize` | `500` |
 | `secretProtection.json` | `SecretProtectionOptions` | `PreviousEncryptionKeys` | `[]` |
 
 `requestLogging.json` also lists `/v1/warehouse-connections` among the sensitive request body paths (`POST` and `PUT`)
-and the sensitive response body paths (`POST`). `rateLimiting.json` carries the `WarehouseWebhook` and
+and the sensitive response body paths (`POST`), as is `/v1/api-keys` (`POST`). `rateLimiting.json` carries the `WarehouseWebhook` and
 `StoreApplication` policies, `resiliency.json` the `WarehouseJsonApi` and `WarehouseFormApi` keyed profiles,
 `auditLog.json` a longer `PerSchemaRetentionDays` for `Inventory`, and `products.json` and `bulkImport.json` the
 import, export, image and attribute limits.

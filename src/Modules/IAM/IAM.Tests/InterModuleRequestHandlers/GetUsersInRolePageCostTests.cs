@@ -5,6 +5,7 @@ using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.IAM;
 using IAM.Application.Keycloak;
+using IAM.Infrastructure.Auth.ApiKeys;
 using IAM.Infrastructure.InterModuleRequestHandlers;
 using IAM.Infrastructure.Keycloak;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -144,7 +145,10 @@ public sealed class GetUsersInRolePageCostTests : IDisposable
             UserDisplayCacheDurationSeconds = 300,
             UserDisplayCacheDistributedDurationSeconds = 86400,
             UserDisplayNegativeCacheDurationSeconds = 300,
-            RoleGraphCacheSeconds = 60
+            RoleGraphCacheSeconds = 60,
+            ApiKeyPrefix = "ak",
+            ApiKeyTokenCacheSeconds = 60,
+            ApiKeyFailedAttemptsPerMinute = 10
         });
 
         var adminClient = new KeycloakAdminClient(
@@ -153,6 +157,8 @@ public sealed class GetUsersInRolePageCostTests : IDisposable
             keycloakOptions,
             Options.Create(new IdentitySchemeOptions { Scheme = IdentityScheme.PhoneNumber }),
             _cache,
+            new ApiKeyTokenCache(),
+            TimeProvider.System,
             NullLogger<KeycloakAdminClient>.Instance);
 
         return new GetUsersInRolePageRequestHandler(adminClient, _cache, keycloakOptions);

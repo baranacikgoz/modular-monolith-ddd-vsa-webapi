@@ -16,4 +16,10 @@ public interface IKeycloakTokenClient
 
     /// <summary>Rotates a refresh token. The issuing client is derived from the token's <c>azp</c> claim.</summary>
     Task<Result<KeycloakTokens>> RefreshAsync(string refreshToken, CancellationToken cancellationToken);
+
+    /// <summary>
+    ///     The access token of a client's own service account, which is how an API key signs in. A wrong secret or a
+    ///     disabled client is <c>InvalidCredentials</c>.
+    /// </summary>
+    Task<Result<string>> ClientCredentialsAsync(string clientId, string clientSecret, CancellationToken cancellationToken);
 }

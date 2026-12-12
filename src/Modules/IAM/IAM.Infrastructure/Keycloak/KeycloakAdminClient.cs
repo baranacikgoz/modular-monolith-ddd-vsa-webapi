@@ -8,6 +8,7 @@ using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
+using IAM.Infrastructure.Auth.ApiKeys;
 using IAM.Infrastructure.Keycloak.Representations;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -27,6 +28,8 @@ internal sealed partial class KeycloakAdminClient(
     IOptions<KeycloakOptions> keycloakOptionsProvider,
     IOptions<IdentitySchemeOptions> identitySchemeOptionsProvider,
     IFusionCache cache,
+    ApiKeyTokenCache apiKeyTokens,
+    TimeProvider timeProvider,
     ILogger<KeycloakAdminClient> logger
 ) : IKeycloakAdminClient
 {

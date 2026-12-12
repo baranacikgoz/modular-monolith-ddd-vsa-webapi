@@ -3,6 +3,7 @@ using Common.Application.Auth;
 using Common.Application.Extensions;
 using Common.Application.Localization.Resources;
 using Common.Application.Options;
+using IAM.Infrastructure.Auth.ApiKeys;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -59,7 +60,7 @@ internal sealed class JwtBearerConfigureOptions(IOptions<KeycloakOptions> keyclo
 
         options.Events = new JwtBearerEvents
         {
-            OnMessageReceived = context =>
+            OnMessageReceived = async context =>
             {
                 // SignalR cannot set headers on WebSocket upgrade: the hub client sends the token in the query string.
                 // Only override when it is actually there; a hub client using the Authorization header keeps it.
@@ -70,7 +71,7 @@ internal sealed class JwtBearerConfigureOptions(IOptions<KeycloakOptions> keyclo
                     context.Token = accessToken;
                 }
 
-                return Task.CompletedTask;
+                await ApiKeyBearer.SubstituteAsync(context);
             },
             OnChallenge = async context =>
             {
@@ -80,7 +81,7 @@ internal sealed class JwtBearerConfigureOptions(IOptions<KeycloakOptions> keyclo
                     return;
                 }
 
-                await WriteProblemAsync(context.HttpContext, HttpStatusCode.Unauthorized);
+                await WriteProblemAsync(context.HttpContext, ApiKeyBearer.ChallengeStatus(context.HttpContext));
             },
             OnAuthenticationFailed = async context =>
             {
@@ -103,7 +104,13 @@ internal sealed class JwtBearerConfigureOptions(IOptions<KeycloakOptions> keyclo
         var problemDetails = new ProblemDetails
         {
             Status = (int)statusCode,
-            Title = statusCode == HttpStatusCode.Forbidden ? localizer.Forbidden : localizer.Unauthorized
+            Title = statusCode switch
+            {
+                HttpStatusCode.Forbidden => localizer.Forbidden,
+                HttpStatusCode.TooManyRequests => localizer.TooManyRequests,
+                HttpStatusCode.ServiceUnavailable => localizer.IdentityProviderUnavailable,
+                _ => localizer.Unauthorized
+            }
         };
         problemDetails.AddErrorKey(statusCode.ToString());
 

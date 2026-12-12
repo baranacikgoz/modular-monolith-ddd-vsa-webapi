@@ -42,7 +42,7 @@ public class KeycloakOptions
 
     public required int TotalRequestTimeoutSeconds { get; set; }
 
-    /// <summary>Max concurrent Keycloak Admin <c>GET /users/{id}</c> calls one <c>GetUsersRequest</c> fans out for its cache misses.</summary>
+    /// <summary>Max concurrent Keycloak Admin calls one request fans out (user lookups, API key list).</summary>
     public required int UserLookupConcurrency { get; set; }
 
     /// <summary>L1 (in-process) lifetime of one user's cached display data.</summary>
@@ -62,6 +62,21 @@ public class KeycloakOptions
     ///     for every page.
     /// </summary>
     public required int RoleGraphCacheSeconds { get; set; }
+
+    /// <summary>
+    ///     What an API key starts with, before the underscore. It is how <c>Authorization: Bearer</c> tells a key from a
+    ///     JWT, so it must not start with <c>ey</c>. Changing it invalidates every issued key.
+    /// </summary>
+    public required string ApiKeyPrefix { get; set; }
+
+    /// <summary>
+    ///     How long the token exchanged for a key is reused by an instance. It is also the longest a revoked or changed key
+    ///     keeps working on an instance other than the one that handled the change.
+    /// </summary>
+    public required int ApiKeyTokenCacheSeconds { get; set; }
+
+    /// <summary>Failed key exchanges one IP address gets per minute before further keys are refused unchecked.</summary>
+    public required int ApiKeyFailedAttemptsPerMinute { get; set; }
 
     public string Authority => $"{BaseUrl.TrimEnd('/')}/realms/{Realm}";
 }
@@ -143,5 +158,21 @@ public class KeycloakOptionsValidator : CustomValidator<KeycloakOptions>
         RuleFor(o => o.RoleGraphCacheSeconds)
             .GreaterThan(0)
             .WithMessage("RoleGraphCacheSeconds must be greater than 0.");
+
+        RuleFor(o => o.ApiKeyPrefix)
+            .NotEmpty()
+            .WithMessage("ApiKeyPrefix must not be empty.")
+            .Matches("^[a-z0-9]{2,12}$")
+            .WithMessage("ApiKeyPrefix must be 2 to 12 lowercase letters or digits.")
+            .Must(prefix => prefix?.StartsWith("ey", StringComparison.Ordinal) != true)
+            .WithMessage("ApiKeyPrefix must not start with 'ey': a JWT does.");
+
+        RuleFor(o => o.ApiKeyTokenCacheSeconds)
+            .GreaterThan(0)
+            .WithMessage("ApiKeyTokenCacheSeconds must be greater than 0.");
+
+        RuleFor(o => o.ApiKeyFailedAttemptsPerMinute)
+            .GreaterThan(0)
+            .WithMessage("ApiKeyFailedAttemptsPerMinute must be greater than 0.");
     }
 }

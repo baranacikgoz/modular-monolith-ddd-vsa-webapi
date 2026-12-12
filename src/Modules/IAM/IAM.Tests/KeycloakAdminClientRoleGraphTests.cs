@@ -3,6 +3,7 @@ using System.Text;
 using Common.Application.Caching;
 using Common.Application.Options;
 using IAM.Application.Keycloak;
+using IAM.Infrastructure.Auth.ApiKeys;
 using IAM.Infrastructure.Keycloak;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -123,7 +124,10 @@ public sealed class KeycloakAdminClientRoleGraphTests : IDisposable
             UserDisplayCacheDurationSeconds = 300,
             UserDisplayCacheDistributedDurationSeconds = 86400,
             UserDisplayNegativeCacheDurationSeconds = 300,
-            RoleGraphCacheSeconds = 60
+            RoleGraphCacheSeconds = 60,
+            ApiKeyPrefix = "ak",
+            ApiKeyTokenCacheSeconds = 60,
+            ApiKeyFailedAttemptsPerMinute = 10
         });
 
         return new KeycloakAdminClient(
@@ -132,6 +136,8 @@ public sealed class KeycloakAdminClientRoleGraphTests : IDisposable
             keycloakOptions,
             Options.Create(new IdentitySchemeOptions { Scheme = IdentityScheme.PhoneNumber }),
             _cache,
+            new ApiKeyTokenCache(),
+            TimeProvider.System,
             NullLogger<KeycloakAdminClient>.Instance);
     }
 

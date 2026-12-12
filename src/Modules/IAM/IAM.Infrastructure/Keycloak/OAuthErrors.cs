@@ -5,4 +5,6 @@ internal static class OAuthErrors
 {
     public const string AccessDenied = "access_denied";
     public const string InvalidGrant = "invalid_grant";
+    public const string InvalidClient = "invalid_client";
+    public const string UnauthorizedClient = "unauthorized_client";
 }

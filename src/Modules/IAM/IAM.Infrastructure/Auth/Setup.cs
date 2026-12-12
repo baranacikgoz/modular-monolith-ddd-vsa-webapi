@@ -1,3 +1,4 @@
+using IAM.Infrastructure.Auth.ApiKeys;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,8 @@ public static class Setup
         services
             .AddSingleton<IConfigureOptions<JwtBearerOptions>, JwtBearerConfigureOptions>()
             .AddSingleton<IAuthorizationPolicyProvider, KeycloakPermissionPolicyProvider>()
+            .AddSingleton<ApiKeyTokenCache>()
+            .AddSingleton<ApiKeyTokenExchanger>()
             .AddScoped<GrantedPermissionReader>()
             .AddScoped<IAuthorizationHandler, KeycloakPermissionAuthorizationHandler>()
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

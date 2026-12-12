@@ -147,7 +147,7 @@ The `OutboxProcessor` then claims a batch with a single `UPDATE ... RETURNING` t
 
 ### 12. Keycloak owns identity, the API brokers it
 
-**Decision:** Users, roles, sessions, refresh-token rotation and fine-grained permissions live in Keycloak, versioned as code in `keycloak/realm-modular-monolith.json`. Clients only ever talk to this API. The API verifies a one-time code itself, then asks Keycloak for tokens through a dedicated `trusted-login` flow, and checks each request with a `resource#scope` decision from Keycloak Authorization Services, cached per token. IAM has no database of its own.
+**Decision:** Users, roles, sessions, refresh-token rotation and fine-grained permissions live in Keycloak, versioned as code in `keycloak/realm-modular-monolith.json`. Clients only ever talk to this API. The API verifies a one-time code itself, then asks Keycloak for tokens through a dedicated `trusted-login` flow, and checks each request with a `resource#scope` decision from Keycloak Authorization Services, cached per token. API keys of machine callers are Keycloak clients and pass the same decisions. IAM has no database of its own.
 
 **Why:** Passwords, sessions, token rotation and a permission model are expensive to build and easy to get wrong. A policy change in Keycloak takes effect without a deploy, the realm file reviews like code, and tests boot the same realm in a container. `PermissionCoverageTests` keeps endpoint scopes and the realm in sync.
 

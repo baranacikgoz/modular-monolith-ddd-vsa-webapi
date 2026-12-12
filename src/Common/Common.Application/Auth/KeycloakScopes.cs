@@ -7,6 +7,13 @@ namespace Common.Application.Auth;
 /// </summary>
 public static class KeycloakScopes
 {
+    /// <summary>Administration of API keys. No key role exists for these, so a key can never manage keys.</summary>
+    public static class ApiKeys
+    {
+        public const string View = "api-keys:view";
+        public const string Manage = "api-keys:manage";
+    }
+
     public static class Users
     {
         public const string View = "users:view";

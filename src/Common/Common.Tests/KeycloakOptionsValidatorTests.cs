@@ -34,7 +34,10 @@ public sealed class KeycloakOptionsValidatorTests
         UserDisplayCacheDurationSeconds = 300,
         UserDisplayCacheDistributedDurationSeconds = 86400,
         UserDisplayNegativeCacheDurationSeconds = 300,
-        RoleGraphCacheSeconds = 60
+        RoleGraphCacheSeconds = 60,
+        ApiKeyPrefix = "ak",
+        ApiKeyTokenCacheSeconds = 60,
+        ApiKeyFailedAttemptsPerMinute = 10
     };
 
     [Fact]
@@ -43,6 +46,24 @@ public sealed class KeycloakOptionsValidatorTests
         var result = new KeycloakOptionsValidator().Validate(Valid());
 
         Assert.True(result.IsValid);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a")]
+    [InlineData("has_underscore")]
+    [InlineData("UPPER")]
+    [InlineData("eykey")]
+    [InlineData(null)]
+    public void ApiKeyPrefix_MustBeShortLowercaseAndNotLookLikeAJwt(string? value)
+    {
+        var options = Valid();
+        options.ApiKeyPrefix = value!;
+
+        var result = new KeycloakOptionsValidator().Validate(options);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.PropertyName == nameof(KeycloakOptions.ApiKeyPrefix));
     }
 
     [Fact]
