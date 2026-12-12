@@ -6,6 +6,7 @@ using Common.Application.Auth;
 using Common.Application.Options;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Xunit;
 
 namespace Host.Tests;
@@ -16,18 +17,26 @@ public sealed class ApiKeyHostTestFactory : HostTestFactory
     protected override bool UseTestAuthentication => false;
 }
 
-// A key that acts for a user is that user to every ownership query, while its permissions stay its own.
+// A key that acts for a user is that user to every ownership query, while its permissions and its global rate limit
+// bucket stay its own. In the "Host" collection: a host booting in parallel with the shared one corrupts global
+// Serilog/OTel state.
+[Collection("Host")]
 public class ApiKeyUserModeTests(ApiKeyHostTestFactory factory) : IClassFixture<ApiKeyHostTestFactory>
 {
+    private const string Admin = "admin@modular-monolith.local";
+    private const string AdminPassword = "SystemAdmin-Dev-Password-1";
+    private const string Staff = "staff@modular-monolith.local";
+    private const string StaffPassword = "Staff-Dev-Password-1";
+
     private static readonly Uri MyStore = new("/v1/stores/my", UriKind.Relative);
     private static readonly Uri EveryStore = new("/v1/stores/administration?pageNumber=1&pageSize=10", UriKind.Relative);
 
     [Fact]
     public async Task UserKey_ReadsWhatItsUserOwns_AndAPlatformKeyOwnsNothing()
     {
-        var admin = ClientWith(await AdminTokenAsync());
+        var admin = ClientWith(factory, await TokenAsync(factory, Admin, AdminPassword));
         // Staff: the seeder already gives stores to the first basic users.
-        var ownerId = await UserIdAsync(admin, "staff@modular-monolith.local");
+        var ownerId = new JsonWebToken(await TokenAsync(factory, Staff, StaffPassword)).Subject;
         using var created = await admin.PostAsJsonAsync(new Uri("/v1/stores", UriKind.Relative), new
         {
             ownerId, name = "Key Owner Store", description = "Store of the user a key acts for", address = "Antalya, Konyaalti"
@@ -36,10 +45,10 @@ public class ApiKeyUserModeTests(ApiKeyHostTestFactory factory) : IClassFixture<
         var userKey = await CreateKeyAsync(admin, KeycloakScopes.Stores.ViewOwn, ownerId);
         var platformKey = await CreateKeyAsync(admin, KeycloakScopes.Stores.ViewAll, actsForUserId: null);
 
-        using var mine = await ClientWith(userKey).GetAsync(MyStore);
-        using var everyStore = await ClientWith(userKey).GetAsync(EveryStore);
-        using var platformMine = await ClientWith(platformKey).GetAsync(MyStore);
-        using var platformList = await ClientWith(platformKey).GetAsync(EveryStore);
+        using var mine = await ClientWith(factory, userKey).GetAsync(MyStore);
+        using var everyStore = await ClientWith(factory, userKey).GetAsync(EveryStore);
+        using var platformMine = await ClientWith(factory, platformKey).GetAsync(MyStore);
+        using var platformList = await ClientWith(factory, platformKey).GetAsync(EveryStore);
 
         Assert.Equal(HttpStatusCode.OK, mine.StatusCode);
         Assert.Contains("Key Owner Store", await mine.Content.ReadAsStringAsync(), StringComparison.Ordinal);
@@ -48,36 +57,51 @@ public class ApiKeyUserModeTests(ApiKeyHostTestFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.OK, platformList.StatusCode);
     }
 
-    private HttpClient ClientWith(string bearer)
+    [Fact]
+    public async Task GlobalLimiter_GivesAUserKeyItsOwnBucket()
     {
-        var client = factory.CreateClient();
+        await using var throttled = new ApiKeyHostTestFactory();
+        throttled.WithModules("IAM").WithGlobalRateLimit(limit: 2, periodInMs: 60_000);
+        await throttled.InitializeAsync();
+        var owner = await TokenAsync(throttled, Staff, StaffPassword);
+        var admin = ClientWith(throttled, await TokenAsync(throttled, Admin, AdminPassword));
+        var key = ClientWith(throttled,
+            await CreateKeyAsync(admin, KeycloakScopes.Stores.ViewOwn, new JsonWebToken(owner).Subject));
+        var probe = new Uri("/health/live", UriKind.Relative);
+
+        using var first = await key.GetAsync(probe);
+        using var second = await key.GetAsync(probe);
+        using var third = await key.GetAsync(probe);
+        using var ownersOwn = await ClientWith(throttled, owner).GetAsync(probe);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, ownersOwn.StatusCode);
+    }
+
+    private static HttpClient ClientWith(HostTestFactory host, string bearer)
+    {
+        var client = host.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         return client;
     }
 
-    private async Task<string> AdminTokenAsync()
+    private static async Task<string> TokenAsync(ApiKeyHostTestFactory host, string username, string password)
     {
-        var keycloak = factory.Services.GetRequiredService<IOptions<KeycloakOptions>>().Value;
+        var keycloak = host.Services.GetRequiredService<IOptions<KeycloakOptions>>().Value;
         using var http = new HttpClient();
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["grant_type"] = "password",
             ["client_id"] = keycloak.ResourceClientId,
             ["client_secret"] = keycloak.ResourceClientSecret,
-            ["username"] = "admin@modular-monolith.local",
-            ["password"] = "SystemAdmin-Dev-Password-1"
+            ["username"] = username,
+            ["password"] = password
         });
         using var response = await http.PostAsync(new Uri($"{keycloak.Authority}/protocol/openid-connect/token"), form);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return body.RootElement.GetProperty("access_token").GetString()!;
-    }
-
-    private static async Task<string> UserIdAsync(HttpClient admin, string username)
-    {
-        var body = await admin.GetStringAsync(
-            new Uri($"/users/search?pageNumber=1&pageSize=10&searchTerm={username}", UriKind.Relative));
-        using var page = JsonDocument.Parse(body);
-        return page.RootElement.GetProperty("data")[0].GetProperty("id").GetString()!;
     }
 
     private static async Task<string> CreateKeyAsync(HttpClient admin, string scope, string? actsForUserId)

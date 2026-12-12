@@ -1,5 +1,6 @@
 using System.Net;
 using System.Threading.RateLimiting;
+using Common.Application.Auth;
 using Common.Application.Extensions;
 using Common.Application.Localization.Resources;
 using Common.Application.Options;
@@ -49,7 +50,11 @@ internal static class RateLimitingMiddleware
         {
             // Authenticated callers get their own bucket (JWT sub), anonymous traffic shares the IP's. Partitioning
             // by IP alone put every user of a server-rendered frontend (one egress IP) into a single bucket.
-            var partitionKey = httpContext.GetUserIdOrIpAddress();
+            // An API key that acts for a user carries that user's id but has a bucket of its own: a busy agent must not
+            // throttle the person it works for.
+            var partitionKey = httpContext.User.ApiKeyId() is { } keyId
+                ? ApiKeyClients.ClientIdPrefix + keyId
+                : httpContext.GetUserIdOrIpAddress();
 
             if (IsExempt(httpContext.Request.Path, rateLimitingOptions.ExemptPathPrefixes))
             {
