@@ -12,7 +12,7 @@ public static class Setup
     public static IServiceCollection AddKeycloakInfrastructure(this IServiceCollection services)
     {
         services.AddSingleton<ServiceAccountTokenCache>();
-        // IAM has no DbContext: its consumers keep only the cache pre-filter of IntegrationEventHandlerBase.
+        // For consumers whose effect is a Keycloak call: they keep only the cache pre-filter of IntegrationEventHandlerBase.
         services.AddSingleton(StatelessInboxStore.Instance);
 
         services.AddKeycloakHttpClient<IServiceAccountTokenProvider, ServiceAccountTokenProvider>();

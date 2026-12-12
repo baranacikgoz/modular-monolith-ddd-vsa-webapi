@@ -1271,4 +1271,25 @@
   <data name="NoReleaseAttempt" xml:space="preserve">
     <value>Sonucu bilinmeyen bir serbest bırakma denemesi yok.</value>
   </data>
+  <data name="ApiKeys_Create_Name_NotEmpty" xml:space="preserve">
+    <value>API anahtarının adı boş olamaz.</value>
+  </data>
+  <data name="ApiKeys_Create_Name_MaxLength" xml:space="preserve">
+    <value>API anahtarının adı en fazla {0} karakter olabilir.</value>
+  </data>
+  <data name="ApiKeys_Create_Scopes_NotEmpty" xml:space="preserve">
+    <value>En az bir yetki seçilmelidir.</value>
+  </data>
+  <data name="ApiKeys_Create_ExpiresAt_InTheFuture" xml:space="preserve">
+    <value>Son kullanma tarihi gelecekte olmalıdır.</value>
+  </data>
+  <data name="ApiKeys_Revoke_Id_NotEmpty" xml:space="preserve">
+    <value>API anahtarı Id boş olamaz.</value>
+  </data>
+  <data name="ApiKeyScopeNotGrantable" xml:space="preserve">
+    <value>Seçilen yetkilerden biri bir API anahtarına verilemez ya da sizde yok.</value>
+  </data>
+  <data name="ApiKey" xml:space="preserve">
+    <value>API anahtarı</value>
+  </data>
 </root>

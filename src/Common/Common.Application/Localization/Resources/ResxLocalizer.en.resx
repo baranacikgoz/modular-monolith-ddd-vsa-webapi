@@ -1212,4 +1212,25 @@
   <data name="NoReleaseAttempt" xml:space="preserve">
     <value>There is no release attempt with an unknown outcome.</value>
   </data>
+  <data name="ApiKeys_Create_Name_NotEmpty" xml:space="preserve">
+    <value>The API key name must not be empty.</value>
+  </data>
+  <data name="ApiKeys_Create_Name_MaxLength" xml:space="preserve">
+    <value>The API key name may be at most {0} characters.</value>
+  </data>
+  <data name="ApiKeys_Create_Scopes_NotEmpty" xml:space="preserve">
+    <value>At least one scope is required.</value>
+  </data>
+  <data name="ApiKeys_Create_ExpiresAt_InTheFuture" xml:space="preserve">
+    <value>The expiry must be in the future.</value>
+  </data>
+  <data name="ApiKeys_Revoke_Id_NotEmpty" xml:space="preserve">
+    <value>The API key id must not be empty.</value>
+  </data>
+  <data name="ApiKeyScopeNotGrantable" xml:space="preserve">
+    <value>One of the scopes cannot be granted to an API key, or you do not hold it.</value>
+  </data>
+  <data name="ApiKey" xml:space="preserve">
+    <value>API key</value>
+  </data>
 </root>

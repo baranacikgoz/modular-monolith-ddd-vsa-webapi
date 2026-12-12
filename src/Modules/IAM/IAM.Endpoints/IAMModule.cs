@@ -1,5 +1,7 @@
 using Common.Application.Options;
 using Common.Infrastructure.Modules;
+using Common.Endpoints.Versioning;
+using IAM.Endpoints.ApiKeys;
 using IAM.Endpoints.Captcha.VersionNeutral;
 using IAM.Endpoints.Otp.VersionNeutral;
 using IAM.Endpoints.Tokens.VersionNeutral;
@@ -7,6 +9,7 @@ using IAM.Endpoints.Users.VersionNeutral;
 using IAM.Infrastructure.Auth;
 using IAM.Infrastructure.Captcha;
 using IAM.Infrastructure.Keycloak;
+using IAM.Infrastructure.Persistence;
 using IAM.Infrastructure.RateLimiting;
 using IAM.Infrastructure.Telemetry;
 using Microsoft.AspNetCore.Builder;
@@ -22,7 +25,7 @@ namespace IAM.Endpoints;
 /// <summary>
 ///     Identity broker in front of Keycloak: verifies one-time codes, proxies logins and refreshes, exposes
 ///     user/session queries through the Admin REST API and wires token validation + permission decisions.
-///     It owns no database.
+///     Its database holds the API keys of machine callers only: users stay in Keycloak.
 /// </summary>
 public sealed class IamModule : IModule
 {
@@ -36,6 +39,7 @@ public sealed class IamModule : IModule
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services
+            .AddPersistence()
             .AddKeycloakInfrastructure()
             .AddAuthInfrastructure()
             .AddCaptchaInfrastructure(configuration);
@@ -43,10 +47,18 @@ public sealed class IamModule : IModule
 
     public void UseModule(IApplicationBuilder app)
     {
+        app.UsePersistence();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
+        endpoints
+            .MapGroup("/v{version:apiVersion}")
+            .AddFluentValidationAutoValidation()
+            .WithApiVersionSet(endpoints.GetApiVersionSet())
+            .RequireAuthorization()
+            .MapApiKeysEndpoints();
+
         var versionNeutralApiGroup = endpoints
             .MapGroup("/")
             .AddFluentValidationAutoValidation()

@@ -1,3 +1,4 @@
+using IAM.Infrastructure.Auth.ApiKey;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,8 @@ public static class Setup
             .AddJwtBearer();
 
         services.AddAuthorization();
+
+        services.AddApiKeyAuthentication();
 
         return services;
     }
