@@ -1,5 +1,7 @@
+using AllCreate = Inventory.Endpoints.WarehouseConnections.v1.Create;
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Persistence.Extensions;
 using Common.Infrastructure.Security;
@@ -10,7 +12,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
-using AllCreate = Inventory.Endpoints.WarehouseConnections.v1.Create;
 
 namespace Inventory.Endpoints.WarehouseConnections.v1.My.Create;
 
@@ -26,6 +27,8 @@ internal static class Endpoint
                              "a store that is not mine, not active, or unknown to Inventory is answered as not found.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Connect)
             .Produces<AllCreate.Response>()
+            .RedactRequestBodyInLogs()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<AllCreate.Response>();
     }
 

@@ -1,3 +1,4 @@
+using Common.Application.Logging;
 using Common.Application.Options;
 using Host.Middlewares;
 using Microsoft.Extensions.Options;
@@ -54,10 +55,8 @@ internal static partial class Setup
             {
                 if (rlOpts.LogQueryString && ctx.Request.QueryString.HasValue)
                 {
-                    // Redact the whole query string for sensitive paths: rule granularity is
-                    // path+method, not per-parameter, so we never log raw query values there.
-                    var queryString = RequestResponseBodyLoggingMiddleware.IsSensitive(
-                        ctx.Request.Path, ctx.Request.Method, rlOpts.SensitiveQueryParamPaths)
+                    // The whole query string is redacted: an endpoint declares it, not each parameter.
+                    var queryString = LogRedactionMetadata.Of(ctx.GetEndpoint()).HasFlag(LogRedaction.QueryString)
                         ? RequestResponseBodyLoggingMiddleware.RedactedMarker
                         : ctx.Request.QueryString.Value;
 

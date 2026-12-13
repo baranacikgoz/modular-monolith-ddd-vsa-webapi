@@ -88,7 +88,7 @@ Each file's top-level key is the options class it binds to (the class lives in
 | `reverseProxy.json` | `ReverseProxyOptions` | Forwarded headers and trusted proxy networks |
 | `cors.json` | `CorsOptions` | Allowed origins, methods and headers |
 | `healthCheck.json` | `HealthCheckOptions` | Health checks on/off and probe timeouts |
-| `requestLogging.json` | `RequestLoggingOptions` | Request and response body logging, exclusions, redaction (the store application, the token and OTP routes and the warehouse connection routes, whose bodies carry credentials and secrets) |
+| `requestLogging.json` | `RequestLoggingOptions` | Request and response body logging and excluded paths. What is redacted is declared on each endpoint (`LogRedaction`) |
 | `observability.json` | `ObservabilityOptions` | Log levels and sinks, tracing and metrics, OTLP endpoint |
 | `openApi.json` | `OpenApiOptions` | Swagger switch and API metadata |
 | `localization.json` | `ResxLocalizationOptions` | Default and supported cultures |
@@ -171,8 +171,7 @@ fails validation at startup. Values are the committed ones.
 | `products.json` | `ProductsOptions` | `StoresPageMaxSize` | `500` |
 | `secretProtection.json` | `SecretProtectionOptions` | `PreviousEncryptionKeys` | `[]` |
 
-`requestLogging.json` also lists `/v1/warehouse-connections` among the sensitive request body paths (`POST` and `PUT`)
-and the sensitive response body paths (`POST`), as is `/v1/api-keys` (`POST`). `rateLimiting.json` carries the `WarehouseWebhook` and
+`rateLimiting.json` carries the `WarehouseWebhook` and
 `StoreApplication` policies, `resiliency.json` the `WarehouseJsonApi` and `WarehouseFormApi` keyed profiles,
 `auditLog.json` a longer `PerSchemaRetentionDays` for `Inventory`, and `products.json` and `bulkImport.json` the
 import, export, image and attribute limits.

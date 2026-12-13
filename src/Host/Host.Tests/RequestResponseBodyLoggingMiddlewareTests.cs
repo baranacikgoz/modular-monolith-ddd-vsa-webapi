@@ -1,7 +1,10 @@
 using System.Text;
+using Common.Application.Logging;
 using Common.Application.Options;
 using Host.Middlewares;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.Extensions.Options;
 using Serilog;
 
@@ -52,9 +55,13 @@ public class RequestResponseBodyLoggingMiddlewareTests
     }
 
     private static DefaultHttpContext BuildContext(
-        string path, string method, byte[]? requestBody, Stream responseSink)
+        string path, string method, byte[]? requestBody, Stream responseSink,
+        LogRedaction redaction = LogRedaction.None)
     {
         var context = new DefaultHttpContext();
+        context.SetEndpoint(new RouteEndpoint(
+            _ => Task.CompletedTask, RoutePatternFactory.Parse(path), 0,
+            new EndpointMetadataCollection(new LogRedactionMetadata(redaction)), path));
         context.Request.Path = path;
         context.Request.Method = method;
 
@@ -146,13 +153,12 @@ public class RequestResponseBodyLoggingMiddlewareTests
     }
 
     [Fact]
-    public async Task SensitiveRequestPath_WithBody_EmitsRedactedMarker()
+    public async Task RedactedRequest_WithBody_EmitsRedactedMarker()
     {
         var diag = new FakeDiagnosticContext();
         var opts = DefaultOptions();
-        opts.SensitiveRequestBodyPaths.Add(new SensitivePathRule { Path = "/tokens" });
 
-        var context = BuildContext("/tokens", "POST", AbEAcuteBytes, Stream.Null);
+        var context = BuildContext("/tokens", "POST", AbEAcuteBytes, Stream.Null, LogRedaction.RequestBody);
 
         await CreateMiddleware(diag, opts).InvokeAsync(context, _ => Task.CompletedTask);
 
@@ -160,14 +166,13 @@ public class RequestResponseBodyLoggingMiddlewareTests
     }
 
     [Fact]
-    public async Task SensitiveRequestPath_EmptyBody_DoesNotEmitMarker()
+    public async Task RedactedRequest_EmptyBody_DoesNotEmitMarker()
     {
         var diag = new FakeDiagnosticContext();
         var opts = DefaultOptions();
-        opts.SensitiveRequestBodyPaths.Add(new SensitivePathRule { Path = "/tokens" });
 
         // ContentLength 0 → no body carried → redaction marker must be suppressed.
-        var context = BuildContext("/tokens", "POST", [], Stream.Null);
+        var context = BuildContext("/tokens", "POST", [], Stream.Null, LogRedaction.RequestBody);
 
         await CreateMiddleware(diag, opts).InvokeAsync(context, _ => Task.CompletedTask);
 
@@ -175,7 +180,19 @@ public class RequestResponseBodyLoggingMiddlewareTests
     }
 
     [Fact]
-    public async Task RequestBody_NonSensitiveTextBody_CapturedVerbatim()
+    public async Task UnmatchedRequest_BodyIsWithheld()
+    {
+        var diag = new FakeDiagnosticContext();
+        var context = BuildContext("/nowhere", "POST", AbEAcuteBytes, Stream.Null);
+        context.SetEndpoint(null);
+
+        await CreateMiddleware(diag, DefaultOptions()).InvokeAsync(context, _ => Task.CompletedTask);
+
+        Assert.Equal(RequestResponseBodyLoggingMiddleware.RedactedMarker, diag.Props["RequestBody"]);
+    }
+
+    [Fact]
+    public async Task RequestBody_NotRedacted_CapturedVerbatim()
     {
         var diag = new FakeDiagnosticContext();
         var opts = DefaultOptions();

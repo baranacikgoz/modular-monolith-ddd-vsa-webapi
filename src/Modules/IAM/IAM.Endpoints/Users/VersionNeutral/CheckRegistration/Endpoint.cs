@@ -1,4 +1,5 @@
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.RateLimiting;
@@ -18,6 +19,7 @@ internal static class Endpoint
             .AllowAnonymous()
             .RequireRateLimiting(Constants.CheckRegistration)
             .Produces<Response>()
+            .RedactQueryStringInLogs()
             .TransformResultTo<Response>();
     }
 

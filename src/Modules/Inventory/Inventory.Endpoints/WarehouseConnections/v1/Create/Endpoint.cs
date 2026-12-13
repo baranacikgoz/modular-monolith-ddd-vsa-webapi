@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Persistence.Extensions;
 using Common.Infrastructure.Security;
@@ -23,6 +24,8 @@ internal static class Endpoint
                              "The Dummy provider needs no base address and no credential and is refused in Production.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Create)
             .Produces<Response>()
+            .RedactRequestBodyInLogs()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 

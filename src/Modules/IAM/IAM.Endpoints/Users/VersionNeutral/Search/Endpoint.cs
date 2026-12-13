@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Application.Pagination;
 using Common.Domain.ResultMonad;
 using IAM.Application.Keycloak;
@@ -18,6 +19,8 @@ internal static class Endpoint
             .WithDescription("Search users (substring over username, first name, last name and email).")
             .RequireScope(KeycloakScopes.Users.Search)
             .Produces<PaginationResponse<Response>>()
+            .RedactQueryStringInLogs()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<PaginationResponse<Response>>();
     }
 

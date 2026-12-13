@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using IAM.Application.Keycloak;
 using Microsoft.AspNetCore.Builder;
@@ -17,6 +18,7 @@ internal static class Endpoint
             .WithDescription("Get a user by id.")
             .RequireScope(KeycloakScopes.Users.View)
             .Produces<Response>()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 
