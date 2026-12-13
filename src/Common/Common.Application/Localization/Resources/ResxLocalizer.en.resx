@@ -231,6 +231,9 @@
   <data name="Register_BirthDate_Format" xml:space="preserve">
     <value>Birth date format must be ({0}).</value>
   </data>
+  <data name="Register_BirthDate_MinimumAge" xml:space="preserve">
+    <value>You must be at least {0} years old to register.</value>
+  </data>
   <data name="Users_Get_Id_NotEmpty" xml:space="preserve">
     <value>User ID cannot be empty.</value>
   </data>

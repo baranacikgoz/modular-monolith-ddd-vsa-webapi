@@ -69,6 +69,7 @@ Each file's top-level key is the options class it binds to (the class lives in
 | `secretProtection.json` | `SecretProtectionOptions` | AES-256 current key of `SecretProtector` (base64, 32 bytes) and `PreviousEncryptionKeys`, the keys that only decrypt during a rotation (`[]` when none is in progress) |
 | `keycloak.json` | `KeycloakOptions` | Keycloak address, realm, client ids and secrets, decision cache, timeouts, user display lookup and cache, the in-memory lifetime of the realm role graph and of the effective member list of a role (`RoleGraphCacheSeconds`), and the API key prefix, token cache and refused-key limit |
 | `identityScheme.json` | `IdentitySchemeOptions` | `PhoneNumber` or `Email` self-service scheme |
+| `registration.json` | `RegistrationOptions` | Minimum age for self-service registration (0 sets no limit) |
 | `devices.json` | `DevicesOptions` | Allowed client ids, device reconciliation schedule |
 | `alertRecipients.json` | `AlertRecipientsOptions` | Role whose members get critical alert emails, recipient list reconcile schedule, alert email templates |
 | `otp.json` | `OtpOptions` | One-time code length, expiry, resend interval, quotas, development `DummyCode` |

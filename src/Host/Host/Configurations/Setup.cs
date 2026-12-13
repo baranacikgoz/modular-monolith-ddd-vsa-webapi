@@ -36,6 +36,7 @@ internal static class Setup
         AddJsonFile(configuration, $"{configurationsDirectory}/sms");
         AddJsonFile(configuration, $"{configurationsDirectory}/email");
         AddJsonFile(configuration, $"{configurationsDirectory}/identityScheme");
+        AddJsonFile(configuration, $"{configurationsDirectory}/registration");
         AddJsonFile(configuration, $"{configurationsDirectory}/push");
         AddJsonFile(configuration, $"{configurationsDirectory}/resiliency");
         AddJsonFile(configuration, $"{configurationsDirectory}/inventory");

@@ -290,6 +290,9 @@
   <data name="Register_BirthDate_Format" xml:space="preserve">
     <value>Doğum tarihi formatı ({0}) olmalıdır.</value>
   </data>
+  <data name="Register_BirthDate_MinimumAge" xml:space="preserve">
+    <value>Kayıt olmak için en az {0} yaşında olmalısınız.</value>
+  </data>
   <data name="Users_Get_Id_NotEmpty" xml:space="preserve">
     <value>Kullanıcı Id boş olamaz.</value>
   </data>
