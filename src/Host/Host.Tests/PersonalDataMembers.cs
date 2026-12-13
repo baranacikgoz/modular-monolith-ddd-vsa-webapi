@@ -47,14 +47,15 @@ internal static partial class PersonalDataMembers
         return enumerable is null ? underlying : ElementType(enumerable.GetGenericArguments()[0]);
     }
 
-    // A string, a list of strings, or a value object wrapping one string.
+    // A string, a list of strings, or a value object wrapping one string in its Value member. A record with one member
+    // of another name (a request holding only a code) is not such a wrapper: its member is looked at by its own name.
     public static bool IsText(Type type)
     {
         var element = ElementType(type);
 
         return element == typeof(string)
                || (IsOwn(element)
-                   && element.GetProperties(BindingFlags.Public | BindingFlags.Instance) is [{ } single]
+                   && element.GetProperties(BindingFlags.Public | BindingFlags.Instance) is [{ Name: "Value" } single]
                    && single.PropertyType == typeof(string));
     }
 

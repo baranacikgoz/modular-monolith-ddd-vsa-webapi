@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Persistence.Extensions;
 using Microsoft.AspNetCore.Builder;
@@ -20,6 +21,7 @@ internal static class Endpoint
             .WithDescription("Sets or rotates the FCM push token for the device that owns the current session.")
             .RequireScope(KeycloakScopes.Devices.UpdateOwn)
             .Produces(StatusCodes.Status204NoContent)
+            .RedactRequestBodyInLogs()
             .TransformResultToNoContentResponse();
     }
 
