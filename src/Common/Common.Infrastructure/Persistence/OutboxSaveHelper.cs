@@ -16,6 +16,12 @@ namespace Common.Infrastructure.Persistence;
 
 public static partial class OutboxSaveHelper
 {
+    /// <summary>
+    ///     How many times in one save a handler's change may raise further events. A longer chain is a cycle between
+    ///     handlers.
+    /// </summary>
+    private const int MaxEventRounds = 10;
+
     public static async Task<int> SaveWithOutboxAsync(
         Microsoft.EntityFrameworkCore.DbContext context,
         TimeProvider timeProvider,
@@ -26,15 +32,14 @@ public static partial class OutboxSaveHelper
         Func<CancellationToken, Task<int>> baseSaveAsync,
         CancellationToken cancellationToken)
     {
-        var aggregatesWithEvents = context
-            .ChangeTracker
-            .Entries<IAggregateRoot>()
-            .Where(e => e.Entity.Events.Count > 0)
-            .ToList();
+        var aggregates = new HashSet<IAggregateRoot>(ReferenceEqualityComparer.Instance);
+        // By reference: domain events are records, so two events with the same data are equal and still both count.
+        var collected = new HashSet<DomainEvent>(ReferenceEqualityComparer.Instance);
+        var pending = CollectNewEvents(context, aggregates, collected);
 
         // Integration events collected straight onto the outbox (a job or sweep with no aggregate of its own)
         // still need the transactional write below, even when no tracked aggregate carries a domain event.
-        if (aggregatesWithEvents.Count == 0 && !integrationEventOutbox.HasPending)
+        if (pending.Count == 0 && !integrationEventOutbox.HasPending)
         {
             LogNoDomainEvents(logger);
             return await baseSaveAsync(cancellationToken);
@@ -43,40 +48,7 @@ public static partial class OutboxSaveHelper
         var utcNow = timeProvider.GetUtcNow();
         ApplicationUserId? userId = currentUser.Id.IsEmpty ? null : currentUser.Id;
 
-        var auditLogEntries = new List<AuditLogEntry>(aggregatesWithEvents.Count);
-        var domainEvents = new List<DomainEvent>();
-
-        foreach (var entry in aggregatesWithEvents)
-        {
-            var aggregateRoot = entry.Entity;
-            foreach (var @event in aggregateRoot.Events)
-            {
-                if (@event is not DomainEvent domainEvent)
-                {
-                    continue;
-                }
-
-                domainEvent.CreatedOn = utcNow;
-                var auditLogEntry = AuditLogEntry.Create(
-                    aggregateRoot.GetType().Name,
-                    aggregateRoot.Id.Value,
-                    @event.Version,
-                    @event);
-                auditLogEntry.CreatedOn = utcNow;
-                auditLogEntry.CreatedBy = userId;
-                auditLogEntries.Add(auditLogEntry);
-                domainEvents.Add(domainEvent);
-            }
-        }
-
-        // One tracker Add per audit row, at most one per raised event of the batch: fine at today's batch sizes. If a profile
-        // ever shows this loop, write the rows in one UNNEST insert the way the outbox rows below are written.
-        foreach (var entry in auditLogEntries)
-        {
-            context.Set<AuditLogEntry>().Add(entry);
-        }
-
-        LogFoundDomainEvents(logger, domainEvents.Count);
+        var auditLogEntries = new List<AuditLogEntry>(pending.Count);
 
         // Capture trace context BEFORE dispatch (Activity.Current reflects the request span here)
         var traceId = Activity.Current?.TraceId.ToHexString();
@@ -94,9 +66,43 @@ public static partial class OutboxSaveHelper
         {
             // Handlers collect integration events into integrationEventOutbox (in-memory).
             // If dispatch throws, nothing is saved: the transaction rolls back below, with the handlers' own writes.
-            foreach (var domainEvent in domainEvents)
+            // A handler may change an aggregate that raises events of its own: those are audited and dispatched too,
+            // one round after the events that caused them.
+            var round = 0;
+            while (pending.Count > 0)
             {
-                await eventDispatcher.DispatchAsync(domainEvent, cancellationToken);
+                if (round++ > MaxEventRounds)
+                {
+                    var names = string.Join(", ", pending.Select(p => p.Event.GetType().Name).Distinct());
+                    throw new InvalidOperationException(
+                        $"Domain event handlers kept raising events after {MaxEventRounds} rounds: {names}.");
+                }
+
+                // One tracker Add per audit row, at most one per raised event of the batch: fine at today's batch sizes.
+                // If a profile ever shows this loop, write the rows in one UNNEST insert the way the outbox rows below
+                // are written.
+                foreach (var (aggregateRoot, domainEvent) in pending)
+                {
+                    domainEvent.CreatedOn = utcNow;
+                    var auditLogEntry = AuditLogEntry.Create(
+                        aggregateRoot.GetType().Name,
+                        aggregateRoot.Id.Value,
+                        domainEvent.Version,
+                        domainEvent);
+                    auditLogEntry.CreatedOn = utcNow;
+                    auditLogEntry.CreatedBy = userId;
+                    auditLogEntries.Add(auditLogEntry);
+                    context.Set<AuditLogEntry>().Add(auditLogEntry);
+                }
+
+                LogFoundDomainEvents(logger, pending.Count);
+
+                foreach (var (_, domainEvent) in pending)
+                {
+                    await eventDispatcher.DispatchAsync(domainEvent, cancellationToken);
+                }
+
+                pending = CollectNewEvents(context, aggregates, collected);
             }
 
             var integrationEvents = integrationEventOutbox.Drain();
@@ -155,9 +161,9 @@ public static partial class OutboxSaveHelper
             // part of the work (base save + outbox insert) has still succeeded without error:
             // if the outer transaction later rolls back, the DB rows disappear along with this
             // request scope's aggregate instances, so clearing in-memory events here is safe.
-            foreach (var entry in aggregatesWithEvents)
+            foreach (var aggregate in aggregates)
             {
-                entry.Entity.ClearEvents();
+                aggregate.ClearEvents();
             }
 
             return result;
@@ -197,6 +203,29 @@ public static partial class OutboxSaveHelper
             LogSavingError(logger, ex);
             throw;
         }
+    }
+
+    /// <summary>The events on tracked aggregates that this save has not taken yet, in the order they were raised.</summary>
+    private static List<(IAggregateRoot Aggregate, DomainEvent Event)> CollectNewEvents(
+        Microsoft.EntityFrameworkCore.DbContext context,
+        HashSet<IAggregateRoot> aggregates,
+        HashSet<DomainEvent> collected)
+    {
+        var found = new List<(IAggregateRoot, DomainEvent)>();
+
+        foreach (var entry in context.ChangeTracker.Entries<IAggregateRoot>())
+        {
+            foreach (var domainEvent in entry.Entity.Events)
+            {
+                if (collected.Add(domainEvent))
+                {
+                    aggregates.Add(entry.Entity);
+                    found.Add((entry.Entity, domainEvent));
+                }
+            }
+        }
+
+        return found;
     }
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "No domain events found. Calling base SaveChangesAsync.")]

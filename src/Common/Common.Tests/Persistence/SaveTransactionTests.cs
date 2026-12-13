@@ -1,6 +1,7 @@
 using Common.Application.Auth;
 using Common.Application.EventBus;
 using Common.Domain.Aggregates;
+using Common.Domain.Entities;
 using Common.Domain.Events;
 using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.EventBus;
@@ -30,6 +31,8 @@ public readonly record struct SaveProbeId(DefaultIdType Value) : IStronglyTypedI
 
 public sealed record SaveProbeCreatedDomainEvent(DefaultIdType ProbeId, string Code) : DomainEvent;
 
+public sealed record SaveProbeTouchedDomainEvent(DefaultIdType ProbeId) : DomainEvent;
+
 public sealed class SaveProbe : AggregateRoot<SaveProbeId>
 {
     private SaveProbe() : base(default)
@@ -43,6 +46,11 @@ public sealed class SaveProbe : AggregateRoot<SaveProbeId>
         var probe = new SaveProbe { Id = SaveProbeId.New(), Code = code, CreatedOn = DateTimeOffset.UtcNow };
         probe.RaiseEvent(new SaveProbeCreatedDomainEvent(probe.Id.Value, code));
         return probe;
+    }
+
+    public void Touch()
+    {
+        RaiseEvent(new SaveProbeTouchedDomainEvent(Id.Value));
     }
 }
 
@@ -124,6 +132,40 @@ public sealed class WriteNoteOnSaveProbeCreated(IServiceProvider services) : Dom
         {
             services.GetRequiredService<IIntegrationEventOutbox>().Collect(new TestableIntegrationEvent(@event.Code));
             throw new InvalidOperationException("The handler failed after its write.");
+        }
+    }
+}
+
+/// <summary>
+///     Changes aggregates while the save dispatches, chosen by the code of the created probe: add one more probe, add
+///     probes without end, or change the probe that raised the event.
+/// </summary>
+public sealed class ChangeProbesOnSaveProbeCreated(IServiceProvider services) : DomainEventHandlerBase<SaveProbeCreatedDomainEvent>
+{
+    public const string AddOnePrefix = "add:";
+    public const string AddForEverPrefix = "loop:";
+    public const string TouchPrefix = "touch:";
+    public const string AddedSuffix = ":added";
+
+    public override async Task HandleAsync(SaveProbeCreatedDomainEvent @event, CancellationToken cancellationToken)
+    {
+        var db = services.GetRequiredService<SaveProbeDbContext>();
+
+        if (@event.Code.StartsWith(AddOnePrefix, StringComparison.Ordinal)
+            && !@event.Code.EndsWith(AddedSuffix, StringComparison.Ordinal))
+        {
+            db.Probes.Add(SaveProbe.Create(@event.Code + AddedSuffix));
+        }
+
+        if (@event.Code.StartsWith(AddForEverPrefix, StringComparison.Ordinal))
+        {
+            db.Probes.Add(SaveProbe.Create($"{AddForEverPrefix}{Guid.NewGuid():N}"));
+        }
+
+        if (@event.Code.StartsWith(TouchPrefix, StringComparison.Ordinal))
+        {
+            var probe = await db.Probes.FindAsync([new SaveProbeId(@event.ProbeId)], cancellationToken);
+            probe!.Touch();
         }
     }
 }
@@ -234,6 +276,66 @@ public class SaveTransactionTests(IntegrationTestFactory factory) : BaseIntegrat
         Assert.Equal(1, await db.Probes.AsNoTracking().CountAsync(p => p.Code == committed));
     }
 
+    [Fact]
+    public async Task SaveChanges_HandlerAddsAnAggregate_RecordsAndDispatchesItsEventInTheSameSave()
+    {
+        await using var provider = await BuildProviderAsync();
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<SaveProbeDbContext>();
+        var probe = SaveProbe.Create(Unique(ChangeProbesOnSaveProbeCreated.AddOnePrefix));
+        db.Probes.Add(probe);
+
+        await db.SaveChangesAsync();
+
+        var addedCode = probe.Code + ChangeProbesOnSaveProbeCreated.AddedSuffix;
+        var added = await db.Probes.AsNoTracking().SingleAsync(p => p.Code == addedCode);
+        Assert.Equal(1, await CountNotesAsync(db, addedCode));
+        Assert.Equal([nameof(SaveProbeCreatedDomainEvent)], await AuditedEventsAsync(db, added.Id));
+        Assert.All(db.ChangeTracker.Entries<SaveProbe>(), entry => Assert.Empty(entry.Entity.Events));
+    }
+
+    [Fact]
+    public async Task SaveChanges_HandlerChangesTheAggregateThatRaised_RecordsTheNewEventToo()
+    {
+        await using var provider = await BuildProviderAsync();
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<SaveProbeDbContext>();
+        var probe = SaveProbe.Create(Unique(ChangeProbesOnSaveProbeCreated.TouchPrefix));
+        db.Probes.Add(probe);
+
+        await db.SaveChangesAsync();
+
+        Assert.Equal(
+            [nameof(SaveProbeCreatedDomainEvent), nameof(SaveProbeTouchedDomainEvent)],
+            await AuditedEventsAsync(db, probe.Id));
+    }
+
+    [Fact]
+    public async Task SaveChanges_HandlersRaiseEventsWithoutEnd_FailsAndSavesNothing()
+    {
+        await using var provider = await BuildProviderAsync();
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<SaveProbeDbContext>();
+        var probe = SaveProbe.Create(Unique(ChangeProbesOnSaveProbeCreated.AddForEverPrefix));
+        db.Probes.Add(probe);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+
+        Assert.Contains(nameof(SaveProbeCreatedDomainEvent), error.Message, StringComparison.Ordinal);
+        Assert.Equal(0, await db.Probes.AsNoTracking().CountAsync(p => p.Code == probe.Code));
+        Assert.Null(db.Database.CurrentTransaction);
+    }
+
+    private static Task<List<string>> AuditedEventsAsync(SaveProbeDbContext db, SaveProbeId probeId)
+    {
+        return db.Set<AuditLogEntry>()
+            .AsNoTracking()
+            .Where(entry => entry.AggregateId == probeId.Value)
+            .OrderBy(entry => entry.Version)
+            .Select(entry => entry.EventType)
+            .ToListAsync();
+    }
+
     private static string Unique(string prefix)
     {
         return $"{prefix}{Guid.NewGuid():N}";
@@ -250,6 +352,7 @@ public class SaveTransactionTests(IntegrationTestFactory factory) : BaseIntegrat
             .AddScoped<IntegrationEventOutbox>()
             .AddScoped<IIntegrationEventOutbox>(sp => sp.GetRequiredService<IntegrationEventOutbox>())
             .AddScoped<IEventHandler<SaveProbeCreatedDomainEvent>, WriteNoteOnSaveProbeCreated>()
+            .AddScoped<IEventHandler<SaveProbeCreatedDomainEvent>, ChangeProbesOnSaveProbeCreated>()
             .AddDbContext<SaveProbeDbContext>(o => o.UseNpgsql(Factory.ConnectionString).UseExceptionProcessor());
         var provider = services.BuildServiceProvider();
 
