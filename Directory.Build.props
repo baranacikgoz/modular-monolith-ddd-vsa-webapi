@@ -22,6 +22,17 @@
     <Using Include="System.Guid" Alias="DefaultIdType"/>
   </ItemGroup>
 
+  <!-- A test run with no activity for this long is hung: `dotnet test` stops it and leaves a dump of the process
+       under TestResults (read it with `dotnet-dump analyze`, command `dumpasync`), instead of waiting in silence.
+       The timeout option of the test platform is not a substitute: it does not end a run that hangs while a fixture
+       is disposed. -->
+  <PropertyGroup>
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --hangdump --hangdump-timeout 5m --hangdump-type Heap</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="Microsoft.Testing.Extensions.HangDump"/>
+  </ItemGroup>
 
 
   <!-- xUnit1051 (xunit v3): prefer TestContext.Current.CancellationToken on CancellationToken-accepting

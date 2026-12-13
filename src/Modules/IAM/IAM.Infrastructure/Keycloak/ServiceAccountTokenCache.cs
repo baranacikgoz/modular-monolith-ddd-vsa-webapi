@@ -6,8 +6,14 @@ namespace IAM.Infrastructure.Keycloak;
 ///     refresh lock. Deliberately not shared across instances: client-credentials grants are independent, each
 ///     instance renews its own token once per lifetime (minutes), and a shared cache would only place a bearer
 ///     secret in Redis for no benefit.
+///     <para>
+///         Deliberately not disposable: a refresh can still be running or queued when the container is disposed at
+///         shutdown, and disposing the lock then leaves every queued caller blocked forever.
+///     </para>
 /// </summary>
-internal sealed class ServiceAccountTokenCache : IDisposable
+#pragma warning disable CA1001 // Deliberately not disposable, see the summary.
+internal sealed class ServiceAccountTokenCache
+#pragma warning restore CA1001
 {
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
 
@@ -39,10 +45,5 @@ internal sealed class ServiceAccountTokenCache : IDisposable
     public void Release()
     {
         _refreshLock.Release();
-    }
-
-    public void Dispose()
-    {
-        _refreshLock.Dispose();
     }
 }

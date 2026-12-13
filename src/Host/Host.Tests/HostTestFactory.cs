@@ -77,11 +77,7 @@ public class HostTestFactory : IntegrationTestFactory
 
         if (_keycloakBaseAddress is not null)
         {
-            // Both channels: UseSetting for registration-time reads, in-memory config for runtime IOptions
-            // (the JSON config files are added after host settings and would otherwise win).
             builder.UseSetting("KeycloakOptions:BaseUrl", _keycloakBaseAddress);
-            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { { "KeycloakOptions:BaseUrl", _keycloakBaseAddress } }));
         }
     }
 
