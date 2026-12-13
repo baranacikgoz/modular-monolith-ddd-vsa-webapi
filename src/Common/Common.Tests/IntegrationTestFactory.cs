@@ -1,5 +1,4 @@
 using Common.Infrastructure.Persistence;
-using MassTransit;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -21,7 +20,8 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
         .WithPassword("postgres")
         .Build();
 
-    private IServiceProvider? _hostServices;
+    // One per booted host: a factory derived with WithWebHostBuilder boots its hosts through this one.
+    private readonly List<IHostApplicationLifetime> _lifetimes = [];
 
     public string ConnectionString => _dbContainer.GetConnectionString();
 
@@ -54,6 +54,10 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
         // TestModuleOverride). In-memory transport delivers inter-module request/response in-process so
         // tests need no RabbitMQ broker. Outbox.Tests overrides this back to RabbitMQ for its own broker.
         builder.UseSetting("MassTransitOptions:UseInMemoryTransport", "true");
+
+        // No job server: its start-up jobs call dependencies that a test host does not have, and they would still be
+        // running when the host stops. A test runs a job by calling it.
+        builder.UseSetting("BackgroundJobsOptions:IsServer", "false");
 
         builder.ConfigureAppConfiguration((context, config) =>
         {
@@ -142,24 +146,24 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
     protected override IHost CreateHost(IHostBuilder builder)
     {
         var host = base.CreateHost(builder);
-        _hostServices = host.Services;
+        _lifetimes.Add(host.Services.GetRequiredService<IHostApplicationLifetime>());
         return host;
     }
 
     // The host stops before the database goes away, so shutdown work (bus, jobs, outbox) never talks to a dead
-    // Postgres. MassTransit's ReceiveEndpoint.Stop intermittently throws NullReferenceException on CI; the bus
-    // endpoint snapshot taken just before the stop is attached so the failing run shows which endpoints were
-    // still starting or faulted.
+    // Postgres. It is stopped through its lifetime, which leaves Program's RunAsync the only caller of StopAsync:
+    // when the factory stops the host as well, two stops run at once (dotnet/aspnetcore#40271), and the one that
+    // returns first disposes services the other one is still waiting for.
     public override async ValueTask DisposeAsync()
     {
-        var busSnapshot = DescribeBusEndpoints();
+        foreach (var lifetime in _lifetimes)
+        {
+            await StopAndWaitAsync(lifetime);
+        }
+
         try
         {
             await base.DisposeAsync();
-        }
-        catch (NullReferenceException ex) when (ex.StackTrace?.Contains("MassTransit.Transports.ReceiveEndpoint.Stop", StringComparison.Ordinal) == true)
-        {
-            throw new InvalidOperationException($"MassTransit ReceiveEndpoint.Stop failed during host shutdown. Bus before stop: {busSnapshot}", ex);
         }
         finally
         {
@@ -169,22 +173,11 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
         GC.SuppressFinalize(this);
     }
 
-    private string DescribeBusEndpoints()
+    private static async Task StopAndWaitAsync(IHostApplicationLifetime lifetime)
     {
-        try
-        {
-            if (_hostServices?.GetService<IBusControl>() is not { } bus)
-            {
-                return "host not started";
-            }
-
-            var health = bus.CheckHealth();
-            var endpoints = health.Endpoints.Select(e => $"{e.Key}={e.Value.Status} ({e.Value.Description})");
-            return $"{health.Status} [{string.Join("; ", endpoints)}]";
-        }
-        catch (ObjectDisposedException)
-        {
-            return "host already disposed";
-        }
+        var stopped = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var registration = lifetime.ApplicationStopped.Register(() => stopped.TrySetResult());
+        lifetime.StopApplication();
+        await stopped.Task;
     }
 }

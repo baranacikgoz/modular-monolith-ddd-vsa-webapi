@@ -6,7 +6,7 @@ using Serilog;
 
 // Create the builder and add initially required services.
 var builder = WebApplication.CreateBuilder(args);
-builder.AddConfigurations();
+builder.AddConfigurations(args);
 Log.Logger = new LoggerConfiguration()
     .ApplyConfigurations(builder
                              .Configuration

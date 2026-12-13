@@ -51,15 +51,12 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
     {
         base.ConfigureWebHost(builder);
 
-        // Both channels: UseSetting for registration-time reads, in-memory config for runtime IOptions
-        // (the JSON config files are added after host settings and would otherwise win).
         builder.UseSetting("KeycloakOptions:BaseUrl", KeycloakBaseAddress);
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                { "KeycloakOptions:BaseUrl", KeycloakBaseAddress },
                 { "FeatureManagement:IAM.Captcha", "true" },
                 // Every test client shares one address: the tests that send refused keys must not throttle the others.
                 { "KeycloakOptions:ApiKeyFailedAttemptsPerMinute", "1000" },

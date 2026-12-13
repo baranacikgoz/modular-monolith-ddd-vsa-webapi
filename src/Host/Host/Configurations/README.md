@@ -27,9 +27,10 @@ The real, environment-specific values are materialized at **deploy time** by dev
 configuration.AddJsonFile($"{filePath}.json", optional: false, reloadOnChange: true);
 // per-environment overrides are intentionally disabled: see Setup.cs
 configuration.AddEnvironmentVariables();   // env vars win over JSON
+configuration.AddCommandLine(args);        // command line wins over both
 ```
 
-Precedence (low → high): JSON files → environment variables. So any value can be overridden
+Precedence (low → high): JSON files → environment variables → command line. So any value can be overridden
 at runtime with `Section__Key=...` env vars (double underscore = nested key), for example
 `RabbitMqOptions__Host=mq.internal` or `ModulesOptions__EnabledModules__0=Products`.
 
