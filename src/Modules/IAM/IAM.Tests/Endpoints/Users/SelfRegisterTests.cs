@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Auth;
@@ -105,5 +106,29 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
         using var response = await RegisterRawAsync(Factory, IamTestClient.NewPhoneNumber(), firstName, lastName, birthDate);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_YoungerThanTheMinimumAge_Returns400()
+    {
+        using var response = await RegisterRawAsync(
+            Factory, IamTestClient.NewPhoneNumber(), birthDate: BornYearsAgo(18, plusDays: 1));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_ExactlyTheMinimumAge_Succeeds()
+    {
+        using var response = await RegisterRawAsync(
+            Factory, IamTestClient.NewPhoneNumber(), birthDate: BornYearsAgo(18, plusDays: 0));
+
+        Assert.True(response.IsSuccessStatusCode, $"Refused with {(int)response.StatusCode}.");
+    }
+
+    private static string BornYearsAgo(int years, int plusDays)
+    {
+        return DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-years).AddDays(plusDays)
+            .ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
     }
 }

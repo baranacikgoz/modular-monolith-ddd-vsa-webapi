@@ -28,7 +28,11 @@ public sealed record Request
 
 public sealed class RequestValidator : CustomValidator<Request>
 {
-    public RequestValidator(IResxLocalizer localizer, IOptions<DevicesOptions> devicesOptions)
+    public RequestValidator(
+        IResxLocalizer localizer,
+        IOptions<DevicesOptions> devicesOptions,
+        IOptions<RegistrationOptions> registrationOptions,
+        TimeProvider timeProvider)
     {
         RuleFor(x => x.Email)
             .NotEmpty()
@@ -73,15 +77,7 @@ public sealed class RequestValidator : CustomValidator<Request>
             .When(x => !string.IsNullOrWhiteSpace(x.LastName));
 
         RuleFor(x => x.BirthDate)
-            .NotEmpty()
-            .WithMessage(localizer.Register_BirthDate_NotEmpty);
-
-        RuleFor(x => x.BirthDate)
-            .Must(str => DateOnly.TryParseExact(str, Domain.Constants.TurkishDateFormat, CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out _))
-            .WithMessage(string.Format(CultureInfo.CurrentCulture, localizer.Register_BirthDate_Format,
-                Domain.Constants.TurkishDateFormat))
-            .When(x => !string.IsNullOrWhiteSpace(x.BirthDate));
+            .BirthDateValidation(localizer, registrationOptions.Value, timeProvider);
 
         RuleFor(x => x.DeviceId)
             .NotEmpty()

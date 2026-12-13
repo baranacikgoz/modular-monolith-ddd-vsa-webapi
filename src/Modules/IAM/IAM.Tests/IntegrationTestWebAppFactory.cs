@@ -67,6 +67,7 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
                 // email-OTP routes), independent of which scheme a given fork actually deploys. The Email
                 // scheme's exclusive routes are covered by EmailSchemeWebAppFactory, which boots serially.
                 { "IdentitySchemeOptions:Scheme", "PhoneNumber" },
+                { "RegistrationOptions:MinimumAgeYears", "18" },
                 // Production values (1/15s, 5/60s) are far too tight for a test class hitting the same
                 // in-process, per-IP bucket several times back to back; every test client shares one IP
                 // here, unlike real traffic. Relaxed to the same headroom the other dedicated-policy
