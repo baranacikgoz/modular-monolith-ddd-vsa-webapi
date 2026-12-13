@@ -185,6 +185,21 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
     }
 
     [Fact]
+    public async Task RemoveRealmRoleAsync_TakesTheRoleAwayAndAcceptsARepeat()
+    {
+        var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
+        var user = await CreateStaffUserAsync(adminClient);
+
+        var removed = await adminClient.RemoveRealmRoleAsync(user.Id, KeycloakRoles.Staff, CancellationToken.None);
+        var repeated = await adminClient.RemoveRealmRoleAsync(user.Id, KeycloakRoles.Staff, CancellationToken.None);
+
+        Assert.False(removed.IsFailure);
+        Assert.False(repeated.IsFailure);
+        var roles = await KeycloakUserAttributeReader.RealmRolesAsync(factory, Scope.ServiceProvider, user.Id);
+        Assert.DoesNotContain(KeycloakRoles.Staff, roles);
+    }
+
+    [Fact]
     public async Task DeleteUserAsync_EvictsTheCachedDisplayEntry()
     {
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();

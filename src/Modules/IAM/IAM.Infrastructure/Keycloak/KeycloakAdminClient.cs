@@ -112,7 +112,18 @@ internal sealed partial class KeycloakAdminClient(
             : IdentityErrors.PhoneNumberAlreadyRegistered;
     }
 
-    public async Task<Result> AssignRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken)
+    public Task<Result> AssignRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken)
+    {
+        return ChangeRealmRoleAsync(HttpMethod.Post, userId, roleName, cancellationToken);
+    }
+
+    public Task<Result> RemoveRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken)
+    {
+        return ChangeRealmRoleAsync(HttpMethod.Delete, userId, roleName, cancellationToken);
+    }
+
+    private async Task<Result> ChangeRealmRoleAsync(
+        HttpMethod method, ApplicationUserId userId, string roleName, CancellationToken cancellationToken)
     {
         // The role itself is a realm deployment invariant (declared in realm-modular-monolith.json), not
         // caller input, so a missing role is a config error worth throwing on rather than a Result failure.
@@ -124,7 +135,7 @@ internal sealed partial class KeycloakAdminClient(
                    ?? throw new HttpRequestException($"Keycloak returned no representation for role '{roleName}'.");
 
         using var mappingResponse = await SendAsync(
-            () => new HttpRequestMessage(HttpMethod.Post, AdminUri($"{UsersResource}/{userId}/role-mappings/realm"))
+            () => new HttpRequestMessage(method, AdminUri($"{UsersResource}/{userId}/role-mappings/realm"))
             {
                 Content = JsonContent.Create(new[] { role })
             },
@@ -135,7 +146,7 @@ internal sealed partial class KeycloakAdminClient(
             return Result.Success;
         }
 
-        LogRoleAssignmentFailed(logger, userId, roleName, (int)mappingResponse.StatusCode);
+        LogRoleMappingFailed(logger, method.Method, userId, roleName, (int)mappingResponse.StatusCode);
 
         // Keycloak answers 404 on the role-mapping resource of an id it does not know: the user is gone, not the
         // identity provider. Consumers distinguish the two (a missing user is skipped, an outage is retried).
@@ -603,8 +614,9 @@ internal sealed partial class KeycloakAdminClient(
     private static partial void LogUserRejected(ILogger logger, string? field, string? message);
 
     [LoggerMessage(Level = LogLevel.Warning,
-        Message = "Keycloak rejected role mapping {RoleName} for user {UserId}: status {StatusCode}.")]
-    private static partial void LogRoleAssignmentFailed(ILogger logger, ApplicationUserId userId, string roleName, int statusCode);
+        Message = "Keycloak rejected the {Method} of role mapping {RoleName} for user {UserId}: status {StatusCode}.")]
+    private static partial void LogRoleMappingFailed(
+        ILogger logger, string method, ApplicationUserId userId, string roleName, int statusCode);
 
     [LoggerMessage(Level = LogLevel.Warning,
         Message = "Keycloak rejected the cached service-account token; refreshing and retrying once.")]

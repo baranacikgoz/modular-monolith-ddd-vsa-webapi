@@ -11,6 +11,9 @@ public interface IKeycloakAdminClient
     /// <summary>Assigns a realm role. An already-held role is accepted. A user Keycloak does not know is <c>NotFound</c>; any other rejection is <c>IdentityProviderUnavailable</c>.</summary>
     Task<Result> AssignRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken);
 
+    /// <summary>Removes a realm role. A role the user does not hold is accepted. A user Keycloak does not know is <c>NotFound</c>; any other rejection is <c>IdentityProviderUnavailable</c>.</summary>
+    Task<Result> RemoveRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken);
+
     /// <summary>
     ///     Changes a user's names and attributes. Keycloak's update replaces what the realm's user profile manages, so the
     ///     current representation is read, the change applied and the whole of it written back: a field the call does not
