@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Common.Application.JsonConverters;
 using Common.Domain.Events;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -8,10 +9,12 @@ namespace Common.Infrastructure.Persistence.ValueConverters;
 
 public class DomainEventConverter : ValueConverter<DomainEvent, string>
 {
+    // Writing masks the marked personal data; the event the handlers see keeps it.
     internal static readonly JsonSerializerOptions WriteOptions = new()
     {
         WriteIndented = false,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { PersonalDataRedaction.Apply } },
         Converters =
         {
             new PolymorphicEventConverter<DomainEvent>(),
