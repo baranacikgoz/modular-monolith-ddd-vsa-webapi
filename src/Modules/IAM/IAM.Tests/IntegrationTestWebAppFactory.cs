@@ -135,6 +135,11 @@ internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inn
             : inner.AssignRealmRoleAsync(userId, roleName, cancellationToken);
     }
 
+    public Task<Result> RemoveRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken)
+    {
+        return inner.RemoveRealmRoleAsync(userId, roleName, cancellationToken);
+    }
+
     public Task<Result> UpdateUserAsync(ApplicationUserId userId, UpdateKeycloakUser update, CancellationToken cancellationToken)
     {
         return inner.UpdateUserAsync(userId, update, cancellationToken);
