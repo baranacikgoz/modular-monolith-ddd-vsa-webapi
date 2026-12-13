@@ -1,4 +1,5 @@
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.Extensions;
@@ -41,6 +42,7 @@ internal static partial class Endpoint
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitingConstants.StoreApplication)
             .Produces<Response>()
+            .RedactRequestBodyInLogs()
             .TransformResultTo<Response>();
     }
 

@@ -3,12 +3,6 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
-public class SensitivePathRule
-{
-    public required string Path { get; set; }
-    public IList<string> Methods { get; } = [];
-}
-
 public class RequestLoggingOptions
 {
     public required bool LogRequestBody { get; set; }
@@ -18,10 +12,6 @@ public class RequestLoggingOptions
 
     public required bool LogQueryString { get; set; }
     public required IList<string> ExcludedPathPrefixes { get; init; } = [];
-
-    public IList<SensitivePathRule> SensitiveRequestBodyPaths { get; } = [];
-    public IList<SensitivePathRule> SensitiveResponseBodyPaths { get; } = [];
-    public IList<SensitivePathRule> SensitiveQueryParamPaths { get; } = [];
 }
 
 public class RequestLoggingOptionsValidator : CustomValidator<RequestLoggingOptions>

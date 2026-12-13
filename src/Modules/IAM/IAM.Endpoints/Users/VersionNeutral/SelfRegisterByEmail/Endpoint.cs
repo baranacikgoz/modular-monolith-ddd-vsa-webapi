@@ -1,11 +1,13 @@
 using System.Globalization;
 using Common.Application.Extensions;
 using Common.Application.FeatureManagement;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.Extensions;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
+using Constants = IAM.Domain.Constants;
 using IAM.Application.Captcha.Services;
 using IAM.Application.Keycloak;
 using IAM.Endpoints.Common;
@@ -18,7 +20,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Microsoft.FeatureManagement;
-using Constants = IAM.Domain.Constants;
 
 namespace IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail;
 
@@ -37,6 +38,8 @@ internal static class Endpoint
             .Produces<Response>()
             .AllowAnonymous()
             .RequireRateLimiting(Infrastructure.RateLimiting.Constants.Register)
+            .RedactRequestBodyInLogs()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 

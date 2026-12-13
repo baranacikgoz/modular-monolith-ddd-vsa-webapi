@@ -1,7 +1,12 @@
+using System.Collections.Concurrent;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 
 namespace Host.Tests;
 
@@ -19,8 +24,25 @@ public class RequestBodyLoggingTests
     private const int CaptureLimitBytes = 8;
     private const string CaptureLimitBytesText = "8";
 
+    private sealed class RecordingDiagnosticContext : IDiagnosticContext
+    {
+        public ConcurrentDictionary<string, object?> Props { get; } = new(StringComparer.Ordinal);
+
+        public void Set(string propertyName, object? value, bool destructureObjects = false)
+        {
+            Props[propertyName] = value;
+        }
+
+        public void SetException(Exception exception)
+        {
+        }
+    }
+
     private sealed class BodyLoggingHostFactory : HostTestFactory
     {
+        // What the body logging middleware attaches to the request log event.
+        public RecordingDiagnosticContext Recorded { get; } = new();
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             base.ConfigureWebHost(builder);
@@ -32,6 +54,7 @@ public class RequestBodyLoggingTests
                     ["RequestLoggingOptions:RequestBodyLogLimitBytes"] = CaptureLimitBytesText,
                     ["RequestLoggingOptions:ResponseBodyLogLimitBytes"] = CaptureLimitBytesText,
                 }));
+            builder.ConfigureTestServices(services => services.AddSingleton<IDiagnosticContext>(Recorded));
         }
     }
 
@@ -54,21 +77,21 @@ public class RequestBodyLoggingTests
         Assert.Equal("Healthy", doc.RootElement.GetProperty("status").GetString());
     }
 
+    // Proves routing runs before the middleware: an unmatched request would keep its response body.
     [Fact]
-    public async Task RequestCapture_WithSensitivePath_DoesNotBreakRoundTrip()
+    public async Task RedactingEndpoint_WithholdsBothBodies()
     {
         await using var factory = new BodyLoggingHostFactory();
         await factory.InitializeAsync();
         var client = factory.CreateClient();
 
-        // /tokens POST is a SensitiveRequestBodyPath: capture is skipped but EnableBuffering and the
-        // redaction branch still run. The request must complete normally (validation 400, not 500).
+        // Refused by validation (400), which still writes a JSON body.
         var response = await client.PostAsJsonAsync(
             new Uri("/tokens", UriKind.Relative),
-            new { phoneNumber = "", password = "" });
+            new { phoneNumber = "", otp = "" });
 
-        Assert.True(
-            (int)response.StatusCode < 500,
-            $"Sensitive-path request body handling crashed the pipeline: {(int)response.StatusCode}");
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("[REDACTED]", factory.Recorded.Props["RequestBody"]);
+        Assert.Equal("[REDACTED]", factory.Recorded.Props["ResponseBody"]);
     }
 }

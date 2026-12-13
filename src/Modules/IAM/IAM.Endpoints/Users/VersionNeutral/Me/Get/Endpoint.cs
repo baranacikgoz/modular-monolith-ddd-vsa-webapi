@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.Auth;
@@ -18,6 +19,7 @@ internal static class Endpoint
             .WithDescription("Get the current user with their roles and effective permissions.")
             .RequireScope(KeycloakScopes.Users.ViewOwn)
             .Produces<Response>()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 
