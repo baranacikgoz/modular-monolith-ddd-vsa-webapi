@@ -11,7 +11,7 @@ Audit the codebase. One line per check: PASS, FAIL, or WARNING, with `file:line`
 1. Cross-module `ProjectReference` in any `src/Modules/**/*.csproj` (§1).
 2. `IPublishEndpoint.Publish` or `IBus.Publish` outside `IntegrationEventHandler`s (§1 Outbox).
 3. Any class deriving `ControllerBase` (§5).
-4. `IStringLocalizer` or raw string localization keys (§5). PASS exception: `StringLocalizerExtensions.LocalizeFromError` and its caller `ResultToResponseTransformer` (a runtime `Error.Key` lookup).
+4. `IStringLocalizer` or raw string localization keys (§5). PASS exceptions: `StringLocalizerExtensions.LocalizeFromError` and its caller `ResultToResponseTransformer` (a runtime `Error.Key` lookup), and a lookup whose key comes from stored data, provided an architecture test covers every key the data can name (§5).
 5. AutoMapper, Mapster, or `.Map<>()` outside `.Select` (§5).
 6. Read queries (`.Select` projections) missing `.AsNoTracking()` (§4).
 7. Hardcoded `.Add{Module}()` in `Setup.Modules.cs` (§1).
