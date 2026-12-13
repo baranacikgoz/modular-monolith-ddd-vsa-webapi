@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Persistence.Extensions;
 using Common.Infrastructure.Security;
@@ -21,6 +22,7 @@ internal static class Endpoint
             .WithDescription("Generate a new webhook secret. The response shows it once; the previous secret stops verifying immediately.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Update)
             .Produces<Response>()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 

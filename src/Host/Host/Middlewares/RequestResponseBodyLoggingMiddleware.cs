@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Text;
+using Common.Application.Logging;
 using Common.Application.Options;
 using Microsoft.Extensions.Options;
 using Serilog;
@@ -21,7 +22,7 @@ internal sealed class RequestResponseBodyLoggingMiddleware(
     IOptions<RequestLoggingOptions> options
 ) : IMiddleware
 {
-    // Marker written in place of a body/query value on sensitive paths. Explicit "[REDACTED]"
+    // Marker written in place of a body/query value on sensitive endpoints. Explicit "[REDACTED]"
     // (vs. omitting the property) tells a log reader the value was intentionally withheld rather
     // than empty or lost: and keeps request/response/query redaction behavior identical.
     internal const string RedactedMarker = "[REDACTED]";
@@ -47,13 +48,14 @@ internal sealed class RequestResponseBodyLoggingMiddleware(
             return;
         }
 
-        var method = context.Request.Method;
+        // Routing runs before this middleware, so the matched endpoint already says what it carries.
+        var redaction = LogRedactionMetadata.Of(context.GetEndpoint());
 
         // requestLoggable: a textual request body is present and logging is on. captureRequest tees
-        // it verbatim; otherwise (sensitive path) we emit the redaction marker: but only when a body
+        // it verbatim; otherwise (sensitive endpoint) we emit the redaction marker: but only when a body
         // was actually carried (ContentLength != 0), never for an empty sensitive POST.
         var requestLoggable = opts.LogRequestBody && IsLoggableContentType(context.Request.ContentType);
-        var captureRequest = requestLoggable && !IsSensitive(path, method, opts.SensitiveRequestBodyPaths);
+        var captureRequest = requestLoggable && !redaction.HasFlag(LogRedaction.RequestBody);
         var redactRequest = requestLoggable && !captureRequest && context.Request.ContentLength != 0;
 
         Stream? originalRequestBody = null;
@@ -68,8 +70,7 @@ internal sealed class RequestResponseBodyLoggingMiddleware(
 
         // Sensitive responses are NOT wrapped: the bytes never touch a capture buffer. We still
         // emit the marker afterwards if the response carried a textual body worth noting.
-        var responseSensitive = opts.LogResponseBody
-                                && IsSensitive(path, method, opts.SensitiveResponseBodyPaths);
+        var responseSensitive = opts.LogResponseBody && redaction.HasFlag(LogRedaction.ResponseBody);
 
         Stream? originalResponseBody = null;
         BoundedCaptureStream? responseCapture = null;
@@ -212,38 +213,6 @@ internal sealed class RequestResponseBodyLoggingMiddleware(
         for (var i = 0; i < prefixes.Count; i++)
         {
             if (path.StartsWithSegments(prefixes[i], StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    internal static bool IsSensitive(PathString path, string method, IList<SensitivePathRule> rules)
-    {
-        for (var i = 0; i < rules.Count; i++)
-        {
-            var rule = rules[i];
-            if (!path.StartsWithSegments(rule.Path, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            if (rule.Methods is null || rule.Methods.Count == 0 || MethodMatches(rule.Methods, method))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool MethodMatches(IList<string> methods, string method)
-    {
-        for (var i = 0; i < methods.Count; i++)
-        {
-            if (string.Equals(methods[i], method, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }

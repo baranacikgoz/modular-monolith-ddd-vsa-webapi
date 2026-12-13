@@ -1,6 +1,7 @@
 using System.Globalization;
 using Common.Application.Extensions;
 using Common.Application.FeatureManagement;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
@@ -24,6 +25,7 @@ internal static class Endpoint
             .RequireRateLimiting(Constants.Email)
             .AllowAnonymous()
             .Produces(StatusCodes.Status204NoContent)
+            .RedactRequestBodyInLogs()
             .TransformResultToNoContentResponse();
     }
 

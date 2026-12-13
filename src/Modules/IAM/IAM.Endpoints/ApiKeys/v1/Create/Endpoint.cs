@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using IAM.Application.Keycloak;
@@ -20,6 +21,7 @@ internal static class Endpoint
             .WithDescription("Create an API key holding the chosen scopes. The key is returned once.")
             .RequireScope(KeycloakScopes.ApiKeys.Manage)
             .Produces<ApiKeySecretResponse>()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<ApiKeySecretResponse>();
     }
 

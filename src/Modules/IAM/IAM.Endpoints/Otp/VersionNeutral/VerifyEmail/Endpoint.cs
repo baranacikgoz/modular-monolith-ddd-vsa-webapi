@@ -1,4 +1,5 @@
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
@@ -21,6 +22,8 @@ internal static class Endpoint
             .RequireRateLimiting(Constants.OtpVerify)
             .AllowAnonymous()
             .Produces<Response>()
+            .RedactRequestBodyInLogs()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 

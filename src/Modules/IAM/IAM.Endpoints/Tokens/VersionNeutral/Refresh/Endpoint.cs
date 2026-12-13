@@ -1,12 +1,13 @@
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Extensions;
+using Constants = IAM.Infrastructure.RateLimiting.Constants;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.Telemetry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Constants = IAM.Infrastructure.RateLimiting.Constants;
 
 namespace IAM.Endpoints.Tokens.VersionNeutral.Refresh;
 
@@ -20,6 +21,8 @@ internal static class Endpoint
             .AllowAnonymous()
             .RequireRateLimiting(Constants.TokenRefresh)
             .Produces<Response>()
+            .RedactRequestBodyInLogs()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 

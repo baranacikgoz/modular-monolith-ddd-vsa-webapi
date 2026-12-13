@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Persistence.Extensions;
 using Common.Infrastructure.Security;
@@ -20,6 +21,7 @@ internal static class Endpoint
             .WithDescription("Replace the API credential this system presents to the warehouse. The new credential is stored encrypted and never returned.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Update)
             .Produces(StatusCodes.Status204NoContent)
+            .RedactRequestBodyInLogs()
             .TransformResultToNoContentResponse();
     }
 

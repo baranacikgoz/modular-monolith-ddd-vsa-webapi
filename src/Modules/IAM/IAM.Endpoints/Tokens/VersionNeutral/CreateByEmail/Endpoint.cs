@@ -1,8 +1,10 @@
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Extensions;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
+using Constants = IAM.Infrastructure.RateLimiting.Constants;
 using IAM.Application.Keycloak;
 using IAM.Endpoints.Common;
 using IAM.Endpoints.Otp;
@@ -13,7 +15,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Polly.CircuitBreaker;
 using Polly.Timeout;
-using Constants = IAM.Infrastructure.RateLimiting.Constants;
 
 namespace IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail;
 
@@ -27,6 +28,8 @@ internal static partial class Endpoint
             .AllowAnonymous()
             .RequireRateLimiting(Constants.TokenCreate)
             .Produces<Response>()
+            .RedactRequestBodyInLogs()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }
 

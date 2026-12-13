@@ -1,3 +1,4 @@
+using Common.Application.Logging;
 using Common.Infrastructure.Modules;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -42,7 +43,10 @@ public sealed class NotificationsModule : IModule
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapHub<NotificationsHub>("/hubs/notifications").RequireAuthorization();
+        // Browsers can only pass the access token of a hub connection in the query string.
+        endpoints.MapHub<NotificationsHub>("/hubs/notifications")
+            .RequireAuthorization()
+            .RedactQueryStringInLogs();
 
         var notificationsApiGroup = endpoints
             .MapGroup("/notifications")

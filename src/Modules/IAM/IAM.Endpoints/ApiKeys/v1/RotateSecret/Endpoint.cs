@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Application.Extensions;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using IAM.Application.Keycloak;
 using Microsoft.AspNetCore.Builder;
@@ -17,6 +18,7 @@ internal static class Endpoint
             .WithDescription("Issue a new secret for an API key. The old key stops working and the new one is returned once.")
             .RequireScope(KeycloakScopes.ApiKeys.Manage)
             .Produces<ApiKeySecretResponse>()
+            .RedactResponseBodyInLogs()
             .TransformResultTo<ApiKeySecretResponse>();
     }
 
