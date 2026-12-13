@@ -273,6 +273,8 @@ public static class SyncExtensions
     }
 }
 
+// A Tap step that returns a Result needs an overload of its own for every delegate shape: without one the compiler
+// binds the call to Func<T, Task>, which drops the step's failure.
 public static class AsyncExtensions
 {
     /// <summary>
@@ -526,9 +528,9 @@ public static class AsyncExtensions
         return result;
     }
 
-    public static async Task<Result<TCurrent>> TapAsync<TCurrent>(
+    public static async Task<Result<TCurrent>> TapAsync<TCurrent, TOther>(
         this Result<TCurrent> result,
-        Func<TCurrent, Task<Result<TCurrent>>> func)
+        Func<TCurrent, Task<Result<TOther>>> func)
     {
         if (result.IsFailure)
         {
@@ -557,6 +559,24 @@ public static class AsyncExtensions
         await func(result.Value!).ConfigureAwait(false);
 
         return result;
+    }
+
+    public static async Task<Result<TCurrent>> TapAsync<TCurrent>(
+        this Task<Result<TCurrent>> resultTask,
+        Func<TCurrent, Task<Result>> func)
+    {
+        var result = await resultTask.ConfigureAwait(false);
+
+        return await result.TapAsync(func).ConfigureAwait(false);
+    }
+
+    public static async Task<Result<TCurrent>> TapAsync<TCurrent, TOther>(
+        this Task<Result<TCurrent>> resultTask,
+        Func<TCurrent, Task<Result<TOther>>> func)
+    {
+        var result = await resultTask.ConfigureAwait(false);
+
+        return await result.TapAsync(func).ConfigureAwait(false);
     }
 
     public static async Task<Result<TCurrent>> TapAsync<TCurrent>(
@@ -700,6 +720,21 @@ public static class AsyncExtensions
         }
 
         return result;
+    }
+
+    public static async Task<Result<TCurrent>> TapWhenAsync<TCurrent, TOther>(
+        this Task<Result<TCurrent>> resultTask,
+        Func<TCurrent, Task<Result<TOther>>> tap,
+        Func<bool> when)
+    {
+        var result = await resultTask.ConfigureAwait(false);
+
+        if (result.IsFailure || !when())
+        {
+            return result;
+        }
+
+        return await result.TapAsync(tap).ConfigureAwait(false);
     }
 
     public static async Task<Result<TOut>> MapAsync<TIn, TOut>(
