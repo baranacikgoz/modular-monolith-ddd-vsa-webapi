@@ -88,6 +88,27 @@ internal sealed class KeycloakRealmAdmin : IDisposable
         response.EnsureSuccessStatusCode();
     }
 
+    /// <summary>
+    ///     Waits until Keycloak has recorded a failed login of the user. It records one in the background, and until then it
+    ///     answers that user's next attempt as temporarily disabled, right password or not.
+    /// </summary>
+    public async Task WaitForRecordedLoginFailureAsync(ApplicationUserId userId)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+        while (true)
+        {
+            var status = await _http.GetFromJsonAsync<JsonElement>(
+                AdminUri($"attack-detection/brute-force/users/{userId}"), timeout.Token);
+            if (status.GetProperty("numFailures").GetInt32() > 0)
+            {
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(50), timeout.Token);
+        }
+    }
+
     public void Dispose()
     {
         _http.Dispose();

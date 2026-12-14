@@ -130,9 +130,14 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
         using var wrongPassword = await IamTestClient.LoginByEmailRawAsync(
             Factory, email, "definitely-wrong", emailVerificationToken: token);
         Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
+        var user = await Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>()
+            .FindUserByEmailAsync(email, CancellationToken.None);
+        Assert.NotNull(user);
+        using var realm = await KeycloakRealmAdmin.ConnectAsync("modular-monolith");
+        await realm.WaitForRecordedLoginFailureAsync(user.Id);
 
         using var correctPassword = await IamTestClient.LoginByEmailRawAsync(
             Factory, email, IamTestClient.ValidPassword, emailVerificationToken: token);
-        Assert.True(correctPassword.IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.OK, correctPassword.StatusCode);
     }
 }
