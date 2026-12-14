@@ -9,24 +9,24 @@ ultrathink
 Audit the codebase. One line per check: PASS, FAIL, or WARNING, with `file:line` for every hit. Rule references point to CLAUDE.md.
 
 1. Cross-module `ProjectReference` in any `src/Modules/**/*.csproj` (§1).
-2. `IPublishEndpoint.Publish` or `IBus.Publish` outside `IntegrationEventHandler`s (§1 Outbox).
-3. Any class deriving `ControllerBase` (§5).
-4. `IStringLocalizer` or raw string localization keys (§5). PASS exceptions: `StringLocalizerExtensions.LocalizeFromError` and its caller `ResultToResponseTransformer` (a runtime `Error.Key` lookup), and a lookup whose key comes from stored data, provided an architecture test covers every key the data can name (§5).
-5. AutoMapper, Mapster, or `.Map<>()` outside `.Select` (§5).
+2. `IPublishEndpoint.Publish` or `IBus.Publish` outside `IntegrationEventHandler`s (§1 Outbox). `SourceRuleTests` gives the verdict.
+3. Any class deriving `ControllerBase` (§5). `TypeRuleTests` gives the verdict.
+4. `IStringLocalizer` or raw string localization keys (§5). PASS exceptions: `StringLocalizerExtensions.LocalizeFromError` and its caller `ResultToResponseTransformer` (a runtime `Error.Key` lookup), and a lookup whose key comes from stored data, provided an architecture test covers every key the data can name (§5). For `IStringLocalizer`, `SourceRuleTests` gives the verdict.
+5. AutoMapper, Mapster, or `.Map<>()` outside `.Select` (§5). `SourceRuleTests` gives the verdict.
 6. Read queries (`.Select` projections) missing `.AsNoTracking()` (§4).
-7. Hardcoded `.Add{Module}()` in `Setup.Modules.cs` (§1).
+7. Hardcoded `.Add{Module}()` in `Setup.Modules.cs` (§1). `SourceRuleTests` gives the verdict.
 8. `if (result.IsFailure)` / `IsSuccess` branching in endpoints where a pipeline extension applies (§3). PASS exception: a compensation after a failed external call, or a save before and after one, when the endpoint's doc says so.
 9. `.Find(` / `.FirstOrDefault(` on entity fetches; `if (cond) query = query.Where`; `.GroupJoin(...).SelectMany(` (§4). PASS exception: `FindAsync` in the keyed projection upsert helpers and in `ProductSummariesReconciliationJob` and `StoreAccessReconciliationJob`, and a commented `FirstOrDefaultAsync` that is not an id lookup.
 10. Interpolated or concatenated log strings (§5).
 11. DomainEvent versioning: diff touching a shipped `V{n}` record in place; event property types off the allow-list; entity, aggregate, ValueObject, or domain enum used directly (§6). Run `DomainEventContractTests` for the verdict.
-12. `services.BuildServiceProvider()` inside DI registration (§5).
-13. Persisted types (`DbSet<T>`, `IEntityTypeConfiguration<T>`) that are bare classes; `OutboxMessage` is the only PASS exception (§4).
+12. `services.BuildServiceProvider()` inside DI registration (§5). `SourceRuleTests` gives the verdict.
+13. Persisted types (`DbSet<T>`, `IEntityTypeConfiguration<T>`) that are bare classes; `OutboxMessage` is the only PASS exception (§4). `TypeRuleTests` gives the verdict.
 14. Endpoint branching on raw `string` route/query values (§5).
-15. Any `Request.cs` without an inline `RequestValidator : CustomValidator<T>`; separate `RequestValidator.cs` files (§5).
-16. Classes implementing `IConsumer<T>` directly instead of `IntegrationEventHandlerBase<T>` or `InterModuleRequestHandler<,>` (§1).
+15. Any `Request.cs` without an inline `RequestValidator : CustomValidator<T>`; separate `RequestValidator.cs` files (§5). `TypeRuleTests` (missing validator) and `SourceRuleTests` (separate file) give the verdict.
+16. Classes implementing `IConsumer<T>` directly instead of `IntegrationEventHandlerBase<T>` or `InterModuleRequestHandler<,>` (§1). `TypeRuleTests` gives the verdict.
 17. Test fixtures: two `IClassFixture<T>` on the same factory type; lazy `CreateClient()` under `IClassFixture` (§8).
 18. Literal tunables (timeout, retry, threshold, duration, limit, interval, cron, template) in application code instead of Options (§9). Structural constants PASS.
-19. `grep -rn 'ApplyEvent\|LoadFromHistory' --include='*.cs' src/` must be empty (§6).
+19. `grep -rn 'ApplyEvent\|LoadFromHistory' --include='*.cs' src/` must be empty (§6). `SourceRuleTests` gives the verdict.
 20. Endpoints without `.RequireScope(...)` on a `RequireAuthorization` group; scopes missing from `keycloak/realm-modular-monolith.json` (§1 Identity).
 21. Aggregate methods or constructors taking one of their own child entities' ids (bare, nullable, or inside a collection) instead of the child entity (§4). Run `AggregateChildEntityParameterTests` for the verdict.
 22. Heavy work shape (§12): a `JobRow<TId>` subclass that raises events or derives from `AggregateRoot`; a `*JobRunner.cs` with neither `TryClaimAsync` nor a lease (`StockPushLease`); a runner that loads tracked rows in a loop without `ChangeTracker.Clear()`; the `ConsumerDefinition<T>` of a queue consumer that does not call `SetConcurrency(options.X)` with one value for both prefetch and concurrency; an endpoint taking an `IFormFile` that queues work and does not end in `.TransformResultToAcceptedResponse<`. PASS exceptions: `InterModuleRequestHandlerDefinition` (two options on purpose), `ProductExportJobRunner` (`AsNoTracking` keyset pages, nothing tracked), `AddImage` (one bounded object, no job).

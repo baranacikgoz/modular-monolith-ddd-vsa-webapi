@@ -24,11 +24,11 @@ internal static class SolutionAssemblies
     public static IReadOnlyList<Assembly> DomainAssemblies { get; } =
         All.Where(a => a.GetName().Name!.EndsWith(".Domain", StringComparison.Ordinal)).ToList();
 
-    /// <summary>Every module name that owns at least one discovered assembly, excluding the shared kernel (Common) and the composition root (Host).</summary>
-    public static IReadOnlyList<string> ModuleNames { get; } = All
-        .Select(a => a.GetName().Name!.Split('.')[0])
-        .Distinct(StringComparer.Ordinal)
-        .Where(m => m is not ("Common" or "Host"))
+    /// <summary>Every module of the solution, by its folder under <c>src/Modules</c>. The output directory also carries
+    /// third-party assemblies, so its file names do not tell what a module is.</summary>
+    public static IReadOnlyList<string> ModuleNames { get; } = Directory
+        .GetDirectories(Path.Combine(TestPaths.RepositoryRoot, "src", "Modules"))
+        .Select(directory => Path.GetFileName(directory))
         .OrderBy(m => m, StringComparer.Ordinal)
         .ToList();
 
