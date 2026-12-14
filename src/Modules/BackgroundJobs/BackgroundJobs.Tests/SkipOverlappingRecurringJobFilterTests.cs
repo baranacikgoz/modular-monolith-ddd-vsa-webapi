@@ -97,7 +97,7 @@ public class SkipOverlappingRecurringJobFilterTests
         var context = ContextFor("sweep");
         context.Items[SkipOverlappingRecurringJobFilter.SkippedItemKey] = true;
 
-        new JobMetricsFilter().OnPerformed(new PerformedContext(context, null, true, null));
+        new JobMetricsFilter(NullLogger<JobMetricsFilter>.Instance).OnPerformed(new PerformedContext(context, null, true, null));
 
         Assert.Equal(["skipped"], outcomes);
     }
