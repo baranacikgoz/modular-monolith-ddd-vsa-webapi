@@ -62,15 +62,16 @@ public static class Setup
             // FusionCache's fail-safe serves from L1 in the meantime, so a Redis blip never takes the app down.
             configurationOptions.AbortOnConnectFail = false;
 
-            // One shared multiplexer drives the L2 distributed cache, the FusionCache backplane, and the
-            // Redis health check (resolved from DI in Setup.HealthChecks). Previously each spun up its own
-            // multiplexer (~2 TCP connections apiece); now they share a single connection.
+            // The shared multiplexer is for application code (health check, rate limiter, one-time codes), and the
+            // container disposes it after its users. A library that closes its connection gets one of its own.
             var multiplexer = ConnectionMultiplexer.Connect(configurationOptions);
-            services.AddSingleton<IConnectionMultiplexer>(multiplexer);
+            services.AddSingleton<IConnectionMultiplexer>(_ => multiplexer);
+            services.AddSingleton<OpenRedisConnection>(_ =>
+                async log => await ConnectionMultiplexer.ConnectAsync(configurationOptions.Clone(), log));
 
             services.AddStackExchangeRedisCache(o =>
             {
-                o.ConnectionMultiplexerFactory = () => Task.FromResult<IConnectionMultiplexer>(multiplexer);
+                o.ConfigurationOptions = configurationOptions.Clone();
                 o.InstanceName = redis.AppName;
             });
 
@@ -78,7 +79,7 @@ public static class Setup
             builder.TryWithRegisteredDistributedCache();
 
             builder.WithStackExchangeRedisBackplane(
-                o => o.ConnectionMultiplexerFactory = () => Task.FromResult<IConnectionMultiplexer>(multiplexer));
+                o => o.ConfigurationOptions = configurationOptions.Clone());
         }
 
         return services;

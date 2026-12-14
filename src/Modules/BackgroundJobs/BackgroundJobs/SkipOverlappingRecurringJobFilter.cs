@@ -18,7 +18,7 @@ internal sealed partial class SkipOverlappingRecurringJobFilter(ILogger<SkipOver
     internal const string SkippedItemKey = nameof(SkipOverlappingRecurringJobFilter) + ".Skipped";
 
     private const string LockItemKey = nameof(SkipOverlappingRecurringJobFilter) + ".Lock";
-    private const string RecurringJobIdParameter = "RecurringJobId";
+    internal const string RecurringJobIdParameter = "RecurringJobId";
 
     public void OnPerforming(PerformingContext context)
     {

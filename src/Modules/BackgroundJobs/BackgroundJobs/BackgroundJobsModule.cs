@@ -41,7 +41,7 @@ public sealed class BackgroundJobsModule : ICoreModule
                 cfg.UseSimpleAssemblyNameTypeSerializer()
                     .UseRecommendedSerializerSettings()
                     .UseFilter(new SkipOverlappingRecurringJobFilter(sp.GetRequiredService<ILogger<SkipOverlappingRecurringJobFilter>>()))
-                    .UseFilter(new JobMetricsFilter())
+                    .UseFilter(new JobMetricsFilter(sp.GetRequiredService<ILogger<JobMetricsFilter>>()))
                     .UsePostgreSqlStorage(pgs => pgs.UseNpgsqlConnection(connectionString),
                         new PostgreSqlStorageOptions { SchemaName = nameof(BackgroundJobs) });
             });
@@ -53,6 +53,7 @@ public sealed class BackgroundJobsModule : ICoreModule
 
         if (isServer)
         {
+            services.AddHostedService<RecurringJobDueGauge>();
             services.AddHangfireServer((sp, cfg) =>
             {
                 var backgroundJobsOptions = sp.GetRequiredService<IOptions<BackgroundJobsOptions>>().Value;
