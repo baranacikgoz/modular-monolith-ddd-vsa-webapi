@@ -1,4 +1,5 @@
 using Common.Application.Options;
+using Common.Infrastructure.Caching;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.SignalR;
@@ -24,11 +25,11 @@ internal static class Setup
             services.AddSingleton<IConfigureOptions<Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisOptions>>(sp =>
                 new ConfigureOptions<Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisOptions>(redisOptions =>
                 {
-                    // Reuse the app-wide multiplexer registered by AddCommonCaching when Redis caching
-                    // is on; otherwise dial the backplane's own connection string.
-                    var shared = sp.GetService<IConnectionMultiplexer>();
-                    redisOptions.ConnectionFactory = shared is not null
-                        ? _ => Task.FromResult<IConnectionMultiplexer>(shared)
+                    // SignalR closes the connection it holds, so it opens its own: to the cache's Redis when caching
+                    // uses one, otherwise to the backplane's connection string.
+                    var openCacheRedis = sp.GetService<OpenRedisConnection>();
+                    redisOptions.ConnectionFactory = openCacheRedis is not null
+                        ? writer => openCacheRedis(writer)
                         : async writer => await ConnectionMultiplexer.ConnectAsync(
                             options.RedisConnectionString, writer);
                 }));
