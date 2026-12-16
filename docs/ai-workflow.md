@@ -70,12 +70,6 @@ A typical feature runs `/plan-feature`, then approval, then `/scaffold-test` for
 
 `graphify-out/` holds a generated graph of the repository: `GRAPH_REPORT.md` lists the main hubs and communities, and a query tool answers questions such as "where does the outbox publish" or "what connects Products to Inventory". It is a build artifact refreshed by tooling, so do not edit it by hand. If you do not use it, ignore the folder.
 
-## The issue-to-pull-request automation
-
-`.github/ISSUE_TEMPLATE` has eight templates (plan feature, implement endpoint, plan refactor, execute refactor, scaffold tests, execute feature, verify feature, update dependencies) and `.github/workflows/claude-ai-dotnet.yml` can start an agent run when an issue gets a label that begins with `agent: `.
-
-Treat this as an example rather than something that works out of the box in a fork. The workflow runs on self-hosted runner scale sets named after the provider and model, and it only reacts to labels applied by the repository owner. A label has the form `agent: <provider>/<model>`, and the runner tag is derived from it. Each template tells the agent which command file in `.claude/commands` to execute and to follow `CLAUDE.md`, so a fork needs its own runners, its own secrets and its own owner check, but not new instructions.
-
 ## Adapting it
 
 - Keep `CLAUDE.md` as the single source of rules and make commands cite its section numbers.
