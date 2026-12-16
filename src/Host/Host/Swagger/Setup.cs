@@ -30,6 +30,8 @@ internal static class Setup
                 cfg.OperationFilter<DefaultResponsesOperationFilter>();
                 cfg.OperationFilter<AuthorizationOperationFilter>();
                 cfg.SchemaFilter<StronglyTypedIdSchemaFilter>();
+                cfg.SchemaFilter<FlagsEnumSchemaFilter>();
+                cfg.SchemaFilter<NullableReferenceSchemaFilter>();
             });
     }
 

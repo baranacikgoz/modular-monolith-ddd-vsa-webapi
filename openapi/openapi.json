@@ -9432,7 +9432,12 @@
             "$ref": "#/components/schemas/IAM.Domain.ApiKeys.ApiKeyMode"
           },
           "actsForUserId": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "scopes": {
             "type": "array",
@@ -9605,7 +9610,12 @@
           },
           "payload": {},
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -10845,7 +10855,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -10853,7 +10868,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "brand": {
             "type": "string"
@@ -10888,7 +10908,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -10896,7 +10921,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "brand": {
             "type": "string"
@@ -10984,7 +11014,12 @@
             "type": "string"
           },
           "storeId": {
-            "$ref": "#/components/schemas/Products.Domain.Stores.StoreId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Products.Domain.Stores.StoreId"
+              }
+            ],
+            "nullable": true
           },
           "queuedOn": {
             "type": "string",
@@ -11067,7 +11102,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -11075,7 +11115,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "name": {
             "type": "string"
@@ -11102,7 +11147,12 @@
             }
           },
           "packageDimensions": {
-            "$ref": "#/components/schemas/Products.v1.Get.PackageDimensionsResponse"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Products.v1.Get.PackageDimensionsResponse"
+              }
+            ],
+            "nullable": true
           },
           "availableQuantity": {
             "type": "integer",
@@ -11255,7 +11305,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -11263,7 +11318,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "name": {
             "type": "string"
@@ -11290,7 +11350,12 @@
             }
           },
           "packageDimensions": {
-            "$ref": "#/components/schemas/Products.v1.My.Get.PackageDimensionsResponse"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Products.v1.My.Get.PackageDimensionsResponse"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -11317,7 +11382,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -11325,7 +11395,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "name": {
             "type": "string"
@@ -11449,7 +11524,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -11457,7 +11537,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "name": {
             "type": "string"
@@ -11683,7 +11768,12 @@
             "nullable": true
           },
           "actingUserId": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "actingUserName": {
             "type": "string",
@@ -11873,7 +11963,12 @@
             "type": "boolean"
           },
           "providerStatus": {
-            "$ref": "#/components/schemas/Inventory.Domain.StockReservations.ReservationStatus"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Inventory.Domain.StockReservations.ReservationStatus"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -12176,7 +12271,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -12184,7 +12284,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "ownerId": {
             "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
@@ -12231,7 +12336,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -12239,7 +12349,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "ownerId": {
             "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
@@ -12283,7 +12398,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -12291,7 +12411,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "ownerId": {
             "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
@@ -12450,7 +12575,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -12458,7 +12588,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "ownerId": {
             "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
@@ -12524,7 +12659,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -12532,7 +12672,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "ownerId": {
             "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
@@ -13029,7 +13174,12 @@
             "format": "date-time"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "lastModifiedOn": {
             "type": "string",
@@ -13037,7 +13187,12 @@
             "nullable": true
           },
           "lastModifiedBy": {
-            "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.Domain.StronglyTypedIds.ApplicationUserId"
+              }
+            ],
+            "nullable": true
           },
           "storeId": {
             "type": "string",

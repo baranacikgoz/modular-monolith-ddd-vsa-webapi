@@ -101,6 +101,23 @@ public class SwaggerContractTests
         Assert.Contains("clientKey", schema.GetProperty("required").EnumerateArray().Select(name => name.GetString()));
     }
 
+    // A nullable property that points to another schema cannot carry `nullable` in OpenAPI 3.0 without an allOf
+    // wrapper. Without it the document says null is never sent while the server writes it.
+    [Fact]
+    public async Task SwaggerDocument_NullableReference_IsWrappedAndANonNullableOneIsNot()
+    {
+        using var document = await GetDocumentAsync();
+
+        // ApiKeyResponse is "record ApiKeyResponse(ApplicationUserId CreatedBy, ApplicationUserId? ActsForUserId, ...)".
+        var properties = document.RootElement.GetProperty("components").GetProperty("schemas")
+            .GetProperty("ApiKeys.ApiKeyResponse").GetProperty("properties");
+
+        var nullable = properties.GetProperty("actsForUserId");
+        Assert.True(nullable.GetProperty("nullable").GetBoolean());
+        Assert.Single(nullable.GetProperty("allOf").EnumerateArray());
+        Assert.True(properties.GetProperty("createdBy").TryGetProperty("$ref", out _));
+    }
+
     // A strongly typed id is documented as a uuid string. Object keywords on a string schema make generators stop.
     [Fact]
     public async Task SwaggerDocument_StringSchemas_CarryNoObjectKeywords()
