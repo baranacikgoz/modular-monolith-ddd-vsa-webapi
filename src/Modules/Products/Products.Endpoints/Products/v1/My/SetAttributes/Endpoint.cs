@@ -21,7 +21,6 @@ internal static class Endpoint
             .MapPut("my/{id}/attributes", SetMyProductAttributesAsync)
             .WithDescription("Replace the whole attribute list of my product. An empty list clears it.")
             .RequireScope(KeycloakScopes.Products.UpdateOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

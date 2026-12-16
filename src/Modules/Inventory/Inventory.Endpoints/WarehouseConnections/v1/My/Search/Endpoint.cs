@@ -23,7 +23,6 @@ internal static class Endpoint
                 "so a store that is not active, or one nobody has told Inventory about yet, does not appear. Never carries a credential " +
                 "or a webhook secret.")
             .RequireScope(KeycloakScopes.WarehouseConnections.ViewOwn)
-            .Produces<PaginationResponse<WarehouseConnectionResponse>>()
             .TransformResultTo<PaginationResponse<WarehouseConnectionResponse>>();
     }
 

@@ -29,13 +29,6 @@ internal sealed class ConfigureSwaggerOptions(
                 BearerFormat = "JWT",
                 Scheme = "Bearer"
             });
-
-        options.AddSecurityRequirement(document =>
-        {
-            var schemeReference = new OpenApiSecuritySchemeReference(JwtBearerDefaults.AuthenticationScheme, document);
-
-            return new OpenApiSecurityRequirement { [schemeReference] = [] };
-        });
     }
 
     private OpenApiInfo CreateInfoForApiVersion(ApiVersionDescription description)

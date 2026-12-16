@@ -21,7 +21,6 @@ internal static class Endpoint
             .WithDescription("The committed reservation totals per business day of one of the active stores I own, oldest first, " +
                              "with the same range rules as the administration read. A store that is not mine, or not active, has no days.")
             .RequireScope(KeycloakScopes.StockLevels.ViewOwn)
-            .Produces<IReadOnlyCollection<AllDailyTotals.Response>>()
             .TransformResultTo<IReadOnlyCollection<AllDailyTotals.Response>>();
     }
 

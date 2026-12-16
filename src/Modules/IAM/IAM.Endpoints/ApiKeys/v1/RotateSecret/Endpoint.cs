@@ -17,7 +17,6 @@ internal static class Endpoint
             .MapPost("{id}/rotate", RotateApiKeyAsync)
             .WithDescription("Issue a new secret for an API key. The old key stops working and the new one is returned once.")
             .RequireScope(KeycloakScopes.ApiKeys.Manage)
-            .Produces<ApiKeySecretResponse>()
             .RedactResponseBodyInLogs()
             .TransformResultTo<ApiKeySecretResponse>();
     }

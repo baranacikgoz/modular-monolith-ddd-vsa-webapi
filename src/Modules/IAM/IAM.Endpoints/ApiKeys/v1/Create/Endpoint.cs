@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPost("", CreateApiKeyAsync)
             .WithDescription("Create an API key holding the chosen scopes. The key is returned once.")
             .RequireScope(KeycloakScopes.ApiKeys.Manage)
-            .Produces<ApiKeySecretResponse>()
             .RedactResponseBodyInLogs()
             .TransformResultTo<ApiKeySecretResponse>();
     }

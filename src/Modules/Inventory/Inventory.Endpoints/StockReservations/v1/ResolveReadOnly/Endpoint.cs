@@ -23,7 +23,6 @@ internal static class Endpoint
                 "The caller states what the reservation really is at the warehouse system (Released, Committed or Expired); the " +
                 "reservation then takes local commands again.")
             .RequireScope(KeycloakScopes.StockReservations.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

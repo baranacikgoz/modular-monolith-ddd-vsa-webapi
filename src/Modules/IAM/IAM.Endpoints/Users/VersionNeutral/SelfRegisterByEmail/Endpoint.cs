@@ -35,7 +35,6 @@ internal static class Endpoint
         usersApiGroup
             .MapPost("register/self/email", RegisterAsync)
             .WithDescription("Register a new email + password user in Keycloak (verification token from /otp/email/verify) and sign them in.")
-            .Produces<Response>()
             .AllowAnonymous()
             .RequireRateLimiting(Infrastructure.RateLimiting.Constants.Register)
             .RedactRequestBodyInLogs()

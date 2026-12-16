@@ -22,7 +22,6 @@ internal static class Endpoint
             .MapGet("imports/{id}", GetImportAsync)
             .WithDescription("Status, progress, counters and rejected rows of one of my product import jobs (poll).")
             .RequireScope(KeycloakScopes.Products.ImportOwn)
-            .Produces<ImportResponse>()
             .TransformResultTo<ImportResponse>();
     }
 

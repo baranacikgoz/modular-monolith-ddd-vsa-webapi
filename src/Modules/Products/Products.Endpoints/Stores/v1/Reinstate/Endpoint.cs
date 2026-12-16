@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapPost("{id}/reinstate", ReinstateStoreAsync)
             .WithDescription("Reinstate a suspended store. A deactivated store stays closed.")
             .RequireScope(KeycloakScopes.Stores.Reinstate)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

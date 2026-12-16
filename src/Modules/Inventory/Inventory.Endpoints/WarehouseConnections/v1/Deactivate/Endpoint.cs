@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapPost("{id}/deactivate", DeactivateAsync)
             .WithDescription("Deactivate a connection. Its webhooks are acknowledged and ignored from then on, and no release call goes through it. The row stays for history; the store connects again by creating a new connection.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

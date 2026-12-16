@@ -24,7 +24,6 @@ internal static class Endpoint
             .WithDescription("Send otp sms for registration.")
             .RequireRateLimiting(Constants.Sms)
             .AllowAnonymous()
-            .Produces(StatusCodes.Status204NoContent)
             .RedactRequestBodyInLogs()
             .TransformResultToNoContentResponse();
     }

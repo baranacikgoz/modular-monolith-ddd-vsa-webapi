@@ -25,7 +25,6 @@ internal static class Endpoint
             .WithDescription("A stock level's ledger, newest first by each row's sequence. Pass the previous page's NextCursor as 'after' to continue without an offset. " +
                              "Administration only; a store owner reads the ledger of their own stock level through /my/{id}/movements.")
             .RequireScope(KeycloakScopes.StockLevels.ViewAll)
-            .Produces<PaginationResponse<Response>>()
             .TransformResultTo<PaginationResponse<Response>>();
     }
 

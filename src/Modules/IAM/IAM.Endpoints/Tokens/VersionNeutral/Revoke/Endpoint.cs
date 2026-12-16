@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPost("revoke", RevokeToken)
             .WithDescription("Sign out: revoke the current session in Keycloak and detach the device.")
             .RequireScope(KeycloakScopes.Sessions.RevokeOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

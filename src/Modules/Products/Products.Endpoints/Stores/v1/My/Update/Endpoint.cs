@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapPut("my", UpdateMyStoreAsync)
             .WithDescription("Update my store.")
             .RequireScope(KeycloakScopes.Stores.UpdateOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

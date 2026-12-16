@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapGet("", SearchWarehouseConnectionsAsync)
             .WithDescription("List warehouse connections, newest first, optionally of one store or one status. Never carries a credential or a webhook secret.")
             .RequireScope(KeycloakScopes.WarehouseConnections.View)
-            .Produces<PaginationResponse<WarehouseConnectionResponse>>()
             .TransformResultTo<PaginationResponse<WarehouseConnectionResponse>>();
     }
 

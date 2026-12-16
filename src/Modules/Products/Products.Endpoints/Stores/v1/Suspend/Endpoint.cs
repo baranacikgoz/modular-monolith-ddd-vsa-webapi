@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapPost("{id}/suspend", SuspendStoreAsync)
             .WithDescription("Suspend an active store. A suspended store can be reinstated or deactivated.")
             .RequireScope(KeycloakScopes.Stores.Suspend)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

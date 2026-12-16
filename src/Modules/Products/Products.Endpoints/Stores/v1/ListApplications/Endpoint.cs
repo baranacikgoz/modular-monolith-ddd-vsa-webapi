@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapGet("applications", ListApplicationsAsync)
             .WithDescription("Store applications waiting for a decision, oldest first.")
             .RequireScope(KeycloakScopes.Stores.Approve)
-            .Produces<PaginationResponse<Response>>()
             .TransformResultTo<PaginationResponse<Response>>();
     }
 

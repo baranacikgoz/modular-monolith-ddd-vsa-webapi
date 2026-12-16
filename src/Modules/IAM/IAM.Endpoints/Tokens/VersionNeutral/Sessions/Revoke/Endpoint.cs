@@ -21,7 +21,6 @@ internal static class Endpoint
             .MapDelete("{id}", RevokeSession)
             .WithDescription("Sign out one specific session (device/app).")
             .RequireScope(KeycloakScopes.Sessions.RevokeOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

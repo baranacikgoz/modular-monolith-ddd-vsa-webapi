@@ -16,7 +16,6 @@ internal static class Endpoint
             .MapGet("{id}", GetApiKeyAsync)
             .WithDescription("Get one API key.")
             .RequireScope(KeycloakScopes.ApiKeys.View)
-            .Produces<ApiKeyResponse>()
             .TransformResultTo<ApiKeyResponse>();
     }
 

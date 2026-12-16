@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapPut("my/{id}/package-dimensions", SetMyProductPackageDimensionsAsync)
             .WithDescription("Set the package size (cm) and weight (kg) of my product.")
             .RequireScope(KeycloakScopes.Products.UpdateOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

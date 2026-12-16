@@ -17,7 +17,6 @@ internal static class Endpoint
             .MapGet("", ListApiKeysAsync)
             .WithDescription("List API keys, newest first, revoked ones included.")
             .RequireScope(KeycloakScopes.ApiKeys.View)
-            .Produces<PaginationResponse<ApiKeyResponse>>()
             .TransformResultTo<PaginationResponse<ApiKeyResponse>>();
     }
 

@@ -1,4 +1,8 @@
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using Common.Application.Auth;
+using Common.Tests;
 
 namespace Host.Tests;
 
@@ -67,9 +71,156 @@ public class SwaggerContractTests
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
     }
 
+    // The result transformers unwrap Result<T> into the HTTP body, so the wrapper is never what a caller receives.
+    [Fact]
+    public async Task SwaggerDocument_Schemas_ContainNoResultWrapper()
+    {
+        using var document = await GetDocumentAsync();
+
+        var offenders = document.RootElement.GetProperty("components").GetProperty("schemas").EnumerateObject()
+            .Select(schema => schema.Name)
+            .Where(id => id.StartsWith("Common.Domain.ResultMonad.", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.True(
+            offenders.Count == 0,
+            $"{offenders.Count} schemas describe the Result wrapper instead of the response body, for example: {string.Join(" | ", offenders.Take(3))}");
+    }
+
+    [Fact]
+    public async Task SwaggerDocument_NonNullableProperties_AreRequiredAndNotNullable()
+    {
+        using var document = await GetDocumentAsync();
+
+        // Captcha.ClientKey.Get.Response is "record Response(string ClientKey)" under enabled nullable reference types.
+        var schema = document.RootElement.GetProperty("components").GetProperty("schemas")
+            .GetProperty("Captcha.VersionNeutral.ClientKey.Get.Response");
+        var clientKey = schema.GetProperty("properties").GetProperty("clientKey");
+
+        Assert.False(clientKey.TryGetProperty("nullable", out _));
+        Assert.Contains("clientKey", schema.GetProperty("required").EnumerateArray().Select(name => name.GetString()));
+    }
+
+    // A strongly typed id is documented as a uuid string. Object keywords on a string schema make generators stop.
+    [Fact]
+    public async Task SwaggerDocument_StringSchemas_CarryNoObjectKeywords()
+    {
+        using var document = await GetDocumentAsync();
+
+        var offenders = document.RootElement.GetProperty("components").GetProperty("schemas").EnumerateObject()
+            .Where(schema => schema.Value.TryGetProperty("type", out var type) && type.GetString() == "string")
+            .Where(schema => schema.Value.TryGetProperty("required", out _)
+                             || schema.Value.TryGetProperty("properties", out _)
+                             || (schema.Value.TryGetProperty("additionalProperties", out var extra)
+                                 && extra.ValueKind == JsonValueKind.False))
+            .Select(schema => schema.Name)
+            .ToList();
+
+        Assert.True(
+            offenders.Count == 0,
+            $"{offenders.Count} string schemas carry object keywords, for example: {string.Join(" | ", offenders.Take(3))}");
+    }
+
+    [Fact]
+    public async Task SwaggerDocument_AnonymousOperation_DeclaresNoSecurity()
+    {
+        using var document = await GetDocumentAsync();
+
+        var security = Operation(document, "/otp/login", "post").GetProperty("security");
+
+        Assert.Equal(JsonValueKind.Array, security.ValueKind);
+        Assert.Equal(0, security.GetArrayLength());
+    }
+
+    [Fact]
+    public async Task SwaggerDocument_ScopedOperation_DeclaresItsScope()
+    {
+        using var document = await GetDocumentAsync();
+
+        var requirements = Operation(document, "/v1/api-keys/{id}", "get").GetProperty("security");
+
+        var requirement = Assert.Single(requirements.EnumerateArray());
+        var scopes = requirement.GetProperty("Bearer").EnumerateArray().Select(scope => scope.GetString());
+        Assert.Equal([KeycloakScopes.ApiKeys.View], scopes);
+    }
+
+    [Fact]
+    public async Task SwaggerDocument_Operations_AllDeclareTheirAuthorization()
+    {
+        using var document = await GetDocumentAsync();
+
+        var offenders = document.RootElement.GetProperty("paths").EnumerateObject()
+            .SelectMany(path => path.Value.EnumerateObject()
+                .Where(method => OperationMethods.Contains(method.Name))
+                .Where(method => !method.Value.TryGetProperty("security", out _))
+                .Select(method => $"{method.Name.ToUpperInvariant()} {path.Name}"))
+            .ToList();
+
+        Assert.True(
+            offenders.Count == 0,
+            $"{offenders.Count} operations declare neither a scope nor anonymous access, for example: {string.Join(" | ", offenders.Take(3))}");
+    }
+
+    // The committed document is what the generated clients are built from. An API change that is not followed by
+    // `make openapi` fails here, so the file never lags the code. OPENAPI_UPDATE=1 rewrites it instead of comparing.
+    [Fact]
+    public async Task OpenApiDocument_MatchesTheCommittedFile()
+    {
+        var generated = Canonicalize(await DocumentBody.Value);
+        var path = Path.Combine(TestPaths.RepositoryRoot, "openapi", "openapi.json");
+
+        if (Environment.GetEnvironmentVariable("OPENAPI_UPDATE") == "1")
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, generated);
+            return;
+        }
+
+        Assert.True(File.Exists(path), "openapi/openapi.json is missing. Run `make openapi` and commit it.");
+        var committed = (await File.ReadAllTextAsync(path)).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.True(
+            committed == generated,
+            $"openapi/openapi.json is out of date ({FirstDifference(committed, generated)}). Run `make openapi` and commit the result.");
+    }
+
     private static async Task<JsonDocument> GetDocumentAsync()
     {
         return JsonDocument.Parse(await DocumentBody.Value);
+    }
+
+    private static JsonElement Operation(JsonDocument document, string path, string method)
+    {
+        return document.RootElement.GetProperty("paths").GetProperty(path).GetProperty(method);
+    }
+
+    // One layout for every machine: indented, LF line ends, no escaping of non-ASCII text, a final newline.
+    private static string Canonicalize(string body)
+    {
+        using var document = JsonDocument.Parse(body);
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions
+               {
+                   Indented = true,
+                   NewLine = "\n",
+                   Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+               }))
+        {
+            document.WriteTo(writer);
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    }
+
+    private static string FirstDifference(string committed, string generated)
+    {
+        var committedLines = committed.Split('\n');
+        var generatedLines = generated.Split('\n');
+        var shared = Math.Min(committedLines.Length, generatedLines.Length);
+        var index = Enumerable.Range(0, shared).FirstOrDefault(i => committedLines[i] != generatedLines[i], shared);
+
+        static string At(string[] lines, int index) => index < lines.Length ? lines[index].Trim() : "<end of file>";
+
+        return $"first difference at line {index + 1}: committed '{At(committedLines, index)}', generated '{At(generatedLines, index)}'";
     }
 
     // The document is the same for every test, so one host serves all of them. Every extra boot is one more

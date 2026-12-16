@@ -16,7 +16,6 @@ internal static class Endpoint
             .MapDelete("{id}", RevokeApiKeyAsync)
             .WithDescription("Revoke an API key. It stays listed.")
             .RequireScope(KeycloakScopes.ApiKeys.Manage)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

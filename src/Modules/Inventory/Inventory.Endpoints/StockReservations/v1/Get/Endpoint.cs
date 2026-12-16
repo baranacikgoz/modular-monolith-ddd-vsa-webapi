@@ -20,7 +20,6 @@ internal static class Endpoint
             .WithDescription("Get any stock reservation by id. Administration only; a store owner reads the reservations of their own " +
                              "stores through /my and /my/{id}.")
             .RequireScope(KeycloakScopes.StockReservations.ViewAll)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

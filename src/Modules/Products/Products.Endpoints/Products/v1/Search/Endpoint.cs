@@ -25,7 +25,6 @@ internal static class Endpoint
             .MapGet("search", SearchStoreProductsAsync)
             .WithDescription("Search products.")
             .RequireScope(KeycloakScopes.Products.Search)
-            .Produces<PaginationResponse<Response>>()
             .TransformResultTo<PaginationResponse<Response>>();
     }
 

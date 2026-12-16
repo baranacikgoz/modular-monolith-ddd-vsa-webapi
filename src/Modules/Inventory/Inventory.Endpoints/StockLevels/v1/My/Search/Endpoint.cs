@@ -23,7 +23,6 @@ internal static class Endpoint
                              "not active, or one nobody has told Inventory about yet, contributes nothing; a caller who owns no " +
                              "active store gets an empty page.")
             .RequireScope(KeycloakScopes.StockLevels.ViewOwn)
-            .Produces<AllStockLevels.PageResponse>()
             .TransformResultTo<AllStockLevels.PageResponse>();
     }
 

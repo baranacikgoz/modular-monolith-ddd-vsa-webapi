@@ -17,7 +17,6 @@ internal static class Endpoint
             .MapPost("", CreateProductTemplateAsync)
             .WithDescription("Create a product template.")
             .RequireScope(KeycloakScopes.ProductTemplates.Create)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

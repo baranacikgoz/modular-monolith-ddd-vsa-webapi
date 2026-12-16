@@ -25,7 +25,6 @@ internal static class Endpoint
             .MapGet("search", SearchStoresAsync)
             .WithDescription("Search active stores. A store that is pending approval, suspended or closed is not listed.")
             .RequireScope(KeycloakScopes.Stores.Search)
-            .Produces<PaginationResponse<Response>>()
             .TransformResultTo<PaginationResponse<Response>>();
     }
 

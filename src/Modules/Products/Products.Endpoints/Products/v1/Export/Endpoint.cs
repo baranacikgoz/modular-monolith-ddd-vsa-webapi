@@ -23,7 +23,6 @@ internal static class Endpoint
             .MapPost("exports", ExportAsync)
             .WithDescription("Queue a CSV export of products, optionally of one store. Returns 202 with the export job; poll GET /products/exports/{id}, then download the file.")
             .RequireScope(KeycloakScopes.Products.Export)
-            .Produces<Response>(StatusCodes.Status202Accepted)
             .TransformResultToAcceptedResponse<Response>();
     }
 

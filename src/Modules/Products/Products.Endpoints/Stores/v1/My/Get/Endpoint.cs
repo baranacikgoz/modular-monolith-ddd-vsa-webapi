@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapGet("my", GetMyStoreAsync)
             .WithDescription("Get my store.")
             .RequireScope(KeycloakScopes.Stores.ViewOwn)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

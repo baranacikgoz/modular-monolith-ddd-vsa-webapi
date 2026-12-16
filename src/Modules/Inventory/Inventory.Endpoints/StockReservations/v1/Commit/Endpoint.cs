@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPost("{id}/commit", CommitStockReservationAsync)
             .WithDescription("Records the warehouse system's confirmation for a stock reservation.")
             .RequireScope(KeycloakScopes.StockReservations.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

@@ -27,7 +27,6 @@ internal static class Endpoint
             .MapDelete("{id}/images/{imageId}", RemoveImageAsync)
             .WithDescription("Remove one image of a product of my store.")
             .RequireScope(KeycloakScopes.Products.UpdateOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

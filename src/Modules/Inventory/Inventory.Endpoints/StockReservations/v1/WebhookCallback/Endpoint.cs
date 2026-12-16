@@ -40,7 +40,6 @@ internal static class Endpoint
             .RequireRateLimiting(RateLimitingConstants.WarehouseWebhook)
             .LimitRequestBody(context =>
                 context.RequestServices.GetRequiredService<IOptions<InventoryOptions>>().Value.WebhookMaxBodyBytes)
-            .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status404NotFound)

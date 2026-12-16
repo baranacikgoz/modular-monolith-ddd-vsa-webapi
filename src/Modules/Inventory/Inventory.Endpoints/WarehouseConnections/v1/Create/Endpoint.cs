@@ -23,7 +23,6 @@ internal static class Endpoint
             .WithDescription("Connect a store to its warehouse system. The response carries the webhook secret exactly once; the API credential and the secret are stored encrypted and never returned again. " +
                              "The Dummy provider needs no base address and no credential and is refused in Production.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Create)
-            .Produces<Response>()
             .RedactRequestBodyInLogs()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();

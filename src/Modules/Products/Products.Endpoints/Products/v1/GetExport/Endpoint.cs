@@ -22,7 +22,6 @@ internal static class Endpoint
             .MapGet("exports/{id}", GetExportAsync)
             .WithDescription("Status and progress of one of my product export jobs (poll).")
             .RequireScope(KeycloakScopes.Products.Export)
-            .Produces<ExportResponse>()
             .TransformResultTo<ExportResponse>();
     }
 

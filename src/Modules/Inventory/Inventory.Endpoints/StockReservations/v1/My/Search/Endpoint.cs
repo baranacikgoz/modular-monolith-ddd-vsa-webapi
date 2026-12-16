@@ -24,7 +24,6 @@ internal static class Endpoint
                              "Inventory's own copy of store access, so a store that is not active, or one nobody has told Inventory " +
                              "about yet, contributes nothing; a caller who owns no active store gets an empty page.")
             .RequireScope(KeycloakScopes.StockReservations.ViewOwn)
-            .Produces<PaginationResponse<AllReservations.Response>>()
             .TransformResultTo<PaginationResponse<AllReservations.Response>>();
     }
 

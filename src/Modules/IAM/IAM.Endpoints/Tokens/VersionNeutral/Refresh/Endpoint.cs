@@ -20,7 +20,6 @@ internal static class Endpoint
             .WithDescription("Rotate a refresh token. One retry of the same token is tolerated (lost response); replaying it again is treated as theft and the whole session is revoked.")
             .AllowAnonymous()
             .RequireRateLimiting(Constants.TokenRefresh)
-            .Produces<Response>()
             .RedactRequestBodyInLogs()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();

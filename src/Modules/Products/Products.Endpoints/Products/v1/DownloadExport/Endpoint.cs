@@ -28,8 +28,7 @@ internal static class Endpoint
             .MapGet("exports/{id}/download", DownloadExportAsync)
             .WithDescription("Download the CSV file of one of my finished product export jobs.")
             .RequireScope(KeycloakScopes.Products.Export)
-            .Produces(StatusCodes.Status200OK, contentType: ProductExportJob.CsvContentType)
-            .TransformResultTo<FileDownload>();
+            .TransformResultToFileResponse<FileDownload>(ProductExportJob.CsvContentType);
     }
 
     private static async Task<object> DownloadExportAsync(

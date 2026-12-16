@@ -23,7 +23,6 @@ internal static class Endpoint
             .WithDescription("The ledger of one of my stock levels, newest first, with the same paging and cursor as the " +
                              "administration ledger. A stock level that belongs to no active store of mine is answered as not found.")
             .RequireScope(KeycloakScopes.StockLevels.ViewOwn)
-            .Produces<PaginationResponse<AllMovements.Response>>()
             .TransformResultTo<PaginationResponse<AllMovements.Response>>();
     }
 

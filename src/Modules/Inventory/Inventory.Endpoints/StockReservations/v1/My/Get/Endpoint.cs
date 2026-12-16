@@ -20,7 +20,6 @@ internal static class Endpoint
                              "a reservation of anyone else's store, of a store that is not active, or of a product nobody has told " +
                              "Inventory about yet is answered as not found.")
             .RequireScope(KeycloakScopes.StockReservations.ViewOwn)
-            .Produces<AllReservations.Response>()
             .TransformResultTo<AllReservations.Response>();
     }
 

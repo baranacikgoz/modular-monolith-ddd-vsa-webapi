@@ -18,7 +18,6 @@ internal static class Endpoint
             .WithDescription("Check if a user is registered by given phone number.")
             .AllowAnonymous()
             .RequireRateLimiting(Constants.CheckRegistration)
-            .Produces<Response>()
             .RedactQueryStringInLogs()
             .TransformResultTo<Response>();
     }

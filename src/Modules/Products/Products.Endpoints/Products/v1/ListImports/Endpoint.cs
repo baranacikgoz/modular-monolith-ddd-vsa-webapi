@@ -22,7 +22,6 @@ internal static class Endpoint
             .MapGet("imports", ListImportsAsync)
             .WithDescription("List my product import jobs, newest first.")
             .RequireScope(KeycloakScopes.Products.ImportOwn)
-            .Produces<PaginationResponse<ImportResponse>>()
             .TransformResultTo<PaginationResponse<ImportResponse>>();
     }
 

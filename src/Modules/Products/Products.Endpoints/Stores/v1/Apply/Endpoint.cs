@@ -41,7 +41,6 @@ internal static partial class Endpoint
             .WithDescription("Apply for a store. Creates the owner's account and a store that waits for approval; no role is assigned and no token is returned.")
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitingConstants.StoreApplication)
-            .Produces<Response>()
             .RedactRequestBodyInLogs()
             .TransformResultTo<Response>();
     }

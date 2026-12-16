@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapPost("{id}/deactivate", DeactivateStoreAsync)
             .WithDescription("Deactivate a store.")
             .RequireScope(KeycloakScopes.Stores.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

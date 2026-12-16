@@ -9,7 +9,7 @@ SLNF_BUILD = ModularMonolith.Build.slnf
 .PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs sonar \
         ef-add-Notifications ef-add-Products ef-add-Inventory ef-add-Outbox ef-update-all \
         ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox ef-script-all \
-        check-migration-drift \
+        check-migration-drift openapi \
         perf perf-smoke perf-down \
         perf-rider perf-rider-smoke perf-rider-down
 # ── Build & Test ──────────────────────────────────────────────────────────────
@@ -175,6 +175,11 @@ ef-script-all: ef-script-Notifications ef-script-Products ef-script-Inventory ef
 
 check-migration-drift:
 	@bash scripts/check-migration-drift.sh
+
+# Regenerates openapi/openapi.json, the API document of the modules that Configurations/modules.json enables.
+# Needs Docker: the test boots the host. SwaggerContractTests compares the committed file with a fresh one.
+openapi:
+	OPENAPI_UPDATE=1 dotnet test --project src/Host/Host.Tests/Host.Tests.csproj --filter-method "*OpenApiDocument_MatchesTheCommittedFile"
 
 # ── Performance / Load Testing ───────────────────────────────────────────────
 # Requires: docker network create local_shared_network  (once, if not already present)
