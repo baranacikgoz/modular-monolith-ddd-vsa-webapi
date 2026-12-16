@@ -1,4 +1,5 @@
 using Common.Infrastructure.Persistence;
+using Common.Tests.OpenApi;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -115,6 +116,10 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IAutoMigrateMarker>(new AutoMigrateMarker());
+
+            // Every response is checked against openapi/openapi.json, see OpenApiConformanceLog.
+            services.AddSingleton<OpenApiConformanceLog>();
+            services.AddSingleton<IStartupFilter, OpenApiConformanceStartupFilter>();
 
             if (UseTestAuthentication)
             {
