@@ -118,6 +118,18 @@ public class SwaggerContractTests
         Assert.True(properties.GetProperty("createdBy").TryGetProperty("$ref", out _));
     }
 
+    // The error response carries the payload of an error under "detail", which is no string for every error.
+    [Fact]
+    public async Task SwaggerDocument_ProblemDetailDetail_AcceptsAnyValue()
+    {
+        using var document = await GetDocumentAsync();
+
+        var detail = document.RootElement.GetProperty("components").GetProperty("schemas")
+            .GetProperty("Microsoft.AspNetCore.Mvc.ProblemDetails").GetProperty("properties").GetProperty("detail");
+
+        Assert.False(detail.TryGetProperty("type", out _));
+    }
+
     // A strongly typed id is documented as a uuid string. Object keywords on a string schema make generators stop.
     [Fact]
     public async Task SwaggerDocument_StringSchemas_CarryNoObjectKeywords()

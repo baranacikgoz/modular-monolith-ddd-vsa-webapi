@@ -32,6 +32,8 @@ internal static class Setup
                 cfg.SchemaFilter<StronglyTypedIdSchemaFilter>();
                 cfg.SchemaFilter<FlagsEnumSchemaFilter>();
                 cfg.SchemaFilter<NullableReferenceSchemaFilter>();
+                cfg.SchemaFilter<ProblemDetailsSchemaFilter>();
+                cfg.DocumentFilter<FlagsEnumDocumentFilter>();
             });
     }
 

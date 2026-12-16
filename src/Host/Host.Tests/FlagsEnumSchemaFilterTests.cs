@@ -1,14 +1,18 @@
+using System.Text.Json.Nodes;
 using Host.Swagger;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
-using System.Text.Json.Nodes;
 
 namespace Host.Tests;
 
+#pragma warning disable CA1707 // Remove the underscores from member name
+
 public class FlagsEnumSchemaFilterTests
 {
+    private const string Channels = "Channels";
+
     [Flags]
-    private enum Channels
+    private enum ChannelKind
     {
         None = 0,
         Sms = 1,
@@ -22,50 +26,98 @@ public class FlagsEnumSchemaFilterTests
     }
 
     [Fact]
-    public void Apply_FlagsEnum_BecomesAStringThatNamesItsMembers()
+    public void Apply_PropertyOfAFlagsEnum_IsDocumentedAsAStringOfNames()
     {
-        var schema = EnumSchema("None", "Sms", "Push");
+        var document = Document(owner =>
+        {
+            owner.Properties!["channels"] = Reference(Channels);
+            owner.Properties["maybe"] = new OpenApiSchema { Type = JsonSchemaType.Null, AllOf = [Reference(Channels)] };
+            owner.Properties["modes"] = new OpenApiSchema { Type = JsonSchemaType.Array, Items = Reference(Channels) };
+        });
 
-        new FlagsEnumSchemaFilter().Apply(schema, Context(typeof(Channels)));
+        new FlagsEnumDocumentFilter().Apply(document, Context());
 
-        Assert.Equal(JsonSchemaType.String, schema.Type);
-        Assert.Empty(schema.Enum ?? []);
-        Assert.Contains("Sms, Push", schema.Description, StringComparison.Ordinal);
-        Assert.DoesNotContain("None", schema.Description, StringComparison.Ordinal);
+        var properties = Owner(document).Properties!;
+        var channels = Assert.IsType<OpenApiSchema>(properties["channels"]);
+        Assert.Equal(JsonSchemaType.String, channels.Type);
+        Assert.Contains("Sms, Push", channels.Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("None", channels.Description, StringComparison.Ordinal);
+
+        var maybe = Assert.IsType<OpenApiSchema>(properties["maybe"]);
+        Assert.Equal(JsonSchemaType.String | JsonSchemaType.Null, maybe.Type);
     }
 
     [Fact]
-    public void Apply_NullableFlagsEnum_IsHandledLikeTheEnum()
+    public void Apply_ListOfAFlagsEnum_KeepsTheListOfSingleNames()
     {
-        var schema = EnumSchema("Sms", "Push");
+        var document = Document(owner =>
+        {
+            owner.Properties!["channels"] = Reference(Channels);
+            owner.Properties["list"] = new OpenApiSchema { Type = JsonSchemaType.Array, Items = Reference(Channels) };
+        });
 
-        new FlagsEnumSchemaFilter().Apply(schema, Context(typeof(Channels?)));
+        new FlagsEnumDocumentFilter().Apply(document, Context());
 
-        Assert.Empty(schema.Enum ?? []);
+        var list = Assert.IsType<OpenApiSchema>(Owner(document).Properties!["list"]);
+        Assert.IsType<OpenApiSchemaReference>(list.Items);
+        var enumSchema = Assert.IsType<OpenApiSchema>(document.Components!.Schemas![Channels]);
+        Assert.Equal(3, enumSchema.Enum!.Count);
+        Assert.False(enumSchema.Extensions?.ContainsKey(FlagsEnumSchemaFilter.MembersExtension) ?? false);
     }
 
     [Fact]
-    public void Apply_PlainEnum_KeepsItsListOfNames()
+    public void Apply_FlagsEnumNothingRefersToAnyMore_IsDroppedFromTheDocument()
     {
-        var schema = EnumSchema("Fast", "Slow");
+        var document = Document(owner => owner.Properties!["channels"] = Reference(Channels));
 
-        new FlagsEnumSchemaFilter().Apply(schema, Context(typeof(Mode)));
+        new FlagsEnumDocumentFilter().Apply(document, Context());
 
-        Assert.Equal(2, schema.Enum!.Count);
-        Assert.Null(schema.Description);
+        Assert.DoesNotContain(Channels, document.Components!.Schemas!.Keys);
     }
 
-    private static OpenApiSchema EnumSchema(params string[] names)
+    [Fact]
+    public void Apply_PlainEnum_IsLeftAlone()
     {
-        return new OpenApiSchema
+        var schema = new OpenApiSchema { Type = JsonSchemaType.String, Enum = [] };
+
+        new FlagsEnumSchemaFilter().Apply(schema, new SchemaFilterContext(typeof(Mode), null!, new SchemaRepository()));
+
+        Assert.Null(schema.Extensions);
+    }
+
+    private static OpenApiDocument Document(Action<OpenApiSchema> shapeOwner)
+    {
+        var enumSchema = new OpenApiSchema
         {
             Type = JsonSchemaType.String,
-            Enum = names.Select(name => (JsonNode)JsonValue.Create(name)).ToList()
+            Enum = [JsonValue.Create("None"), JsonValue.Create("Sms"), JsonValue.Create("Push")]
+        };
+        new FlagsEnumSchemaFilter().Apply(enumSchema, new SchemaFilterContext(typeof(ChannelKind), null!, new SchemaRepository()));
+
+        var owner = new OpenApiSchema { Type = JsonSchemaType.Object, Properties = new Dictionary<string, IOpenApiSchema>() };
+        shapeOwner(owner);
+
+        return new OpenApiDocument
+        {
+            Components = new OpenApiComponents
+            {
+                Schemas = new Dictionary<string, IOpenApiSchema> { [Channels] = enumSchema, ["Owner"] = owner }
+            }
         };
     }
 
-    private static SchemaFilterContext Context(Type type)
+    private static OpenApiSchemaReference Reference(string id)
     {
-        return new SchemaFilterContext(type, null!, new SchemaRepository());
+        return new OpenApiSchemaReference(id);
+    }
+
+    private static OpenApiSchema Owner(OpenApiDocument document)
+    {
+        return (OpenApiSchema)document.Components!.Schemas!["Owner"];
+    }
+
+    private static DocumentFilterContext Context()
+    {
+        return new DocumentFilterContext([], null!, new SchemaRepository());
     }
 }

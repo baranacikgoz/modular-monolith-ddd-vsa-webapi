@@ -1,12 +1,17 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Host.Swagger;
 
-// A [Flags] enum travels as comma separated names ("Sms, Push"), so a documented list of single names would
-// reject a combined value. It is documented as a string that says which names it may hold.
+// Marks the schema of a [Flags] enum with the names its members have, for FlagsEnumDocumentFilter. A schema filter sees
+// the type but not where the type is used, and a [Flags] enum is used in two ways: as one combined value
+// ("Sms, Push") and as a list of single names.
 internal sealed class FlagsEnumSchemaFilter : ISchemaFilter
 {
+    internal const string MembersExtension = "x-flags-members";
+
     public void Apply(IOpenApiSchema schema, SchemaFilterContext context)
     {
         var type = Nullable.GetUnderlyingType(context.Type) ?? context.Type;
@@ -18,15 +23,16 @@ internal sealed class FlagsEnumSchemaFilter : ISchemaFilter
             return;
         }
 
-        var names = Enum.GetValues(type).Cast<object>()
-            .Where(value => Convert.ToUInt64(value, System.Globalization.CultureInfo.InvariantCulture) != 0)
-            .Select(value => value.ToString())
-            .ToList();
+        var names = new JsonArray();
+        foreach (var value in Enum.GetValues(type))
+        {
+            if (Convert.ToUInt64(value, CultureInfo.InvariantCulture) != 0)
+            {
+                names.Add(JsonValue.Create(value.ToString()));
+            }
+        }
 
-        concreteSchema.Enum?.Clear();
-        concreteSchema.Type = JsonSchemaType.String;
-        concreteSchema.Format = null;
-        concreteSchema.Description =
-            $"Comma separated names, any of: {string.Join(", ", names)}. For example \"{string.Join(", ", names.Take(2))}\".";
+        concreteSchema.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+        concreteSchema.Extensions[MembersExtension] = new JsonNodeExtension(names);
     }
 }

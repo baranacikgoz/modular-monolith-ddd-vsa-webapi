@@ -9764,8 +9764,7 @@
             "nullable": true
           },
           "detail": {
-            "type": "string",
-            "nullable": true
+            "description": "The explanation of the error: a text, or the payload the error carries (any JSON value)."
           },
           "instance": {
             "type": "string",
