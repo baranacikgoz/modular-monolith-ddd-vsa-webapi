@@ -1,0 +1,14 @@
+{
+  "entry": "POST /v1/product-templates/",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.CreateTests.Create_WithValidPayload_ReturnsOkAndPersistsProductTemplate",
+      "status": 200,
+      "rows": [
+        "ProductTemplate Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": []
+    }
+  ]
+}

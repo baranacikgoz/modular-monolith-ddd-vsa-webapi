@@ -9,7 +9,7 @@ SLNF_BUILD = ModularMonolith.Build.slnf
 .PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer sonar \
         ef-add-Notifications ef-add-Products ef-add-Inventory ef-add-Outbox ef-update-all \
         ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox ef-script-all \
-        check-migration-drift openapi behavior-cards \
+        check-migration-drift openapi scenarios behavior-cards \
         perf perf-smoke perf-down \
         perf-rider perf-rider-smoke perf-rider-down
 # ── Build & Test ──────────────────────────────────────────────────────────────
@@ -184,6 +184,18 @@ check-migration-drift:
 # Needs Docker: the test boots the host. SwaggerContractTests compares the committed file with a fresh one.
 openapi:
 	OPENAPI_UPDATE=1 dotnet test --project src/Host/Host.Tests/Host.Tests.csproj --filter-method "*OpenApiDocument_MatchesTheCommittedFile"
+
+# Regenerates scenarios/: for every act a test marks with Act(), what its entry point changed, raised and answered
+# (Common.Tests/Scenarios). A project is run with SCENARIOS_UPDATE=1 after its folder under scenarios/ is removed, so
+# the scenarios of tests that are gone leave with it. Every test project runs; name one to run only it, for example
+# `make scenarios project=Products.Tests`. Needs Docker.
+scenarios:
+	@for csproj in $$(git ls-files 'src/*Tests.csproj' | grep -E "/$(if $(project),$(project),[^/]+)\.csproj$$"); do \
+		name=$$(basename $$csproj .csproj); \
+		echo "▶️ Scenarios of $$name"; \
+		rm -rf scenarios/$$name; \
+		SCENARIOS_UPDATE=1 dotnet test --project $$csproj || exit 1; \
+	done
 
 # Writes artifacts/behavior/behavior-cards.json: for every endpoint, message handler and recurring job, what it can
 # refuse, write, raise, publish or send, and under which conditions. Fails when a route or recurring job registration

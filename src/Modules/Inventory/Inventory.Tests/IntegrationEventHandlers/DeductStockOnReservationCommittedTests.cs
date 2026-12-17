@@ -46,7 +46,10 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
         var @event = Committed(stockLevel.ProductId, 4);
 
-        await DeliverAsync(@event);
+        using (Act())
+        {
+            await DeliverAsync(@event);
+        }
 
         Assert.Equal(6, (await StockLevelTestData.ReloadStockLevelAsync(Root, stockLevel.Id)).QuantityOnHand);
         var movement = Assert.Single(await StockLevelTestData.LedgerOfAsync(Root, stockLevel.Id));
@@ -65,7 +68,10 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
 
         await DeliverAsync(@event);
         await ConsumerHarness.ForgetAsync<DeductStockOnReservationCommittedHandler>(Root, @event);
-        await DeliverAsync(@event);
+        using (Act())
+        {
+            await DeliverAsync(@event);
+        }
 
         Assert.Equal(6, (await StockLevelTestData.ReloadStockLevelAsync(Root, stockLevel.Id)).QuantityOnHand);
         Assert.Single(await StockLevelTestData.LedgerOfAsync(Root, stockLevel.Id));

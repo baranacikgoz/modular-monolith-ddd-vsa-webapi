@@ -1,0 +1,13 @@
+{
+  "entry": "GET /v1/product-templates/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.GetTests.Get_WithNonExistentId_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": []
+    }
+  ]
+}

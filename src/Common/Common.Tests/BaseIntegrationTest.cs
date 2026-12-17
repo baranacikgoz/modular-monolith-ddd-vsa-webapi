@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Common.Infrastructure.Persistence;
 using Common.Tests.OpenApi;
+using Common.Tests.Scenarios;
 using Common.Tests.SystemTextJson;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,6 +44,18 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         }
     }
 
+    /// <summary>
+    ///     Marks the call the test is about: one request to an endpoint, or one message delivered to a consumer, inside a
+    ///     <c>using</c> block. What it changes, raises and answers is the scenario this test's name states, committed in
+    ///     <c>scenarios/</c> (<c>make scenarios</c> rewrites it), and the steps that arrange the test stay outside the block.
+    /// </summary>
+    protected IDisposable Act()
+    {
+        var test = TestContext.Current.Test?.TestDisplayName
+                   ?? throw new InvalidOperationException("An act needs a running test.");
+        return Factory.Services.GetRequiredService<ScenarioLog>().Begin(GetType().Assembly.GetName().Name!, test);
+    }
+
     public virtual async ValueTask InitializeAsync()
     {
         var tracker = Scope.ServiceProvider.GetRequiredService<SeedingCompletionTracker>();
@@ -72,6 +85,7 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     public virtual ValueTask DisposeAsync()
     {
         var violations = Factory.Services.GetRequiredService<OpenApiConformanceLog>().Drain();
+        var scenarioProblems = Factory.Services.GetRequiredService<ScenarioLog>().Drain();
         Scope.Dispose();
         GC.SuppressFinalize(this);
 
@@ -79,6 +93,12 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         if (violations.Count > 0)
         {
             Assert.Fail($"{violations.Count} response(s) do not fit openapi/openapi.json:\n - {string.Join("\n - ", violations)}");
+        }
+
+        // So does an act that does not fit the committed scenarios, see Act.
+        if (scenarioProblems.Count > 0)
+        {
+            Assert.Fail($"{scenarioProblems.Count} scenario problem(s):\n - {string.Join("\n - ", scenarioProblems)}");
         }
 
         return ValueTask.CompletedTask;

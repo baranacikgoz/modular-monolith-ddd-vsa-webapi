@@ -1,4 +1,5 @@
 using Common.IntegrationEvents;
+using Common.Tests.Scenarios;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
@@ -17,6 +18,7 @@ internal static class ConsumerHarness
         where THandler : class, IConsumer<TEvent>
         where TEvent : IntegrationEvent
     {
+        ScenarioActs.Consumer(root, typeof(THandler));
         await using var scope = root.CreateAsyncScope();
         var handler = scope.ServiceProvider.GetRequiredService<THandler>();
         await handler.Consume(ContextFor(@event));

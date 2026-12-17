@@ -35,7 +35,11 @@ public class CreateTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.PostAsJsonAsync(new Uri("/v1/product-templates", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/product-templates", UriKind.Relative), request);
+        }
 
         // Assert
         if (!response.IsSuccessStatusCode)

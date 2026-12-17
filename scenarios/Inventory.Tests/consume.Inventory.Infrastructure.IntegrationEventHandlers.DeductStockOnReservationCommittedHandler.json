@@ -1,0 +1,22 @@
+{
+  "entry": "consume Inventory.Infrastructure.IntegrationEventHandlers.DeductStockOnReservationCommittedHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_CommittedReservation_TakesTheQuantityOutAndAppendsAMovementWithoutAnActingUser",
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=ReservationCommitted"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent"
+      ],
+      "integrationEvents": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_SameEventTwiceWithCacheEvicted_DeductsOnce",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": []
+    }
+  ]
+}
