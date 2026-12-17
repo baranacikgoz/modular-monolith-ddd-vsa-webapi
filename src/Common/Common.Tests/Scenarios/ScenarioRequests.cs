@@ -23,6 +23,11 @@ internal static class EntryNames
     {
         return $"sweep {service.FullName}.{method}";
     }
+
+    public static string Hub(Type hub, string method)
+    {
+        return $"hub {hub.FullName}.{method}";
+    }
 }
 
 /// <summary>

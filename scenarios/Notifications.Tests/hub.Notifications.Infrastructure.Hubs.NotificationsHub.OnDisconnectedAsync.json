@@ -1,0 +1,12 @@
+{
+  "entry": "hub Notifications.Infrastructure.Hubs.NotificationsHub.OnDisconnectedAsync",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Hubs.NotificationsHubConnectionTests.Disconnect_ConnectedUser_EndsTheConnectionOfTheHub",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

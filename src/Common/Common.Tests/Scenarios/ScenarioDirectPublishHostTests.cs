@@ -31,7 +31,7 @@ public sealed class ScenarioDirectPublishHostTests
         await factory.InitializeAsync();
         var log = factory.Services.GetRequiredService<ScenarioLog>();
 
-        using (log.Begin("Common.Tests", TestContext.Current.Test!.TestDisplayName))
+        using (Act(factory))
         {
             ScenarioActs.Consumer(factory.Services, typeof(PublishingHandler));
             await using var scope = factory.Services.CreateAsyncScope();
@@ -60,6 +60,14 @@ public sealed class ScenarioDirectPublishHostTests
 
         Assert.Empty(log.Drain());
         Assert.Null(log.Current);
+    }
+
+    /// <summary>Marks the call the test is about, as <c>BaseIntegrationTest.Act</c> does for a host the test builds itself.</summary>
+    private static IDisposable Act(IntegrationTestFactory factory)
+    {
+        var test = TestContext.Current.Test?.TestDisplayName
+                   ?? throw new InvalidOperationException("An act needs a running test.");
+        return factory.Services.GetRequiredService<ScenarioLog>().Begin("Common.Tests", test);
     }
 
     private static ConsumeContext<PromotionRequested> Delivery(PromotionRequested @event)

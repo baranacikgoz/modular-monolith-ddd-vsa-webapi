@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -163,7 +164,7 @@ internal sealed class ScenarioStartupFilter(ScenarioLog log) : IStartupFilter
 
     private void Note(HttpContext context, CaptureStream capture)
     {
-        if (context.GetEndpoint() is not RouteEndpoint { RoutePattern.RawText: { } template })
+        if (context.GetEndpoint() is not RouteEndpoint { RoutePattern.RawText: { } template } endpoint || HubTransport.Carries(endpoint))
         {
             return;
         }
@@ -207,6 +208,9 @@ internal static class ScenarioRecording
         services.AddSingleton(new ScenarioLog(connectionString, ScenarioStore.Default));
         services.AddSingleton<ScenarioInterceptor>();
         services.AddSingleton<IStartupFilter, ScenarioStartupFilter>();
+        services.AddSingleton<HubLifecycle>();
+        services.AddSingleton(OutboundCallList.OfRepository);
+        services.Configure<HubOptions>(options => options.AddFilter<ScenarioHubFilter>());
 
         var contexts = services
             .Where(d => d.ServiceType.IsGenericType && d.ServiceType.GetGenericTypeDefinition() == typeof(DbContextOptions<>))

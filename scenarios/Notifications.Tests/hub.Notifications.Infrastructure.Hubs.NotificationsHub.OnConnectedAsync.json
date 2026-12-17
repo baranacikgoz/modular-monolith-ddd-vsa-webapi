@@ -1,0 +1,24 @@
+{
+  "entry": "hub Notifications.Infrastructure.Hubs.NotificationsHub.OnConnectedAsync",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Hubs.NotificationsHubConnectionTests.Connect_MemberOfAnAddressableRole_JoinsTheGroupOfTheUserAndTheGroupOfTheRole",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IGroupManager.AddToGroupAsync",
+        "IGroupManager.AddToGroupAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Hubs.NotificationsHubConnectionTests.Connect_UserWithoutAnAddressableRole_JoinsOnlyTheGroupOfTheUser",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IGroupManager.AddToGroupAsync"
+      ]
+    }
+  ]
+}
