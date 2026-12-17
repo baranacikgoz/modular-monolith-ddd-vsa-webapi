@@ -1,6 +1,7 @@
 using Common.Application.Search;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Infrastructure.InterModuleRequestHandlers;
@@ -13,7 +14,7 @@ namespace Products.Tests.InterModuleRequestHandlers;
 public class SearchProductsByTermRequestHandlerTests(IntegrationTestWebAppFactory factory) : ProductsIntegrationTest(factory)
 {
     // A word of its own per test: the cache lives as long as the host, so a shared term would answer from another test.
-    private static string UniqueWord() => $"zq{Guid.NewGuid():N}";
+    private static string UniqueWord() => $"zq{TestIds.Token()}";
 
     private SearchProductsByTermRequestHandler Handler(
         int cacheSeconds = 0, int maxMatchResults = 200)

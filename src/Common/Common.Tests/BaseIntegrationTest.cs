@@ -29,6 +29,16 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     protected IntegrationTestFactory Factory { get; }
     protected IServiceScope Scope { get; }
 
+    /// <summary>
+    ///     The clock the code under test reads. A test takes its instants and gives the services it builds by hand this one, and
+    ///     never names the system clock: the host and its database compare times with each other, so a time that is not the
+    ///     host's would be early or late for them.
+    /// </summary>
+    protected TimeProvider HostClock => Scope.ServiceProvider.GetRequiredService<TimeProvider>();
+
+    /// <summary>The time of <see cref="HostClock" />.</summary>
+    protected DateTimeOffset HostNow => HostClock.GetUtcNow();
+
     protected JsonSerializerOptions JsonSerializerOptions
     {
         get

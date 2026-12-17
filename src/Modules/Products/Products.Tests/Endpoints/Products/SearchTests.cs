@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -18,23 +18,21 @@ namespace Products.Tests.Endpoints.Products;
 [Collection("IntegrationTestCollection")]
 public class SearchTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public SearchTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
 
-    private async Task<(Store store, DomainProduct product)> SeedStoreWithProductAsync(
+    private static async Task<(Store store, DomainProduct product)> SeedStoreWithProductAsync(
         IProductsDbContext db,
         string productName = "TestProduct",
         string? productDescription = null,
         int quantity = 50,
         decimal price = 100m)
     {
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
-        var product = DomainProduct.Create(store.Id, template.Id, productName, productDescription ?? _faker.Lorem.Sentence(), quantity, price);
+        var ownerId = new ApplicationUserId(TestIds.Next());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
+        var product = DomainProduct.Create(store.Id, template.Id, productName, productDescription ?? TestData.Sentence(), quantity, price);
         store.AddProduct(product);
 
         db.Stores.Add(store);
@@ -52,7 +50,7 @@ public class SearchTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
         var targetName = "UniqueProductNameABC";
-        await SeedStoreWithProductAsync(db, productName: _faker.Commerce.ProductName());
+        await SeedStoreWithProductAsync(db, productName: TestData.ProductName());
         await SeedStoreWithProductAsync(db, productName: targetName);
 
         var client = Factory.CreateClient();

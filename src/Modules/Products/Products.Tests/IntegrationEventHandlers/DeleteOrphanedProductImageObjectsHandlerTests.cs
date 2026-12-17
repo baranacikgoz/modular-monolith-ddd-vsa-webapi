@@ -2,6 +2,7 @@ using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
 using Common.Application.Storage;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,7 +22,7 @@ public class DeleteOrphanedProductImageObjectsHandlerTests(IntegrationTestWebApp
 
     private static ProductImageObjectsOrphanedIntegrationEvent NewEvent(params string[] keys)
     {
-        return new ProductImageObjectsOrphanedIntegrationEvent(Guid.NewGuid(), keys);
+        return new ProductImageObjectsOrphanedIntegrationEvent(TestIds.Next(), keys);
     }
 
     private async Task StoreAsync(params string[] keys)

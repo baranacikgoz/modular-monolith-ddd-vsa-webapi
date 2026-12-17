@@ -1,5 +1,6 @@
 using System.Net;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Products.Domain.Products;
 using Products.Domain.Products.Errors;
 using Products.Domain.ProductTemplates;
@@ -12,7 +13,7 @@ namespace Products.Tests.Stores;
 /// <summary>Only an Active store changes: a pending application, a suspended store and a closed store refuse every edit.</summary>
 public class StoreStatusGuardTests
 {
-    private readonly ApplicationUserId _ownerId = new(DefaultIdType.CreateVersion7());
+    private readonly ApplicationUserId _ownerId = new(TestIds.Next());
 
     public static TheoryData<StoreStatus, string> NonActiveStatuses => new()
     {
@@ -45,7 +46,7 @@ public class StoreStatusGuardTests
         return store;
     }
 
-    private static Product NewProduct(Store store) =>Product.Create(store.Id, ProductTemplateId.New(), "P", "D", 1, 10m);
+    private static Product NewProduct(Store store) =>Product.Create(store.Id, new ProductTemplateId(TestIds.Next()), "P", "D", 1, 10m);
 
     [Theory]
     [MemberData(nameof(NonActiveStatuses))]

@@ -1,6 +1,7 @@
 using Common.Application.Localization.Resources;
 using Common.Application.Options;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Endpoints.WarehouseConnections.v1.Create;
 using Inventory.Tests.Support;
@@ -31,7 +32,7 @@ public class CreateRequestValidatorTests(IntegrationTestWebAppFactory factory) :
     {
         return new Request
         {
-            StoreId = DefaultIdType.CreateVersion7(),
+            StoreId = TestIds.Next(),
             Provider = WarehouseProvider.JsonApi,
             BaseUrl = new Uri(address, UriKind.RelativeOrAbsolute),
             ApiCredential = WarehouseConnectionTestData.ApiCredential
@@ -40,7 +41,7 @@ public class CreateRequestValidatorTests(IntegrationTestWebAppFactory factory) :
 
     private static Request DummyRequest()
     {
-        return new Request { StoreId = DefaultIdType.CreateVersion7(), Provider = WarehouseProvider.Dummy };
+        return new Request { StoreId = TestIds.Next(), Provider = WarehouseProvider.Dummy };
     }
 
     [Theory]
@@ -127,7 +128,7 @@ public class CreateRequestValidatorTests(IntegrationTestWebAppFactory factory) :
         var validator = ValidatorOf(environmentName: "Production");
 
         Assert.True(validator.Validate(RequestOf("https://warehouse.example-partner.local/api")).IsValid);
-        Assert.False(validator.Validate(new Request { StoreId = DefaultIdType.CreateVersion7(), Provider = WarehouseProvider.JsonApi }).IsValid);
+        Assert.False(validator.Validate(new Request { StoreId = TestIds.Next(), Provider = WarehouseProvider.JsonApi }).IsValid);
     }
 
     // A developer's stub lives on the local machine: the switch lifts the address rule only, https and the shape still apply.

@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using Inventory.Application.ProductSummaries;
 using Xunit;
 
@@ -5,11 +6,11 @@ namespace Inventory.Tests.ProductSummaries;
 
 public class ProductSummaryTests
 {
-    private static readonly DefaultIdType StoreId = DefaultIdType.CreateVersion7();
+    private static readonly DefaultIdType StoreId = DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000001");
 
     private static ProductSummary NewRow(string name = "Widget", long version = 1)
     {
-        var row = ProductSummary.Create(DefaultIdType.CreateVersion7());
+        var row = ProductSummary.Create(TestIds.Next());
         row.ApplyIfNewer(StoreId, name, version);
         return row;
     }
@@ -47,7 +48,7 @@ public class ProductSummaryTests
     public void ApplyIfNewer_NewerVersion_AppliesAndClaimsTheVersion()
     {
         var row = NewRow(version: 3);
-        var otherStoreId = DefaultIdType.CreateVersion7();
+        var otherStoreId = TestIds.Next();
 
         Assert.True(row.ApplyIfNewer(otherStoreId, "Gadget", version: 4));
         Assert.Equal("Gadget", row.Name);

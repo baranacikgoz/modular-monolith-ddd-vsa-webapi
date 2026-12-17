@@ -4,6 +4,7 @@ using System.Text;
 using Common.Application.Auth;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Tests.Support;
@@ -25,7 +26,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
 {
     private static readonly Uri Route = new("/v1/warehouse-connections/my", UriKind.Relative);
 
-    private static ApplicationUserId NewOwner() => new(DefaultIdType.CreateVersion7());
+    private static ApplicationUserId NewOwner() => new(TestIds.Next());
 
     private static object BodyOf(
         DefaultIdType storeId, string provider = "FormApi", string baseUrl = "https://warehouse.example-partner.local/api")
@@ -44,7 +45,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task Create_OwnerOfAnActiveStore_ConnectsItWithBothSecretsEncryptedAndShowsTheWebhookSecretOnce()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
 
         HttpResponseMessage response;
@@ -69,7 +70,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     [Fact]
     public async Task Create_StoreOfAnotherOwner_ReturnsNotFoundAndStoresNothing()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, NewOwner());
 
         HttpResponseMessage response;
@@ -86,7 +87,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task Create_StoreThatIsNotActive_ReturnsNotFoundAndStoresNothing()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner, isActive: false);
 
         HttpResponseMessage response;
@@ -102,7 +103,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     [Fact]
     public async Task Create_StoreTheCopyHasNeverSeen_ReturnsNotFoundAndStoresNothing()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
 
         HttpResponseMessage response;
         using (Act())
@@ -118,7 +119,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task Create_StoreAlreadyHasAnActiveConnection_ReturnsConflict()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
@@ -136,7 +137,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task Create_BaseUrlLeadingToAnInternalAddress_ReturnsBadRequestAndStoresNothing()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
 
         HttpResponseMessage response;
@@ -156,7 +157,7 @@ public class MyCreateTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         HttpResponseMessage response;
         using (Act())
         {
-            response = await Factory.CreateClient().PostAsJsonAsync(Route, BodyOf(DefaultIdType.CreateVersion7()));
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, BodyOf(TestIds.Next()));
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

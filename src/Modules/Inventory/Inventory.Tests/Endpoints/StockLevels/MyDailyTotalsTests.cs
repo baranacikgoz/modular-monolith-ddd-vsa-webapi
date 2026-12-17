@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Infrastructure.StockCounters;
 using Inventory.Tests.Support;
@@ -18,7 +19,7 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
 {
     private static readonly DateOnly Day = new(2026, 3, 10);
 
-    private static ApplicationUserId NewOwner() => new(DefaultIdType.CreateVersion7());
+    private static ApplicationUserId NewOwner() => new(TestIds.Next());
 
     private static Uri RouteOf(DefaultIdType storeId) =>
         new($"/v1/stock-levels/my/daily-totals?storeId={storeId}&from={Day.ToString("O", CultureInfo.InvariantCulture)}&to={Day.AddDays(1).ToString("O", CultureInfo.InvariantCulture)}", UriKind.Relative);
@@ -27,7 +28,7 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
     {
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
-        await StockCounterWriter.AddCommittedAsync(db, storeId, units, Day, DateTimeOffset.UtcNow, CancellationToken.None);
+        await StockCounterWriter.AddCommittedAsync(db, storeId, units, Day, HostNow, CancellationToken.None);
     }
 
     private async Task<List<Response>> GetDaysAsync(ApplicationUserId caller, DefaultIdType storeId)
@@ -41,7 +42,7 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
     public async Task GetMyDailyTotals_OwnActiveStore_ReturnsItsDays()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
         await SeedAsync(storeId, 3);
         await SeedAsync(storeId, 4);
@@ -62,7 +63,7 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
     [Fact]
     public async Task GetMyDailyTotals_StoreOfAnotherOwner_ReturnsNoDays()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, NewOwner());
         await SeedAsync(storeId, 9);
 
@@ -79,7 +80,7 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
     public async Task GetMyDailyTotals_StoreThatIsNoLongerActive_ReturnsNoDays()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner, isActive: false);
         await SeedAsync(storeId, 9);
 
@@ -95,7 +96,7 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
     [Fact]
     public async Task GetMyDailyTotals_StoreTheCopyHasNeverSeen_ReturnsNoDays()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await SeedAsync(storeId, 9);
 
         List<Response> days;
@@ -113,7 +114,7 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
         HttpResponseMessage response;
         using (Act())
         {
-            response = await Factory.CreateClient().GetAsync(RouteOf(DefaultIdType.CreateVersion7()));
+            response = await Factory.CreateClient().GetAsync(RouteOf(TestIds.Next()));
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

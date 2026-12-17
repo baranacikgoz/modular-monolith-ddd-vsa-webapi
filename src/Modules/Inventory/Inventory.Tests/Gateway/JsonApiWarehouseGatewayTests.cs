@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Common.Tests.Helpers;
 using Inventory.Application.Gateway;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -61,7 +62,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
         Handler.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "ref" });
         var baseUrl = new Uri(trailingSlash ? "https://warehouse.example-partner.local/api/" : "https://warehouse.example-partner.local/api");
 
-        await NewGateway(baseUrl).RequestReleaseAsync(StockReservationId.New(), "product-1", 1, CancellationToken.None);
+        await NewGateway(baseUrl).RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 1, CancellationToken.None);
 
         Assert.Equal(new Uri("https://warehouse.example-partner.local/api/releases"), Assert.Single(Handler.Requests).Uri);
     }
@@ -86,7 +87,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
     {
         Handler.Responder = _ => new HttpResponseMessage(HttpStatusCode.NotFound);
 
-        var result = await NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None);
+        var result = await NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal("WarehouseGatewayEndpointNotFound", result.Error!.Key);
@@ -154,7 +155,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
     {
         Handler.Responder = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
 
-        var result = await NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None);
+        var result = await NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal("WarehouseGatewayCallFailed", result.Error!.Key);
@@ -167,7 +168,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
     {
         Handler.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { unexpectedField = "oops" });
 
-        var result = await NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None);
+        var result = await NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal("WarehouseGatewayMalformedResponse", result.Error!.Key);
@@ -183,7 +184,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
             return response;
         };
 
-        var result = await NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None);
+        var result = await NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal("WarehouseGatewayThrottled", result.Error!.Key);
@@ -199,7 +200,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
         Handler.Responder = _ => throw new HttpRequestException("Connection reset by peer.");
 
         await Assert.ThrowsAsync<WarehouseOutcomeUnknownException>(
-            () => NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None));
+            () => NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None));
 
         Assert.Single(Handler.Requests);
     }
@@ -210,7 +211,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
         Handler.Responder = _ => throw new TimeoutRejectedException("The attempt timed out.");
 
         await Assert.ThrowsAsync<WarehouseOutcomeUnknownException>(
-            () => NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None));
+            () => NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None));
 
         Assert.Single(Handler.Requests);
     }
@@ -222,7 +223,7 @@ public class JsonApiWarehouseGatewayTests : WarehouseTransportTestBase
         await cancelled.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, cancelled.Token));
+            () => NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, cancelled.Token));
     }
 
     [Fact]

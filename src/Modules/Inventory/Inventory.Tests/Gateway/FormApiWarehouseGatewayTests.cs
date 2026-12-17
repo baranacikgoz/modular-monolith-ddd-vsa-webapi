@@ -1,4 +1,5 @@
 using System.Net;
+using Common.Tests.Helpers;
 using Inventory.Application.Gateway;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -66,7 +67,7 @@ public class FormApiWarehouseGatewayTests : WarehouseTransportTestBase
     {
         Handler.Responder = _ => new HttpResponseMessage(HttpStatusCode.NotFound);
 
-        var result = await NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None);
+        var result = await NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None);
 
         Assert.Equal("WarehouseGatewayEndpointNotFound", result.Error!.Key);
         Assert.Equal(HttpStatusCode.BadGateway, result.Error.StatusCode);
@@ -131,7 +132,7 @@ public class FormApiWarehouseGatewayTests : WarehouseTransportTestBase
     {
         Handler.Responder = _ => new HttpResponseMessage(HttpStatusCode.BadGateway);
 
-        var result = await NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None);
+        var result = await NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None);
 
         Assert.Equal("WarehouseGatewayCallFailed", result.Error!.Key);
         Assert.Equal(HttpStatusCode.BadGateway, result.Error.StatusCode);
@@ -144,7 +145,7 @@ public class FormApiWarehouseGatewayTests : WarehouseTransportTestBase
         // The other provider's envelope is not this provider's: the reference is missing, so the answer is unusable.
         Handler.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-123" });
 
-        var result = await NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None);
+        var result = await NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None);
 
         Assert.Equal("WarehouseGatewayMalformedResponse", result.Error!.Key);
     }
@@ -155,7 +156,7 @@ public class FormApiWarehouseGatewayTests : WarehouseTransportTestBase
         Handler.Responder = _ => throw new HttpRequestException("Connection reset by peer.");
 
         await Assert.ThrowsAsync<WarehouseOutcomeUnknownException>(
-            () => NewGateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 5, CancellationToken.None));
+            () => NewGateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 5, CancellationToken.None));
 
         Assert.Single(Handler.Requests);
     }

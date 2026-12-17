@@ -4,6 +4,7 @@ using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
 using Common.InterModuleRequests.Notifications;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,7 +35,7 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
         Substitute.For<IInterModuleRequestClient<VerifyEmailOtpRequest, VerifyEmailOtpResponse>>();
 
     /// <summary>Forgets earlier calls, accepts every email verification token and answers every provisioning request
-    /// with a new user id.</summary>
+    /// with the user id its email names.</summary>
     public void ResetIamClients()
     {
         ProvisionUserClient.ClearSubstitute(ClearOptions.All);
@@ -44,7 +45,8 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
         VerifyEmailOtpClient.SendAsync(Arg.Any<VerifyEmailOtpRequest>(), Arg.Any<CancellationToken>())
             .Returns(new VerifyEmailOtpResponse(OtpVerificationFailureReason.None));
         ProvisionUserClient.SendAsync(Arg.Any<ProvisionUserRequest>(), Arg.Any<CancellationToken>())
-            .Returns(_ => new ProvisionUserResponse(new ApplicationUserId(DefaultIdType.CreateVersion7()), ProvisionUserFailureReason.None));
+            .Returns(call => new ProvisionUserResponse(
+                new ApplicationUserId(TestIds.Named(call.Arg<ProvisionUserRequest>().Email)), ProvisionUserFailureReason.None));
         DeprovisionUserClient.SendAsync(Arg.Any<DeprovisionUserRequest>(), Arg.Any<CancellationToken>())
             .Returns(new DeprovisionUserResponse());
     }

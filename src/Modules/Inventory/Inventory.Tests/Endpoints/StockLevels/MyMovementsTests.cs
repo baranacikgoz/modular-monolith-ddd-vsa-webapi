@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
 using Inventory.Tests.Support;
@@ -17,7 +18,7 @@ namespace Inventory.Tests.Endpoints.StockLevels;
 [Collection("IntegrationTestCollection")]
 public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static ApplicationUserId NewOwner() => new(DefaultIdType.CreateVersion7());
+    private static ApplicationUserId NewOwner() => new(TestIds.Next());
 
     private static Uri RouteOf(StockLevelId id, string query) => new($"/v1/stock-levels/my/{id}/movements?{query}", UriKind.Relative);
 
@@ -40,7 +41,7 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     public async Task GetMyMovements_OwnStockLevel_ReturnsTheLedgerNewestFirst()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
         var stockLevel = await SeedLedgerOfStoreAsync(storeId, 1, 2, 3);
 
@@ -59,7 +60,7 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     public async Task GetMyMovements_FollowingTheCursor_WalksEveryRowOnce()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
         var stockLevel = await SeedLedgerOfStoreAsync(storeId, 1, 2, 3);
         var client = StockLevelTestData.AuthedClientOf(Factory, owner);
@@ -77,7 +78,7 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     [Fact]
     public async Task GetMyMovements_StockLevelOfAnotherOwnersStore_ReturnsNotFound()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, NewOwner());
         var theirs = await SeedLedgerOfStoreAsync(storeId, 1);
 
@@ -94,7 +95,7 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     public async Task GetMyMovements_StoreThatIsNoLongerActive_ReturnsNotFound()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner, isActive: false);
         var stockLevel = await SeedLedgerOfStoreAsync(storeId, 1);
 
@@ -113,7 +114,7 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         HttpResponseMessage response;
         using (Act())
         {
-            response = await Factory.CreateClient().GetAsync(RouteOf(StockLevelId.New(), "pageNumber=1&pageSize=10"));
+            response = await Factory.CreateClient().GetAsync(RouteOf(new StockLevelId(TestIds.Next()), "pageNumber=1&pageSize=10"));
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

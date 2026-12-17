@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockLevels;
 using Inventory.Tests.Support;
 using Xunit;
@@ -77,7 +78,7 @@ public class AdjustTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PostAsJsonAsync(RouteOf(StockLevelId.New()), new { quantity = 1, reason = "Count correction" });
+            response = await client.PostAsJsonAsync(RouteOf(new StockLevelId(TestIds.Next())), new { quantity = 1, reason = "Count correction" });
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Auth;
 using Common.Tests;
+using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
 using IAM.Endpoints.Users.VersionNeutral.SelfRegister;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,7 +28,7 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
             LastName = lastName,
             BirthDate = birthDate,
             CaptchaToken = "dummyToken",
-            DeviceId = Guid.NewGuid(),
+            DeviceId = TestIds.Next(),
             ClientId = clientId,
             DeviceName = "Test device"
         });
@@ -154,9 +155,9 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
         Assert.True(response.IsSuccessStatusCode, $"Refused with {(int)response.StatusCode}.");
     }
 
-    private static string BornYearsAgo(int years, int plusDays)
+    private string BornYearsAgo(int years, int plusDays)
     {
-        return DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-years).AddDays(plusDays)
+        return DateOnly.FromDateTime(TestClock.HostNow(Factory.Services).UtcDateTime).AddYears(-years).AddDays(plusDays)
             .ToString("dd-MM-yyyy", CultureInfo.InvariantCulture);
     }
 }

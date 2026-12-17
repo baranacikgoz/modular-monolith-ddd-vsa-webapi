@@ -1,5 +1,6 @@
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.IntegrationEventHandlers;
 using Inventory.Application.Persistence;
 using Inventory.Application.ProductSummaries;
@@ -17,7 +18,7 @@ namespace Inventory.Tests.IntegrationEventHandlers;
 [Collection("IntegrationTestCollection")]
 public class ProductSummaryProjectionTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static readonly DefaultIdType StoreId = DefaultIdType.CreateVersion7();
+    private static readonly DefaultIdType StoreId = DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000004");
 
     private Task DeliverAsync(ProductChangedIntegrationEvent @event)
     {
@@ -35,7 +36,7 @@ public class ProductSummaryProjectionTests(IntegrationTestWebAppFactory factory)
     [Fact]
     public async Task Consume_UnknownProduct_CreatesTheRow()
     {
-        var productId = DefaultIdType.CreateVersion7();
+        var productId = TestIds.Next();
 
         using (Act())
         {
@@ -51,7 +52,7 @@ public class ProductSummaryProjectionTests(IntegrationTestWebAppFactory factory)
     [Fact]
     public async Task Consume_NewerVersion_UpdatesTheName()
     {
-        var productId = DefaultIdType.CreateVersion7();
+        var productId = TestIds.Next();
         await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Widget", 1));
 
         using (Act())
@@ -68,7 +69,7 @@ public class ProductSummaryProjectionTests(IntegrationTestWebAppFactory factory)
     [Fact]
     public async Task Consume_StaleVersion_LeavesTheRowUntouched()
     {
-        var productId = DefaultIdType.CreateVersion7();
+        var productId = TestIds.Next();
         await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Current", 3));
 
         using (Act())

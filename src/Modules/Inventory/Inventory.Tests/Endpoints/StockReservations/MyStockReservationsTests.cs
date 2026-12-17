@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockReservations;
 using Inventory.Tests.Support;
 using Xunit;
@@ -17,7 +18,7 @@ namespace Inventory.Tests.Endpoints.StockReservations;
 [Collection("IntegrationTestCollection")]
 public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static ApplicationUserId NewOwner() => new(DefaultIdType.CreateVersion7());
+    private static ApplicationUserId NewOwner() => new(TestIds.Next());
 
     private static Uri GetRoute(StockReservationId id) => new($"/v1/stock-reservations/my/{id}", UriKind.Relative);
 
@@ -27,7 +28,7 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     private async Task<(DefaultIdType StoreId, DefaultIdType ProductId, StockReservation Reservation)> SeedStoreWithReservationAsync(
         ApplicationUserId owner, bool isActive = true)
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner, isActive);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId);
@@ -72,7 +73,7 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
         {
             response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(theirs.Id));
         }
-        var unknown = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(StockReservationId.New()));
+        var unknown = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(new StockReservationId(TestIds.Next())));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
@@ -96,7 +97,7 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     [Fact]
     public async Task GetMy_ReservationOfAProductNobodyProjectedYet_ReturnsNotFound()
     {
-        var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, DefaultIdType.CreateVersion7());
+        var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, TestIds.Next());
 
         HttpResponseMessage response;
         using (Act())
@@ -113,7 +114,7 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
         HttpResponseMessage response;
         using (Act())
         {
-            response = await Factory.CreateClient().GetAsync(GetRoute(StockReservationId.New()));
+            response = await Factory.CreateClient().GetAsync(GetRoute(new StockReservationId(TestIds.Next())));
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

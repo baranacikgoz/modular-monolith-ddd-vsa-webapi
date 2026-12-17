@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Tests.Support;
 using Xunit;
@@ -15,7 +16,7 @@ public class BulkAdjustmentPollingTests(IntegrationTestWebAppFactory factory) : 
 
     private async Task<StockBulkAdjustJob> AddJobAsync(ApplicationUserId owner, DateTimeOffset queuedOn, string clientRequestId)
     {
-        var job = StockBulkAdjustJob.Queue(StockBulkAdjustJobId.New(), owner, queuedOn, clientRequestId, "adjustments.xlsx", "key", "Cycle count");
+        var job = StockBulkAdjustJob.Queue(new StockBulkAdjustJobId(TestIds.Next()), owner, queuedOn, clientRequestId, "adjustments.xlsx", "key", "Cycle count");
         job.MarkSucceeded(queuedOn.AddMinutes(1));
         Db.StockBulkAdjustJobs.Add(job);
         await Db.SaveChangesAsync();
@@ -45,7 +46,7 @@ public class BulkAdjustmentPollingTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task GetBulkAdjustment_JobOfAnotherUser_Returns404()
     {
-        var job = await AddJobAsync(new ApplicationUserId(Guid.NewGuid()), Now, "request-1");
+        var job = await AddJobAsync(new ApplicationUserId(TestIds.Next()), Now, "request-1");
 
         HttpResponseMessage response;
         using (Act())
@@ -62,7 +63,7 @@ public class BulkAdjustmentPollingTests(IntegrationTestWebAppFactory factory) : 
         var oldest = await AddJobAsync(DefaultUser, Now, "request-1");
         var middle = await AddJobAsync(DefaultUser, Now.AddHours(1), "request-2");
         var newest = await AddJobAsync(DefaultUser, Now.AddHours(2), "request-3");
-        await AddJobAsync(new ApplicationUserId(Guid.NewGuid()), Now.AddHours(3), "request-4");
+        await AddJobAsync(new ApplicationUserId(TestIds.Next()), Now.AddHours(3), "request-4");
         var client = AuthorizedClient();
 
         var first = await client.GetFromJsonAsync<PaginationResponse<BulkAdjustResponse>>(

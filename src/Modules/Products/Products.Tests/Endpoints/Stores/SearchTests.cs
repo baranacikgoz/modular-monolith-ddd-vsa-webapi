@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.Stores;
@@ -16,8 +16,6 @@ namespace Products.Tests.Endpoints.Stores;
 [Collection("IntegrationTestCollection")]
 public class SearchTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public SearchTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -32,10 +30,10 @@ public class SearchTests : BaseIntegrationTest
         var targetName = "UniqueStoreName123";
 
         db.Stores.AddRange(
-            Store.Create(new ApplicationUserId(Guid.NewGuid()), _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress()),
-            Store.Create(new ApplicationUserId(Guid.NewGuid()), _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress()),
-            Store.Create(new ApplicationUserId(Guid.NewGuid()), targetName, "Desc", "Address"),
-            Store.Create(new ApplicationUserId(Guid.NewGuid()), targetName + " Branch", "Desc 2", "Address 2")
+            Store.Create(new ApplicationUserId(TestIds.Next()), TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress()),
+            Store.Create(new ApplicationUserId(TestIds.Next()), TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress()),
+            Store.Create(new ApplicationUserId(TestIds.Next()), targetName, "Desc", "Address"),
+            Store.Create(new ApplicationUserId(TestIds.Next()), targetName + " Branch", "Desc 2", "Address 2")
         );
         await db.SaveChangesAsync();
 
@@ -67,8 +65,8 @@ public class SearchTests : BaseIntegrationTest
 
         for (var i = 0; i < 12; i++)
         {
-            db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()),
-                _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress()));
+            db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()),
+                TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress()));
         }
         await db.SaveChangesAsync();
 
@@ -116,10 +114,10 @@ public class SearchTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
         // Matching store: name contains FTS-matchable unique word "artisan"
-        db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()), "Artisan Bakery", "freshly baked goods daily", "10 Maple Avenue"));
+        db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()), "Artisan Bakery", "freshly baked goods daily", "10 Maple Avenue"));
         // Non-matching stores
-        db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()), "Tech Supplies", "electronic components and gadgets", "20 Silicon Road"));
-        db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()), "Garden Center", "plants and gardening tools", "30 Green Lane"));
+        db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()), "Tech Supplies", "electronic components and gadgets", "20 Silicon Road"));
+        db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()), "Garden Center", "plants and gardening tools", "30 Green Lane"));
         await db.SaveChangesAsync();
 
         var client = Factory.CreateClient();
@@ -149,8 +147,8 @@ public class SearchTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
         // FTS covers Name + Description + Address; seed a store whose address has a unique word
-        db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()), "General Store", "everyday products", "45 Cobblestone Square"));
-        db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()), "City Shop", "urban goods", "99 Downtown Boulevard"));
+        db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()), "General Store", "everyday products", "45 Cobblestone Square"));
+        db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()), "City Shop", "urban goods", "99 Downtown Boulevard"));
         await db.SaveChangesAsync();
 
         var client = Factory.CreateClient();
@@ -180,8 +178,8 @@ public class SearchTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
         // Description is searched only through the indexed FTS vector (there is no ILIKE Description filter).
-        db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()), "Corner Store", "handmade porcelain teapots", "1 Main Street"));
-        db.Stores.Add(Store.Create(new ApplicationUserId(Guid.NewGuid()), "Hardware Hub", "screws and hammers", "2 Main Street"));
+        db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()), "Corner Store", "handmade porcelain teapots", "1 Main Street"));
+        db.Stores.Add(Store.Create(new ApplicationUserId(TestIds.Next()), "Hardware Hub", "screws and hammers", "2 Main Street"));
         await db.SaveChangesAsync();
 
         var client = Factory.CreateClient();
@@ -232,8 +230,8 @@ public class SearchTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
         db.Stores.AddRange(
-            Store.Create(new ApplicationUserId(Guid.NewGuid()), $"{literal} Store", "Desc", "Address"),
-            Store.Create(new ApplicationUserId(Guid.NewGuid()), $"{decoy} Store", "Desc", "Address")
+            Store.Create(new ApplicationUserId(TestIds.Next()), $"{literal} Store", "Desc", "Address"),
+            Store.Create(new ApplicationUserId(TestIds.Next()), $"{decoy} Store", "Desc", "Address")
         );
         await db.SaveChangesAsync();
 

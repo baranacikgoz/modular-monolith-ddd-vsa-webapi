@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Bogus;
 using Common.Application.Caching;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using IAM.Tests.Endpoints.Users;
@@ -44,18 +44,17 @@ internal sealed record TokenPair(
 internal static class IamTestClient
 {
     public const string DefaultClientId = "mobile-app-1";
-    private static readonly Faker Faker = new();
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     public static string NewPhoneNumber()
     {
-        return "905" + Faker.Random.Number(100000000, 999999999).ToString(CultureInfo.InvariantCulture);
+        return TestData.PhoneNumber();
     }
 
     /// <summary>Already normalized (lowercase), matching what the endpoints store and look up.</summary>
     public static string NewEmail()
     {
-        return $"{Guid.NewGuid():N}@modular-monolith.local";
+        return $"{TestIds.Token()}@modular-monolith.local";
     }
 
     /// <summary>Satisfies the realm password policy: length(12), notUsername, notEmail.</summary>
@@ -68,7 +67,7 @@ internal static class IamTestClient
         var cache = scope.ServiceProvider.GetRequiredService<IFusionCache>();
         await cache.SetAsync(
             CacheKeys.For.Otp(phoneNumber, purpose),
-            new OtpCacheEntry(otp, 0, DateTimeOffset.UtcNow.AddMinutes(5)),
+            new OtpCacheEntry(otp, 0, TestClock.HostNow(factory.Services).AddMinutes(5)),
             new FusionCacheEntryOptions { Duration = TimeSpan.FromMinutes(5) });
     }
 
@@ -99,7 +98,7 @@ internal static class IamTestClient
         {
             PhoneNumber = phoneNumber,
             Otp = otp,
-            DeviceId = deviceId ?? Guid.NewGuid(),
+            DeviceId = deviceId ?? TestIds.Next(),
             ClientId = clientId,
             DeviceName = deviceName,
             PushToken = pushToken
@@ -121,12 +120,12 @@ internal static class IamTestClient
     public static async Task<string> SeedEmailVerificationTokenAsync(IntegrationTestFactory factory, string email,
         string purpose = "email_verified_login")
     {
-        var token = Guid.NewGuid().ToString("N");
+        var token = TestIds.Token();
         using var scope = factory.Services.CreateScope();
         var cache = scope.ServiceProvider.GetRequiredService<IFusionCache>();
         await cache.SetAsync(
             CacheKeys.For.Otp(email, purpose),
-            new OtpCacheEntry(token, 0, DateTimeOffset.UtcNow.AddMinutes(30)),
+            new OtpCacheEntry(token, 0, TestClock.HostNow(factory.Services).AddMinutes(30)),
             new FusionCacheEntryOptions { Duration = TimeSpan.FromMinutes(30) });
         return token;
     }
@@ -142,7 +141,7 @@ internal static class IamTestClient
             Email = email,
             Password = password,
             EmailVerificationToken = token,
-            DeviceId = deviceId ?? Guid.NewGuid(),
+            DeviceId = deviceId ?? TestIds.Next(),
             ClientId = clientId
         });
     }
@@ -167,7 +166,7 @@ internal static class IamTestClient
             LastName = lastName,
             BirthDate = birthDate,
             CaptchaToken = "dummyToken",
-            DeviceId = Guid.NewGuid(),
+            DeviceId = TestIds.Next(),
             ClientId = clientId,
             DeviceName = "Test device"
         });

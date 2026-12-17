@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
-using Bogus;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -15,8 +15,6 @@ namespace Products.Tests.Endpoints.Stores;
 [Collection("IntegrationTestCollection")]
 public class MyRemoveProductTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public MyRemoveProductTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -30,10 +28,10 @@ public class MyRemoveProductTests : BaseIntegrationTest
         var ownerId = new ApplicationUserId(TestAuthHandler.DefaultUserId);
 
         // Seed store, template, and product
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
         db.Stores.Add(store);
 
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
         db.ProductTemplates.Add(template);
 
         var product = Product.Create(store.Id, template.Id, "Product", "Desc", 10, 9.99m);
@@ -76,7 +74,7 @@ public class MyRemoveProductTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{ProductId.New()}", UriKind.Relative));
+            response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{new ProductId(TestIds.Next())}", UriKind.Relative));
         }
 
         // Assert
@@ -93,7 +91,7 @@ public class MyRemoveProductTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{ProductId.New()}", UriKind.Relative));
+            response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{new ProductId(TestIds.Next())}", UriKind.Relative));
         }
 
         // Assert

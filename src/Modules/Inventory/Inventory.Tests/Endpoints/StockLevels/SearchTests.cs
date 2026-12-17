@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.ProductSummaries;
 using Inventory.Domain.StockLevels;
@@ -17,7 +18,7 @@ namespace Inventory.Tests.Endpoints.StockLevels;
 [Collection("IntegrationTestCollection")]
 public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static readonly DefaultIdType StoreId = DefaultIdType.CreateVersion7();
+    private static readonly DefaultIdType StoreId = DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000003");
 
     public override async ValueTask InitializeAsync()
     {
@@ -98,7 +99,7 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var other = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 2);
         await SeedProductSummaryAsync(matched.ProductId, "Blue widget");
         await SeedProductSummaryAsync(other.ProductId, "Red gadget");
-        ProductSearchReturns(isTruncated: true, matched.ProductId, DefaultIdType.CreateVersion7());
+        ProductSearchReturns(isTruncated: true, matched.ProductId, TestIds.Next());
 
         PageResponse page;
         using (Act())
@@ -233,7 +234,7 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     public async Task Search_CursorOfAnotherKeyType_ReturnsBadRequest()
     {
         var client = StockLevelTestData.AuthedClient(Factory);
-        var cursor = PaginationCursor.Encode("Widget", DefaultIdType.CreateVersion7());
+        var cursor = PaginationCursor.Encode("Widget", TestIds.Next());
 
         HttpResponseMessage response;
         using (Act())

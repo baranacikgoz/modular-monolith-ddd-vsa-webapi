@@ -1,6 +1,7 @@
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Domain.Stores;
@@ -13,7 +14,7 @@ namespace Products.Tests.InterModuleRequestHandlers;
 public class GetStoresPageRequestHandlerTests(IntegrationTestWebAppFactory factory) : ProductsIntegrationTest(factory)
 {
     /// <summary>A user owns at most one store.</summary>
-    private static ApplicationUserId NewOwner() => new(DefaultIdType.CreateVersion7());
+    private static ApplicationUserId NewOwner() => new(TestIds.Next());
 
     private async Task<Store> SaveAsync(Store store)
     {

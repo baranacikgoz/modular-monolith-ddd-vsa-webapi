@@ -4,6 +4,7 @@ using System.Text;
 using Common.Application.Options;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -31,7 +32,7 @@ public class WebhookCallbackTests(IntegrationTestWebAppFactory factory) : BaseIn
 
     private async Task<Scenario> SeedAsync(bool deactivated = false, bool committed = false)
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var (connection, secret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, deactivated: deactivated);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId, committed);
@@ -150,7 +151,7 @@ public class WebhookCallbackTests(IntegrationTestWebAppFactory factory) : BaseIn
         using (Act())
         {
             response = await WarehouseWebhookSender.PostAsync(
-                Anonymous(Factory), WarehouseConnectionId.New(), scenario.Secret, scenario.Reservation.Id, "delivery-1", "provider-ref-1");
+                Anonymous(Factory), new WarehouseConnectionId(TestIds.Next()), scenario.Secret, scenario.Reservation.Id, "delivery-1", "provider-ref-1");
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -178,7 +179,7 @@ public class WebhookCallbackTests(IntegrationTestWebAppFactory factory) : BaseIn
     public async Task Webhook_ReservationOfAnotherStore_ReturnsNotFoundAndChangesNothing()
     {
         var scenario = await SeedAsync();
-        var otherStoreProduct = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, DefaultIdType.CreateVersion7());
+        var otherStoreProduct = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, TestIds.Next());
         var foreign = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, otherStoreProduct);
 
         HttpResponseMessage response;

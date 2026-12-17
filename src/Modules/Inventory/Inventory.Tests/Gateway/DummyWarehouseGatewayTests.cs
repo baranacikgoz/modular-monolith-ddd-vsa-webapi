@@ -1,4 +1,5 @@
 using System.Net;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Infrastructure.Gateway;
@@ -10,7 +11,7 @@ namespace Inventory.Tests.Gateway;
 public class DummyWarehouseGatewayTests
 {
     private readonly DummyWarehouseState _state = new();
-    private readonly WarehouseConnectionId _connection = WarehouseConnectionId.New();
+    private readonly WarehouseConnectionId _connection = new WarehouseConnectionId(TestIds.Next());
 
     private DummyWarehouseGateway Gateway(WarehouseConnectionId? connection = null)
     {
@@ -20,8 +21,8 @@ public class DummyWarehouseGatewayTests
     [Fact]
     public async Task RequestReleaseAsync_AnyReservation_AnswersADeterministicReferencePerReservation()
     {
-        var reservation = StockReservationId.New();
-        var otherReservation = StockReservationId.New();
+        var reservation = new StockReservationId(TestIds.Next());
+        var otherReservation = new StockReservationId(TestIds.Next());
 
         var first = await Gateway().RequestReleaseAsync(reservation, "product-1", 5, CancellationToken.None);
         var again = await Gateway().RequestReleaseAsync(reservation, "product-1", 5, CancellationToken.None);
@@ -38,7 +39,7 @@ public class DummyWarehouseGatewayTests
     [Fact]
     public async Task ReconcileReleaseAsync_ReleaseWasMade_ReturnsItsReference()
     {
-        var reservation = StockReservationId.New();
+        var reservation = new StockReservationId(TestIds.Next());
         await Gateway().RequestReleaseAsync(reservation, "product-1", 5, CancellationToken.None);
 
         var result = await Gateway().ReconcileReleaseAsync(reservation, CancellationToken.None);
@@ -50,7 +51,7 @@ public class DummyWarehouseGatewayTests
     [Fact]
     public async Task ReconcileReleaseAsync_NoReleaseWasMade_ReturnsTheReferenceNotFound()
     {
-        var result = await Gateway().ReconcileReleaseAsync(StockReservationId.New(), CancellationToken.None);
+        var result = await Gateway().ReconcileReleaseAsync(new StockReservationId(TestIds.Next()), CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal("NotFound", result.Error!.Key);
@@ -61,8 +62,8 @@ public class DummyWarehouseGatewayTests
     [Fact]
     public async Task ReconcileReleaseAsync_ReleaseOfAnotherConnection_IsNotSeen()
     {
-        var reservation = StockReservationId.New();
-        await Gateway(WarehouseConnectionId.New()).RequestReleaseAsync(reservation, "product-1", 5, CancellationToken.None);
+        var reservation = new StockReservationId(TestIds.Next());
+        await Gateway(new WarehouseConnectionId(TestIds.Next())).RequestReleaseAsync(reservation, "product-1", 5, CancellationToken.None);
 
         var result = await Gateway().ReconcileReleaseAsync(reservation, CancellationToken.None);
 
@@ -73,8 +74,8 @@ public class DummyWarehouseGatewayTests
     [Fact]
     public async Task ReconcileReleaseAsync_TwoReservationsOfOneProduct_AreAskedAboutIndependently()
     {
-        var released = StockReservationId.New();
-        var notReleased = StockReservationId.New();
+        var released = new StockReservationId(TestIds.Next());
+        var notReleased = new StockReservationId(TestIds.Next());
         await Gateway().RequestReleaseAsync(released, "product-1", 5, CancellationToken.None);
 
         var answerForReleased = await Gateway().ReconcileReleaseAsync(released, CancellationToken.None);
@@ -95,7 +96,7 @@ public class DummyWarehouseGatewayTests
         Assert.Equal(3, _state.StockOf(_connection, "product-1"));
         Assert.Equal(0, _state.StockOf(_connection, "product-2"));
         Assert.Null(_state.StockOf(_connection, "product-3"));
-        Assert.Null(_state.StockOf(WarehouseConnectionId.New(), "product-1"));
+        Assert.Null(_state.StockOf(new WarehouseConnectionId(TestIds.Next()), "product-1"));
     }
 
     // The HTTP providers raise the caller's cancellation as it is, not as an unknown outcome; the dummy does the same.
@@ -106,9 +107,9 @@ public class DummyWarehouseGatewayTests
         await cancelled.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => Gateway().RequestReleaseAsync(StockReservationId.New(), "product-1", 1, cancelled.Token));
+            () => Gateway().RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 1, cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => Gateway().ReconcileReleaseAsync(StockReservationId.New(), cancelled.Token));
+            () => Gateway().ReconcileReleaseAsync(new StockReservationId(TestIds.Next()), cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Gateway().PushStockAsync([new("product-1", 1)], cancelled.Token));
     }
 }

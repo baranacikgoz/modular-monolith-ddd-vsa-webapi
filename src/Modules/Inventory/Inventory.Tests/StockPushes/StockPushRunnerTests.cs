@@ -1,10 +1,10 @@
 using System.Net;
-using System.Security.Cryptography;
 using System.Text.Json;
 using Common.Application.Options;
 using Common.Infrastructure.Security;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Gateway;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
@@ -65,7 +65,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
             gatewayFactory,
             services.GetRequiredService<EventBus.IIntegrationEventOutbox>(),
             TestInventoryOptions.Wrapped(configure),
-            TimeProvider.System,
+            HostClock,
             NullLogger<StockPushRunner>.Instance);
 
         await runner.RunAsync(connectionId, CancellationToken.None);
@@ -90,7 +90,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
         var sweep = new StockPushSweepService(
             services.GetRequiredService<IInventoryDbContext>(),
             services.GetRequiredService<EventBus.IIntegrationEventOutbox>(),
-            TimeProvider.System,
+            HostClock,
             TestInventoryOptions.Wrapped(configure),
             NullLogger<StockPushSweepService>.Instance);
 
@@ -250,7 +250,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
         await using var holder = Root.CreateAsyncScope();
         var holderDb = holder.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         await holderDb.Database.OpenConnectionAsync();
-        Assert.True(await StockPushLease.TryAcquireAsync(holderDb, WarehouseConnectionId.New(), CancellationToken.None));
+        Assert.True(await StockPushLease.TryAcquireAsync(holderDb, new WarehouseConnectionId(TestIds.Next()), CancellationToken.None));
 
         await RunAsync(store.Connection!.Id);
 
@@ -387,7 +387,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
 
         var otherKey = new SecretProtector(Options.Create(new SecretProtectionOptions
         {
-            EncryptionKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            EncryptionKey = WarehouseSecretKeys.StrangerKey,
             PreviousEncryptionKeys = []
         }));
 
@@ -409,7 +409,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
         var store = await StockPushTestData.SeedStoreAsync(Root, stockLevels: 2, provider: WarehouseProvider.Dummy);
         foreach (var stockLevel in store.StockLevels)
         {
-            await StockPushTestData.MarkAsync(Root, stockLevel, store.StoreId, DateTimeOffset.UtcNow.AddMinutes(-10));
+            await StockPushTestData.MarkAsync(Root, stockLevel, store.StoreId, HostNow.AddMinutes(-10));
         }
 
         for (var run = 0; run < 5; run++)
@@ -456,7 +456,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
     private async Task<(SeededStore Store, StockLevel Poison)> SeedPoisonedStoreAsync(int stockLevels, int poisonIndex = 0)
     {
         var store = await StockPushTestData.SeedStoreAsync(Root, stockLevels);
-        var markedOn = DateTimeOffset.UtcNow.AddHours(-1);
+        var markedOn = HostNow.AddHours(-1);
         for (var i = 0; i < store.StockLevels.Count; i++)
         {
             // The poison is the oldest mark; the others follow in seeding order.

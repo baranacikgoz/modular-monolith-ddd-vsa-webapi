@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Common.Application.Jobs;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Application.Imports;
 using Products.Application.Persistence;
@@ -205,7 +206,7 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         HttpResponseMessage response;
         using (Act())
         {
-            response = await UploadAsync(Factory.CreateClient(), SmallWorkbook, "request-1", Guid.NewGuid());
+            response = await UploadAsync(Factory.CreateClient(), SmallWorkbook, "request-1", TestIds.Next());
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

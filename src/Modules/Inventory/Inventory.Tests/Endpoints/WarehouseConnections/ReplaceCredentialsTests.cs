@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Tests.Support;
 using Xunit;
@@ -38,7 +39,7 @@ public class ReplaceCredentialsTests(IntegrationTestWebAppFactory factory) : Bas
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PutAsJsonAsync(RouteOf(WarehouseConnectionId.New()), new { apiCredential = "replacement-credential" });
+            response = await client.PutAsJsonAsync(RouteOf(new WarehouseConnectionId(TestIds.Next())), new { apiCredential = "replacement-credential" });
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

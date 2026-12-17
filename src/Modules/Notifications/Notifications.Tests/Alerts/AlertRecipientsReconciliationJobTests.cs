@@ -3,6 +3,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -49,7 +50,7 @@ public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFacto
         return await job.ReconcileAsync(CancellationToken.None);
     }
 
-    private static RoleUserSummary User(string? email) => new(ApplicationUserId.New(), email);
+    private static RoleUserSummary User(string? email) => new(new ApplicationUserId(TestIds.Next()), email);
 
     private void ServeRoleMembers(params RoleUserSummary[] members)
     {

@@ -1,4 +1,5 @@
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
 using Inventory.Infrastructure.Migrations;
@@ -109,7 +110,7 @@ public class StockMovementLedgerTests(IntegrationTestWebAppFactory factory) : Ba
         var first = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 10);
         var second = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 10);
         var empty = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 10);
-        var t0 = DateTimeOffset.UtcNow.AddHours(-1);
+        var t0 = HostNow.AddHours(-1);
         var olderOfFirst = await InsertLegacyRowAsync(first.Id, t0, placeholder: -1);
         var newerOfFirst = await InsertLegacyRowAsync(first.Id, t0.AddMinutes(5), placeholder: -2);
         var onlyOfSecond = await InsertLegacyRowAsync(second.Id, t0.AddMinutes(1), placeholder: -3);
@@ -130,7 +131,7 @@ public class StockMovementLedgerTests(IntegrationTestWebAppFactory factory) : Ba
 
     private async Task<StockMovementId> InsertLegacyRowAsync(StockLevelId stockLevelId, DateTimeOffset createdOn, long placeholder)
     {
-        var id = StockMovementId.New();
+        var id = new StockMovementId(TestIds.Next());
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         await db.Database.ExecuteSqlAsync($"""

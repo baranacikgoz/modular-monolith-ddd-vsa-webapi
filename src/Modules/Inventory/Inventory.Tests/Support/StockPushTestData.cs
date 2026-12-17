@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
 using Inventory.Domain.StockPushes;
@@ -21,7 +22,7 @@ internal static class StockPushTestData
         bool deactivated = false,
         WarehouseProvider provider = WarehouseProvider.JsonApi)
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var connection = withConnection
             ? (await WarehouseConnectionTestData.SeedAsync(services, storeId, provider, deactivated)).Connection
             : null;

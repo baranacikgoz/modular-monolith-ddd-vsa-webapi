@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Application.Pagination;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -15,8 +15,6 @@ namespace Products.Tests.Endpoints.ProductTemplates;
 [Collection("IntegrationTestCollection")]
 public class SearchTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public SearchTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -33,8 +31,8 @@ public class SearchTests : BaseIntegrationTest
 
         var targetBrand = "TargetBrandXYZ";
         db.ProductTemplates.AddRange(
-            MakeTemplate(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color()),
-            MakeTemplate(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color()),
+            MakeTemplate(TestData.CompanyName(), TestData.ProductName(), TestData.Color()),
+            MakeTemplate(TestData.CompanyName(), TestData.ProductName(), TestData.Color()),
             MakeTemplate(targetBrand, "Model A", "Red"),
             MakeTemplate(targetBrand, "Model B", "Blue")
         );
@@ -68,7 +66,7 @@ public class SearchTests : BaseIntegrationTest
 
         var targetColor = "UniqueColorZZZ";
         db.ProductTemplates.AddRange(
-            MakeTemplate(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color()),
+            MakeTemplate(TestData.CompanyName(), TestData.ProductName(), TestData.Color()),
             MakeTemplate("Brand Z", "Model C", targetColor)
         );
         await db.SaveChangesAsync();

@@ -7,6 +7,7 @@ using Common.IntegrationEvents;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Common.Tests.Scenarios;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
@@ -39,7 +40,7 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
 
         using (Act())
         {
-            await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
+            await ConsumeAsync(new StoreApprovedIntegrationEvent(TestIds.Next(), ownerId));
         }
 
         Assert.Contains(ownerId, await StoreOwnerIdsAsync());
@@ -51,10 +52,10 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
     {
         var ownerId = await ProvisionUserAsync();
 
-        await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
+        await ConsumeAsync(new StoreApprovedIntegrationEvent(TestIds.Next(), ownerId));
         using (Act())
         {
-            await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
+            await ConsumeAsync(new StoreApprovedIntegrationEvent(TestIds.Next(), ownerId));
         }
 
         Assert.Single(await StoreOwnerIdsAsync(), id => id == ownerId);
@@ -68,7 +69,7 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
         adminClient.AssignRealmRoleAsync(Arg.Any<ApplicationUserId>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Result>(Result.Success));
         var handler = CreateHandler(adminClient);
-        var @event = new StoreApprovedIntegrationEvent(Guid.NewGuid(), new ApplicationUserId(Guid.NewGuid()));
+        var @event = new StoreApprovedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next()));
 
         await handler.Consume(ContextFor(@event));
         await handler.Consume(ContextFor(@event));
@@ -81,11 +82,11 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
     [Fact]
     public async Task Consume_OwnerUnknownToKeycloak_SkipsWithoutThrowing()
     {
-        var unknownOwnerId = new ApplicationUserId(Guid.NewGuid());
+        var unknownOwnerId = new ApplicationUserId(TestIds.Next());
 
         using (Act())
         {
-            await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), unknownOwnerId));
+            await ConsumeAsync(new StoreApprovedIntegrationEvent(TestIds.Next(), unknownOwnerId));
         }
 
         Assert.DoesNotContain(unknownOwnerId, await StoreOwnerIdsAsync());
@@ -99,7 +100,7 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
         adminClient.AssignRealmRoleAsync(Arg.Any<ApplicationUserId>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Result>(IdentityErrors.IdentityProviderUnavailable));
         var handler = CreateHandler(adminClient);
-        var @event = new StoreApprovedIntegrationEvent(Guid.NewGuid(), new ApplicationUserId(Guid.NewGuid()));
+        var @event = new StoreApprovedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next()));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => handler.Consume(ContextFor(@event)));
     }
@@ -120,7 +121,7 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
             .GetRequiredService<IInterModuleRequestClient<ProvisionUserRequest, ProvisionUserResponse>>();
         var provisioned = await provisionClient.SendAsync(
             ProvisionUserTestRequests.Create(
-                Scope.ServiceProvider, $"{Guid.NewGuid():N}@example.com", IamTestClient.NewPhoneNumber(), "A-Valid-Password-1"),
+                Scope.ServiceProvider, $"{TestIds.Token()}@example.com", IamTestClient.NewPhoneNumber(), "A-Valid-Password-1"),
             CancellationToken.None);
 
         return provisioned.UserId!.Value;

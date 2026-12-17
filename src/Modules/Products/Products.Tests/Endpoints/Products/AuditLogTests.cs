@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Bogus;
 using Common.Application.AuditLog;
 using Common.Application.Pagination;
 using Common.Domain.Entities;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -21,8 +21,6 @@ namespace Products.Tests.Endpoints.Products;
 [Collection("IntegrationTestCollection")]
 public class AuditLogTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public AuditLogTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -34,9 +32,9 @@ public class AuditLogTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
-        var store = Store.Create(new ApplicationUserId(Guid.NewGuid()),
-            _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()),
+            TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
         var product = Product.Create(store.Id, template.Id, "Product", "Desc", 10, 10m);
         store.AddProduct(product);
         db.Stores.Add(store);
@@ -71,9 +69,9 @@ public class AuditLogTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
-        var store = Store.Create(new ApplicationUserId(Guid.NewGuid()),
-            _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()),
+            TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
         var product = Product.Create(store.Id, template.Id, "Product", "Desc", 10, 10m);
         store.AddProduct(product);
         db.Stores.Add(store);
@@ -104,7 +102,7 @@ public class AuditLogTests : BaseIntegrationTest
         // Arrange: one SaveChanges stamps every row with the same CreatedOn, like one command that raises several events.
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
-        var productId = ProductId.New();
+        var productId = new ProductId(TestIds.Next());
         for (var version = 1; version <= 5; version++)
         {
             db.AuditLog.Add(AuditLogEntry.Create(nameof(Product), productId.Value, version,
@@ -131,7 +129,7 @@ public class AuditLogTests : BaseIntegrationTest
         // Arrange: same instant for every row, the case where the order inside a tie matters most.
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
-        var productId = ProductId.New();
+        var productId = new ProductId(TestIds.Next());
         for (var version = 1; version <= 5; version++)
         {
             db.AuditLog.Add(AuditLogEntry.Create(nameof(Product), productId.Value, version,
@@ -165,7 +163,7 @@ public class AuditLogTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.GetAsync(new Uri($"/v1/products/{ProductId.New()}/audit-log?PageNumber=1&PageSize=3&After=not-a-cursor", UriKind.Relative));
+            response = await client.GetAsync(new Uri($"/v1/products/{new ProductId(TestIds.Next())}/audit-log?PageNumber=1&PageSize=3&After=not-a-cursor", UriKind.Relative));
         }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -200,7 +198,7 @@ public class AuditLogTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.GetAsync(new Uri($"/v1/products/{ProductId.New()}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+            response = await client.GetAsync(new Uri($"/v1/products/{new ProductId(TestIds.Next())}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
         }
 
         // Assert
@@ -226,7 +224,7 @@ public class AuditLogTests : BaseIntegrationTest
     [Fact]
     public async Task MyAuditLog_OfAnotherOwnersProduct_ReturnsNotFound()
     {
-        var productId = await SeedProductAsync(new ApplicationUserId(Guid.NewGuid()));
+        var productId = await SeedProductAsync(new ApplicationUserId(TestIds.Next()));
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
@@ -244,8 +242,8 @@ public class AuditLogTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
         var product = Product.Create(store.Id, template.Id, "Product", "Desc", 10, 10m);
         store.AddProduct(product);
         db.Stores.Add(store);

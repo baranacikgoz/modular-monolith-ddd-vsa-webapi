@@ -36,7 +36,7 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
         var sweep = new StockPushSweepService(
             services.GetRequiredService<IInventoryDbContext>(),
             services.GetRequiredService<EventBus.IIntegrationEventOutbox>(),
-            TimeProvider.System,
+            HostClock,
             TestInventoryOptions.Wrapped(configure),
             NullLogger<StockPushSweepService>.Instance);
 
@@ -47,7 +47,7 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
     private async Task<SeededStore> SeedMarkedStoreAsync(TimeSpan age, bool withConnection = true)
     {
         var store = await StockPushTestData.SeedStoreAsync(Root, withConnection: withConnection);
-        await StockPushTestData.MarkAsync(Root, store.StockLevels.Single(), store.StoreId, DateTimeOffset.UtcNow - age);
+        await StockPushTestData.MarkAsync(Root, store.StockLevels.Single(), store.StoreId, HostNow - age);
         return store;
     }
 
@@ -75,7 +75,7 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
         var store = await StockPushTestData.SeedStoreAsync(Root, stockLevels: 3);
         foreach (var stockLevel in store.StockLevels)
         {
-            await StockPushTestData.MarkAsync(Root, stockLevel, store.StoreId, DateTimeOffset.UtcNow.AddMinutes(-10));
+            await StockPushTestData.MarkAsync(Root, stockLevel, store.StoreId, HostNow.AddMinutes(-10));
         }
 
         await SweepAsync();
@@ -107,7 +107,7 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
     public async Task Sweep_OldMarkOfADeactivatedConnection_QueuesNothingAndTheMarkStays()
     {
         var store = await StockPushTestData.SeedStoreAsync(Root, deactivated: true);
-        await StockPushTestData.MarkAsync(Root, store.StockLevels.Single(), store.StoreId, DateTimeOffset.UtcNow.AddMinutes(-10));
+        await StockPushTestData.MarkAsync(Root, store.StockLevels.Single(), store.StoreId, HostNow.AddMinutes(-10));
 
         await SweepAsync();
 
@@ -119,7 +119,7 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
     public async Task Sweep_StoreGetsANewActiveConnectionAfterTheOldOneWasDeactivated_PicksUpTheStayingMarksForTheNewConnection()
     {
         var store = await StockPushTestData.SeedStoreAsync(Root, deactivated: true);
-        await StockPushTestData.MarkAsync(Root, store.StockLevels.Single(), store.StoreId, DateTimeOffset.UtcNow.AddMinutes(-10));
+        await StockPushTestData.MarkAsync(Root, store.StockLevels.Single(), store.StoreId, HostNow.AddMinutes(-10));
         var (replacement, _) = await WarehouseConnectionTestData.SeedAsync(Root, store.StoreId);
 
         await SweepAsync();

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Tests.Support;
@@ -24,7 +25,7 @@ public class DummyProviderTests(IntegrationTestWebAppFactory factory) : BaseInte
     public async Task Create_DummyProviderWithoutAddressOrCredential_StoresAPlaceholderConnection()
     {
         var client = StockLevelTestData.AuthedClient(Factory);
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
 
         HttpResponseMessage response;
         using (Act())
@@ -45,7 +46,7 @@ public class DummyProviderTests(IntegrationTestWebAppFactory factory) : BaseInte
     [Fact]
     public async Task Release_StoreWithADummyConnection_ReleasesWithoutAnyNetworkCall()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(
             Factory.Services, storeId, WarehouseProvider.Dummy, baseUrl: new Uri(DomainConstants.DummyBaseUrl));
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);

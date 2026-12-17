@@ -2,6 +2,7 @@ using Common.Application.Options;
 using Common.Application.Persistence.Outbox;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -30,6 +31,9 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
     private static Respawner? _respawner;
 
     private readonly OutboxProcessorTestFactory _factory;
+
+    /// <summary>The time of the host: the processor and the database compare it with the times the test seeds.</summary>
+    private DateTimeOffset HostNow => TestClock.HostNow(_factory.Services);
     private readonly FakePublishEndpoint _fakePublishEndpoint;
 
     public OutboxProcessorTests(OutboxProcessorTestFactory factory)
@@ -91,7 +95,7 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
-        var message = OutboxMessage.Create(createdOn, new StoreCreatedIntegrationEvent(DefaultIdType.CreateVersion7(), ApplicationUserId.New()));
+        var message = OutboxMessage.Create(createdOn, new StoreCreatedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next())));
         configure?.Invoke(message);
         db.OutboxMessages.Add(message);
         await db.SaveChangesAsync();
@@ -108,7 +112,7 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
     [Fact]
     public async Task ProcessBatch_PublishSucceeds_MarksProcessed()
     {
-        var messageId = await SeedMessageAsync(DateTimeOffset.UtcNow);
+        var messageId = await SeedMessageAsync(HostNow);
 
         using var processor = CreateProcessor(BuildOptions());
         var processed = await processor.ProcessBatchAsync(CancellationToken.None);
@@ -125,14 +129,14 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
     {
         _fakePublishEndpoint.OnPublish = _ => throw new InvalidOperationException("simulated broker failure");
 
-        var messageId = await SeedMessageAsync(DateTimeOffset.UtcNow);
+        var messageId = await SeedMessageAsync(HostNow);
 
         // Capture "before" here, not a fresh UtcNow after the DB round trip below: ComputeBackoff uses
         // full jitter (uniform in [0, cap)), so the scheduled backoff can be near-zero. Asserting against
         // a later clock read races the SaveChangesAsync + GetMessageAsync round trip and flakes on a slow
         // CI runner (see OutboxProcessorTests CI failure 2026-07-20). Assert against the timestamp taken
         // before ProcessBatchAsync ran instead: NextRetryAt is always computed after this point.
-        var before = DateTimeOffset.UtcNow;
+        var before = HostNow;
         using var processor = CreateProcessor(BuildOptions(maxRetryCount: 3));
         await processor.ProcessBatchAsync(CancellationToken.None);
         var message = await GetMessageAsync(messageId);
@@ -150,11 +154,11 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
         _fakePublishEndpoint.OnPublish = _ => throw new InvalidOperationException("simulated broker failure");
 
         const int maxRetryCount = 3;
-        var messageId = await SeedMessageAsync(DateTimeOffset.UtcNow, message =>
+        var messageId = await SeedMessageAsync(HostNow, message =>
         {
             for (var i = 0; i < maxRetryCount - 1; i++)
             {
-                message.IncrementRetryCount(DateTimeOffset.UtcNow, TimeSpan.Zero);
+                message.IncrementRetryCount(HostNow, TimeSpan.Zero);
             }
 
             message.ReleaseClaim(); // make immediately eligible: IncrementRetryCount left NextRetryAt set
@@ -174,7 +178,7 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
     {
         _fakePublishEndpoint.OnPublish = _ => throw new InvalidOperationException("simulated broker failure");
 
-        var now = DateTimeOffset.UtcNow;
+        var now = HostNow;
         var ids = new List<long>();
         for (var i = 0; i < 5; i++)
         {
@@ -187,7 +191,7 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
         // PublishConcurrency 1 keeps the batch sequential in CreatedOn order, so exactly the first three
         // messages are attempted before the threshold releases the rest. With parallel publishing the
         // threshold is "failures in this batch", and which messages were already in flight is timing-dependent.
-        var before = DateTimeOffset.UtcNow;
+        var before = HostNow;
         using var processor = CreateProcessor(BuildOptions(batchSize: 10, maxRetryCount: 5, publishConcurrency: 1));
         await processor.ProcessBatchAsync(CancellationToken.None);
 
@@ -232,7 +236,7 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
             Interlocked.Increment(ref published);
         };
 
-        var now = DateTimeOffset.UtcNow;
+        var now = HostNow;
         var ids = new List<long>();
         for (var i = 0; i < messageCount; i++)
         {
@@ -263,7 +267,7 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
             return Task.CompletedTask;
         };
 
-        var now = DateTimeOffset.UtcNow;
+        var now = HostNow;
         var ids = new List<long>();
         for (var i = 0; i < 20; i++)
         {

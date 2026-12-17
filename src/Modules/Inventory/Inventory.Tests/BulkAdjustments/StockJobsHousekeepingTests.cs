@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Common.Application.BackgroundJobs;
 using Common.Application.Jobs;
 using Common.Application.Storage;
+using Common.Tests.Helpers;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
 using Inventory.Infrastructure.BulkAdjustments;
@@ -19,7 +20,7 @@ namespace Inventory.Tests.BulkAdjustments;
 public class StockJobsHousekeepingTests(IntegrationTestWebAppFactory factory) : BulkAdjustIntegrationTest(factory)
 {
     // The host's housekeeping options keep finished rows for 168 hours and fail Running rows after 60 minutes.
-    private static readonly DateTimeOffset Expired = DateTimeOffset.UtcNow.AddDays(-30);
+    private DateTimeOffset Expired => HostNow.AddDays(-30);
 
     private async Task PutAsync(string key)
     {
@@ -27,10 +28,10 @@ public class StockJobsHousekeepingTests(IntegrationTestWebAppFactory factory) : 
         await PrivateStore.UploadAsync(new UploadObjectRequest(key, content, "application/octet-stream"), CancellationToken.None);
     }
 
-    private static StockBulkAdjustJob NewJob(string objectKey)
+    private StockBulkAdjustJob NewJob(string objectKey)
     {
         return StockBulkAdjustJob.Queue(
-            StockBulkAdjustJobId.New(), DefaultUser, Expired.AddMinutes(-5), Guid.NewGuid().ToString("N"), "adjustments.xlsx", objectKey, "Cycle count");
+            new StockBulkAdjustJobId(TestIds.Next()), DefaultUser, Expired.AddMinutes(-5), TestIds.Token(), "adjustments.xlsx", objectKey, "Cycle count");
     }
 
     [Fact]
@@ -39,7 +40,7 @@ public class StockJobsHousekeepingTests(IntegrationTestWebAppFactory factory) : 
         var expired = NewJob("inventory/bulk-adjustments/expired.xlsx");
         expired.MarkFailed(Expired, "UnexpectedError");
         var recent = NewJob("inventory/bulk-adjustments/recent.xlsx");
-        recent.MarkSucceeded(DateTimeOffset.UtcNow.AddHours(-1));
+        recent.MarkSucceeded(HostNow.AddHours(-1));
         Db.StockBulkAdjustJobs.AddRange(expired, recent);
         await Db.SaveChangesAsync();
         await PutAsync("inventory/bulk-adjustments/expired.xlsx");
@@ -58,7 +59,7 @@ public class StockJobsHousekeepingTests(IntegrationTestWebAppFactory factory) : 
     public async Task RunAsync_JobWhoseWorkerDied_IsFailedAsStaleAndItsUploadIsKeptForTheRetentionWindow()
     {
         var stale = NewJob("inventory/bulk-adjustments/stale.xlsx");
-        stale.MarkRunning(DateTimeOffset.UtcNow.AddHours(-3));
+        stale.MarkRunning(HostNow.AddHours(-3));
         Db.StockBulkAdjustJobs.Add(stale);
         await Db.SaveChangesAsync();
         await PutAsync("inventory/bulk-adjustments/stale.xlsx");

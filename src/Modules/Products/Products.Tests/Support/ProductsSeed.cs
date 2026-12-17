@@ -1,4 +1,5 @@
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Products.Application.Persistence;
 using Products.Domain.Products;
 using Products.Domain.ProductTemplates;
@@ -15,7 +16,7 @@ internal static class ProductsSeed
     public static async Task<SeededStore> StoreWithProductsAsync(
         IProductsDbContext db, ApplicationUserId owner, params string[] productNames)
     {
-        var store = Store.Create(owner, $"Store {Guid.NewGuid():N}", "Description", "Address");
+        var store = Store.Create(owner, $"Store {TestIds.Token()}", "Description", "Address");
         var template = ProductTemplate.Create("Brand", "Model", "Color");
         db.Stores.Add(store);
         db.ProductTemplates.Add(template);

@@ -1,6 +1,7 @@
 using Common.Application.Persistence.Inbox;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
 using Inventory.Infrastructure.IntegrationEventHandlers;
@@ -24,7 +25,7 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
     private static StockReservationCommittedIntegrationEvent Committed(
         DefaultIdType productId, int quantity, DefaultIdType? reservationId = null)
     {
-        return new StockReservationCommittedIntegrationEvent(reservationId ?? DefaultIdType.CreateVersion7(), productId, quantity);
+        return new StockReservationCommittedIntegrationEvent(reservationId ?? TestIds.Next(), productId, quantity);
     }
 
     private Task DeliverAsync(StockReservationCommittedIntegrationEvent @event)
@@ -83,7 +84,7 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
     public async Task Deduct_SameReservationUnderTwoMessageIds_DeductsOnce()
     {
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
-        var reservationId = DefaultIdType.CreateVersion7();
+        var reservationId = TestIds.Next();
 
         await DeliverAsync(Committed(stockLevel.ProductId, 4, reservationId));
         using (Act())
@@ -126,7 +127,7 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
     [Fact]
     public async Task Deduct_NoStockLevelForTheProduct_IsAcknowledgedWithoutEffect()
     {
-        var @event = Committed(DefaultIdType.CreateVersion7(), 4);
+        var @event = Committed(TestIds.Next(), 4);
 
         using (Act())
         {

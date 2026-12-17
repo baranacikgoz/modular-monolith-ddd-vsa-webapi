@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
 using Common.Application.Caching;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
@@ -203,7 +205,7 @@ internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inn
     }
 }
 
-internal sealed class InProcessSendOtpClient(IFusionCache cache, IOptions<OtpOptions> otpOptions)
+internal sealed class InProcessSendOtpClient(IFusionCache cache, IOptions<OtpOptions> otpOptions, TimeProvider time)
     : IInterModuleRequestClient<SendPhoneOtpRequest, SendPhoneOtpResponse>
 {
     public const string DummyOtp = "123456";
@@ -213,7 +215,7 @@ internal sealed class InProcessSendOtpClient(IFusionCache cache, IOptions<OtpOpt
     {
         var key = CacheKeys.For.Otp(request.PhoneNumber, request.Purpose, request.ContextId);
         var duration = TimeSpan.FromMinutes(otpOptions.Value.ExpirationInMinutes);
-        var entry = new OtpCacheEntry(DummyOtp, 0, DateTimeOffset.UtcNow + duration);
+        var entry = new OtpCacheEntry(DummyOtp, 0, time.GetUtcNow() + duration);
         await cache.SetAsync(key, entry,
             new FusionCacheEntryOptions { Duration = duration },
             token: cancellationToken);
@@ -221,7 +223,7 @@ internal sealed class InProcessSendOtpClient(IFusionCache cache, IOptions<OtpOpt
     }
 }
 
-internal sealed class InProcessVerifyOtpClient(IFusionCache cache)
+internal sealed class InProcessVerifyOtpClient(IFusionCache cache, TimeProvider time)
     : IInterModuleRequestClient<VerifyPhoneOtpRequest, VerifyPhoneOtpResponse>
 {
     private const int MaxFailedAttempts = 3;
@@ -246,7 +248,7 @@ internal sealed class InProcessVerifyOtpClient(IFusionCache cache)
                 return new VerifyPhoneOtpResponse(OtpVerificationFailureReason.TooManyAttempts);
             }
 
-            var remaining = entry.ExpiresAt - DateTimeOffset.UtcNow;
+            var remaining = entry.ExpiresAt - time.GetUtcNow();
             await cache.SetAsync(key, entry with { FailedAttempts = failedAttempts },
                 new FusionCacheEntryOptions { Duration = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero },
                 token: cancellationToken);
@@ -258,7 +260,7 @@ internal sealed class InProcessVerifyOtpClient(IFusionCache cache)
     }
 }
 
-internal sealed class InProcessSendEmailOtpClient(IFusionCache cache, IOptions<OtpOptions> otpOptions)
+internal sealed class InProcessSendEmailOtpClient(IFusionCache cache, IOptions<OtpOptions> otpOptions, TimeProvider time)
     : IInterModuleRequestClient<SendEmailOtpRequest, SendEmailOtpResponse>
 {
     public const string DummyOtp = "123456";
@@ -268,7 +270,7 @@ internal sealed class InProcessSendEmailOtpClient(IFusionCache cache, IOptions<O
     {
         var key = CacheKeys.For.Otp(request.Email, request.Purpose, request.ContextId);
         var duration = TimeSpan.FromMinutes(otpOptions.Value.ExpirationInMinutes);
-        var entry = new OtpCacheEntry(DummyOtp, 0, DateTimeOffset.UtcNow + duration);
+        var entry = new OtpCacheEntry(DummyOtp, 0, time.GetUtcNow() + duration);
         await cache.SetAsync(key, entry,
             new FusionCacheEntryOptions { Duration = duration },
             token: cancellationToken);
@@ -276,7 +278,7 @@ internal sealed class InProcessSendEmailOtpClient(IFusionCache cache, IOptions<O
     }
 }
 
-internal sealed class InProcessVerifyEmailOtpClient(IFusionCache cache)
+internal sealed class InProcessVerifyEmailOtpClient(IFusionCache cache, TimeProvider time)
     : IInterModuleRequestClient<VerifyEmailOtpRequest, VerifyEmailOtpResponse>
 {
     private const int MaxFailedAttempts = 3;
@@ -301,7 +303,7 @@ internal sealed class InProcessVerifyEmailOtpClient(IFusionCache cache)
                 return new VerifyEmailOtpResponse(OtpVerificationFailureReason.TooManyAttempts);
             }
 
-            var remaining = entry.ExpiresAt - DateTimeOffset.UtcNow;
+            var remaining = entry.ExpiresAt - time.GetUtcNow();
             await cache.SetAsync(key, entry with { FailedAttempts = failedAttempts },
                 new FusionCacheEntryOptions { Duration = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero },
                 token: cancellationToken);
@@ -315,18 +317,19 @@ internal sealed class InProcessVerifyEmailOtpClient(IFusionCache cache)
 
 /// <summary>
 ///     Mirrors the real IssueVerificationTokenRequestHandler's shape (store under Identifier+Purpose) without
-///     going through the CSPRNG path, so tests get a predictable-enough-to-log-but-still-unique token.
+///     going through the CSPRNG path: the token is a digest of what it is stored under, so it is the same on every run and
+///     differs for every identifier and purpose.
 /// </summary>
-internal sealed class InProcessIssueVerificationTokenClient(IFusionCache cache, IOptions<OtpOptions> otpOptions)
+internal sealed class InProcessIssueVerificationTokenClient(IFusionCache cache, IOptions<OtpOptions> otpOptions, TimeProvider time)
     : IInterModuleRequestClient<IssueVerificationTokenRequest, IssueVerificationTokenResponse>
 {
     public async Task<IssueVerificationTokenResponse> SendAsync(
         IssueVerificationTokenRequest request, CancellationToken cancellationToken)
     {
-        var token = Guid.NewGuid().ToString("N");
         var key = CacheKeys.For.Otp(request.Identifier, request.Purpose);
+        var token = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..32];
         var duration = TimeSpan.FromMinutes(otpOptions.Value.VerificationTokenExpirationInMinutes);
-        await cache.SetAsync(key, new OtpCacheEntry(token, 0, DateTimeOffset.UtcNow + duration),
+        await cache.SetAsync(key, new OtpCacheEntry(token, 0, time.GetUtcNow() + duration),
             new FusionCacheEntryOptions { Duration = duration },
             token: cancellationToken);
         return new IssueVerificationTokenResponse(token);

@@ -1,6 +1,7 @@
 using Common.Application.Persistence.Inbox;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.ProductSummaries;
 using Inventory.Domain.StockCounters;
@@ -23,7 +24,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
 
     private async Task<DefaultIdType> SeedProductOfAsync(DefaultIdType storeId)
     {
-        var productId = DefaultIdType.CreateVersion7();
+        var productId = TestIds.Next();
         await using var scope = Root.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         var summary = ProductSummary.Create(productId);
@@ -36,7 +37,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
     private static StockReservationCommittedIntegrationEvent Committed(
         DefaultIdType productId, int quantity, DateTimeOffset? createdOn = null)
     {
-        var @event = new StockReservationCommittedIntegrationEvent(DefaultIdType.CreateVersion7(), productId, quantity);
+        var @event = new StockReservationCommittedIntegrationEvent(TestIds.Next(), productId, quantity);
         if (createdOn is { } on)
         {
             @event.CreatedOn = on;
@@ -61,7 +62,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task Count_TwoReservationsOfOneStore_TotalsGrowByBoth()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var productId = await SeedProductOfAsync(storeId);
 
         await CountAsync(Committed(productId, 3));
@@ -75,7 +76,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task Count_ReservationsOfTwoProductsOfOneStore_ShareTheStoresRow()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var first = await SeedProductOfAsync(storeId);
         var second = await SeedProductOfAsync(storeId);
 
@@ -89,7 +90,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task Count_SameEventTwiceWithCacheEvicted_CountsOnceBecauseTheRedeliveryRollsBack()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var productId = await SeedProductOfAsync(storeId);
         var @event = Committed(productId, 3);
 
@@ -108,7 +109,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task Count_ManyEventsConcurrentlyOnOneStore_NoIncrementIsLost()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var productId = await SeedProductOfAsync(storeId);
 
         await Task.WhenAll(Enumerable.Range(1, 10).Select(i => CountAsync(Committed(productId, i))));
@@ -122,7 +123,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task Count_EventsAroundMidnight_LandOnTheBusinessDayOfTheirTimestamp()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var productId = await SeedProductOfAsync(storeId);
 
         await CountAsync(Committed(productId, 1, new DateTimeOffset(2026, 1, 15, 22, 30, 0, TimeSpan.Zero)));
@@ -138,7 +139,7 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task Count_ProductNotProjectedYet_ThrowsAndLeavesNoCounterAndNoInboxRow()
     {
-        var @event = Committed(DefaultIdType.CreateVersion7(), 3);
+        var @event = Committed(TestIds.Next(), 3);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => CountAsync(@event));
 

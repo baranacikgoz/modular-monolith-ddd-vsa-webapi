@@ -2,6 +2,7 @@ using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.Persistence.Extensions;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
@@ -146,7 +147,7 @@ public class KeysetPaginationTests(IntegrationTestWebAppFactory factory) : BaseI
     private async Task<(IProductsDbContext Db, StoreId StoreId)> SeedAsync(int count, Func<int, decimal> price)
     {
         var db = Scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
-        var store = Store.Create(new ApplicationUserId(Guid.NewGuid()), "Store", "Description", "Address");
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()), "Store", "Description", "Address");
         var template = ProductTemplate.Create("Brand", "Model", "Color");
         db.Stores.Add(store);
         db.ProductTemplates.Add(template);

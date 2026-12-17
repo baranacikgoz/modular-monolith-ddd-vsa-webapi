@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using Products.Domain.Products;
 using Products.Domain.Products.DomainEvents.v1;
 using Products.Domain.Products.Errors;
@@ -13,7 +14,7 @@ public class ProductImageTests
 
     private static Product NewProduct()
     {
-        var product = Product.Create(StoreId.New(), ProductTemplateId.New(), "Sample", "Description", 5, 10m);
+        var product = Product.Create(new StoreId(TestIds.Next()), new ProductTemplateId(TestIds.Next()), "Sample", "Description", 5, 10m);
         product.ClearEvents();
         return product;
     }

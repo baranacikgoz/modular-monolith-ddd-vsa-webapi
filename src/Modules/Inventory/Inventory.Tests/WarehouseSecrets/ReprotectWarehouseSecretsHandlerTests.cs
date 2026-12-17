@@ -3,6 +3,7 @@ using Common.Application.Persistence.Inbox;
 using Common.Infrastructure.Security;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Domain.WarehouseConnections.DomainEvents.v1;
@@ -221,7 +222,7 @@ public class ReprotectWarehouseSecretsHandlerTests(IntegrationTestWebAppFactory 
     [Fact]
     public async Task Consume_UnknownConnection_IsIgnored()
     {
-        await DeliverAsync(null, [DefaultIdType.CreateVersion7()]);
+        await DeliverAsync(null, [TestIds.Next()]);
 
         Assert.DoesNotContain(_logger.Entries, e => e.Level >= LogLevel.Warning);
     }

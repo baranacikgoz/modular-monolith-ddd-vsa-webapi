@@ -6,6 +6,7 @@ using Common.IntegrationEvents;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Notifications.Application.Persistence;
@@ -30,8 +31,8 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task Bind_FirstLoginOnDevice_CreatesActiveRegistration()
     {
-        var userId = ApplicationUserId.New();
-        var deviceId = Guid.NewGuid();
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deviceId = TestIds.Next();
 
         var response = await BindClient.SendAsync(
             new BindDeviceSessionRequest(userId, "sid-1", deviceId, "mobile-app-1", "Pixel", "fcm-1"),
@@ -53,8 +54,8 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task Bind_FirstLoginOnDevice_QueuesTheSignedInEvent()
     {
-        var userId = ApplicationUserId.New();
-        var deviceId = Guid.NewGuid();
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deviceId = TestIds.Next();
 
         await BindClient.SendAsync(
             new BindDeviceSessionRequest(userId, "sid-1", deviceId, "mobile-app-1", "Pixel", "fcm-1"),
@@ -71,8 +72,8 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task Bind_EveryLoginOnTheSameDevice_QueuesItsOwnSignedInEvent()
     {
-        var userId = ApplicationUserId.New();
-        var deviceId = Guid.NewGuid();
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deviceId = TestIds.Next();
 
         await BindClient.SendAsync(
             new BindDeviceSessionRequest(userId, "sid-old", deviceId, "mobile-app-1", "Pixel", "fcm-1"),
@@ -92,8 +93,8 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task Bind_SameDeviceAgain_RebindsAndReportsSupersededSession()
     {
-        var userId = ApplicationUserId.New();
-        var deviceId = Guid.NewGuid();
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deviceId = TestIds.Next();
         await BindClient.SendAsync(
             new BindDeviceSessionRequest(userId, "sid-old", deviceId, "mobile-app-1", "Pixel", "fcm-1"),
             CancellationToken.None);
@@ -116,8 +117,8 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task Bind_AfterDeactivation_DoesNotReportSupersededSession()
     {
-        var userId = ApplicationUserId.New();
-        var deviceId = Guid.NewGuid();
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deviceId = TestIds.Next();
         await BindClient.SendAsync(
             new BindDeviceSessionRequest(userId, "sid-old", deviceId, "mobile-app-1", null, null), CancellationToken.None);
         await DeactivateClient.SendAsync(
@@ -132,11 +133,11 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task Deactivate_NullSessionIds_DeactivatesEveryRegistrationOfUser()
     {
-        var userId = ApplicationUserId.New();
+        var userId = new ApplicationUserId(TestIds.Next());
         await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-a", Guid.NewGuid(), "mobile-app-1", null, null), CancellationToken.None);
+            new BindDeviceSessionRequest(userId, "sid-a", TestIds.Next(), "mobile-app-1", null, null), CancellationToken.None);
         await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-b", Guid.NewGuid(), "web-app-1", null, null), CancellationToken.None);
+            new BindDeviceSessionRequest(userId, "sid-b", TestIds.Next(), "web-app-1", null, null), CancellationToken.None);
 
         await DeactivateClient.SendAsync(new DeactivateDeviceSessionsRequest(userId, SessionIds: null), CancellationToken.None);
 
@@ -147,14 +148,14 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task GetDeviceSessions_ReturnsOnlyActiveRegistrationsOfThatUser()
     {
-        var userId = ApplicationUserId.New();
-        var otherUserId = ApplicationUserId.New();
+        var userId = new ApplicationUserId(TestIds.Next());
+        var otherUserId = new ApplicationUserId(TestIds.Next());
         await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-a", Guid.NewGuid(), "mobile-app-1", "Phone", null), CancellationToken.None);
+            new BindDeviceSessionRequest(userId, "sid-a", TestIds.Next(), "mobile-app-1", "Phone", null), CancellationToken.None);
         await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-b", Guid.NewGuid(), "web-app-1", null, null), CancellationToken.None);
+            new BindDeviceSessionRequest(userId, "sid-b", TestIds.Next(), "web-app-1", null, null), CancellationToken.None);
         await BindClient.SendAsync(
-            new BindDeviceSessionRequest(otherUserId, "sid-c", Guid.NewGuid(), "mobile-app-1", null, null), CancellationToken.None);
+            new BindDeviceSessionRequest(otherUserId, "sid-c", TestIds.Next(), "mobile-app-1", null, null), CancellationToken.None);
         await DeactivateClient.SendAsync(new DeactivateDeviceSessionsRequest(userId, ["sid-b"]), CancellationToken.None);
 
         var sessions = await GetClient.SendAsync(new GetDeviceSessionsRequest(userId), CancellationToken.None);
@@ -166,9 +167,9 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task UpdatePushToken_CurrentSessionRegistered_UpdatesToken()
     {
-        var userId = ApplicationUserId.New();
+        var userId = new ApplicationUserId(TestIds.Next());
         await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-current", Guid.NewGuid(), "mobile-app-1", null, "fcm-old"),
+            new BindDeviceSessionRequest(userId, "sid-current", TestIds.Next(), "mobile-app-1", null, "fcm-old"),
             CancellationToken.None);
 
         var client = CreateClientFor(userId, "sid-current");
@@ -192,7 +193,7 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     [Fact]
     public async Task UpdatePushToken_NoRegistrationForSession_Returns404()
     {
-        var client = CreateClientFor(ApplicationUserId.New(), "sid-unknown");
+        var client = CreateClientFor(new ApplicationUserId(TestIds.Next()), "sid-unknown");
 
         HttpResponseMessage response;
         using (Act())

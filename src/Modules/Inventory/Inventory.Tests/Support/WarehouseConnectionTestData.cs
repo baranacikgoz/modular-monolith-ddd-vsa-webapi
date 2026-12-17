@@ -1,4 +1,5 @@
 using Common.Infrastructure.Security;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.ProductSummaries;
 using Inventory.Domain.StockReservations;
@@ -28,7 +29,7 @@ internal static class WarehouseConnectionTestData
 
         var webhookSecret = SecretGenerator.GenerateSecret();
         var connection = WarehouseConnection.Create(
-            storeId ?? DefaultIdType.CreateVersion7(),
+            storeId ?? TestIds.Next(),
             provider,
             baseUrl ?? BaseUrl,
             protector.Encrypt(ApiCredential),
@@ -50,7 +51,7 @@ internal static class WarehouseConnectionTestData
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
 
-        var summary = ProductSummary.Create(DefaultIdType.CreateVersion7());
+        var summary = ProductSummary.Create(TestIds.Next());
         summary.ApplyIfNewer(storeId, "Widget", 1);
         db.ProductSummaries.Add(summary);
         await db.SaveChangesAsync();
@@ -66,7 +67,7 @@ internal static class WarehouseConnectionTestData
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
 
-        var reservedUntil = deadline ?? DateTimeOffset.UtcNow.AddDays(5);
+        var reservedUntil = deadline ?? TestClock.HostNow(services).AddDays(5);
         var reservation = StockReservation.Reserve(productId, 10, reservedUntil);
         if (committed)
         {

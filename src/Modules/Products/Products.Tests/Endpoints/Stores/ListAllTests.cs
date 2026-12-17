@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Products.Domain.Stores;
 using Products.Tests.Support;
 using Xunit;
@@ -17,7 +18,7 @@ public class ListAllTests(IntegrationTestWebAppFactory factory) : ProductsIntegr
 {
     private async Task<Store> SeedAsync(StoreStatus status)
     {
-        var store = Store.Apply(new ApplicationUserId(Guid.NewGuid()), $"Store {Guid.NewGuid():N}", "Description", "Address");
+        var store = Store.Apply(new ApplicationUserId(TestIds.Next()), $"Store {TestIds.Token()}", "Description", "Address");
 
         // Walk the status through the aggregate, the only place that changes it.
         if (status is StoreStatus.Active or StoreStatus.Suspended or StoreStatus.Inactive)

@@ -4,6 +4,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using RefreshRequest = IAM.Endpoints.Tokens.VersionNeutral.Refresh.Request;
@@ -52,7 +53,7 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
             .GetRequiredService<IInterModuleRequestClient<BindDeviceSessionRequest, BindDeviceSessionResponse>>();
         await bindClient.SendAsync(
             new BindDeviceSessionRequest(new ApplicationUserId(Guid.Parse(login.Subject)), login.SessionId,
-                Guid.NewGuid(), "mobile-app-2", "Clone", PushToken: null),
+                TestIds.Next(), "mobile-app-2", "Clone", PushToken: null),
             CancellationToken.None);
 
         List<SessionResponse> sessions;
@@ -69,7 +70,7 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task Login_SameDeviceAgain_SupersedesPreviousSession()
     {
         var phone = await RegisterFreshUserAsync();
-        var deviceId = Guid.NewGuid();
+        var deviceId = TestIds.Next();
         var first = await IamTestClient.LoginByPhoneAsync(Factory, phone, deviceId);
         TokenPair second;
         using (Act())

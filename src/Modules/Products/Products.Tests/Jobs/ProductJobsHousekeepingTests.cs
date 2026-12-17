@@ -1,6 +1,7 @@
 using Common.Application.Jobs;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Exports;
@@ -17,7 +18,7 @@ namespace Products.Tests.Jobs;
 public class ProductJobsHousekeepingTests(IntegrationTestWebAppFactory factory) : ProductsIntegrationTest(factory)
 {
     // The host's housekeeping options keep finished rows for 168 hours and fail Running rows after 60 minutes.
-    private static readonly DateTimeOffset Expired = DateTimeOffset.UtcNow.AddDays(-30);
+    private DateTimeOffset Expired => HostNow.AddDays(-30);
 
     private async Task PutAsync(string key)
     {
@@ -25,11 +26,11 @@ public class ProductJobsHousekeepingTests(IntegrationTestWebAppFactory factory) 
         await PrivateStore.UploadAsync(new UploadObjectRequest(key, content, "application/octet-stream"), CancellationToken.None);
     }
 
-    private static ProductImportJob NewImportJob(string objectKey)
+    private ProductImportJob NewImportJob(string objectKey)
     {
         return ProductImportJob.Queue(
-            ProductImportJobId.New(), DefaultUser, Expired.AddMinutes(-5), StoreId.New(), ProductTemplateId.New(),
-            Guid.NewGuid().ToString("N"), "products.xlsx", objectKey, string.Empty);
+            new ProductImportJobId(TestIds.Next()), DefaultUser, Expired.AddMinutes(-5), new StoreId(TestIds.Next()), new ProductTemplateId(TestIds.Next()),
+            TestIds.Token(), "products.xlsx", objectKey, string.Empty);
     }
 
     [Fact]
@@ -38,11 +39,11 @@ public class ProductJobsHousekeepingTests(IntegrationTestWebAppFactory factory) 
         var expiredImport = NewImportJob("products/imports/expired.xlsx");
         expiredImport.MarkFailed(Expired, "UnexpectedError");
         var recentImport = NewImportJob("products/imports/recent.xlsx");
-        recentImport.MarkSucceeded(DateTimeOffset.UtcNow.AddHours(-1));
+        recentImport.MarkSucceeded(HostNow.AddHours(-1));
         var expiredExport = ProductExportJob.Queue(DefaultUser, Expired.AddMinutes(-5), null);
         expiredExport.MarkSucceeded(Expired);
-        var recentExport = ProductExportJob.Queue(DefaultUser, DateTimeOffset.UtcNow.AddHours(-2), null);
-        recentExport.MarkSucceeded(DateTimeOffset.UtcNow.AddHours(-1));
+        var recentExport = ProductExportJob.Queue(DefaultUser, HostNow.AddHours(-2), null);
+        recentExport.MarkSucceeded(HostNow.AddHours(-1));
         Db.ImportJobs.AddRange(expiredImport, recentImport);
         Db.ExportJobs.AddRange(expiredExport, recentExport);
         await Db.SaveChangesAsync();
@@ -67,7 +68,7 @@ public class ProductJobsHousekeepingTests(IntegrationTestWebAppFactory factory) 
     public async Task RunAsync_ImportWhoseWorkerDied_IsFailedAsStaleAndItsUploadIsKeptForTheRetentionWindow()
     {
         var stale = NewImportJob("products/imports/stale.xlsx");
-        stale.MarkRunning(DateTimeOffset.UtcNow.AddHours(-3));
+        stale.MarkRunning(HostNow.AddHours(-3));
         Db.ImportJobs.Add(stale);
         await Db.SaveChangesAsync();
         await PutAsync("products/imports/stale.xlsx");

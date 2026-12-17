@@ -1,8 +1,8 @@
-using Bogus;
 using Common.Application.EventBus;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Common.Infrastructure.Persistence.Outbox;
@@ -17,8 +17,6 @@ namespace Products.Tests.Persistence;
 [Collection("IntegrationTestCollection")]
 public class BaseDbContextAtomicityTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public BaseDbContextAtomicityTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -30,8 +28,8 @@ public class BaseDbContextAtomicityTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
         var outboxDb = scope.ServiceProvider.GetRequiredService<IOutboxDbContext>();
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var ownerId = new ApplicationUserId(TestIds.Next());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
 
         db.Stores.Add(store);
 
@@ -55,8 +53,8 @@ public class BaseDbContextAtomicityTests : BaseIntegrationTest
         // Arrange
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var ownerId = new ApplicationUserId(TestIds.Next());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
 
         db.Stores.Add(store);
 
@@ -85,8 +83,8 @@ public class BaseDbContextAtomicityTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
         var outboxDb = scope.ServiceProvider.GetRequiredService<IOutboxDbContext>();
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var ownerId = new ApplicationUserId(TestIds.Next());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
 
         var outboxCountBefore = await outboxDb.OutboxMessages.AsNoTracking().CountAsync();
         var auditLogCountBefore = await db.AuditLog.AsNoTracking().CountAsync();
@@ -140,7 +138,7 @@ public class BaseDbContextAtomicityTests : BaseIntegrationTest
 
         var outboxCountBefore = await outboxDb.OutboxMessages.AsNoTracking().CountAsync();
 
-        outbox.Collect(new StoreCreatedIntegrationEvent(Guid.NewGuid(), new ApplicationUserId(Guid.NewGuid())));
+        outbox.Collect(new StoreCreatedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next())));
 
         // Act
         await db.SaveChangesAsync();
@@ -156,15 +154,15 @@ public class BaseDbContextAtomicityTests : BaseIntegrationTest
         // Arrange - Store.Create raises 1 event, then Update raises more
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var ownerId = new ApplicationUserId(TestIds.Next());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
 
         db.Stores.Add(store);
         await db.SaveChangesAsync();
 
         // Now update the store to raise more events
-        var newName = _faker.Company.CompanyName();
-        var newDescription = _faker.Lorem.Sentence();
+        var newName = TestData.CompanyName();
+        var newDescription = TestData.Sentence();
         store.Update(newName, newDescription, null);
 
         // Act
@@ -187,10 +185,10 @@ public class BaseDbContextAtomicityTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
         var outboxDb = scope.ServiceProvider.GetRequiredService<IOutboxDbContext>();
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
+        var ownerId = new ApplicationUserId(TestIds.Next());
 
-        var storeA = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var storeB = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var storeA = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var storeB = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
 
         var outboxCountBefore = await outboxDb.OutboxMessages.AsNoTracking().CountAsync();
 
@@ -234,8 +232,8 @@ public class BaseDbContextAtomicityTests : BaseIntegrationTest
         // Arrange
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var ownerId = new ApplicationUserId(TestIds.Next());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
 
         db.Stores.Add(store);
 

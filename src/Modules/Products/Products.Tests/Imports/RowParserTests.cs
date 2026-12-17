@@ -1,4 +1,5 @@
 using System.Globalization;
+using Common.Tests.Helpers;
 using Products.Application.Imports;
 using Products.Domain.Products;
 using Products.Infrastructure.Imports;
@@ -22,7 +23,7 @@ public class RowParserTests
     [Fact]
     public void Parse_ColumnsAfterTheSku_AreIgnored()
     {
-        var result = RowParser.Parse(Row("Desk lamp", "LED", "12", "49.90", "LAMP-1", Guid.NewGuid().ToString(), Guid.NewGuid().ToString(), "2026-01-01T00:00:00.0000000+00:00"));
+        var result = RowParser.Parse(Row("Desk lamp", "LED", "12", "49.90", "LAMP-1", TestIds.Next().ToString(), TestIds.Next().ToString(), "2026-01-01T00:00:00.0000000+00:00"));
 
         Assert.False(result.IsFailure);
         Assert.Equal(new ProductRow(2, "Desk lamp", "LED", 12, 49.90m, "LAMP-1"), result.Value);

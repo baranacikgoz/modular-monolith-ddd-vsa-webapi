@@ -1,0 +1,128 @@
+using Xunit;
+using static ScenarioAudit.Tests.Fixture;
+
+#pragma warning disable CA1515, CA1707 // Public test classes, underscores in test names
+
+namespace ScenarioAudit.Tests;
+
+/// <summary>The entry points of the cards that no scenario file names are the measure of how far the recording is.</summary>
+public class EntryPointTests
+{
+    private const string Approve = "Shop.Endpoints.Stores.v1.Approve.Endpoint.ApproveAsync";
+    private static readonly (string, string)[] ApiRoutes = [("POST", "/v1/stores/{id}/approve")];
+
+    [Fact]
+    public void Route_WithAScenarioFileOfAnyTestProject_IsRecorded()
+    {
+        var result = Run(
+            [Route(Approve, "POST", "{id}/approve")],
+            [File("Other.Tests", "POST /v1/stores/{id}/approve", Scenario("Other.Tests.A.B"))],
+            apiRoutes: ApiRoutes);
+
+        Assert.Empty(result.Findings.UnrecordedEntryPoints);
+    }
+
+    [Fact]
+    public void Route_WithoutAScenarioFile_IsListedByTheIdOfItsCard()
+    {
+        var result = Run([Route(Approve, "POST", "{id}/approve")], [], apiRoutes: ApiRoutes);
+
+        Assert.Equal([Approve], result.Findings.UnrecordedEntryPoints);
+    }
+
+    [Fact]
+    public void Route_WhosePathNobodyKnows_IsListedAsWithoutARecord()
+    {
+        var result = Run([Route(Approve, "POST", "{id}/approve")], []);
+
+        Assert.Equal([Approve], result.Findings.UnrecordedEntryPoints);
+        Assert.Empty(result.Findings.Problems);
+    }
+
+    [Fact]
+    public void ScenarioFileWithoutScenarios_DoesNotCountAsARecord()
+    {
+        var result = Run([Route(Approve, "POST", "{id}/approve")], [File("Shop.Tests", "POST /v1/stores/{id}/approve")], apiRoutes: ApiRoutes);
+
+        Assert.Equal([Approve], result.Findings.UnrecordedEntryPoints);
+    }
+
+    [Theory]
+    [InlineData("integrationEventHandler", "Shop.Handlers.OnApprovedHandler.ProcessAsync", "consume Shop.Handlers.OnApprovedHandler")]
+    [InlineData("requestHandler", "Shop.Requests.GetThingRequestHandler.HandleAsync", "handle Shop.Requests.GetThingRequestHandler")]
+    [InlineData("scheduledJob", "Shop.Jobs.ExpirySweepService.SweepAsync", "sweep Shop.Jobs.ExpirySweepService.SweepAsync")]
+    public void Handler_IsRecordedWhereTheRecorderNamesIt(string kind, string id, string entry)
+    {
+        var result = Run([Handler(kind, id)], [File("Shop.Tests", entry, Scenario("Shop.Tests.A.B"))]);
+
+        Assert.Empty(result.Findings.UnrecordedEntryPoints);
+        Assert.DoesNotContain(result.Findings.StaleScenarios, line => line.Contains("no entry point", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ScheduledJobRegisteredTwice_IsRecordedUnderTheNameWithoutTheSuffixOfItsSecondCard()
+    {
+        var result = Run(
+            [Handler("scheduledJob", "Shop.Jobs.ExpirySweepService.SweepAsync#2")],
+            [File("Shop.Tests", "sweep Shop.Jobs.ExpirySweepService.SweepAsync", Scenario("Shop.Tests.A.B"))]);
+
+        Assert.Empty(result.Findings.UnrecordedEntryPoints);
+    }
+
+    [Fact]
+    public void DomainEventHandler_IsNoEntryPointBecauseItRunsInTheSaveOfItsRaiser()
+    {
+        var result = Run([Handler("domainEventHandler", "Shop.Handlers.OnRaisedHandler.HandleAsync")], []);
+
+        Assert.Empty(result.Findings.UnrecordedEntryPoints);
+        Assert.Empty(result.Modules);
+    }
+
+    [Fact]
+    public void KindOfEntryPointTheAuditDoesNotKnow_IsCountedAndNeverFailsTheAudit()
+    {
+        var result = Run([Handler("hub", "Shop.Hubs.NotificationsHub.OnConnectedAsync")], []);
+
+        Assert.Equal(1, result.NotAudited["hub"]);
+        Assert.Empty(result.Findings.UnrecordedEntryPoints);
+        Assert.Empty(result.Findings.Problems);
+    }
+
+    [Fact]
+    public void ScenarioFileOfAHandlerThatNoCardNames_IsStale()
+    {
+        var result = Run([], [File("Shop.Tests", "consume Shop.Handlers.GoneHandler", Scenario("Shop.Tests.A.B"))], Catalog("Shop.Tests", "class A { }"));
+
+        Assert.Contains(result.Findings.StaleScenarios, line => line.Contains("no entry point of the cards", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ScenarioFileOfARouteThatNoCardNames_IsListedAndNotAFailure()
+    {
+        var result = Run([], [File("Shop.Tests", "POST /hubs/notifications/negotiate", Scenario("Shop.Tests.A.B"))]);
+
+        Assert.Equal(["POST /hubs/notifications/negotiate"], result.UnclaimedRoutes);
+        Assert.DoesNotContain(result.Findings.StaleScenarios, line => line.Contains("no entry point", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Modules_AreCountedByTheFirstWordOfTheIdOfTheirCards()
+    {
+        var result = Run(
+            [Route(Approve, "POST", "{id}/approve"), Handler("integrationEventHandler", "Other.Handlers.OnXHandler.ProcessAsync")],
+            [File("Shop.Tests", "POST /v1/stores/{id}/approve", Scenario("Shop.Tests.A.B"))],
+            apiRoutes: ApiRoutes);
+
+        Assert.Collection(
+            result.Modules,
+            module => Assert.Equal(("Other", 1, 0), (module.Module, module.EntryPoints, module.Recorded)),
+            module => Assert.Equal(("Shop", 1, 1), (module.Module, module.EntryPoints, module.Recorded)));
+    }
+
+    private static Audits.AuditResult Run(
+        IReadOnlyList<Input.Card> cards,
+        IReadOnlyList<Input.RecordFile> records,
+        Input.TestCatalog? tests = null,
+        (string Verb, string Path)[]? apiRoutes = null) =>
+        Fixture.Run(cards, records, tests, apiRoutes ?? []);
+}

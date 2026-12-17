@@ -2,6 +2,7 @@ using Common.Application.Options;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.ProductSummaries;
 using Inventory.Infrastructure.ProductSummaries;
@@ -21,7 +22,7 @@ namespace Inventory.Tests.ProductSummaries;
 [Collection("IntegrationTestCollection")]
 public class ProductSummariesReconciliationJobTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static readonly DefaultIdType StoreId = DefaultIdType.CreateVersion7();
+    private static readonly DefaultIdType StoreId = DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000002");
 
     private IInventoryDbContext Db => Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
 
@@ -36,7 +37,7 @@ public class ProductSummariesReconciliationJobTests(IntegrationTestWebAppFactory
 
     private static ProductPageItem Source(string name, long version)
     {
-        return new ProductPageItem(DefaultIdType.CreateVersion7(), StoreId, name, version);
+        return new ProductPageItem(TestIds.Next(), StoreId, name, version);
     }
 
     private static IInterModuleRequestClient<GetProductsPageRequest, GetProductsPageResponse> ClientReturning(

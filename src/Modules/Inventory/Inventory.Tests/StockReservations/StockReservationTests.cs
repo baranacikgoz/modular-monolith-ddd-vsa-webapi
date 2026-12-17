@@ -1,4 +1,5 @@
 using Common.Domain.ResultMonad;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.StockReservations.DomainEvents.v1;
 using Inventory.Domain.StockReservations.Errors;
@@ -12,7 +13,7 @@ public class StockReservationTests
 
     private static StockReservation NewReservation()
     {
-        var reservation = StockReservation.Reserve(DefaultIdType.CreateVersion7(), 5, Now.AddDays(1));
+        var reservation = StockReservation.Reserve(TestIds.Next(), 5, Now.AddDays(1));
         reservation.ClearEvents();
         return reservation;
     }

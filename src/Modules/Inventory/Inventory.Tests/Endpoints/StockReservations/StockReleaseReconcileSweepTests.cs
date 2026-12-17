@@ -2,6 +2,7 @@ using Common.Application.EventBus;
 using Common.Application.Options;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Infrastructure.StockReservations;
@@ -29,16 +30,16 @@ public class StockReleaseReconcileSweepTests(IntegrationTestWebAppFactory factor
     private async Task<StockReservation> SeedWithMarkerAsync(
         TimeSpan markerAge, bool readOnly = false, bool released = false, bool markerWithoutTime = false)
     {
-        var reservation = StockReservation.Reserve(DefaultIdType.CreateVersion7(), 3, DateTimeOffset.UtcNow.AddDays(1));
-        reservation.BeginReleaseAttempt(DateTimeOffset.UtcNow - markerAge);
+        var reservation = StockReservation.Reserve(TestIds.Next(), 3, HostNow.AddDays(1));
+        reservation.BeginReleaseAttempt(HostNow - markerAge);
         if (readOnly)
         {
-            reservation.RecordUnrecognizedProviderStatus("partially_picked", DateTimeOffset.UtcNow);
+            reservation.RecordUnrecognizedProviderStatus("partially_picked", HostNow);
         }
 
         if (released)
         {
-            reservation.Release(DateTimeOffset.UtcNow);
+            reservation.Release(HostNow);
         }
 
         await using var scope = Factory.Services.CreateAsyncScope();
@@ -61,7 +62,7 @@ public class StockReleaseReconcileSweepTests(IntegrationTestWebAppFactory factor
         var sweep = new StockReleaseReconcileSweepService(
             scope.ServiceProvider.GetRequiredService<IInventoryDbContext>(),
             scope.ServiceProvider.GetRequiredService<IIntegrationEventOutbox>(),
-            TimeProvider.System,
+            HostClock,
             TestInventoryOptions.Wrapped(configure),
             NullLogger<StockReleaseReconcileSweepService>.Instance);
         await sweep.SweepAsync();
@@ -117,7 +118,7 @@ public class StockReleaseReconcileSweepTests(IntegrationTestWebAppFactory factor
 
     private async Task SeedWithoutMarkerAsync()
     {
-        var reservation = StockReservation.Reserve(DefaultIdType.CreateVersion7(), 3, DateTimeOffset.UtcNow.AddDays(1));
+        var reservation = StockReservation.Reserve(TestIds.Next(), 3, HostNow.AddDays(1));
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         db.StockReservations.Add(reservation);

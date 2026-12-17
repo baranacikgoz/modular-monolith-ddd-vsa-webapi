@@ -7,6 +7,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.EventBus;
 using Common.Infrastructure.Persistence;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels.DomainEvents.v1;
@@ -88,13 +89,13 @@ public class StockPushMarkCostTests(IntegrationTestWebAppFactory factory) : Bulk
 
     private async Task<StockBulkAdjustJob> QueueJobAsync(byte[] workbook)
     {
-        var jobId = StockBulkAdjustJobId.New();
+        var jobId = new StockBulkAdjustJobId(TestIds.Next());
         var objectKey = $"inventory/bulk-adjustments/{jobId}.xlsx";
         using var content = new MemoryStream(workbook);
         await PrivateStore.UploadAsync(new UploadObjectRequest(objectKey, content, "application/octet-stream"), CancellationToken.None);
 
         var job = StockBulkAdjustJob.Queue(
-            jobId, new ApplicationUserId(Guid.NewGuid()), DateTimeOffset.UtcNow, Guid.NewGuid().ToString("N"), "adjustments.xlsx",
+            jobId, new ApplicationUserId(TestIds.Next()), HostNow, TestIds.Token(), "adjustments.xlsx",
             objectKey, "Cycle count");
         Db.StockBulkAdjustJobs.Add(job);
         await Db.SaveChangesAsync();
@@ -119,11 +120,11 @@ public class StockPushMarkCostTests(IntegrationTestWebAppFactory factory) : Bulk
         await using var handlers = new ServiceCollection()
             .AddSingleton<IInventoryDbContext>(_ => dbContext!)
             .AddSingleton<IIntegrationEventOutbox>(outbox)
-            .AddSingleton(TimeProvider.System)
+            .AddSingleton(HostClock)
             .AddSingleton<IEventHandler<V1StockQuantityChangedDomainEvent>, MarkStockPushDirtyOnStockQuantityChangedHandler>()
             .BuildServiceProvider();
         dbContext = new InventoryDbContext(
-            options, TimeProvider.System, services.GetRequiredService<ICurrentUser>(),
+            options, HostClock, services.GetRequiredService<ICurrentUser>(),
             services.GetRequiredService<ILogger<BaseDbContext>>(),
             new EventDispatcher(handlers, NullLogger<EventDispatcher>.Instance), outbox);
         await using var context = dbContext;
@@ -135,7 +136,7 @@ public class StockPushMarkCostTests(IntegrationTestWebAppFactory factory) : Bulk
             TestInventoryOptions.Wrapped(),
             TestInventoryOptions.BulkImport(),
             services.GetRequiredService<IBackgroundUserContext>(),
-            TimeProvider.System,
+            HostClock,
             NullLogger<StockBulkAdjustJobRunner>.Instance);
 
         await runner.RunAsync(jobId, CancellationToken.None);

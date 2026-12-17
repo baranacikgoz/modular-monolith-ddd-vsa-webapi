@@ -8,6 +8,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.Security;
 using Common.InterModuleRequests.IAM;
 using Common.InterModuleRequests.Notifications;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -29,7 +30,7 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         Email = "  Ada.Lovelace@Example.COM ",
         EmailVerificationToken = "verification-token",
-        PhoneNumber = "905" + string.Concat(Guid.NewGuid().ToByteArray()[..9].Select(b => (char)('0' + (b % 10)))),
+        PhoneNumber = "905" + string.Concat(TestIds.Next().ToByteArray()[..9].Select(b => (char)('0' + (b % 10)))),
         Password = "A-Valid-Password-1",
         FirstName = "Ada",
         LastName = "Lovelace",
@@ -52,7 +53,7 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     [Fact]
     public async Task Apply_ValidRequest_ProvisionsTheOwnerAndSavesAPendingStore()
     {
-        var ownerId = new ApplicationUserId(Guid.NewGuid());
+        var ownerId = new ApplicationUserId(TestIds.Next());
         ProvisioningReturns(new ProvisionUserResponse(ownerId, ProvisionUserFailureReason.None));
         var request = ValidRequest();
 
@@ -201,7 +202,7 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     [Fact]
     public async Task Apply_ValidRequest_SendsThePasswordEncryptedAndNeverInClear()
     {
-        ProvisioningReturns(new ProvisionUserResponse(new ApplicationUserId(Guid.NewGuid()), ProvisionUserFailureReason.None));
+        ProvisioningReturns(new ProvisionUserResponse(new ApplicationUserId(TestIds.Next()), ProvisionUserFailureReason.None));
         var request = ValidRequest();
 
         HttpResponseMessage response;
@@ -243,7 +244,7 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     public async Task Apply_WhenTheSaveReturnsAConflict_DeletesTheJustCreatedOwner()
     {
         // The identity provider hands back an id that already owns a store, so the unique owner index rejects the save.
-        var takenOwner = new ApplicationUserId(Guid.NewGuid());
+        var takenOwner = new ApplicationUserId(TestIds.Next());
         Db.Stores.Add(Store.Create(takenOwner, "Existing", "Description", "Address"));
         await Db.SaveChangesAsync();
         ProvisioningReturns(new ProvisionUserResponse(takenOwner, ProvisionUserFailureReason.None));
@@ -263,7 +264,7 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     [Fact]
     public async Task SaveOrCompensate_WhenTheSaveThrows_DeletesTheOwnerAndRethrows()
     {
-        var store = Store.Apply(new ApplicationUserId(Guid.NewGuid()), "Name", "Description", "Address");
+        var store = Store.Apply(new ApplicationUserId(TestIds.Next()), "Name", "Description", "Address");
         using var failingDb = new ConflictingProductsDbContext(Db, () => throw new InvalidOperationException("database is gone"));
 
         var thrown = await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -277,7 +278,7 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     [Fact]
     public async Task SaveOrCompensate_WhenTheCompensationFailsToo_StillRethrowsTheSaveFailure()
     {
-        var store = Store.Apply(new ApplicationUserId(Guid.NewGuid()), "Name", "Description", "Address");
+        var store = Store.Apply(new ApplicationUserId(TestIds.Next()), "Name", "Description", "Address");
         using var failingDb = new ConflictingProductsDbContext(Db, () => throw new InvalidOperationException("database is gone"));
         DeprovisionUserClient.SendAsync(Arg.Any<DeprovisionUserRequest>(), Arg.Any<CancellationToken>())
             .Returns<Task<DeprovisionUserResponse>>(_ => throw new TimeoutException("identity provider is gone"));

@@ -4,6 +4,7 @@ using System.Text.Json;
 using Common.Application.Pagination;
 using Common.IntegrationEvents;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Domain.Stores;
 using Products.Tests.Support;
@@ -19,7 +20,7 @@ public class ApprovalLifecycleTests(IntegrationTestWebAppFactory factory) : Prod
 {
     private async Task<Store> SeedAsync(StoreStatus status, ApplicationUserId? owner = null)
     {
-        var store = Store.Apply(owner ?? new ApplicationUserId(Guid.NewGuid()), $"Store {Guid.NewGuid():N}", "Description", "Address");
+        var store = Store.Apply(owner ?? new ApplicationUserId(TestIds.Next()), $"Store {TestIds.Token()}", "Description", "Address");
         store.ClearEvents();
 
         // Walk the status through the aggregate, the only place that changes it.
@@ -60,7 +61,7 @@ public class ApprovalLifecycleTests(IntegrationTestWebAppFactory factory) : Prod
     [Fact]
     public async Task Approve_PendingStore_ActivatesItAndQueuesTheApprovedEventForTheOwner()
     {
-        var owner = new ApplicationUserId(Guid.NewGuid());
+        var owner = new ApplicationUserId(TestIds.Next());
         var store = await SeedAsync(StoreStatus.PendingApproval, owner);
 
         HttpResponseMessage response;
@@ -219,7 +220,7 @@ public class ApprovalLifecycleTests(IntegrationTestWebAppFactory factory) : Prod
     [Fact]
     public async Task GetApplication_PendingStore_ReturnsTheApplication()
     {
-        var owner = new ApplicationUserId(Guid.NewGuid());
+        var owner = new ApplicationUserId(TestIds.Next());
         var store = await SeedAsync(StoreStatus.PendingApproval, owner);
 
         HttpResponseMessage response;

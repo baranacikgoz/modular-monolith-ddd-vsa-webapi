@@ -78,7 +78,7 @@ public class RawSqlTagTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         await using var db = NewContext(recorder);
 
         var connections = await StockPushMarks.MarkForActiveConnectionAsync(
-            db, stockLevel.Id, stockLevel.ProductId, DateTimeOffset.UtcNow, CancellationToken.None);
+            db, stockLevel.Id, stockLevel.ProductId, HostNow, CancellationToken.None);
 
         Assert.Equal([store.Connection!.Id.Value], connections);
         Assert.Single(await StockPushTestData.DirtyItemsAsync(Factory.Services));
@@ -94,7 +94,7 @@ public class RawSqlTagTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         await using var db = NewContext(recorder);
 
         var page = await StockPushMarks.MarkStorePageAsync(
-            db, store.StoreId, after: Guid.Empty, pageSize: 10, DateTimeOffset.UtcNow, CancellationToken.None);
+            db, store.StoreId, after: Guid.Empty, pageSize: 10, HostNow, CancellationToken.None);
 
         Assert.Equal(3, page.Count);
         Assert.Equal(3, (await StockPushTestData.DirtyItemsAsync(Factory.Services)).Count);

@@ -1,4 +1,5 @@
 using Common.Domain.ResultMonad;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
@@ -66,7 +67,7 @@ public class ConstraintViolationExtensionsTests(IntegrationTestWebAppFactory fac
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);
 
-        var result = await SaveNewProductAsync(StoreId.New(), seeded.Template.Id, "SKU-1", Task.CompletedTask);
+        var result = await SaveNewProductAsync(new StoreId(TestIds.Next()), seeded.Template.Id, "SKU-1", Task.CompletedTask);
 
         Assert.Same(ProductErrors.ParentNoLongerExists, result.Error);
     }

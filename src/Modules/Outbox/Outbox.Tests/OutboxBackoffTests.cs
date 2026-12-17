@@ -1,6 +1,7 @@
 using Common.Application.Persistence.Outbox;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Outbox.Persistence;
@@ -14,6 +15,9 @@ public sealed class OutboxBackoffTests : IClassFixture<OutboxTestWebAppFactory>
 {
     private readonly OutboxTestWebAppFactory _factory;
 
+    /// <summary>The time of the host: the processor and the database compare it with the times the test seeds.</summary>
+    private DateTimeOffset HostNow => TestClock.HostNow(_factory.Services);
+
     public OutboxBackoffTests(OutboxTestWebAppFactory factory)
     {
         _factory = factory;
@@ -24,12 +28,12 @@ public sealed class OutboxBackoffTests : IClassFixture<OutboxTestWebAppFactory>
     public async Task Message_WithFutureNextRetryAt_IsSkippedByProcessor()
     {
         long messageId;
-        var now = DateTimeOffset.UtcNow;
+        var now = HostNow;
 
         await using (var scope = _factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
-            var message = OutboxMessage.Create(now, new StoreCreatedIntegrationEvent(DefaultIdType.CreateVersion7(), ApplicationUserId.New()));
+            var message = OutboxMessage.Create(now, new StoreCreatedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next())));
             message.IncrementRetryCount(now, TimeSpan.FromMinutes(10)); // NextRetryAt far in future
             db.OutboxMessages.Add(message);
             await db.SaveChangesAsync();
@@ -46,7 +50,7 @@ public sealed class OutboxBackoffTests : IClassFixture<OutboxTestWebAppFactory>
 
             Assert.False(message.IsProcessed);
             Assert.Equal(1, message.RetryCount); // processor did not increment further
-            Assert.True(message.NextRetryAt > DateTimeOffset.UtcNow);
+            Assert.True(message.NextRetryAt > HostNow);
         }
     }
 
@@ -54,12 +58,12 @@ public sealed class OutboxBackoffTests : IClassFixture<OutboxTestWebAppFactory>
     public async Task Message_WithNullNextRetryAt_IsPickedUpByProcessor()
     {
         long messageId;
-        var now = DateTimeOffset.UtcNow;
+        var now = HostNow;
 
         await using (var scope = _factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
-            var message = OutboxMessage.Create(now, new StoreCreatedIntegrationEvent(DefaultIdType.CreateVersion7(), ApplicationUserId.New()));
+            var message = OutboxMessage.Create(now, new StoreCreatedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next())));
             // NextRetryAt is null: processor must pick it up on the next poll
             db.OutboxMessages.Add(message);
             await db.SaveChangesAsync();

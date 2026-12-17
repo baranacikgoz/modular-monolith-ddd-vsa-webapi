@@ -3,10 +3,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Bogus;
 using Common.Application.JsonConverters;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -19,8 +19,6 @@ namespace Products.Tests.Endpoints.Stores;
 [Collection("IntegrationTestCollection")]
 public class MyAddProductTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public MyAddProductTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -49,19 +47,19 @@ public class MyAddProductTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
         var ownerId = new ApplicationUserId(TestAuthHandler.DefaultUserId);
 
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(),
-            _faker.Address.FullAddress());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(),
+            TestData.FullAddress());
         db.Stores.Add(store);
 
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(),
-            _faker.Commerce.Color());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(),
+            TestData.Color());
         db.ProductTemplates.Add(template);
         await db.SaveChangesAsync();
 
-        var name = _faker.Commerce.ProductName();
-        var description = _faker.Lorem.Sentence();
-        var quantity = _faker.Random.Int(1, 100);
-        var price = _faker.Random.Decimal(1m, 1000m);
+        var name = TestData.ProductName();
+        var description = TestData.Sentence();
+        var quantity = 42;
+        var price = 123.45m;
 
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
@@ -105,8 +103,8 @@ public class MyAddProductTests : BaseIntegrationTest
         // Arrange - no store, but seed a template
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(),
-            _faker.Commerce.Color());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(),
+            TestData.Color());
         db.ProductTemplates.Add(template);
         await db.SaveChangesAsync();
 
@@ -136,12 +134,12 @@ public class MyAddProductTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
         var ownerId = new ApplicationUserId(TestAuthHandler.DefaultUserId);
 
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(),
-            _faker.Address.FullAddress());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(),
+            TestData.FullAddress());
         db.Stores.Add(store);
 
-        var inactiveTemplate = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(),
-            _faker.Commerce.Color());
+        var inactiveTemplate = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(),
+            TestData.Color());
         inactiveTemplate.Deactivate();
         db.ProductTemplates.Add(inactiveTemplate);
         await db.SaveChangesAsync();
@@ -170,7 +168,7 @@ public class MyAddProductTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         HttpResponseMessage response;
-        using (var content = new StringContent(BuildJson(ProductTemplateId.New().Value, "Product", "Desc", 1, 10m),
+        using (var content = new StringContent(BuildJson(new ProductTemplateId(TestIds.Next()).Value, "Product", "Desc", 1, 10m),
                    Encoding.UTF8, "application/json"))
         {
             using (Act())

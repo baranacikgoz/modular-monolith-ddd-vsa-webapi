@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Common.Application.Jobs;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
 {
     private static readonly Uri Route = new("/v1/stock-levels/bulk-adjustments", UriKind.Relative);
 
-    private static readonly byte[] SmallWorkbook = Workbooks.Build([Guid.NewGuid(), 5]);
+    private static readonly byte[] SmallWorkbook = Workbooks.Build([DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000005"), 5]);
 
     private static async Task<HttpResponseMessage> UploadAsync(
         HttpClient client, byte[] workbook, string clientRequestId, string reason = "Cycle count", string fileName = "adjustments.xlsx")
@@ -72,7 +73,7 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
         HttpResponseMessage second;
         using (Act())
         {
-            second = await UploadAsync(client, Workbooks.Build([Guid.NewGuid(), 1]), "request-1");
+            second = await UploadAsync(client, Workbooks.Build([TestIds.Next(), 1]), "request-1");
         }
 
         Assert.Equal((await ReadJobAsync(first)).JobId, (await ReadJobAsync(second)).JobId);

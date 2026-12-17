@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Products.Application.Imports;
 using Products.Domain.ProductTemplates;
 using Products.Domain.Stores;
@@ -18,7 +19,7 @@ public class ImportJobPollingTests(IntegrationTestWebAppFactory factory) : Produ
     private async Task<ProductImportJob> AddJobAsync(ApplicationUserId owner, DateTimeOffset queuedOn, string clientRequestId)
     {
         var job = ProductImportJob.Queue(
-            ProductImportJobId.New(), owner, queuedOn, StoreId.New(), ProductTemplateId.New(), clientRequestId, "products.xlsx", "key", string.Empty);
+            new ProductImportJobId(TestIds.Next()), owner, queuedOn, new StoreId(TestIds.Next()), new ProductTemplateId(TestIds.Next()), clientRequestId, "products.xlsx", "key", string.Empty);
         job.MarkSucceeded(queuedOn.AddMinutes(1));
         Db.ImportJobs.Add(job);
         await Db.SaveChangesAsync();
@@ -47,7 +48,7 @@ public class ImportJobPollingTests(IntegrationTestWebAppFactory factory) : Produ
     [Fact]
     public async Task GetImport_JobOfAnotherUser_Returns404()
     {
-        var job = await AddJobAsync(new ApplicationUserId(Guid.NewGuid()), Now, "request-1");
+        var job = await AddJobAsync(new ApplicationUserId(TestIds.Next()), Now, "request-1");
 
         HttpResponseMessage response;
         using (Act())
@@ -64,7 +65,7 @@ public class ImportJobPollingTests(IntegrationTestWebAppFactory factory) : Produ
         var oldest = await AddJobAsync(DefaultUser, Now, "request-1");
         var middle = await AddJobAsync(DefaultUser, Now.AddHours(1), "request-2");
         var newest = await AddJobAsync(DefaultUser, Now.AddHours(2), "request-3");
-        await AddJobAsync(new ApplicationUserId(Guid.NewGuid()), Now.AddHours(3), "request-4");
+        await AddJobAsync(new ApplicationUserId(TestIds.Next()), Now.AddHours(3), "request-4");
         var client = AuthorizedClient();
 
         var first = await client.GetFromJsonAsync<PaginationResponse<ImportResponse>>(

@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Endpoints.ProductTemplates.v1.Create;
@@ -13,24 +13,22 @@ namespace Products.Tests.Endpoints.ProductTemplates;
 [Collection("IntegrationTestCollection")]
 public class CreateTests : BaseIntegrationTest
 {
-    private readonly Faker<Request> _faker;
-
     public CreateTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
-        _faker = new Faker<Request>()
-            .CustomInstantiator(f => new Request
-            {
-                Brand = f.Company.CompanyName(),
-                Model = f.Commerce.ProductName(),
-                Color = f.Commerce.Color()
-            });
     }
+
+    private static Request NewRequest() => new()
+    {
+        Brand = TestData.CompanyName(),
+        Model = TestData.ProductName(),
+        Color = TestData.Color()
+    };
 
     [Fact]
     public async Task Create_WithValidPayload_ReturnsOkAndPersistsProductTemplate()
     {
         // Arrange
-        var request = _faker.Generate();
+        var request = NewRequest();
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
@@ -66,7 +64,7 @@ public class CreateTests : BaseIntegrationTest
     public async Task Create_WithoutAuthentication_ReturnsUnauthorized()
     {
         // Arrange
-        var request = _faker.Generate();
+        var request = NewRequest();
         var client = Factory.CreateClient();
         // NOT setting Authorization header
 

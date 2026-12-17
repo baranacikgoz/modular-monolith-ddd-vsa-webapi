@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockLevels;
 using Inventory.Endpoints.StockLevels.v1.Search;
 using Inventory.Tests.Support;
@@ -18,7 +19,7 @@ namespace Inventory.Tests.Endpoints.StockLevels;
 [Collection("IntegrationTestCollection")]
 public class MyStockLevelsSearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static ApplicationUserId NewOwner() => new(DefaultIdType.CreateVersion7());
+    private static ApplicationUserId NewOwner() => new(TestIds.Next());
 
     public override async ValueTask InitializeAsync()
     {
@@ -38,8 +39,8 @@ public class MyStockLevelsSearchTests(IntegrationTestWebAppFactory factory) : Ba
 
     private async Task<(StockLevel[] Mine, StockLevel[] Theirs)> SeedTwoStoresAsync(ApplicationUserId owner, ApplicationUserId otherOwner)
     {
-        var mineStore = DefaultIdType.CreateVersion7();
-        var theirStore = DefaultIdType.CreateVersion7();
+        var mineStore = TestIds.Next();
+        var theirStore = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, mineStore, owner);
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, theirStore, otherOwner);
         StockLevel[] mine =
@@ -112,7 +113,7 @@ public class MyStockLevelsSearchTests(IntegrationTestWebAppFactory factory) : Ba
     public async Task GetMine_StoreThatIsNoLongerActive_DisappearsFromTheList()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner, isActive: false);
         await StockLevelTestData.SeedStockLevelOfStoreAsync(Factory.Services, storeId);
 
@@ -129,7 +130,7 @@ public class MyStockLevelsSearchTests(IntegrationTestWebAppFactory factory) : Ba
     public async Task GetMine_StockLevelWhoseProductIsNotProjectedYet_IsNotListed()
     {
         var owner = NewOwner();
-        await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, DefaultIdType.CreateVersion7(), owner);
+        await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, TestIds.Next(), owner);
         await StockLevelTestData.SeedStockLevelAsync(Factory.Services);
 
         PageResponse page;
@@ -146,8 +147,8 @@ public class MyStockLevelsSearchTests(IntegrationTestWebAppFactory factory) : Ba
     {
         var owner = NewOwner();
         var otherOwner = NewOwner();
-        var mineStore = DefaultIdType.CreateVersion7();
-        var theirStore = DefaultIdType.CreateVersion7();
+        var mineStore = TestIds.Next();
+        var theirStore = TestIds.Next();
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, mineStore, owner);
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, theirStore, otherOwner);
         var mine = new List<StockLevel>();

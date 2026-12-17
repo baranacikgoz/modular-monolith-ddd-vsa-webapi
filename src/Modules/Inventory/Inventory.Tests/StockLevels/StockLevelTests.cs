@@ -1,4 +1,5 @@
 using System.Reflection;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockLevels;
 using Inventory.Domain.StockLevels.DomainEvents.v1;
 using Inventory.Domain.StockLevels.Errors;
@@ -10,7 +11,7 @@ public class StockLevelTests
 {
     private static StockLevel NewStockLevel(int quantityOnHand = 10, int lowStockThreshold = 0)
     {
-        var stockLevel = StockLevel.Create(DefaultIdType.CreateVersion7(), quantityOnHand);
+        var stockLevel = StockLevel.Create(TestIds.Next(), quantityOnHand);
         if (lowStockThreshold > 0)
         {
             stockLevel.ChangeLowStockThreshold(lowStockThreshold);
@@ -76,7 +77,7 @@ public class StockLevelTests
 
         stockLevel.Receive(5, null);
         stockLevel.Adjust(-3, "Count");
-        stockLevel.DeductForReservation(DefaultIdType.CreateVersion7(), 2, alreadyDeducted: false);
+        stockLevel.DeductForReservation(TestIds.Next(), 2, alreadyDeducted: false);
 
         Assert.Equal([1L, 2L, 3L], stockLevel.Movements.Select(m => m.Sequence).ToArray());
         Assert.Equal(3L, stockLevel.LastMovementSequence);
@@ -98,7 +99,7 @@ public class StockLevelTests
     [Fact]
     public void Create_NewStockLevel_HasAnEmptyLedger()
     {
-        var stockLevel = StockLevel.Create(DefaultIdType.CreateVersion7(), 10);
+        var stockLevel = StockLevel.Create(TestIds.Next(), 10);
 
         Assert.Equal(0L, stockLevel.LastMovementSequence);
     }
@@ -160,7 +161,7 @@ public class StockLevelTests
     public void DeductForReservation_RecordsTheReservationOnTheMovement()
     {
         var stockLevel = NewStockLevel(10);
-        var reservationId = DefaultIdType.CreateVersion7();
+        var reservationId = TestIds.Next();
 
         var result = stockLevel.DeductForReservation(reservationId, 4, alreadyDeducted: false);
 
@@ -179,7 +180,7 @@ public class StockLevelTests
     {
         var stockLevel = NewStockLevel(3);
 
-        var result = stockLevel.DeductForReservation(DefaultIdType.CreateVersion7(), 4, alreadyDeducted: false);
+        var result = stockLevel.DeductForReservation(TestIds.Next(), 4, alreadyDeducted: false);
 
         Assert.Equal(StockLevelErrors.InsufficientStock.Key, result.Error!.Key);
         Assert.Empty(stockLevel.Movements);
@@ -190,7 +191,7 @@ public class StockLevelTests
     {
         var stockLevel = NewStockLevel(10);
 
-        var result = stockLevel.DeductForReservation(DefaultIdType.CreateVersion7(), 4, alreadyDeducted: true);
+        var result = stockLevel.DeductForReservation(TestIds.Next(), 4, alreadyDeducted: true);
 
         Assert.Equal(StockLevelErrors.ReservationAlreadyDeducted.Key, result.Error!.Key);
         Assert.Equal(10, stockLevel.QuantityOnHand);

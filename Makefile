@@ -6,10 +6,10 @@
 # Temporary solution filter that excludes docker-compose.dcproj
 SLNF_BUILD = ModularMonolith.Build.slnf
 
-.PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer sonar \
+.PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer test-scenario-audit sonar \
         ef-add-Notifications ef-add-Products ef-add-Inventory ef-add-Outbox ef-update-all \
         ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox ef-script-all \
-        check-migration-drift openapi scenarios behavior-cards \
+        check-migration-drift openapi scenarios behavior-cards scenario-audit scenario-audit-seed \
         perf perf-smoke perf-down \
         perf-rider perf-rider-smoke perf-rider-down
 # ── Build & Test ──────────────────────────────────────────────────────────────
@@ -59,7 +59,11 @@ test-behavior-tracer:
 	@echo "▶️ Testing BehaviorTracer..."
 	dotnet test --project tools/BehaviorTracer.Tests/BehaviorTracer.Tests.csproj
 
-test: test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer
+test-scenario-audit:
+	@echo "▶️ Testing ScenarioAudit..."
+	dotnet test --project tools/ScenarioAudit.Tests/ScenarioAudit.Tests.csproj
+
+test: test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer test-scenario-audit
 	@echo "=========================================================="
 	@echo "✅ All tests completed successfully!"
 
@@ -206,6 +210,24 @@ scenarios:
 behavior-cards:
 	dotnet build src/Host/Host/Host.csproj
 	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-effect-paths.json),--effect-paths $(file)) $(foreach file,$(wildcard behavior-non-effects.json),--non-effects $(file))
+
+# The baselines of the scenario audit: the template's own, and a product's beside the Makefile (the way a product lists its
+# effect paths). Only a baseline that exists is named, because a baseline is deleted once it is empty.
+SCENARIO_AUDIT_BASELINES = $(foreach file,tools/ScenarioAudit/baseline.json scenario-audit-baseline.json,$(wildcard $(file)))
+
+# Compares the behavior cards (made first) with the committed scenarios and the test sources and writes
+# build/knowledge/scenario-audit.json. Fails on a scenario whose test is gone, on an entry point that has no scenario file, on an
+# effect a scenario saw and no card lists (the tracer is incomplete) and on an effect of a card that no scenario saw (a test is
+# missing or the card is a false alarm), unless a baseline carries it. A baseline only shrinks: `make scenario-audit shrink=1`
+# removes the lines whose gap is closed. The per module counts it prints are how far the recording of the entry points is.
+scenario-audit: behavior-cards
+	dotnet run --project tools/ScenarioAudit -- $(foreach file,$(SCENARIO_AUDIT_BASELINES),--baseline $(file)) $(if $(shrink),--shrink)
+
+# Writes a new baseline of the gaps that the existing baselines do not carry, once, for a repository that has modules of its own:
+# `make scenario-audit-seed file=scenario-audit-baseline.json`. A file that exists is never overwritten.
+scenario-audit-seed: behavior-cards
+	@test -n "$(file)" || { echo "usage: make scenario-audit-seed file=<new baseline>"; exit 2; }
+	dotnet run --project tools/ScenarioAudit -- $(foreach existing,$(SCENARIO_AUDIT_BASELINES),--baseline $(existing)) --seed $(file)
 
 # ── Performance / Load Testing ───────────────────────────────────────────────
 # Requires: docker network create local_shared_network  (once, if not already present)

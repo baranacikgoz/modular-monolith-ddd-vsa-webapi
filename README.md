@@ -242,7 +242,7 @@ Routes, scopes, events, requests, jobs and configuration for each module are in 
 
 | Capability | What you get |
 | :-- | :-- |
-| Real-infrastructure tests | xUnit v3 on Microsoft.Testing.Platform with Testcontainers (PostgreSQL, Keycloak), Respawn resets, Bogus data and NSubstitute for external APIs only. |
+| Real-infrastructure tests | xUnit v3 on Microsoft.Testing.Platform with Testcontainers (PostgreSQL, Keycloak), Respawn resets, test data that is the same on every run and NSubstitute for external APIs only. |
 | CI matrix | Build, migration drift check, then one test job per module on separate runners. Release and hotfix branches, or a manual run with a tag, also build and push the Docker image. |
 | Load testing | A k6 suite with buyer, store owner, new store owner and admin scenarios (50 virtual users at peak). `make perf` runs it with the Aspire Dashboard open. |
 | Postman collection | `postman/ModularMonolith-API.postman_collection.json` covers the IAM, Products, Inventory and Notifications endpoints, including the HMAC-signed warehouse webhook. |
@@ -319,7 +319,7 @@ Everything goes through the Makefile.
 | Object storage | AWSSDK.S3 (any S3-compatible service) |
 | Spreadsheets | ExcelDataReader (reading `.xlsx` and `.xls` uploads) |
 | Providers | NetGSM (SMS), Brevo (email), Firebase Admin (push), reCAPTCHA |
-| Tests | xUnit v3, Testcontainers, Respawn, NetArchTest, Bogus, NSubstitute, k6 |
+| Tests | xUnit v3, Testcontainers, Respawn, NetArchTest, NSubstitute, k6 |
 
 ## Built for AI coding agents
 

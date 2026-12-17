@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Xunit;
 
 namespace IAM.Tests.Endpoints.Otp;
@@ -9,8 +9,6 @@ namespace IAM.Tests.Endpoints.Otp;
 [Collection("IntegrationTestCollection")]
 public class SendForLoginTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public SendForLoginTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -18,7 +16,7 @@ public class SendForLoginTests : BaseIntegrationTest
     [Fact]
     public async Task SendOtpForLogin_WithValidPhoneNumber_ReturnsNoContent()
     {
-        var phoneNumber = "905" + _faker.Random.Number(100000000, 999999999).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var phoneNumber = TestData.PhoneNumber();
 
         var client = Factory.CreateClient();
         var request = new IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Request
@@ -66,7 +64,7 @@ public class SendForLoginTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         var request = new IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Request
         {
-            PhoneNumber = "905" + _faker.Random.Number(100000000, 999999999).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            PhoneNumber = TestData.PhoneNumber(),
             CaptchaToken = string.Empty
         };
 
@@ -85,7 +83,7 @@ public class SendForLoginTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         var request = new IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Request
         {
-            PhoneNumber = "905" + _faker.Random.Number(100000000, 999999999).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            PhoneNumber = TestData.PhoneNumber(),
             CaptchaToken = "invalid-token"
         };
 
@@ -106,8 +104,6 @@ public class SendForLoginTests : BaseIntegrationTest
 [Collection("IntegrationTestCollection")]
 public class SendForRegistrationTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public SendForRegistrationTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -115,7 +111,7 @@ public class SendForRegistrationTests : BaseIntegrationTest
     [Fact]
     public async Task SendOtpForRegistration_WithValidPhoneNumber_ReturnsNoContent()
     {
-        var phoneNumber = "905" + _faker.Random.Number(100000000, 999999999).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var phoneNumber = TestData.PhoneNumber();
 
         var client = Factory.CreateClient();
         var request = new IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Request
@@ -163,7 +159,7 @@ public class SendForRegistrationTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         var request = new IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Request
         {
-            PhoneNumber = "905" + _faker.Random.Number(100000000, 999999999).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            PhoneNumber = TestData.PhoneNumber(),
             CaptchaToken = "invalid-token"
         };
 

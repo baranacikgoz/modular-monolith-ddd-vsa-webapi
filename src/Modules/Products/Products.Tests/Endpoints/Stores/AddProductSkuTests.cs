@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Domain.Products;
 using Products.Domain.ProductTemplates;
@@ -68,7 +69,7 @@ public class AddProductSkuTests(IntegrationTestWebAppFactory factory) : Products
     [Fact]
     public async Task MyAddProduct_WithASkuAnotherStoreUses_Succeeds()
     {
-        var other = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()));
+        var other = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(TestIds.Next()));
         Db.Products.Add(Product.Create(other.Store.Id, other.Template.Id, "Taken", "Description", 1, 10m, "SKU-1"));
         await Db.SaveChangesAsync();
         var mine = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);

@@ -3,6 +3,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.StoreAccesses;
 using Inventory.Infrastructure.StoreAccesses;
@@ -22,7 +23,7 @@ namespace Inventory.Tests.StoreAccesses;
 [Collection("IntegrationTestCollection")]
 public class StoreAccessReconciliationJobTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static readonly ApplicationUserId Owner = new(DefaultIdType.CreateVersion7());
+    private static readonly ApplicationUserId Owner = new(DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000008"));
 
     private IInventoryDbContext Db => Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
 
@@ -37,7 +38,7 @@ public class StoreAccessReconciliationJobTests(IntegrationTestWebAppFactory fact
 
     private static StorePageItem Source(bool isActive, long version)
     {
-        return new StorePageItem(DefaultIdType.CreateVersion7(), Owner, isActive, version);
+        return new StorePageItem(TestIds.Next(), Owner, isActive, version);
     }
 
     /// <summary>A pager that answers the given pages one after the other, whatever cursor it is sent.</summary>

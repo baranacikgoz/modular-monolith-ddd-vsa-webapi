@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Domain.WarehouseConnections.DomainEvents.v1;
 using Inventory.Domain.WarehouseConnections.Errors;
@@ -13,7 +14,7 @@ public class WarehouseConnectionTests
 
     private static WarehouseConnection NewConnection(WarehouseProvider provider = WarehouseProvider.JsonApi)
     {
-        var connection = WarehouseConnection.Create(DefaultIdType.CreateVersion7(), provider, BaseUrl, Credential, WebhookSecret);
+        var connection = WarehouseConnection.Create(TestIds.Next(), provider, BaseUrl, Credential, WebhookSecret);
         connection.ClearEvents();
         return connection;
     }
@@ -21,7 +22,7 @@ public class WarehouseConnectionTests
     [Fact]
     public void Create_StartsActiveWithTheGivenValues()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
 
         var connection = WarehouseConnection.Create(storeId, WarehouseProvider.FormApi, BaseUrl, Credential, WebhookSecret);
 
@@ -36,7 +37,7 @@ public class WarehouseConnectionTests
     [Fact]
     public void Create_RaisesOneCreatedEventWithoutAnySecret()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
 
         var connection = WarehouseConnection.Create(storeId, WarehouseProvider.FormApi, BaseUrl, Credential, WebhookSecret);
 
