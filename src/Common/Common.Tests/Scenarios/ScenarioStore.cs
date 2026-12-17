@@ -8,7 +8,7 @@ namespace Common.Tests.Scenarios;
 
 /// <summary>What one act did, as it is committed: the outcome and every change the entry point caused.</summary>
 /// <param name="Test">Display name of the test. It states the condition of the scenario.</param>
-/// <param name="Status">HTTP status of the request, null for a message consumer.</param>
+/// <param name="Status">HTTP status of the request, null where the entry point is not a request.</param>
 /// <param name="ErrorKey">The refusal key of a failed request.</param>
 /// <param name="Rows">Entity, state and the changed properties of every row the save wrote.</param>
 /// <param name="DomainEvents">Domain events raised, in the order they were raised.</param>

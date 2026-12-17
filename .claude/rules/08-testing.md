@@ -20,7 +20,7 @@ paths:
 
 A test about one request or one delivery marks it with `using (Act()) { ... }`, with the arranging steps outside. It fails until its scenario is committed (`make scenarios`, `project=<Test project>` for one).
 
-- A request to an endpoint announces itself. A consumer delivery, a request handler call, a sweep run and a hub call do not: the harness or the test names them inside the act with `ScenarioActs.Consumer`, `RequestHandler`, `Sweep` (type and method) or `Hub` (type and method). An act that names none fails.
+- A request to an endpoint announces itself. A consumer delivery, a request handler call and a sweep run do not: the harness makes the call through `ScenarioActs` (`Consumer`, `RequestHandlerAsync`, `SweepAsync`), which names what it calls. An act that reaches no entry point fails. A request through `IInterModuleRequestClient` and a hub call cannot be an act yet.
 - Never put two requests into one act, and never act twice on the same entry point in one test.
 - An act needs the host of `Factory` itself, not one from `WithWebHostBuilder`, and a handler built by hand cannot be an act.
 - The container wraps every interface on an effect path list: take your own fake out with `ScenarioActs.Unwrap(...)` before you cast it or use NSubstitute on it. A keyed service is not wrapped.
