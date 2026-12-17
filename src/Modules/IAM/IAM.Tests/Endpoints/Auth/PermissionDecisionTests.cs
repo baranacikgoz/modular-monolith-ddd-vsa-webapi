@@ -57,7 +57,11 @@ public class PermissionDecisionTests(IntegrationTestWebAppFactory factory) : Bas
 
         Assert.False((await cache.TryGetAsync<string[]>(key)).HasValue);
 
-        using var response = await IamTestClient.Authorized(Factory, tokens).GetAsync(new Uri("/users/me", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.Authorized(Factory, tokens).GetAsync(new Uri("/users/me", UriKind.Relative));
+        }
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var cached = await cache.TryGetAsync<string[]>(key);
@@ -72,8 +76,12 @@ public class PermissionDecisionTests(IntegrationTestWebAppFactory factory) : Bas
         var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
         var key = CacheKeys.For.AuthorizationPermissions(tokens.Jti);
 
-        using var response = await IamTestClient.Authorized(Factory, tokens)
-            .GetAsync(new Uri("/users/search?pageNumber=1&pageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.Authorized(Factory, tokens)
+                .GetAsync(new Uri("/users/search?pageNumber=1&pageSize=10", UriKind.Relative));
+        }
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         var cached = await cache.TryGetAsync<string[]>(key);
@@ -97,8 +105,12 @@ public class PermissionDecisionTests(IntegrationTestWebAppFactory factory) : Bas
         Assert.Equal(HttpStatusCode.OK, before.StatusCode);
         Assert.True((await cache.TryGetAsync<string[]>(key)).HasValue);
 
-        using var revoke = await IamTestClient.Authorized(Factory, other)
-            .DeleteAsync(new Uri($"/tokens/sessions/{victim.SessionId}", UriKind.Relative));
+        HttpResponseMessage revoke;
+        using (Act())
+        {
+            revoke = await IamTestClient.Authorized(Factory, other)
+                .DeleteAsync(new Uri($"/tokens/sessions/{victim.SessionId}", UriKind.Relative));
+        }
         Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
 
         // The JWT is still signed and unexpired, so authentication passes; authorization must re-ask Keycloak.
@@ -120,8 +132,12 @@ public class PermissionDecisionTests(IntegrationTestWebAppFactory factory) : Bas
             Assert.Equal(HttpStatusCode.OK, warm.StatusCode);
         }
 
-        using var revokeAll = await IamTestClient.Authorized(Factory, tabletLogin)
-            .PostAsync(new Uri("/tokens/sessions/revoke-all", UriKind.Relative), content: null);
+        HttpResponseMessage revokeAll;
+        using (Act())
+        {
+            revokeAll = await IamTestClient.Authorized(Factory, tabletLogin)
+                .PostAsync(new Uri("/tokens/sessions/revoke-all", UriKind.Relative), content: null);
+        }
         Assert.Equal(HttpStatusCode.NoContent, revokeAll.StatusCode);
 
         foreach (var login in new[] { phoneLogin, tabletLogin })

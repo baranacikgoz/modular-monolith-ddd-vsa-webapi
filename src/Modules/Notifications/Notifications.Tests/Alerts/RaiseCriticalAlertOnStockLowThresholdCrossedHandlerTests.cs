@@ -40,7 +40,10 @@ public sealed class RaiseCriticalAlertOnStockLowThresholdCrossedHandlerTests(Not
     {
         var @event = Crossed(quantityOnHand: 3, lowStockThreshold: 10);
 
-        await DeliverAsync(@event);
+        using (Act())
+        {
+            await DeliverAsync(@event);
+        }
 
         var alert = Assert.Single(await ConsumerHarness.QueuedEventsAsync<CriticalAlertRaisedIntegrationEvent>(Root));
         Assert.Equal(Root.GetRequiredService<IOptions<AlertRecipientsOptions>>().Value.RoleName, alert.RoleName);
@@ -62,7 +65,11 @@ public sealed class RaiseCriticalAlertOnStockLowThresholdCrossedHandlerTests(Not
         var inDefaultCulture = Assert.Single(await ConsumerHarness.QueuedEventsAsync<CriticalAlertRaisedIntegrationEvent>(Root));
 
         CultureInfo.CurrentUICulture = otherCulture;
-        await DeliverAsync(Crossed());
+        using (Act())
+        {
+            await DeliverAsync(Crossed());
+        }
+
         var queued = await ConsumerHarness.QueuedEventsAsync<CriticalAlertRaisedIntegrationEvent>(Root);
 
         Assert.Equal(2, queued.Count);
@@ -76,7 +83,10 @@ public sealed class RaiseCriticalAlertOnStockLowThresholdCrossedHandlerTests(Not
 
         await DeliverAsync(@event);
         await ConsumerHarness.ForgetAsync<RaiseCriticalAlertOnStockLowThresholdCrossedHandler>(Root, @event);
-        await DeliverAsync(@event);
+        using (Act())
+        {
+            await DeliverAsync(@event);
+        }
 
         Assert.Single(await ConsumerHarness.QueuedEventsAsync<CriticalAlertRaisedIntegrationEvent>(Root));
     }

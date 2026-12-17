@@ -1,0 +1,96 @@
+{
+  "entry": "POST /v1/api-keys/",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_ForAUserWhoDoesNotExist_IsRefused",
+      "status": 400,
+      "errorKey": "ApiKeyUserNotUsable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_ReturnsTheKeyOnce_AndNeitherListNorGetShowsIt",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.CreateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"api-keys:manage\", actsForUser: False)",
+      "status": 400,
+      "errorKey": "ApiKeyScopeNotGrantable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"hangfire:manage\", actsForUser: False)",
+      "status": 400,
+      "errorKey": "ApiKeyScopeNotGrantable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"nothing:at-all\", actsForUser: False)",
+      "status": 400,
+      "errorKey": "ApiKeyScopeNotGrantable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"stores:view-own\", actsForUser: False)",
+      "status": 400,
+      "errorKey": "ApiKeyScopeNotGrantable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"users:view\", actsForUser: True)",
+      "status": 400,
+      "errorKey": "ApiKeyScopeNotGrantable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"users:view-own\", actsForUser: True)",
+      "status": 400,
+      "errorKey": "ApiKeyScopeNotGrantable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",
+      "status": 403,
+      "errorKey": "Forbidden",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.UserKey_IsRefusedOnceItsUserIsDisabled",
+      "status": 400,
+      "errorKey": "ApiKeyUserNotUsable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

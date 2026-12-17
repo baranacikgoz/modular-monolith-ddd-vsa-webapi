@@ -1,0 +1,34 @@
+{
+  "entry": "POST /otp/registration",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_WithInvalidCaptcha_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "NotHuman",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_WithInvalidPhoneFormat_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_WithValidPhoneNumber_ReturnsNoContent",
+      "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    }
+  ]
+}

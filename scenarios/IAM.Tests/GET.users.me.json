@@ -1,0 +1,55 @@
+{
+  "entry": "GET /users/me",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Auth.InventoryPermissionTests.GetMe_AfterARoleChange_ReportsThePermissionsTheApiStillEnforcesForThatToken",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.ProtectedEndpoint_GrantedPermissionSetIsCachedPerToken",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.MeGetTests.GetMe_Anonymous_Returns401",
+      "status": 401,
+      "errorKey": "Unauthorized",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.MeGetTests.GetMe_BasicUser_ReturnsProfileRolesAndEffectivePermissions",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.MeGetTests.GetMe_SystemAdmin_HoldsStaffRoleThroughComposite",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.MeGetTests.GetMe_TamperedToken_Returns401",
+      "status": 401,
+      "errorKey": "Unauthorized",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

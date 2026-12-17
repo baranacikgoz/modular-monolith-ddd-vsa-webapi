@@ -29,7 +29,11 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var admin = await AdminClientAsync();
 
-        var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+        Secret created;
+        using (Act())
+        {
+            created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+        }
         var list = await admin.GetStringAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=200", UriKind.Relative));
         var key = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
 
@@ -51,11 +55,31 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
         var key = KeyClient(created.Key);
 
-        using var granted = await key.GetAsync(new Uri($"/users/{adminId}", UriKind.Relative));
-        using var otherScope = await key.GetAsync(Search);
-        using var ownSessions = await key.GetAsync(new Uri("/tokens/sessions", UriKind.Relative));
-        using var keyList = await key.GetAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=10", UriKind.Relative));
-        using var keyCreate = await key.PostAsJsonAsync(ApiKeys, new { name = "nested", scopes = new[] { KeycloakScopes.Users.View } });
+        HttpResponseMessage granted;
+        using (Act())
+        {
+            granted = await key.GetAsync(new Uri($"/users/{adminId}", UriKind.Relative));
+        }
+        HttpResponseMessage otherScope;
+        using (Act())
+        {
+            otherScope = await key.GetAsync(Search);
+        }
+        HttpResponseMessage ownSessions;
+        using (Act())
+        {
+            ownSessions = await key.GetAsync(new Uri("/tokens/sessions", UriKind.Relative));
+        }
+        HttpResponseMessage keyList;
+        using (Act())
+        {
+            keyList = await key.GetAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=10", UriKind.Relative));
+        }
+        HttpResponseMessage keyCreate;
+        using (Act())
+        {
+            keyCreate = await key.PostAsJsonAsync(ApiKeys, new { name = "nested", scopes = new[] { KeycloakScopes.Users.View } });
+        }
         var used = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
 
         Assert.Equal(HttpStatusCode.OK, granted.StatusCode);
@@ -107,7 +131,11 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var created = await CreateAsync(admin, [KeycloakScopes.Users.Search]);
         using var before = await KeyClient(created.Key).GetAsync(Search);
 
-        using var response = await admin.PostAsync(new Uri($"/v1/api-keys/{created.Id}/rotate", UriKind.Relative), content: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await admin.PostAsync(new Uri($"/v1/api-keys/{created.Id}/rotate", UriKind.Relative), content: null);
+        }
         var rotated = await response.Content.ReadFromJsonAsync<Secret>();
         using var oldKey = await KeyClient(created.Key).GetAsync(Search);
         using var newKey = await KeyClient(rotated!.Key).GetAsync(Search);
@@ -126,12 +154,24 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var key = KeyClient(created.Key);
         using var before = await key.GetAsync(Search);
 
-        using var revoke = await admin.DeleteAsync(KeyUri(created.Id));
+        HttpResponseMessage revoke;
+        using (Act())
+        {
+            revoke = await admin.DeleteAsync(KeyUri(created.Id));
+        }
         using var after = await key.GetAsync(Search);
         var listed = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
-        using var update = await admin.PutAsJsonAsync(KeyUri(created.Id),
-            new { name = "again", scopes = new[] { KeycloakScopes.Users.Search } });
-        using var rotate = await admin.PostAsync(new Uri($"/v1/api-keys/{created.Id}/rotate", UriKind.Relative), content: null);
+        HttpResponseMessage update;
+        using (Act())
+        {
+            update = await admin.PutAsJsonAsync(KeyUri(created.Id),
+                new { name = "again", scopes = new[] { KeycloakScopes.Users.Search } });
+        }
+        HttpResponseMessage rotate;
+        using (Act())
+        {
+            rotate = await admin.PostAsync(new Uri($"/v1/api-keys/{created.Id}/rotate", UriKind.Relative), content: null);
+        }
         using var repeated = await admin.DeleteAsync(KeyUri(created.Id));
 
         Assert.Equal(HttpStatusCode.OK, before.StatusCode);
@@ -148,7 +188,11 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [InlineData("ak_not-a-key")]
     public async Task UnknownKey_Returns401(string unknown)
     {
-        using var response = await KeyClient(unknown).GetAsync(Search);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await KeyClient(unknown).GetAsync(Search);
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -166,8 +210,16 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
 
         using var realm = await KeycloakRealmAdmin.ConnectAsync("modular-monolith");
         await realm.SetEnabledAsync(new ApplicationUserId(Guid.Parse(userId)), enabled: false);
-        using var whileDisabled = await KeyClient(usedAfter.Key).GetAsync(Search);
-        using var another = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], userId);
+        HttpResponseMessage whileDisabled;
+        using (Act())
+        {
+            whileDisabled = await KeyClient(usedAfter.Key).GetAsync(Search);
+        }
+        HttpResponseMessage another;
+        using (Act())
+        {
+            another = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], userId);
+        }
 
         // Authenticated but without the scope while the user is enabled, not authenticated at all afterwards.
         Assert.Equal(HttpStatusCode.Forbidden, whileEnabled.StatusCode);
@@ -189,7 +241,11 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var admin = await AdminClientAsync();
         var userId = actsForUser ? (await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone)).Subject : null;
 
-        using var response = await PostKeyAsync(admin, [scope], userId);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostKeyAsync(admin, [scope], userId);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -199,7 +255,11 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var admin = await AdminClientAsync();
 
-        using var response = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], Guid.NewGuid().ToString());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], Guid.NewGuid().ToString());
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -225,7 +285,11 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var admin = await AdminClientAsync();
 
-        var catalog = await admin.GetFromJsonAsync<List<CatalogScope>>(new Uri("/v1/api-keys/scopes", UriKind.Relative));
+        List<CatalogScope>? catalog;
+        using (Act())
+        {
+            catalog = await admin.GetFromJsonAsync<List<CatalogScope>>(new Uri("/v1/api-keys/scopes", UriKind.Relative));
+        }
 
         var view = Assert.Single(catalog!, s => s.Name == KeycloakScopes.Users.View);
         Assert.Equal("Platform", view.Mode);
@@ -242,8 +306,12 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var staff = await IamTestClient.LoginByEmailAsync(Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword);
 
-        using var response = await ClientWith(staff.AccessToken)
-            .GetAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ClientWith(staff.AccessToken)
+                .GetAsync(new Uri("/v1/api-keys?pageNumber=1&pageSize=10", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

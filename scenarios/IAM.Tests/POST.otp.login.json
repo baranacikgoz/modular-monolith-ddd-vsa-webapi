@@ -1,0 +1,45 @@
+{
+  "entry": "POST /otp/login",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForLoginTests.SendOtpForLogin_WithEmptyCaptcha_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "NotHuman",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForLoginTests.SendOtpForLogin_WithInvalidCaptcha_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "NotHuman",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForLoginTests.SendOtpForLogin_WithInvalidPhoneFormat_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForLoginTests.SendOtpForLogin_WithValidPhoneNumber_ReturnsNoContent",
+      "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    }
+  ]
+}

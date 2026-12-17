@@ -1,0 +1,38 @@
+{
+  "entry": "DELETE /tokens/sessions/{id}",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.RevokeSession_PurgesCachedDecisionAndDeniesTheStillValidToken",
+      "status": 204,
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.Revoke_OtherOwnSession_RemovesOnlyThatSession",
+      "status": 204,
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.Revoke_SessionOfAnotherUser_Returns404",
+      "status": 404,
+      "errorKey": "SessionNotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

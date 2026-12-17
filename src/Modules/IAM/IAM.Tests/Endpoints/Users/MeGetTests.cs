@@ -18,8 +18,12 @@ public class MeGetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationT
     {
         var tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
 
-        var me = await IamTestClient.Authorized(Factory, tokens)
-            .GetFromJsonAsync<MeResponse>(new Uri("/users/me", UriKind.Relative));
+        MeResponse? me;
+        using (Act())
+        {
+            me = await IamTestClient.Authorized(Factory, tokens)
+                .GetFromJsonAsync<MeResponse>(new Uri("/users/me", UriKind.Relative));
+        }
 
         Assert.NotNull(me);
         Assert.Equal(tokens.Subject, me.Id.ToString());
@@ -38,8 +42,12 @@ public class MeGetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationT
     {
         var tokens = await IamTestClient.LoginByEmailAsync(Factory, SeedUsers.AdminEmail, SeedUsers.AdminPassword);
 
-        var me = await IamTestClient.Authorized(Factory, tokens)
-            .GetFromJsonAsync<MeResponse>(new Uri("/users/me", UriKind.Relative));
+        MeResponse? me;
+        using (Act())
+        {
+            me = await IamTestClient.Authorized(Factory, tokens)
+                .GetFromJsonAsync<MeResponse>(new Uri("/users/me", UriKind.Relative));
+        }
 
         Assert.NotNull(me);
         Assert.Contains(KeycloakRoles.SystemAdmin, me.Roles);
@@ -51,7 +59,11 @@ public class MeGetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationT
     [Fact]
     public async Task GetMe_Anonymous_Returns401()
     {
-        using var response = await Factory.CreateClient().GetAsync(new Uri("/users/me", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().GetAsync(new Uri("/users/me", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -62,7 +74,11 @@ public class MeGetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationT
         var tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
         var tampered = tokens.AccessToken[..^4] + "AAAA";
 
-        using var response = await IamTestClient.Authorized(Factory, tampered).GetAsync(new Uri("/users/me", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.Authorized(Factory, tampered).GetAsync(new Uri("/users/me", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

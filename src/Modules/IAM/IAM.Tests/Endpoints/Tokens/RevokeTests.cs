@@ -15,7 +15,11 @@ public class RevokeTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var login = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
         var client = IamTestClient.Authorized(Factory, login);
 
-        using var revoke = await client.PostAsync(new Uri("/tokens/revoke", UriKind.Relative), content: null);
+        HttpResponseMessage revoke;
+        using (Act())
+        {
+            revoke = await client.PostAsync(new Uri("/tokens/revoke", UriKind.Relative), content: null);
+        }
         Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
 
         using var refresh = await Factory.CreateClient()
@@ -31,7 +35,11 @@ public class RevokeTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task Revoke_Anonymous_Returns401()
     {
-        using var response = await Factory.CreateClient().PostAsync(new Uri("/tokens/revoke", UriKind.Relative), content: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsync(new Uri("/tokens/revoke", UriKind.Relative), content: null);
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
