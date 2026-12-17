@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPost("revoke-all", RevokeAllSessions)
             .WithDescription("Sign out everywhere: revoke every session of the caller, including the current one.")
             .RequireScope(KeycloakScopes.Sessions.RevokeOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

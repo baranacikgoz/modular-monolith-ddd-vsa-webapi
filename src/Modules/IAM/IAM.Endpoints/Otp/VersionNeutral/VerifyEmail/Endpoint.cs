@@ -21,7 +21,6 @@ internal static class Endpoint
             .WithDescription("Verify the email otp and receive a short-lived verification token, plus whether the address is already registered.")
             .RequireRateLimiting(Constants.OtpVerify)
             .AllowAnonymous()
-            .Produces<Response>()
             .RedactRequestBodyInLogs()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();

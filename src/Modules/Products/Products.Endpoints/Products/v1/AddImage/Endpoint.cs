@@ -42,7 +42,6 @@ internal static class Endpoint
             .DisableAntiforgery()
             .LimitRequestBody(httpContext =>
                 httpContext.RequestServices.GetRequiredService<IOptions<ProductsOptions>>().Value.ImageMaxFileBytes + MultipartFramingBytes)
-            .Produces<Response>(StatusCodes.Status201Created)
             .TransformResultToCreatedResponse<Response>();
     }
 

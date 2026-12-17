@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapPost("", ReserveStockAsync)
             .WithDescription("Reserve stock for a pending order.")
             .RequireScope(KeycloakScopes.StockReservations.Create)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

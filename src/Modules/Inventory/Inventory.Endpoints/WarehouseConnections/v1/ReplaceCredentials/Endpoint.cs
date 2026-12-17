@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPut("{id}/credentials", ReplaceCredentialsAsync)
             .WithDescription("Replace the API credential this system presents to the warehouse. The new credential is stored encrypted and never returned.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .RedactRequestBodyInLogs()
             .TransformResultToNoContentResponse();
     }

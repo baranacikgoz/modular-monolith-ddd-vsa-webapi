@@ -24,7 +24,6 @@ internal static class Endpoint
             .WithDescription("Sign in with phone number + SMS code and receive tokens.")
             .AllowAnonymous()
             .RequireRateLimiting(Constants.TokenCreate)
-            .Produces<Response>()
             .RedactRequestBodyInLogs()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();

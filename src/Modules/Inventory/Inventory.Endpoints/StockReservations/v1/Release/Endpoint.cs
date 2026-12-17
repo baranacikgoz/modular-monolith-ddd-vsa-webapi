@@ -24,7 +24,6 @@ internal static class Endpoint
             .MapPost("{id}/release", ReleaseStockReservationAsync)
             .WithDescription("Releases a stock reservation's hold through the warehouse connection of the product's store.")
             .RequireScope(KeycloakScopes.StockReservations.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

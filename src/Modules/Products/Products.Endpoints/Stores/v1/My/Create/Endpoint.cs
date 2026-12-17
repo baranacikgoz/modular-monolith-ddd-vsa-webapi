@@ -21,7 +21,6 @@ internal static class Endpoint
             .WithDescription("Create my store.")
             .RequireScope(KeycloakScopes.Stores.CreateOwn)
             .RequireRateLimiting(RateLimitingConstants.CreateStore)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

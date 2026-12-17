@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapPost("{id}/deactivate", DeactivateProductTemplateAsync)
             .WithDescription("Deactivate a product template.")
             .RequireScope(KeycloakScopes.ProductTemplates.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

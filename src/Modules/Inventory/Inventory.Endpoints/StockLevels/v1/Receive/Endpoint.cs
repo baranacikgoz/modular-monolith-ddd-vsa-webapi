@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPost("{id}/receive", ReceiveStockAsync)
             .WithDescription("Record stock that arrived. Appends a Received movement to the stock level's ledger.")
             .RequireScope(KeycloakScopes.StockLevels.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

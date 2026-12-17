@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapGet("applications/{id}", GetApplicationAsync)
             .WithDescription("Get one store application that is waiting for a decision.")
             .RequireScope(KeycloakScopes.Stores.Approve)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapGet("", ListSessions)
             .WithDescription("List the caller's active sessions (devices/apps currently signed in).")
             .RequireScope(KeycloakScopes.Sessions.ViewOwn)
-            .Produces<IReadOnlyCollection<Response>>()
             .TransformResultTo<IReadOnlyCollection<Response>>();
     }
 

@@ -11,4 +11,5 @@ Verify: $ARGUMENTS
 3. `make test-{module}` if a module is given, else `make test` (sequential, avoids Docker exhaustion).
 4. A failing test means the implementation is wrong. Fix the code, never the test.
 5. If migrations changed: `make check-migration-drift`.
-6. Report: pass/fail counts per module, exit code, and any issues found per CLAUDE.md §10.
+6. If the API changed (an endpoint, a request or response member, a scope): `make openapi`, then commit `openapi/openapi.json`.
+7. Report: pass/fail counts per module, exit code, and any issues found per CLAUDE.md §10.

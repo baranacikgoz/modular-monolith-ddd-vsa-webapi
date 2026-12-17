@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPost("{id}/adjust", AdjustStockAsync)
             .WithDescription("Correct the on-hand quantity by a signed amount, with a reason. Appends an Adjusted movement to the stock level's ledger.")
             .RequireScope(KeycloakScopes.StockLevels.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

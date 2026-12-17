@@ -20,7 +20,6 @@ internal static class Endpoint
                 "hold, the release is completed here; if it never did, the attempt marker is dropped so the release can be tried " +
                 "again. When the warehouse still does not answer, the marker stays and the call can be repeated.")
             .RequireScope(KeycloakScopes.StockReservations.Update)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

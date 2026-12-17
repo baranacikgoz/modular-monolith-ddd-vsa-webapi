@@ -21,7 +21,6 @@ internal static class Endpoint
             .MapDelete("{id}/products/{productId}", RemoveProductAsync)
             .WithDescription("Remove product from a store.")
             .RequireScope(KeycloakScopes.Products.Delete)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

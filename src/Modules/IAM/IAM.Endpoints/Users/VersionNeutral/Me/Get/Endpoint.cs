@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapGet("me", GetMeAsync)
             .WithDescription("Get the current user with their roles and effective permissions.")
             .RequireScope(KeycloakScopes.Users.ViewOwn)
-            .Produces<Response>()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }

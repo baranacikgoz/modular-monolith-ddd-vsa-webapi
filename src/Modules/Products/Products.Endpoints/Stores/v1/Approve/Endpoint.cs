@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapPost("{id}/approve", ApproveStoreAsync)
             .WithDescription("Approve a store application. The store-owner role is granted by IAM from the StoreApprovedIntegrationEvent, not here.")
             .RequireScope(KeycloakScopes.Stores.Approve)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

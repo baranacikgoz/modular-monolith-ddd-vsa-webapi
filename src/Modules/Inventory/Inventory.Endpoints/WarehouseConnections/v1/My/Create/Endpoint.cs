@@ -26,7 +26,6 @@ internal static class Endpoint
                              "are stored encrypted and never returned. The store is checked against Inventory's own copy of store access; " +
                              "a store that is not mine, not active, or unknown to Inventory is answered as not found.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Connect)
-            .Produces<AllCreate.Response>()
             .RedactRequestBodyInLogs()
             .RedactResponseBodyInLogs()
             .TransformResultTo<AllCreate.Response>();

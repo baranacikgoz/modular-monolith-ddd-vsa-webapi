@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapGet("scopes", ListApiKeyScopesAsync)
             .WithDescription("List the scopes an API key may hold, with the endpoints each one opens.")
             .RequireScope(KeycloakScopes.ApiKeys.View)
-            .Produces<List<Response>>()
             .TransformResultTo<List<Response>>();
     }
 

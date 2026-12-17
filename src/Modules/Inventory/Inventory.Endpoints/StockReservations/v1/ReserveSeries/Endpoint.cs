@@ -31,7 +31,6 @@ internal static class Endpoint
             .MapPost("series", ReserveSeriesAsync)
             .WithDescription("Reserve stock for a recurring series of pending orders against the same product.")
             .RequireScope(KeycloakScopes.StockReservations.Create)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

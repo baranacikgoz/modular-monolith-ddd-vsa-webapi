@@ -17,7 +17,6 @@ internal static class Endpoint
             .MapGet("{id}", GetAsync)
             .WithDescription("Get a user by id.")
             .RequireScope(KeycloakScopes.Users.View)
-            .Produces<Response>()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }

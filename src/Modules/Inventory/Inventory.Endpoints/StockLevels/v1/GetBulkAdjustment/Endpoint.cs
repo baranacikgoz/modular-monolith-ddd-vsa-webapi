@@ -22,7 +22,6 @@ internal static class Endpoint
             .MapGet("bulk-adjustments/{id}", GetBulkAdjustmentAsync)
             .WithDescription("Status, progress, counters and rejected rows of one of my bulk adjustment jobs (poll).")
             .RequireScope(KeycloakScopes.StockLevels.Update)
-            .Produces<BulkAdjustResponse>()
             .TransformResultTo<BulkAdjustResponse>();
     }
 

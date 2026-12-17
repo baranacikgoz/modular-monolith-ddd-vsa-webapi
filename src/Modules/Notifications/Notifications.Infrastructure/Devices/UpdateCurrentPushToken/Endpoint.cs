@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapPut("current/push-token", UpdateCurrentPushToken)
             .WithDescription("Sets or rotates the FCM push token for the device that owns the current session.")
             .RequireScope(KeycloakScopes.Devices.UpdateOwn)
-            .Produces(StatusCodes.Status204NoContent)
             .RedactRequestBodyInLogs()
             .TransformResultToNoContentResponse();
     }

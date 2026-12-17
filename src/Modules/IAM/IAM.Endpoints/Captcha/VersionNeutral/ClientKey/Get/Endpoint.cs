@@ -15,7 +15,6 @@ internal static class Endpoint
         captchaApiGroup
             .MapGet("client-key", GetClientKey)
             .WithDescription("Get the client key for captcha.")
-            .Produces<Response>()
             .AllowAnonymous()
             .RequireFeature(FeatureFlags.IAM.Captcha)
             .TransformResultTo<Response>();

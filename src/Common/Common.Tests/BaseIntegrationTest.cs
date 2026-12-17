@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Common.Infrastructure.Persistence;
+using Common.Tests.OpenApi;
 using Common.Tests.SystemTextJson;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -70,8 +71,16 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
 
     public virtual ValueTask DisposeAsync()
     {
+        var violations = Factory.Services.GetRequiredService<OpenApiConformanceLog>().Drain();
         Scope.Dispose();
         GC.SuppressFinalize(this);
+
+        // A response that does not fit openapi/openapi.json fails the test whose request caused it.
+        if (violations.Count > 0)
+        {
+            Assert.Fail($"{violations.Count} response(s) do not fit openapi/openapi.json:\n - {string.Join("\n - ", violations)}");
+        }
+
         return ValueTask.CompletedTask;
     }
 }

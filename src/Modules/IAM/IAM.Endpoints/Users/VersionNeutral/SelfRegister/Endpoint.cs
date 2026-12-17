@@ -29,7 +29,6 @@ internal static class Endpoint
         usersApiGroup
             .MapPost("register/self", RegisterAsync)
             .WithDescription("Register a new phone user in Keycloak and sign them in.")
-            .Produces<Response>()
             .AllowAnonymous()
             .RequireRateLimiting(Infrastructure.RateLimiting.Constants.Register)
             .RedactRequestBodyInLogs()

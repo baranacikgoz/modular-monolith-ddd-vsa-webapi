@@ -18,7 +18,6 @@ internal static class Endpoint
             .MapGet("search", SearchUsersAsync)
             .WithDescription("Search users (substring over username, first name, last name and email).")
             .RequireScope(KeycloakScopes.Users.Search)
-            .Produces<PaginationResponse<Response>>()
             .RedactQueryStringInLogs()
             .RedactResponseBodyInLogs()
             .TransformResultTo<PaginationResponse<Response>>();

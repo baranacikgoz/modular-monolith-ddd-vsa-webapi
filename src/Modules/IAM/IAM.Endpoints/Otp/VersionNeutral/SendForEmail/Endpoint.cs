@@ -24,7 +24,6 @@ internal static class Endpoint
             .WithDescription("Send otp email for the login/registration verification step.")
             .RequireRateLimiting(Constants.Email)
             .AllowAnonymous()
-            .Produces(StatusCodes.Status204NoContent)
             .RedactRequestBodyInLogs()
             .TransformResultToNoContentResponse();
     }

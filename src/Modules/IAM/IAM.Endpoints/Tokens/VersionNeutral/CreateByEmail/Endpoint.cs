@@ -27,7 +27,6 @@ internal static partial class Endpoint
             .WithDescription("Sign in with email + password + a verification token from /otp/email/verify and receive tokens.")
             .AllowAnonymous()
             .RequireRateLimiting(Constants.TokenCreate)
-            .Produces<Response>()
             .RedactRequestBodyInLogs()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();

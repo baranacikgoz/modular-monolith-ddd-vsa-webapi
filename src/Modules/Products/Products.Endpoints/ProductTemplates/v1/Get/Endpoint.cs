@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapGet("{id}", GetProductTemplateAsync)
             .WithDescription("Get a product template.")
             .RequireScope(KeycloakScopes.ProductTemplates.View)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

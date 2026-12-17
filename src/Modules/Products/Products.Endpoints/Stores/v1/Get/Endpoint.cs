@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapGet("{id}", GetStoreAsync)
             .WithDescription("Get an active store. A store that is pending approval, suspended or closed is not found.")
             .RequireScope(KeycloakScopes.Stores.View)
-            .Produces<Response>()
             .TransformResultTo<Response>();
     }
 

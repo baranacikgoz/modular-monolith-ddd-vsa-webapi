@@ -20,7 +20,6 @@ internal static class Endpoint
             .MapGet("{id}/audit-log", GetProductAuditLogAsync)
             .WithDescription("Get product audit log.")
             .RequireScope(KeycloakScopes.Products.ViewAll)
-            .Produces<PaginationResponse<AuditLogDto>>()
             .TransformResultTo<PaginationResponse<AuditLogDto>>();
     }
 

@@ -21,12 +21,19 @@ internal static class Setup
             .AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>()
             .AddSwaggerGen(cfg =>
             {
+                // Under enabled nullable reference types, "string" is non-null and required, "string?" is nullable.
+                cfg.SupportNonNullableReferenceTypes();
+                cfg.NonNullableReferenceTypesAsRequired();
                 cfg.OperationFilter<SwaggerDefaultValues>();
                 cfg.CustomSchemaIds(SchemaIdGenerator);
                 cfg.CustomOperationIds(OperationIdGenerator);
                 cfg.OperationFilter<DefaultResponsesOperationFilter>();
+                cfg.OperationFilter<AuthorizationOperationFilter>();
                 cfg.SchemaFilter<StronglyTypedIdSchemaFilter>();
-                cfg.OperationFilter<RemoveDefaultResponseSchemaFilter>();
+                cfg.SchemaFilter<FlagsEnumSchemaFilter>();
+                cfg.SchemaFilter<NullableReferenceSchemaFilter>();
+                cfg.SchemaFilter<ProblemDetailsSchemaFilter>();
+                cfg.DocumentFilter<FlagsEnumDocumentFilter>();
             });
     }
 

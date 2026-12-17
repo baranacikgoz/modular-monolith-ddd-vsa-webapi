@@ -16,7 +16,6 @@ internal static class Endpoint
             .MapPut("{id}", UpdateApiKeyAsync)
             .WithDescription("Replace an API key's name, scopes and expiry. Who it acts for does not change.")
             .RequireScope(KeycloakScopes.ApiKeys.Manage)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

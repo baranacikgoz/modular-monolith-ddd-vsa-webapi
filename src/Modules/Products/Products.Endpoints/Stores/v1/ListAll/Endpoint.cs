@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapGet("administration", ListAllStoresAsync)
             .WithDescription("List stores in any status (pending approval, active, suspended or closed), newest first, optionally of one status. The public search lists active stores only.")
             .RequireScope(KeycloakScopes.Stores.ViewAll)
-            .Produces<PaginationResponse<Response>>()
             .TransformResultTo<PaginationResponse<Response>>();
     }
 

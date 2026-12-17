@@ -21,7 +21,6 @@ internal static class Endpoint
             .MapPost("{id}/rotate-webhook-secret", RotateWebhookSecretAsync)
             .WithDescription("Generate a new webhook secret. The response shows it once; the previous secret stops verifying immediately.")
             .RequireScope(KeycloakScopes.WarehouseConnections.Update)
-            .Produces<Response>()
             .RedactResponseBodyInLogs()
             .TransformResultTo<Response>();
     }

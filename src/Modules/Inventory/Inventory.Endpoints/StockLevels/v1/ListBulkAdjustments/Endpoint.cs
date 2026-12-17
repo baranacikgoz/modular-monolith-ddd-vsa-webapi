@@ -22,7 +22,6 @@ internal static class Endpoint
             .MapGet("bulk-adjustments", ListBulkAdjustmentsAsync)
             .WithDescription("List my bulk adjustment jobs, newest first.")
             .RequireScope(KeycloakScopes.StockLevels.Update)
-            .Produces<PaginationResponse<BulkAdjustResponse>>()
             .TransformResultTo<PaginationResponse<BulkAdjustResponse>>();
     }
 

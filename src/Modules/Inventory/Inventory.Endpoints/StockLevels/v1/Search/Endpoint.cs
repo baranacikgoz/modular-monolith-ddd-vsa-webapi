@@ -23,7 +23,6 @@ internal static class Endpoint
                              "ProductName narrows the list to the products Products matches; IsTruncated says that match list was cut. " +
                              "Pass the previous page's NextCursor as 'after' to continue without an offset. Administration only; a store owner reads their own through /my.")
             .RequireScope(KeycloakScopes.StockLevels.ViewAll)
-            .Produces<PageResponse>()
             .TransformResultTo<PageResponse>();
     }
 

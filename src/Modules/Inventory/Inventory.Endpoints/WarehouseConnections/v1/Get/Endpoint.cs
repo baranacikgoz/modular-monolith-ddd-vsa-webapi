@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapGet("{id}", GetWarehouseConnectionAsync)
             .WithDescription("Get a warehouse connection by id. Never carries the API credential or the webhook secret.")
             .RequireScope(KeycloakScopes.WarehouseConnections.View)
-            .Produces<WarehouseConnectionResponse>()
             .TransformResultTo<WarehouseConnectionResponse>();
     }
 

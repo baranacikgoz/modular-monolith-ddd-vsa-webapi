@@ -19,7 +19,6 @@ internal static class Endpoint
             .MapPut("{id}/low-stock-threshold", ChangeLowStockThresholdAsync)
             .WithDescription("Set the quantity below which the stock level raises its low stock alert. 0 turns the alert off.")
             .RequireScope(KeycloakScopes.StockLevels.Update)
-            .Produces(StatusCodes.Status204NoContent)
             .TransformResultToNoContentResponse();
     }
 

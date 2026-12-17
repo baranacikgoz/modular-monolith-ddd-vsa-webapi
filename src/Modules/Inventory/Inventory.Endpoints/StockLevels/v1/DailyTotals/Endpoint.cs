@@ -24,7 +24,6 @@ internal static class Endpoint
                              "InventoryOptions.DailyTotalsMaxRangeDays. A day with no committed reservation has no row. " +
                              "Administration only; a store owner reads their own store's totals through /my/daily-totals.")
             .RequireScope(KeycloakScopes.StockLevels.ViewAll)
-            .Produces<IReadOnlyCollection<Response>>()
             .TransformResultTo<IReadOnlyCollection<Response>>();
     }
 

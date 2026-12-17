@@ -22,7 +22,6 @@ internal static class Endpoint
             .MapPost("my/products", AddProductToMyStoreAsync)
             .WithDescription("Add product to my store.")
             .RequireScope(KeycloakScopes.Products.CreateOwn)
-            .Produces(StatusCodes.Status200OK)
             .TransformResultTo<Response>();
     }
 

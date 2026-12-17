@@ -41,7 +41,6 @@ internal static class Endpoint
             .DisableAntiforgery()
             .LimitRequestBody(httpContext =>
                 httpContext.RequestServices.GetRequiredService<IOptions<BulkImportOptions>>().Value.MaxFileBytes + MultipartFramingBytes)
-            .Produces<Response>(StatusCodes.Status202Accepted)
             .TransformResultToAcceptedResponse<Response>();
     }
 
