@@ -1,0 +1,167 @@
+using BehaviorTracer.Model;
+using BehaviorTracer.Tests.Support;
+using Xunit;
+
+#pragma warning disable CA1515, CA1707 // Public test classes, underscores in test names
+
+namespace BehaviorTracer.Tests;
+
+/// <summary>Entry points, and what a raised, published or requested message does in the handlers that receive it.</summary>
+public class MessageFlowTests
+{
+    private const string Events = """
+        namespace Fixture
+        {
+            public enum Actor { Consumer, Operator }
+
+            public sealed record ItemCancelled(Actor By);
+
+            public static class MessageErrors
+            {
+                public static readonly Error Unreachable = new("unreachable");
+            }
+
+            public sealed class ConsumerOnlyHandler : DomainEventHandlerBase<ItemCancelled>
+            {
+                public override Task HandleAsync(ItemCancelled @event, CancellationToken cancellationToken)
+                {
+                    if (@event.By != Actor.Consumer)
+                    {
+                        return Task.CompletedTask;
+                    }
+
+                    throw new InvalidOperationException(MessageErrors.Unreachable.Code);
+                }
+            }
+        }
+        """;
+
+    [Theory]
+    [InlineData("Actor.Operator", false)]
+    [InlineData("Actor.Consumer", true)]
+    public void Trace_RaisedEvent_WalksItsHandlerWithTheEventAsItIsBuiltHere(string actor, bool reaches)
+    {
+        var source = $$"""
+            {{Events}}
+            namespace Fixture
+            {
+                public sealed class Item : Aggregate
+                {
+                    public void Cancel(Actor by) => RaiseEvent(new ItemCancelled(by));
+                }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/cancel", Handle);
+
+                    private static void Handle(Item item) => item.Cancel({{actor}});
+                }
+            }
+            """;
+
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
+
+        Assert.Equal("Raises ItemCancelled", Fixture.Describe(card.Effects[0]));
+        Assert.Equal(reaches ? 1 : 0, card.Effects.Count(e => e.Via.Any(v => v.Contains("ConsumerOnlyHandler", StringComparison.Ordinal))));
+    }
+
+    [Fact]
+    public void Find_HandlerOnAHandlerBase_IsAnEntryOfItsKindEvenWhenNothingCallsIt()
+    {
+        var (cards, found) = Fixture.Trace([("App", Events)]);
+
+        var entry = Assert.Single(found.Entries);
+        Assert.Equal(EntryKind.DomainEventHandler, entry.Kind);
+        Assert.Equal("Fixture.ConsumerOnlyHandler.HandleAsync", entry.Id);
+        Assert.Single(cards);
+    }
+
+    [Fact]
+    public void Trace_InterModuleRequest_WalksTheHandlerOfThatRequest()
+    {
+        var source = """
+            namespace Fixture
+            {
+                public sealed record LookupRequest(string Key);
+
+                public sealed record LookupResponse(string Value);
+
+                public static class LookupErrors
+                {
+                    public static readonly Error Missing = new("missing");
+                }
+
+                public sealed class LookupHandler : InterModuleRequestHandler<LookupRequest, LookupResponse>
+                {
+                    public override Task<LookupResponse> HandleAsync(LookupRequest request, CancellationToken cancellationToken)
+                    {
+                        if (request.Key.Length == 0)
+                        {
+                            throw new InvalidOperationException(LookupErrors.Missing.Code);
+                        }
+
+                        return Task.FromResult(new LookupResponse("v"));
+                    }
+                }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapGet("/lookup", Handle);
+
+                    private static Task<LookupResponse> Handle(IInterModuleRequestClient client, string key, CancellationToken ct) =>
+                        client.SendAsync<LookupRequest, LookupResponse>(new LookupRequest(key), ct);
+                }
+            }
+            """;
+
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
+
+        Assert.Equal(
+            ["Requests LookupRequest", "Refuses LookupErrors.Missing when request.Key.Length == 0"],
+            Fixture.Lines(card));
+        Assert.Contains("requests LookupRequest", card.Effects[1].Via, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void Find_RouteMappedToALambda_IsReportedAsUnresolvedAndNotSkipped()
+    {
+        var source = """
+            namespace Fixture
+            {
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapGet("/inline", () => "x");
+                }
+            }
+            """;
+
+        var (_, found) = Fixture.Trace([("App", source)]);
+
+        var route = Assert.Single(found.UnresolvedRoutes);
+        Assert.Contains("GET /inline", route.Registration, StringComparison.Ordinal);
+        Assert.Contains("lambda", route.Reason, StringComparison.Ordinal);
+        Assert.DoesNotContain(found.Entries, e => e.Kind == EntryKind.Route);
+    }
+
+    [Fact]
+    public void Find_RouteMappedToAMethodGroup_IsAnEntryWithItsVerbAndTemplate()
+    {
+        var source = """
+            namespace Fixture
+            {
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("{id}/cancel", Handle);
+
+                    private static void Handle(int id) { }
+                }
+            }
+            """;
+
+        var (_, found) = Fixture.Trace([("App", source)]);
+
+        var entry = Assert.Single(found.Entries, e => e.Kind == EntryKind.Route);
+        Assert.Equal(new RouteInfo("POST", "{id}/cancel"), entry.Route);
+        Assert.Empty(found.UnresolvedRoutes);
+    }
+}
