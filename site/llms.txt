@@ -20,7 +20,6 @@
 ## Working on the code
 
 - [Agent rulebook](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/CLAUDE.md)
-- [AI-assisted development workflow](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/ai-workflow.md)
 - [Contributing](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/CONTRIBUTING.md)
 
 ## Optional

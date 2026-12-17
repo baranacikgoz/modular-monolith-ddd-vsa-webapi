@@ -8,13 +8,11 @@ namespace Common.Tests.Architecture;
 
 /// <summary>
 /// Architecture boundary tests that enforce module isolation rules.
-/// These tests turn CLAUDE.md convention-only rules into failing CI checks.
 /// </summary>
 public sealed class ModuleBoundaryTests
 {
     /// <summary>
     /// No Domain assembly may take a compile-time dependency on any other module's namespace.
-    /// Rule source: CLAUDE.md: "No module .csproj may reference another module .csproj."
     /// </summary>
     [Fact]
     public void ModuleDomain_MustNotDependOn_OtherModules()
@@ -44,7 +42,6 @@ public sealed class ModuleBoundaryTests
 
     /// <summary>
     /// IntegrationEvent subclasses must live in Common.IntegrationEvents, never inside a module assembly.
-    /// Rule source: CLAUDE.md: "Defined in src/Common/Common.IntegrationEvents/{SourceModule}.cs"
     /// </summary>
     [Fact]
     public void IntegrationEvents_MustLiveIn_CommonIntegrationEvents()

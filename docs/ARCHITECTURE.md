@@ -191,7 +191,7 @@ An administration read asks a `-view-all` scope and its owner twin a `-view-own`
 
 ### 17. Heavy work is accepted, queued and polled
 
-**Decision:** Work whose cost grows with the caller's data (a spreadsheet import, an export, a bulk change, a push of many rows to a third party) never runs inside the request. The endpoint stores the input, writes an event-free job row and one queue message (through the outbox) in one transaction, and answers 202 with the job to poll. A queue consumer claims the job with one atomic update, works in bounded batches, stores its cursor on the job row and queues its own continuation when the work is larger than one message. It never throws for a failed unit of work: the row carries `Failed` and a failure key. Recurring Hangfire jobs only publish messages and clean up. The rules are `CLAUDE.md` section 12, and `ProductImportJob*` and `StockBulkAdjustJob*` are the worked examples.
+**Decision:** Work whose cost grows with the caller's data (a spreadsheet import, an export, a bulk change, a push of many rows to a third party) never runs inside the request. The endpoint stores the input, writes an event-free job row and one queue message (through the outbox) in one transaction, and answers 202 with the job to poll. A queue consumer claims the job with one atomic update, works in bounded batches, stores its cursor on the job row and queues its own continuation when the work is larger than one message. It never throws for a failed unit of work: the row carries `Failed` and a failure key. Recurring Hangfire jobs only publish messages and clean up. The rules are `.claude/rules/12-heavy-work.md`, and `ProductImportJob*` and `StockBulkAdjustJob*` are the worked examples.
 
 **Why:** A request that loops over a user's data holds a connection, a transaction and memory for as long as the data is large, and a gateway timeout leaves the client not knowing what happened. The row and the message commit together, so a restart loses neither. The atomic claim keeps a redelivered message from running the work twice, and options (file size, row ceiling, batch size, batches per message) bound memory by configuration instead of by the input. The database is not the queue, because RabbitMQ already provides prefetch, concurrency limits and redelivery.
 
@@ -237,6 +237,5 @@ See [`split-deployment-poc.md`](split-deployment-poc.md) for a live walkthrough.
 - [`platform.md`](platform.md): the shared building blocks and how to use them.
 - [`full-text-search.md`](full-text-search.md): multilingual, accent-insensitive, relevance-ranked search: design decisions, the write→query mechanism, and how to extend and maintain it.
 - [`split-deployment-poc.md`](split-deployment-poc.md): a runnable two-process deployment with no HTTP between the processes.
-- [`ai-workflow.md`](ai-workflow.md): the rules, commands and guards that let AI agents work in this repository.
 - [`../keycloak/README.md`](../keycloak/README.md): the realm as code, the permission model and secrets.
 - [`../src/Host/Host/Configurations/README.md`](../src/Host/Host/Configurations/README.md): the deploy-time configuration model.

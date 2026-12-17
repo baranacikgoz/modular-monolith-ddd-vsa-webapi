@@ -261,7 +261,7 @@ public class Store : AggregateRoot<StoreId>, ISearchLocalized
         RaiseEvent(@event);
     }
 
-    // Event carries only a ProductSnapshot (CLAUDE.md §5), never the live entity: EF's Products
+    // Event carries only a ProductSnapshot (CLAUDE.md §6), never the live entity: EF's Products
     // navigation (HasField("_products")) needs the real instance to track the FK.
     /// <summary>Only an Active store takes products; every other status answers with the error of that status and changes nothing.</summary>
     public Result AddProduct(Product product)

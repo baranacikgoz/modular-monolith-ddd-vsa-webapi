@@ -57,7 +57,7 @@ internal sealed class ThrottledEmailGateway(
 
         if (!result.IsFailure)
         {
-            // ponytail: FusionCache get+set is not atomic across replicas: a race can overshoot a cap
+            // FusionCache get+set is not atomic across replicas: a race can overshoot a cap
             // by a few sends. Move to Redis INCR/EXPIRE if the overshoot ever costs real money.
             var entryOptions = new FusionCacheEntryOptions { Duration = counterTtl };
             await cache.SetAsync(addressKey, addressCount + 1, entryOptions, cancellationToken);

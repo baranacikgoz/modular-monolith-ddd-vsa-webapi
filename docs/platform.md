@@ -150,7 +150,7 @@ Three worked examples. `StoreAccess` (Inventory) is a projection used as an auth
 
 ## Job rows
 
-For work that is accepted now and processed later, with the client polling the outcome. The full shape, with its limits, is `CLAUDE.md` section 12; the reference implementations are the Products import (`ProductImportJob`, `ProductImportJobEnqueuer`, `ProductImportJobRunner`, `RunProductImportJobHandler`) and the Inventory bulk adjustment (`StockBulkAdjustJob*`).
+For work that is accepted now and processed later, with the client polling the outcome. The full shape, with its limits, is `.claude/rules/12-heavy-work.md`; the reference implementations are the Products import (`ProductImportJob`, `ProductImportJobEnqueuer`, `ProductImportJobRunner`, `RunProductImportJobHandler`) and the Inventory bulk adjustment (`StockBulkAdjustJob*`).
 
 - `JobRow<TId>` carries `Status` (`Queued`, `Running`, `Succeeded`, `Failed`), `RequestedBy`, timestamps, a machine-readable `FailureKey` and a progress counter. It is bookkeeping, so it writes no audit or outbox rows.
 - `TryClaimAsync` is one atomic `UPDATE ... WHERE Status = Queued`: it returns true for exactly one caller, so a redelivered message cannot run the work twice. `RequeueAsync` hands a job back when its consumer was cancelled, or when a job larger than one message continues: the job stores its cursor, goes back to `Queued` and collects a fresh queue message for itself in the same transaction. A sweep uses the overload with a `startedBefore` cutoff: the lease test is part of the same atomic update, so a job a consumer claimed again after the sweep read it as stuck is left alone (`alsoSet` adds columns of the job's own to the update).
@@ -248,7 +248,7 @@ The deployment model is in [`Configurations/README.md`](../src/Host/Host/Configu
 
 ## Feature flags
 
-`Microsoft.FeatureManagement` reads the `FeatureManagement` section of `featureFlags.json`, with targeting and variants. Flag names are constants in `FeatureFlags` (never raw strings). Gate an endpoint with `.RequireFeature(FeatureFlags.IAM.Captcha)`. The `manage-feature-flag` command creates, toggles and applies flags.
+`Microsoft.FeatureManagement` reads the `FeatureManagement` section of `featureFlags.json`, with targeting and variants. Flag names are constants in `FeatureFlags` (never raw strings). Gate an endpoint with `.RequireFeature(FeatureFlags.IAM.Captcha)`.
 
 ## Localization
 
