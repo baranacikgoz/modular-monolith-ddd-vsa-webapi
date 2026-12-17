@@ -15,7 +15,11 @@ public class SelfRegisterPhoneVerificationTests(IntegrationTestWebAppFactory fac
     {
         var phone = IamTestClient.NewPhoneNumber();
 
-        using var response = await SelfRegisterTests.RegisterRawAsync(Factory, phone);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await SelfRegisterTests.RegisterRawAsync(Factory, phone);
+        }
         await IamTestClient.ReadTokensAsync(response);
 
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();

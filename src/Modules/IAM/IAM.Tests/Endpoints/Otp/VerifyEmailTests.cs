@@ -32,8 +32,12 @@ public class VerifyEmailTests : BaseIntegrationTest
         await IamTestClient.SeedOtpAsync(Factory, email, "email_verification");
 
         var client = Factory.CreateClient();
-        var response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-            new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = InProcessSendOtpClient.DummyOtp });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = InProcessSendOtpClient.DummyOtp });
+        }
 
         var body = await response.Content.ReadAsStringAsync();
         Assert.True(response.IsSuccessStatusCode, $"Status: {response.StatusCode}. Body: {body}");
@@ -48,12 +52,16 @@ public class VerifyEmailTests : BaseIntegrationTest
         await IamTestClient.SeedOtpAsync(Factory, SeedUsers.StaffEmail, "email_verification");
 
         var client = Factory.CreateClient();
-        var response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-            new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request
-            {
-                Email = SeedUsers.StaffEmail,
-                Otp = InProcessSendOtpClient.DummyOtp
-            });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request
+                {
+                    Email = SeedUsers.StaffEmail,
+                    Otp = InProcessSendOtpClient.DummyOtp
+                });
+        }
 
         var body = await response.Content.ReadAsStringAsync();
         Assert.True(response.IsSuccessStatusCode, $"Status: {response.StatusCode}. Body: {body}");
@@ -72,8 +80,12 @@ public class VerifyEmailTests : BaseIntegrationTest
         await IamTestClient.SeedOtpAsync(Factory, normalized, "email_verification");
 
         var client = Factory.CreateClient();
-        var response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-            new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = mixedCase, Otp = InProcessSendOtpClient.DummyOtp });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = mixedCase, Otp = InProcessSendOtpClient.DummyOtp });
+        }
 
         var body = await response.Content.ReadAsStringAsync();
         Assert.True(response.IsSuccessStatusCode, $"Status: {response.StatusCode}. Body: {body}");
@@ -88,8 +100,12 @@ public class VerifyEmailTests : BaseIntegrationTest
         await IamTestClient.SeedOtpAsync(Factory, email, "email_verification");
 
         var client = Factory.CreateClient();
-        var response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-            new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = "000000" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = "000000" });
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -109,7 +125,11 @@ public class VerifyEmailTests : BaseIntegrationTest
         using var first = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative), request);
         Assert.True(first.IsSuccessStatusCode);
 
-        using var second = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative), request);
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await client.PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative), request);
+        }
         Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
     }
 }

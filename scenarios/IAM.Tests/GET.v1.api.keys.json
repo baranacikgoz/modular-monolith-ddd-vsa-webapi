@@ -1,0 +1,23 @@
+{
+  "entry": "GET /v1/api-keys/",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Administration_IsForSystemAdminsOnly",
+      "status": 403,
+      "errorKey": "Forbidden",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",
+      "status": 403,
+      "errorKey": "Forbidden",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

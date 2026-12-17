@@ -172,9 +172,13 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
             CancellationToken.None);
 
         var client = CreateClientFor(userId, "sid-current");
-        var response = await client.PutAsJsonAsync(
-            new Uri("/notifications/devices/current/push-token", UriKind.Relative),
-            new Request { PushToken = "fcm-new" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri("/notifications/devices/current/push-token", UriKind.Relative),
+                new Request { PushToken = "fcm-new" });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
@@ -190,9 +194,13 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     {
         var client = CreateClientFor(ApplicationUserId.New(), "sid-unknown");
 
-        var response = await client.PutAsJsonAsync(
-            new Uri("/notifications/devices/current/push-token", UriKind.Relative),
-            new Request { PushToken = "fcm" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri("/notifications/devices/current/push-token", UriKind.Relative),
+                new Request { PushToken = "fcm" });
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -202,9 +210,13 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     {
         var client = Factory.CreateClient();
 
-        var response = await client.PutAsJsonAsync(
-            new Uri("/notifications/devices/current/push-token", UriKind.Relative),
-            new Request { PushToken = "fcm" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri("/notifications/devices/current/push-token", UriKind.Relative),
+                new Request { PushToken = "fcm" });
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

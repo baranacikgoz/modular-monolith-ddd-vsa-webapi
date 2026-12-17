@@ -1,0 +1,15 @@
+{
+  "entry": "DELETE /v1/api-keys/{id}",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Revoke_StopsTheKeyAtOnce_KeepsItListed_AndRefusesChanges",
+      "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.RevokeAsync"
+      ]
+    }
+  ]
+}

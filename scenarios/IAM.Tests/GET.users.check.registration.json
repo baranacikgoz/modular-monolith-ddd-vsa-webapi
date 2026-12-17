@@ -1,0 +1,21 @@
+{
+  "entry": "GET /users/check-registration",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Users.CheckRegistrationTests.CheckRegistration_RegisteredPhone_ReturnsTrue",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.CheckRegistrationTests.CheckRegistration_UnknownPhone_ReturnsFalse",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

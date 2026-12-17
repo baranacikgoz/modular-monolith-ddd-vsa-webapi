@@ -18,8 +18,12 @@ public class HubAuthenticationTests(IntegrationTestWebAppFactory factory) : Base
     {
         var tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
 
-        using var response = await IamTestClient.Authorized(Factory, tokens)
-            .PostAsync(new Uri(NegotiatePath, UriKind.Relative), content: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.Authorized(Factory, tokens)
+                .PostAsync(new Uri(NegotiatePath, UriKind.Relative), content: null);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -29,8 +33,12 @@ public class HubAuthenticationTests(IntegrationTestWebAppFactory factory) : Base
     {
         var tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
 
-        using var response = await Factory.CreateClient()
-            .PostAsync(new Uri($"{NegotiatePath}&access_token={tokens.AccessToken}", UriKind.Relative), content: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient()
+                .PostAsync(new Uri($"{NegotiatePath}&access_token={tokens.AccessToken}", UriKind.Relative), content: null);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -38,8 +46,12 @@ public class HubAuthenticationTests(IntegrationTestWebAppFactory factory) : Base
     [Fact]
     public async Task Negotiate_Anonymous_Returns401()
     {
-        using var response = await Factory.CreateClient()
-            .PostAsync(new Uri(NegotiatePath, UriKind.Relative), content: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient()
+                .PostAsync(new Uri(NegotiatePath, UriKind.Relative), content: null);
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

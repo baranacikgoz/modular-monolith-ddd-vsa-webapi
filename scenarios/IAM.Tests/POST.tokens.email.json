@@ -1,0 +1,109 @@
+{
+  "entry": "POST /tokens/email",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_ThenLoginWithPasswordAndLoginToken_ReturnsTokens",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_EmptyEmailVerificationToken_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_MalformedEmail_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_RegisterPurposeTokenReplayed_Returns400",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_UnknownEmail_Returns401",
+      "status": 401,
+      "errorKey": "InvalidCredentials",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_ValidPassword_ReturnsTokensWithStaffRole",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_WrongPasswordThenCorrectPassword_SameTokenStillWorks",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_WrongPassword_Returns401",
+      "status": 401,
+      "errorKey": "InvalidCredentials",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_WrongToken_Returns400AndLeavesNoKeycloakSessionBehind",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
+    }
+  ]
+}

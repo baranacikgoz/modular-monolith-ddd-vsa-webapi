@@ -1,0 +1,26 @@
+{
+  "entry": "POST /tokens/revoke",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RevokeTests.Revoke_Anonymous_Returns401",
+      "status": 401,
+      "errorKey": "Unauthorized",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RevokeTests.Revoke_CurrentSession_RefreshFailsAndAccessTokenIsDenied",
+      "status": 204,
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync"
+      ]
+    }
+  ]
+}

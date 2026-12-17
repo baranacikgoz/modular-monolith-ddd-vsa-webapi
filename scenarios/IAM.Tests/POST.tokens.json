@@ -1,0 +1,70 @@
+{
+  "entry": "POST /tokens/",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_UnknownClientId_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_UnknownPhoneWithValidOtp_Returns401",
+      "status": 401,
+      "errorKey": "InvalidCredentials",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_WithValidOtp_ReturnsKeycloakTokensBoundToSession",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_WithWrongOtp_Returns400",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_WithoutOtp_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.Login_SameDeviceAgain_SupersedesPreviousSession",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Modified: SessionId"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    }
+  ]
+}

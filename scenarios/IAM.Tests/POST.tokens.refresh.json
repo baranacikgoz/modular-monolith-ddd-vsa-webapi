@@ -1,0 +1,69 @@
+{
+  "entry": "POST /tokens/refresh",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_EmailLoginToken_UsesIssuingClient",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.RefreshAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_EmptyToken_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_GarbageToken_Returns401",
+      "status": 401,
+      "errorKey": "InvalidRefreshToken",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.RefreshAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_SameTokenTwice_IsToleratedAsLostResponseRetry",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.RefreshAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_TokenReplayedBeyondTolerance_Returns401AndRevokesTheSession",
+      "status": 401,
+      "errorKey": "InvalidRefreshToken",
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.RefreshAsync",
+        "INotificationDispatcher.SendToUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_ValidToken_RotatesAndKeepsSession",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.RefreshAsync"
+      ]
+    }
+  ]
+}

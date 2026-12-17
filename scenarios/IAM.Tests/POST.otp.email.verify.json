@@ -1,0 +1,63 @@
+{
+  "entry": "POST /otp/email/verify",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Otp.EmailVerificationPurposesTests.VerifyEmail_KnownAddress_StoresTheTokenUnderTheSharedExistingAddressPurpose",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.EmailVerificationPurposesTests.VerifyEmail_UnknownAddress_StoresTheTokenUnderTheSharedNewAddressPurpose",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_CorrectCodeAndRegisteredEmail_ReturnsIsRegisteredTrueWithToken",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_CorrectCodeAndUnknownEmail_ReturnsIsRegisteredFalseWithToken",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_MixedCaseEmail_MatchesLowercasedRegisteredUser",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_SameCodeTwice_SecondAttemptFails",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_WrongCode_Returns400",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

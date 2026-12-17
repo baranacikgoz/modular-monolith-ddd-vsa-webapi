@@ -22,8 +22,12 @@ public class EmailVerificationPurposesTests(IntegrationTestWebAppFactory factory
         var email = IamTestClient.NewEmail();
         await IamTestClient.SeedOtpAsync(Factory, email, "email_verification");
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-            new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = InProcessSendOtpClient.DummyOtp });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = InProcessSendOtpClient.DummyOtp });
+        }
 
         var dto = await response.Content.ReadFromJsonAsync<VerifyResponseDto>(JsonSerializerOptions);
         var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
@@ -37,8 +41,12 @@ public class EmailVerificationPurposesTests(IntegrationTestWebAppFactory factory
     {
         await IamTestClient.SeedOtpAsync(Factory, SeedUsers.StaffEmail, "email_verification");
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-            new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = SeedUsers.StaffEmail, Otp = InProcessSendOtpClient.DummyOtp });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = SeedUsers.StaffEmail, Otp = InProcessSendOtpClient.DummyOtp });
+        }
 
         var dto = await response.Content.ReadFromJsonAsync<VerifyResponseDto>(JsonSerializerOptions);
         var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
