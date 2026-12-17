@@ -100,15 +100,23 @@ public class OutputTests
         {
             var template = Path.Combine(directory.FullName, Options.TemplateEffectPathFile);
             var product = Path.Combine(directory.FullName, "product.json");
+            var templateNonEffects = Path.Combine(directory.FullName, Options.TemplateNonEffectFile);
+            var productNonEffects = Path.Combine(directory.FullName, "product-non-effects.json");
             File.WriteAllText(template, "{}");
             File.WriteAllText(product, "{}");
+            File.WriteAllText(templateNonEffects, "{}");
+            File.WriteAllText(productNonEffects, "{}");
 
-            var options = Options.Parse(["Host.csproj", "--effect-paths", product, "--out", "o.json", "--entry", "Cancel"], directory.FullName, out var error);
+            var options = Options.Parse(
+                ["Host.csproj", "--effect-paths", product, "--non-effects", productNonEffects, "--out", "o.json", "--entry", "Cancel"],
+                directory.FullName,
+                out var error);
 
             Assert.Null(error);
             Assert.NotNull(options);
             Assert.Equal("Host.csproj", options.ProjectPath);
             Assert.Equal([template, product], options.EffectPathFiles);
+            Assert.Equal([templateNonEffects, productNonEffects], options.NonEffectFiles);
             Assert.Equal("o.json", options.OutputFile);
             Assert.Equal("Cancel", options.EntryFilter);
         }
@@ -121,17 +129,40 @@ public class OutputTests
     [Theory]
     [InlineData("--bogus")]
     [InlineData("--out")]
+    [InlineData("--non-effects")]
     public void Parse_Options_UnknownOptionOrMissingValue_IsRefused(string argument)
     {
         var directory = Directory.CreateTempSubdirectory();
         try
         {
             File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateEffectPathFile), "{}");
+            File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateNonEffectFile), "{}");
 
             var options = Options.Parse(["Host.csproj", argument], directory.FullName, out var error);
 
             Assert.Null(options);
             Assert.False(string.IsNullOrEmpty(error));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Parse_Options_NonEffectListThatDoesNotExist_IsRefusedByName()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateEffectPathFile), "{}");
+            File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateNonEffectFile), "{}");
+            var missing = Path.Combine(directory.FullName, "missing.json");
+
+            var options = Options.Parse(["Host.csproj", "--non-effects", missing], directory.FullName, out var error);
+
+            Assert.Null(options);
+            Assert.Contains(missing, error, StringComparison.Ordinal);
         }
         finally
         {

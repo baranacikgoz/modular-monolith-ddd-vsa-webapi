@@ -19,6 +19,8 @@ internal sealed class EffectPathList
 
     private readonly Dictionary<(string Type, string Method), EffectPath> _paths = [];
 
+    private readonly HashSet<string> _types = new(StringComparer.Ordinal);
+
     public static EffectPathList Load(IEnumerable<string> files)
     {
         var list = new EffectPathList();
@@ -39,6 +41,9 @@ internal sealed class EffectPathList
 
     public bool TryGet(string typeName, string method, out EffectPath path) => _paths.TryGetValue((typeName, method), out path!);
 
+    /// <summary>Whether the list names the type, whichever of its calls it lists.</summary>
+    public bool ListsType(string typeName) => _types.Contains(typeName);
+
     private void Add(string json, string source)
     {
         var document = JsonSerializer.Deserialize<EffectPathDocument>(json, JsonOptions)
@@ -50,6 +55,7 @@ internal sealed class EffectPathList
                 throw new InvalidDataException($"{source}: the kind '{item.Kind}' of {item.Type} is not one of sends, stores, calls, upserts.");
             }
 
+            _types.Add(item.Type);
             foreach (var method in item.Methods)
             {
                 Add(item.Type, method, new EffectPath(kind, item.TargetFromTypeArgument), source);

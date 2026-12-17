@@ -92,6 +92,21 @@ internal static class Fixture
         IReadOnlyList<(string Project, string Source)> projects,
         string effectPaths = NoEffectPaths)
     {
+        var index = ProgramIndex.Build(Compilations(projects));
+        var found = EntryDiscovery.Find(index);
+        var tracer = new Tracer(index, EffectPathList.Parse(effectPaths));
+        return (found.Entries.Select(tracer.Trace).ToList(), found);
+    }
+
+    /// <summary>The ways out of the system the program has, as the tool's check sees them. The stand-ins of the prelude are among them.</summary>
+    public static IReadOnlyList<OutboundCandidate> Candidates(string source, string effectPaths = NoEffectPaths) =>
+        Candidates([("App", source)], effectPaths);
+
+    public static IReadOnlyList<OutboundCandidate> Candidates(IReadOnlyList<(string Project, string Source)> projects, string effectPaths = NoEffectPaths) =>
+        OutboundCandidates.Find(Compilations(projects), EffectPathList.Parse(effectPaths));
+
+    private static List<ProjectCompilation> Compilations(IReadOnlyList<(string Project, string Source)> projects)
+    {
         var compilations = new List<ProjectCompilation>();
         var references = new List<MetadataReference>(References.Value);
         foreach (var (name, source) in projects)
@@ -101,10 +116,7 @@ internal static class Fixture
             references.Add(compilation.ToMetadataReference());
         }
 
-        var index = ProgramIndex.Build(compilations);
-        var found = EntryDiscovery.Find(index);
-        var tracer = new Tracer(index, EffectPathList.Parse(effectPaths));
-        return (found.Entries.Select(tracer.Trace).ToList(), found);
+        return compilations;
     }
 
     public static BehaviorCard CardOf(IReadOnlyList<BehaviorCard> cards, string idEndsWith) =>

@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <None Include="effect-paths.json" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="non-effects.json" CopyToOutputDirectory="PreserveNewest"/>
     <InternalsVisibleTo Include="BehaviorTracer.Tests"/>
   </ItemGroup>
 

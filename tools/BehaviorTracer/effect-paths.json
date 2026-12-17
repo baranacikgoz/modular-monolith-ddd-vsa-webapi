@@ -15,6 +15,7 @@
     },
     { "type": "IKeycloakApiKeyStore", "kind": "calls", "methods": [ "CreateAsync", "UpdateAsync", "RotateSecretAsync", "RevokeAsync" ] },
     { "type": "IKeycloakTokenClient", "kind": "calls", "methods": [ "TrustedLoginAsync", "PasswordLoginAsync", "RefreshAsync", "ClientCredentialsAsync" ] },
+    { "type": "ICaptchaService", "kind": "calls", "methods": [ "ValidateAsync" ] },
     { "type": "ProjectionUpsertExtensions", "kind": "upserts", "targetFromTypeArgument": true, "methods": [ "UpsertIfNewerAsync" ] }
   ]
 }
