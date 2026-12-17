@@ -17,6 +17,7 @@ public class OutputTests
             EntryKind.Route,
             "A.B",
             new RouteInfo("GET", "x"),
+            null,
             [new Effect(EffectKind.Refuses, "E.X", null, [new Condition("a", false, false)], ["A.B"])],
             []);
 
@@ -28,11 +29,26 @@ public class OutputTests
     }
 
     [Fact]
+    public void ToJson_ScheduledJob_CarriesItsScheduleAndTheListOfUnreadableRegistrationsIsNamedForBoth()
+    {
+        var card = new BehaviorCard(EntryKind.ScheduledJob, "A.Job.Run", null, new ScheduleInfo("job", "options.Cron"), [], []);
+
+        using var document = JsonDocument.Parse(CardWriter.ToJson(new BehaviorCardsDocument(1, [card], [new UnresolvedRegistration("recurring job x in A", "why")])));
+
+        var entry = document.RootElement.GetProperty("entries")[0];
+        Assert.Equal("scheduledJob", entry.GetProperty("kind").GetString());
+        Assert.Equal("options.Cron", entry.GetProperty("schedule").GetProperty("cron").GetString());
+        Assert.False(entry.TryGetProperty("route", out _));
+        Assert.Equal("why", document.RootElement.GetProperty("unresolvedRegistrations")[0].GetProperty("reason").GetString());
+    }
+
+    [Fact]
     public void ToJson_ConditionFlagsThatAreFalse_AreLeftOut()
     {
         var card = new BehaviorCard(
             EntryKind.Route,
             "A.B",
+            null,
             null,
             [new Effect(EffectKind.Sends, "S", null, [new Condition("a", false, false), new Condition("b", true, false), new Condition("loop", false, true)], [])],
             []);

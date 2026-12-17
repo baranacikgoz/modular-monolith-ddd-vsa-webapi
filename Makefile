@@ -185,8 +185,9 @@ check-migration-drift:
 openapi:
 	OPENAPI_UPDATE=1 dotnet test --project src/Host/Host.Tests/Host.Tests.csproj --filter-method "*OpenApiDocument_MatchesTheCommittedFile"
 
-# Writes artifacts/behavior/behavior-cards.json: for every endpoint and message handler, what it can refuse, write,
-# raise, publish or send, and under which conditions. Fails when a route registration has no handler the tool can read.
+# Writes artifacts/behavior/behavior-cards.json: for every endpoint, message handler and recurring job, what it can
+# refuse, write, raise, publish or send, and under which conditions. Fails when a route or recurring job registration
+# has no handler the tool can read.
 # A product lists the calls of its own that leave the system in behavior-effect-paths.json at the repository root.
 behavior-cards:
 	dotnet build src/Host/Host/Host.csproj

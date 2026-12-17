@@ -101,8 +101,23 @@ internal sealed class ProgramIndex
         }
     }
 
+    // A declaration without a body (interface member, abstract method, auto-property accessor, partial declaration) is
+    // not a body: indexing it would make a call look resolved to code that does nothing, and a partial declaration
+    // could replace the body of its other half.
+    private static bool HasBody(SyntaxNode node) => node switch
+    {
+        MethodDeclarationSyntax method => method.Body is not null || method.ExpressionBody is not null,
+        AccessorDeclarationSyntax accessor => accessor.Body is not null || accessor.ExpressionBody is not null,
+        _ => false
+    };
+
     private void AddBody(string project, SyntaxNode node, SemanticModel model, IMethodSymbol method)
     {
+        if (!HasBody(node))
+        {
+            return;
+        }
+
         var parameters = method.Parameters.Select(p => p.Name).ToList();
         if (method.MethodKind == MethodKind.PropertySet)
         {

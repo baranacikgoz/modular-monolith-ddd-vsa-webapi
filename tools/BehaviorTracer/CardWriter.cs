@@ -21,7 +21,9 @@ internal static class CardWriter
     public static string ToText(BehaviorCard card)
     {
         var text = new StringBuilder();
-        text.Append(card.Route is { } route ? $"{route.Verb} {route.Template}  " : string.Empty).AppendLine(card.Id);
+        text.Append(card.Route is { } route ? $"{route.Verb} {route.Template}  " : string.Empty)
+            .Append(card.Schedule is { } schedule ? $"{schedule.JobId} cron {schedule.Cron}  " : string.Empty)
+            .AppendLine(card.Id);
         foreach (var effect in card.Effects)
         {
             text.Append("  ").Append(effect.Kind).Append(' ').Append(effect.Target);

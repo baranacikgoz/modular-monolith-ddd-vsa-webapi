@@ -324,15 +324,17 @@ public class EffectTests
         Assert.Equal(["Deletes Summary", "Inserts Summary"], Fixture.Lines(card));
     }
 
-    [Fact]
-    public void Trace_SqlWrittenByHand_IsABulkSqlEffectNamedAfterTheCall()
+    [Theory]
+    [InlineData("ExecuteSqlInterpolatedAsync")]
+    [InlineData("ExecuteNonQueryAsync")]
+    public void Trace_SqlWrittenByHand_IsABulkSqlEffectNamedAfterTheCall(string method)
     {
-        var source = """
+        var source = $$"""
             namespace Fixture
             {
                 public static class DatabaseExtensions
                 {
-                    public static Task<int> ExecuteSqlInterpolatedAsync(this object database, string sql, CancellationToken cancellationToken) =>
+                    public static Task<int> {{method}}(this object database, string sql, CancellationToken cancellationToken) =>
                         Task.FromResult(0);
                 }
 
@@ -340,14 +342,14 @@ public class EffectTests
                 {
                     public static void Map(object app) => app.MapPost("/count", Handle);
 
-                    private static Task<int> Handle(object database, CancellationToken ct) => database.ExecuteSqlInterpolatedAsync("update", ct);
+                    private static Task<int> Handle(object database, CancellationToken ct) => database.{{method}}("update", ct);
                 }
             }
             """;
 
         var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
 
-        Assert.Equal(["BulkSql ExecuteSqlInterpolatedAsync"], Fixture.Lines(card));
+        Assert.Equal([$"BulkSql {method}"], Fixture.Lines(card));
     }
 
     [Fact]

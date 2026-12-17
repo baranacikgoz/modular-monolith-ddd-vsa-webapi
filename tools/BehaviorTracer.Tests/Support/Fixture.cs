@@ -45,6 +45,24 @@ internal static class Fixture
                 Task<TResponse> SendAsync<TRequest, TResponse>(TRequest request, CancellationToken cancellationToken);
             }
 
+            public interface IRecurringBackgroundJobs
+            {
+                void AddOrUpdate(string recurringJobId, System.Linq.Expressions.Expression<Func<Task>> methodCall, Func<string> cronExpression);
+
+                void AddOrUpdate<T>(string recurringJobId, System.Linq.Expressions.Expression<Func<T, Task>> methodCall, Func<string> cronExpression);
+            }
+
+            public interface IRecurringJobManager
+            {
+            }
+
+            public static class RecurringJobManagerExtensions
+            {
+                public static void AddOrUpdate<T>(this IRecurringJobManager manager, string recurringJobId, System.Linq.Expressions.Expression<Func<T, Task>> methodCall, Func<string> cronExpression)
+                {
+                }
+            }
+
             public abstract class Aggregate
             {
                 protected void RaiseEvent(object @event)

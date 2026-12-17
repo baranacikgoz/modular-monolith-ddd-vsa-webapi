@@ -33,19 +33,19 @@ if (options.EntryFilter is not null)
 
 var directory = Path.GetDirectoryName(Path.GetFullPath(options.OutputFile));
 Directory.CreateDirectory(directory!);
-await File.WriteAllTextAsync(options.OutputFile, CardWriter.ToJson(new BehaviorCardsDocument(1, cards, found.UnresolvedRoutes)));
+await File.WriteAllTextAsync(options.OutputFile, CardWriter.ToJson(new BehaviorCardsDocument(1, cards, found.UnresolvedRegistrations)));
 
 Console.WriteLine(
-    $"{cards.Count} behavior cards ({cards.Count(c => c.Kind == EntryKind.Route)} routes) from {loaded.Projects.Count} projects in {clock.Elapsed.TotalSeconds:0.#} s, written to {options.OutputFile}.");
+    $"{cards.Count} behavior cards ({cards.Count(c => c.Kind == EntryKind.Route)} routes, {cards.Count(c => c.Kind == EntryKind.ScheduledJob)} scheduled jobs) from {loaded.Projects.Count} projects in {clock.Elapsed.TotalSeconds:0.#} s, written to {options.OutputFile}.");
 
 foreach (var failure in loaded.Failures)
 {
     await Console.Error.WriteLineAsync($"workspace failure: {failure}");
 }
 
-foreach (var route in found.UnresolvedRoutes)
+foreach (var registration in found.UnresolvedRegistrations)
 {
-    await Console.Error.WriteLineAsync($"route without a readable handler: {route.Registration}: {route.Reason}");
+    await Console.Error.WriteLineAsync($"registration without a readable handler: {registration.Registration}: {registration.Reason}");
 }
 
-return loaded.Failures.Count > 0 || found.UnresolvedRoutes.Count > 0 ? Failed : 0;
+return loaded.Failures.Count > 0 || found.UnresolvedRegistrations.Count > 0 ? Failed : 0;

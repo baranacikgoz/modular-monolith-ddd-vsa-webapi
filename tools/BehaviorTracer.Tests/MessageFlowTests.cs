@@ -137,9 +137,34 @@ public class MessageFlowTests
 
         var (_, found) = Fixture.Trace([("App", source)]);
 
-        var route = Assert.Single(found.UnresolvedRoutes);
+        var route = Assert.Single(found.UnresolvedRegistrations);
         Assert.Contains("GET /inline", route.Registration, StringComparison.Ordinal);
         Assert.Contains("lambda", route.Reason, StringComparison.Ordinal);
+        Assert.DoesNotContain(found.Entries, e => e.Kind == EntryKind.Route);
+    }
+
+    [Fact]
+    public void Find_RouteMappedToAnInterfaceMember_IsReportedAsUnresolvedBecauseItHasNoBody()
+    {
+        var source = """
+            namespace Fixture
+            {
+                public interface IHandler
+                {
+                    void Handle(int id);
+                }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app, IHandler handler) => app.MapPost("{id}/cancel", handler.Handle);
+                }
+            }
+            """;
+
+        var (_, found) = Fixture.Trace([("App", source)]);
+
+        var route = Assert.Single(found.UnresolvedRegistrations);
+        Assert.Contains("no body", route.Reason, StringComparison.Ordinal);
         Assert.DoesNotContain(found.Entries, e => e.Kind == EntryKind.Route);
     }
 
@@ -162,6 +187,6 @@ public class MessageFlowTests
 
         var entry = Assert.Single(found.Entries, e => e.Kind == EntryKind.Route);
         Assert.Equal(new RouteInfo("POST", "{id}/cancel"), entry.Route);
-        Assert.Empty(found.UnresolvedRoutes);
+        Assert.Empty(found.UnresolvedRegistrations);
     }
 }

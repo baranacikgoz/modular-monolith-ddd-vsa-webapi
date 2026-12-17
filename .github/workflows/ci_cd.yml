@@ -39,7 +39,7 @@ jobs:
       - name: Migration drift check (model migrations must all have committed SQL)
         run: make check-migration-drift
 
-      - name: Behavior cards (every route registration must resolve to a handler the tracer can read)
+      - name: Behavior cards (every route and recurring job registration must resolve to a handler the tracer can read)
         run: make behavior-cards
 
       # The deploy job publishes this image; building it here catches an SDK or Dockerfile mismatch before merge.

@@ -5,6 +5,7 @@ namespace BehaviorTracer.Model;
 internal enum EntryKind
 {
     Route,
+    ScheduledJob,
     DomainEventHandler,
     IntegrationEventHandler,
     RequestHandler
@@ -49,16 +50,21 @@ internal sealed record SuppressedEffect(EffectKind Kind, string Target, string B
 
 internal sealed record RouteInfo(string Verb, string Template);
 
+/// <summary>When a recurring job runs: its id and the source of its cron expression (an option name, never the configured value).</summary>
+internal sealed record ScheduleInfo(string JobId, string Cron);
+
 internal sealed record BehaviorCard(
     EntryKind Kind,
     string Id,
     RouteInfo? Route,
+    ScheduleInfo? Schedule,
     IReadOnlyList<Effect> Effects,
     IReadOnlyList<SuppressedEffect> Suppressed);
 
-internal sealed record UnresolvedRoute(string Registration, string Reason);
+/// <summary>A route or a recurring job whose handler the tracer cannot read, named so that a card is never missing unnoticed.</summary>
+internal sealed record UnresolvedRegistration(string Registration, string Reason);
 
 internal sealed record BehaviorCardsDocument(
     int Schema,
     IReadOnlyList<BehaviorCard> Entries,
-    IReadOnlyList<UnresolvedRoute> UnresolvedRoutes);
+    IReadOnlyList<UnresolvedRegistration> UnresolvedRegistrations);

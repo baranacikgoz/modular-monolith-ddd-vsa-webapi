@@ -26,6 +26,12 @@ internal static class Conventions
         ["MapDelete"] = "DELETE"
     };
 
+    /// <summary>A call of this name on one of these types registers a recurring job: <c>AddOrUpdate&lt;Job&gt;(id, job => job.Run(), () => cron)</c>.</summary>
+    public const string RecurringRegistrationMethod = "AddOrUpdate";
+
+    public static readonly IReadOnlySet<string> RecurringRegistrationTypes =
+        new HashSet<string>(StringComparer.Ordinal) { "IRecurringBackgroundJobs", "IRecurringJobManager", "RecurringJobManagerExtensions" };
+
     /// <summary>A type of this kind of name holds the refusals (<c>BookingGroupErrors.ItemNotFound</c>).</summary>
     public const string ErrorHolderSuffix = "Errors";
 
@@ -52,5 +58,5 @@ internal static class Conventions
         new HashSet<string>(StringComparer.Ordinal) { "Add", "AddRange", "Remove", "RemoveAt", "RemoveAll", "Clear", "Insert" };
 
     public static readonly IReadOnlySet<string> BulkSqlMethods =
-        new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdateAsync", "ExecuteDeleteAsync", "ExecuteSqlAsync", "ExecuteSqlRawAsync", "ExecuteSqlInterpolatedAsync" };
+        new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdateAsync", "ExecuteDeleteAsync", "ExecuteSqlAsync", "ExecuteSqlRawAsync", "ExecuteSqlInterpolatedAsync", "ExecuteNonQueryAsync" };
 }

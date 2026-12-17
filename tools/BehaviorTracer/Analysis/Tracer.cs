@@ -39,7 +39,7 @@ internal sealed class Tracer
             Walk(run, entry.MethodKey, arguments, entry.ConcreteType ?? _index.DeclaringType(entry.MethodKey), [], [], 0);
         }
 
-        return new BehaviorCard(entry.Kind, entry.Id, entry.Route, run.Effects, run.Suppressed);
+        return new BehaviorCard(entry.Kind, entry.Id, entry.Route, entry.Schedule, run.Effects, run.Suppressed);
     }
 
     private static string ShortName(string methodKey) => string.Join('.', EntryDiscovery.MethodName(methodKey).Split('.').TakeLast(3));
