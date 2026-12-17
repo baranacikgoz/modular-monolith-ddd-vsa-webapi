@@ -44,7 +44,7 @@ try
     Directory.CreateDirectory(directory!);
     await File.WriteAllTextAsync(options.Report, Report.ToJson(result) + "\n");
 
-    var failed = Gate.Fails(result.Findings, differences, options.Shrink);
+    var failed = Gate.Fails(result.Findings, differences);
     Console.Write(Report.ToText(result, differences, baselines));
     if (failed)
     {

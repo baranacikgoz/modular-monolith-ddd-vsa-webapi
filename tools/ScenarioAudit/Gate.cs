@@ -24,8 +24,8 @@ internal static class Gate
         return differences;
     }
 
-    public static bool Fails(Findings findings, IReadOnlyList<SectionDifference> differences, bool shrinking) =>
+    public static bool Fails(Findings findings, IReadOnlyList<SectionDifference> differences) =>
         findings.Problems.Count > 0
         || findings.StaleScenarios.Count > 0
-        || differences.Any(difference => difference.New.Count > 0 || (!shrinking && difference.Closed.Count > 0));
+        || differences.Any(difference => difference.New.Count > 0 || difference.Closed.Count > 0);
 }

@@ -36,7 +36,7 @@ public sealed class BaselineTests : IDisposable
 
         var differences = Gate.Differences(findings, []);
 
-        Assert.True(Gate.Fails(findings, differences, shrinking: false));
+        Assert.True(Gate.Fails(findings, differences));
         Assert.Equal(["A.B"], differences.Single(d => d.Section == Section.UnrecordedEntryPoints).New);
     }
 
@@ -47,17 +47,20 @@ public sealed class BaselineTests : IDisposable
 
         var differences = Gate.Differences(findings, [Carrying("one.json", unrecorded: ["A.B"])]);
 
-        Assert.False(Gate.Fails(findings, differences, shrinking: false));
+        Assert.False(Gate.Fails(findings, differences));
     }
 
     [Fact]
     public void Gate_BaselineLineWhoseGapIsClosed_FailsUntilItIsRemoved()
     {
         var findings = Found();
-        var differences = Gate.Differences(findings, [Carrying("one.json", unrecorded: ["A.B"])]);
+        var baseline = Carrying("one.json", unrecorded: ["A.B"]);
+        var differences = Gate.Differences(findings, [baseline]);
 
-        Assert.True(Gate.Fails(findings, differences, shrinking: false));
-        Assert.False(Gate.Fails(findings, differences, shrinking: true));
+        Assert.True(Gate.Fails(findings, differences));
+
+        var shrunk = baseline.Shrunk(findings);
+        Assert.False(Gate.Fails(findings, Gate.Differences(findings, [shrunk])));
     }
 
     [Fact]
@@ -66,8 +69,8 @@ public sealed class BaselineTests : IDisposable
         var stale = Found() with { StaleScenarios = ["x"] };
         var problem = Found() with { Problems = ["y"] };
 
-        Assert.True(Gate.Fails(stale, Gate.Differences(stale, []), shrinking: false));
-        Assert.True(Gate.Fails(problem, Gate.Differences(problem, []), shrinking: false));
+        Assert.True(Gate.Fails(stale, Gate.Differences(stale, [])));
+        Assert.True(Gate.Fails(problem, Gate.Differences(problem, [])));
     }
 
     [Fact]
