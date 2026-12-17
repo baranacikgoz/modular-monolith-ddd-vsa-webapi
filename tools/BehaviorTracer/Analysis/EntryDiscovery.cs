@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace BehaviorTracer.Analysis;
 
-/// <summary>Where a behavior starts: a route that the host maps, a recurring job, or a handler of a message.</summary>
+/// <summary>Where a behavior starts: a route that the host maps, a recurring job, a handler of a message, or a method of a SignalR hub.</summary>
 internal sealed record EntryPoint(EntryKind Kind, string Id, string MethodKey, string? ConcreteType, RouteInfo? Route, ScheduleInfo? Schedule);
 
 internal sealed record DiscoveredEntries(IReadOnlyList<EntryPoint> Entries, IReadOnlyList<UnresolvedRegistration> UnresolvedRegistrations);
@@ -13,7 +13,8 @@ internal sealed record DiscoveredEntries(IReadOnlyList<EntryPoint> Entries, IRea
 ///     Entry points come from the registrations themselves, never from a naming habit of the endpoint files: a route
 ///     is every <c>MapGet</c>, <c>MapPost</c>, <c>MapPut</c>, <c>MapPatch</c> and <c>MapDelete</c> call, a handler is
 ///     every class on a handler base, a recurring job is every <c>AddOrUpdate</c> registration (see
-///     <see cref="ScheduledJobDiscovery" />). A registration whose handler is not a method with a body the tracer can
+///     <see cref="ScheduledJobDiscovery" />), and a hub method is every public method a SignalR hub declares, its connect
+///     and disconnect included. A registration whose handler is not a method with a body the tracer can
 ///     read is reported, not skipped, so a card cannot be missing without anyone knowing.
 /// </summary>
 internal static class EntryDiscovery
@@ -36,6 +37,11 @@ internal static class EntryDiscovery
         foreach (var handler in index.AllHandlers.DistinctBy(h => h.MethodKey))
         {
             entries.Add(new EntryPoint(handler.Kind, UniqueId(MethodName(handler.MethodKey), ids), handler.MethodKey, handler.ConcreteType, null, null));
+        }
+
+        foreach (var method in index.HubMethods.DistinctBy(h => (h.MethodKey, h.ConcreteType)))
+        {
+            entries.Add(new EntryPoint(EntryKind.Hub, UniqueId(MethodName(method.MethodKey), ids), method.MethodKey, method.ConcreteType, null, null));
         }
 
         return new DiscoveredEntries(entries, unresolved);

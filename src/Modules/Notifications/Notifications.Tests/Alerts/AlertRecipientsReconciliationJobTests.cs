@@ -3,6 +3,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
+using Common.Tests.Scenarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -24,7 +25,7 @@ public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFacto
     private const string RoleName = "staff";
 
     private IInterModuleRequestClient<GetUsersInRolePageRequest, GetUsersInRolePageResponse> Client =>
-        Scope.ServiceProvider.GetRequiredService<IInterModuleRequestClient<GetUsersInRolePageRequest, GetUsersInRolePageResponse>>();
+        ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IInterModuleRequestClient<GetUsersInRolePageRequest, GetUsersInRolePageResponse>>());
 
     private INotificationsDbContext Db => Scope.ServiceProvider.GetRequiredService<INotificationsDbContext>();
 

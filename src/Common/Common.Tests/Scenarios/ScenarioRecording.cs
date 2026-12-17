@@ -142,7 +142,12 @@ internal sealed class ScenarioStartupFilter(ScenarioLog log) : IStartupFilter
 
                 try
                 {
-                    await pipeline(context);
+                    // The endpoint is named only once it has answered, so a request that the code sends while it answers is told
+                    // apart from one that a test sends as its act by the endpoint being under way.
+                    using (log.EnterRequest())
+                    {
+                        await pipeline(context);
+                    }
                 }
                 finally
                 {
@@ -217,13 +222,15 @@ internal static class ScenarioRecording
     }
 
     /// <summary>
-    ///     Puts the recorder around every interface on an effect path list (<see cref="OutboundCallList" />). Call it once
-    ///     every registration of the host is made, a derived factory's included, because a registration added or replaced
-    ///     later is not wrapped.
+    ///     Puts the recorder around every type on an effect path list (<see cref="OutboundCallList" />): the interfaces whose
+    ///     calls leave the system, the bus that events are put on, the request client and the factories that build such
+    ///     objects. Call it once every registration of the host is made, a derived factory's included, because a
+    ///     registration added or replaced later is not wrapped.
     /// </summary>
     public static void WrapOutbound(IServiceCollection services)
     {
         OutboundRecording.Wrap(services, OutboundCallList.OfRepository);
+        RequestRecording.Wrap(services, OutboundCallList.OfRepository);
     }
 
     private static void AttachTo<TContext>(IServiceCollection services) where TContext : DbContext
@@ -241,7 +248,7 @@ public static class ScenarioActs
     /// </summary>
     public static void Consumer(IServiceProvider services, Type handler)
     {
-        Note(services, $"consume {handler.FullName}");
+        services.GetService<ScenarioLog>()?.NoteEntry(EntryNames.Consume(handler));
     }
 
     /// <summary>
@@ -254,7 +261,7 @@ public static class ScenarioActs
         where TRequest : class, IInterModuleRequest<TResponse>
         where TResponse : class
     {
-        Note(root, $"handle {typeof(THandler).FullName}");
+        using var entered = Enter(root, EntryNames.Handle(typeof(THandler)));
         await using var scope = root.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<THandler>().HandleAsync(request, CancellationToken.None);
     }
@@ -273,15 +280,18 @@ public static class ScenarioActs
             throw new ArgumentException("A sweep run is one call of a method of the service, such as s => s.SweepAsync().", nameof(run));
         }
 
-        Note(root, $"sweep {typeof(TService).FullName}.{call.Method.Name}");
+        using var entered = Enter(root, EntryNames.Sweep(typeof(TService), call.Method.Name));
         await using var scope = root.CreateAsyncScope();
         await run.Compile()(scope.ServiceProvider.GetRequiredService<TService>());
     }
 
-    /// <summary>Nothing happens while no act is open or the host has no recorder, so a call that only arranges a test is not a scenario.</summary>
-    private static void Note(IServiceProvider services, string entry)
+    /// <summary>
+    ///     Names the entry point for as long as the caller runs it. Nothing happens while no act is open or the host has no
+    ///     recorder, so a call that only arranges a test is not a scenario.
+    /// </summary>
+    private static IDisposable? Enter(IServiceProvider services, string entry)
     {
-        services.GetService<ScenarioLog>()?.NoteEntry(entry);
+        return services.GetService<ScenarioLog>()?.EnterEntry(entry);
     }
 
     /// <summary>
@@ -291,6 +301,6 @@ public static class ScenarioActs
     /// </summary>
     public static T Unwrap<T>(T service) where T : class
     {
-        return service is OutboundProxy proxy ? (T)proxy.Target : service;
+        return service is IStandIn standIn ? (T)standIn.Target : service;
     }
 }

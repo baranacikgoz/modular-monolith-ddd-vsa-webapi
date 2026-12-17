@@ -25,6 +25,33 @@ internal sealed class ActState(string project, string test)
 
     /// <summary>The listed calls that left the system, <c>Interface.Method</c> each, one entry per call.</summary>
     public List<string> OutboundCalls { get; } = [];
+
+    /// <summary>The requests to other modules that the entry point sent through the request client, by request type.</summary>
+    public List<string> Requests { get; } = [];
+
+    /// <summary>The integration events that the entry point put straight on the bus, by event type.</summary>
+    public List<string> PublishedEvents { get; } = [];
+
+    /// <summary>
+    ///     Whether the entry point was named by a call that does not see where the entry point ends (a consumer delivery
+    ///     is made by the harness after the name is noted), so everything that happens in the act belongs to it.
+    /// </summary>
+    public bool EndsUnseen { get; set; }
+
+    private int _running;
+
+    /// <summary>Whether an entry point whose end the recorder sees is being run: a request, or a call it runs itself.</summary>
+    public bool Running => Volatile.Read(ref _running) > 0;
+
+    public void Enter()
+    {
+        Interlocked.Increment(ref _running);
+    }
+
+    public void Leave()
+    {
+        Interlocked.Decrement(ref _running);
+    }
 }
 
 /// <summary>
@@ -75,7 +102,10 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         }
     }
 
-    /// <summary>An entry point that no pipeline announces was reached. <see cref="ScenarioActs" /> names it.</summary>
+    /// <summary>
+    ///     An entry point that no pipeline announces was reached and the caller runs it after this call, so the recorder does
+    ///     not see where it ends. <see cref="ScenarioActs" /> names it.
+    /// </summary>
     public void NoteEntry(string entry)
     {
         if (Current is not { } act)
@@ -83,9 +113,85 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             return;
         }
 
+        act.EndsUnseen = true;
         if (act.EntryPoints++ == 0)
         {
             act.Entry = entry;
+        }
+    }
+
+    /// <summary>
+    ///     An entry point that the caller runs between this call and the end of the returned scope, so a request it sends
+    ///     meanwhile belongs to it.
+    /// </summary>
+    public IDisposable EnterEntry(string entry)
+    {
+        if (Current is not { } act)
+        {
+            return NoAct.Instance;
+        }
+
+        if (act.EntryPoints++ == 0)
+        {
+            act.Entry = entry;
+        }
+
+        return new Running(act);
+    }
+
+    /// <summary>A request is being answered by an endpoint: a request the code sends until it ends belongs to the endpoint.</summary>
+    public IDisposable EnterRequest()
+    {
+        return Current is { } act ? new Running(act) : NoAct.Instance;
+    }
+
+    /// <summary>
+    ///     A request is sent through the request client. Inside an entry point it is one of the things that entry point does
+    ///     and is written into its record. Outside every entry point the test itself sends it, and the handler it reaches is
+    ///     the entry point of the act: <paramref name="handlerEntry" /> names it, null when no handler answers (a stand-in
+    ///     for a module that is not active), which leaves the act without an entry point. The returned scope ends when the
+    ///     answer is back.
+    /// </summary>
+    public IDisposable NoteSent(string request, Func<string?> handlerEntry)
+    {
+        if (Current is not { } act)
+        {
+            return NoAct.Instance;
+        }
+
+        lock (act.Gate)
+        {
+            if (act.Running || act.EndsUnseen)
+            {
+                act.Requests.Add(request);
+                return NoAct.Instance;
+            }
+
+            if (handlerEntry() is { } entry)
+            {
+                if (act.EntryPoints++ == 0)
+                {
+                    act.Entry = entry;
+                }
+
+                return new Running(act);
+            }
+        }
+
+        return NoAct.Instance;
+    }
+
+    /// <summary>An integration event went straight onto the bus (<see cref="OutboundRecording" />).</summary>
+    public void NotePublished(string eventType)
+    {
+        if (Current is not { } act)
+        {
+            return;
+        }
+
+        lock (act.Gate)
+        {
+            act.PublishedEvents.Add(eventType);
         }
     }
 
@@ -149,8 +255,9 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             act.ErrorKey,
             [.. act.Rows.Order(StringComparer.Ordinal)],
             [.. act.DomainEvents],
-            ReadOutbox(outboxMark),
-            [.. act.OutboundCalls.Order(StringComparer.Ordinal)]);
+            [.. ReadOutbox(outboxMark), .. act.PublishedEvents.Order(StringComparer.Ordinal)],
+            [.. act.OutboundCalls.Order(StringComparer.Ordinal)],
+            act.Requests.Count == 0 ? null : [.. act.Requests.Order(StringComparer.Ordinal)]);
 
         var problem = store.Record(act.Project, entry, record);
         if (problem is not null)
@@ -216,6 +323,27 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         public void Dispose()
         {
             log.End(act, outboxMark);
+        }
+    }
+
+    /// <summary>The time an entry point the recorder sees the end of is running.</summary>
+    private sealed class Running : IDisposable
+    {
+        private readonly ActState _act;
+        private int _left;
+
+        public Running(ActState act)
+        {
+            _act = act;
+            act.Enter();
+        }
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _left, 1) == 0)
+            {
+                _act.Leave();
+            }
         }
     }
 

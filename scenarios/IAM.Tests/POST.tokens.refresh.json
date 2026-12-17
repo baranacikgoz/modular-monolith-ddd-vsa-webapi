@@ -53,6 +53,10 @@
         "IKeycloakAdminClient.DeleteSessionAsync",
         "IKeycloakTokenClient.RefreshAsync",
         "INotificationDispatcher.SendToUserAsync"
+      ],
+      "requests": [
+        "DeactivateDeviceSessionsRequest",
+        "SendSecurityAlertRequest"
       ]
     },
     {

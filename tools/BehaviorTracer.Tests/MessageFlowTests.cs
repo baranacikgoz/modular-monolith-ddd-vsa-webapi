@@ -76,6 +76,10 @@ public class MessageFlowTests
         Assert.Single(cards);
     }
 
+    private const string RequestClientList = """
+        { "effectPaths": [ { "type": "IInterModuleRequestClient", "kind": "requests", "methods": [ "SendAsync" ] } ] }
+        """;
+
     [Fact]
     public void Trace_InterModuleRequest_WalksTheHandlerOfThatRequest()
     {
@@ -114,7 +118,7 @@ public class MessageFlowTests
             }
             """;
 
-        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
+        var card = Fixture.CardOf(Fixture.Trace(source, RequestClientList), "Endpoint.Handle");
 
         Assert.Equal(
             ["Requests LookupRequest", "Refuses LookupErrors.Missing when request.Key.Length == 0"],

@@ -1,0 +1,14 @@
+{
+  "entry": "consume Common.Tests.Scenarios.ScenarioDirectPublishHostTests+PublishingHandler",
+  "scenarios": [
+    {
+      "test": "Common.Tests.Scenarios.ScenarioDirectPublishHostTests.Consume_OfAHandlerThatPublishesOnTheBusItself_WritesTheEventTypeAmongTheIntegrationEventsOfTheScenario",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "ContactResolved"
+      ],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -16,7 +16,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_ReservationTurnedReadOnlyMeanwhile_MirrorsTheReleaseAndClearsTheMarker",
@@ -29,7 +31,9 @@
         "StockReservation:V1StockReservationProviderStatusMirroredDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_ReservationWithoutAReleaseAttempt_ReturnsConflictWithoutAWarehouseCall",
@@ -56,7 +60,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_WarehouseHasNoSuchRelease_AbandonsTheMarkerSoTheReleaseCanBeTriedAgain",
@@ -68,7 +74,9 @@
         "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_WarehouseReleasedTheHold_CompletesTheReleaseLocally",
@@ -80,7 +88,9 @@
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_WarehouseStillDoesNotAnswer_ReturnsGatewayTimeoutAndKeepsTheMarker",
@@ -89,7 +99,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     }
   ]
 }

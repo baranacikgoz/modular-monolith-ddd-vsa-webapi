@@ -6,7 +6,8 @@ namespace BehaviorTracer.Analysis;
 internal enum CandidateKind
 {
     GatewayLikeInterface,
-    HttpClientUser
+    HttpClientUser,
+    MakerOfListedObjects
 }
 
 /// <summary>
@@ -16,15 +17,22 @@ internal enum CandidateKind
 /// </summary>
 internal sealed record OutboundCandidate(string Type, string Project, CandidateKind Kind, bool OnAnEffectPath, IReadOnlyList<string> Names)
 {
-    public string Why => Kind == CandidateKind.GatewayLikeInterface ? "an interface named like a gateway" : "a class that uses HttpClient";
+    public string Why => Kind switch
+    {
+        CandidateKind.GatewayLikeInterface => "an interface named like a gateway",
+        CandidateKind.HttpClientUser => "a class that uses HttpClient",
+        _ => "a type with a method that builds an object of a listed interface"
+    };
 }
 
 /// <summary>
 ///     Finds the types that look like a way out of the system, so a new one cannot be added without an effect path list
-///     naming it or the non-effects list saying why it is not one. Two signatures count: an interface named like a gateway
-///     (<see cref="Conventions.GatewayInterfaceSuffixes" />), and a class that holds an <c>HttpClient</c> or an
-///     <c>IHttpClientFactory</c> as a constructor parameter, a field or a property, or that creates an <c>HttpClient</c>.
-///     A method that only receives an <c>HttpClient</c> does not count: the class that owns it does.
+///     naming it or the non-effects list saying why it is not one. Three signatures count: an interface named like a gateway
+///     (<see cref="Conventions.GatewayInterfaceSuffixes" />), a class that holds an <c>HttpClient</c> or an
+///     <c>IHttpClientFactory</c> as a constructor parameter, a field or a property, or that creates an <c>HttpClient</c>,
+///     and a type with a method that builds and returns an object of an interface an effect path list names (a factory that
+///     makes the gateway at call time, so no registration names the object). A method that only receives an <c>HttpClient</c>
+///     does not count: the class that owns it does. A factory is covered by listing it with the kind <c>creates</c>.
 /// </summary>
 internal static class OutboundCandidates
 {
@@ -45,6 +53,13 @@ internal static class OutboundCandidates
                             break;
                         case TypeDeclarationSyntax and not InterfaceDeclarationSyntax when model.GetDeclaredSymbol(node) is INamedTypeSymbol type && HoldsHttpClient(type):
                             Add(found, project.Name, type, CandidateKind.HttpClientUser, effectPaths);
+                            break;
+                        case MethodDeclarationSyntax method when BuildsListedObject(method, model, effectPaths):
+                            if (OwnerOf(method, model) is { } maker)
+                            {
+                                Add(found, project.Name, maker, CandidateKind.MakerOfListedObjects, effectPaths);
+                            }
+
                             break;
                         case BaseObjectCreationExpressionSyntax creation when IsHttpType(model.GetTypeInfo(creation).Type):
                             if (OwnerOf(creation, model) is { } owner)
@@ -88,7 +103,7 @@ internal static class OutboundCandidates
         {
             problems.Add(covered.Contains(entry.Type)
                 ? $"The non-effects entry {entry.Type} is already covered by an effect path list. Remove it from the non-effects list."
-                : $"The non-effects entry {entry.Type} matches no interface named like a gateway and no class that uses HttpClient. Remove it.");
+                : $"The non-effects entry {entry.Type} matches no interface named like a gateway, no class that uses HttpClient and no type that builds a listed object. Remove it.");
         }
 
         return problems;
@@ -113,6 +128,23 @@ internal static class OutboundCandidates
             IPropertySymbol property => IsHttpType(property.Type),
             _ => false
         });
+
+    /// <summary>
+    ///     A method that returns a listed object and creates one itself. A method that only passes on what a marked factory
+    ///     built does not count: its object already has a stand-in around it.
+    /// </summary>
+    private static bool BuildsListedObject(MethodDeclarationSyntax method, SemanticModel model, EffectPathList effectPaths) =>
+        model.GetDeclaredSymbol(method) is IMethodSymbol symbol
+        && IsListedObject(symbol.ReturnType, effectPaths)
+        && method.DescendantNodes().OfType<BaseObjectCreationExpressionSyntax>().Any(creation =>
+            model.GetTypeInfo(creation).Type is INamedTypeSymbol created
+            && created.AllInterfaces.Any(type => effectPaths.ListsType(type.Name) && !effectPaths.IsFactory(type.Name)));
+
+    /// <summary>Whether the type is a listed interface (not a factory), or wraps one as a type argument: a task of it, a result of it.</summary>
+    private static bool IsListedObject(ITypeSymbol type, EffectPathList effectPaths) =>
+        type is INamedTypeSymbol named
+        && ((named.TypeKind == TypeKind.Interface && effectPaths.ListsType(named.Name) && !effectPaths.IsFactory(named.Name))
+            || named.TypeArguments.Any(argument => IsListedObject(argument, effectPaths)));
 
     private static bool IsHttpType(ITypeSymbol? type) =>
         type is { ContainingNamespace: { } ns }

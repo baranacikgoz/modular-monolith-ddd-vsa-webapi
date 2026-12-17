@@ -78,12 +78,4 @@ public class NonEffectListTests
             directory.Delete(recursive: true);
         }
     }
-
-    [Fact]
-    public void Load_TheTemplatesOwnNonEffectList_HoldsTheRequestClientTheTracerReadsItself()
-    {
-        var list = NonEffectList.Load([Path.Combine(AppContext.BaseDirectory, Options.TemplateNonEffectFile)]);
-
-        Assert.True(list.Contains(Conventions.RequestClientType));
-    }
 }

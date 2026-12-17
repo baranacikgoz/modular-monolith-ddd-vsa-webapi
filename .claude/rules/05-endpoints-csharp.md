@@ -17,4 +17,4 @@ paths:
 - Never let a `Dummy` provider start in Production.
 - Never write `.Produces` for the success response: the result transformers declare it.
 
-An API change ends with `make openapi` and the committed file. A new interface or class that sends, stores or calls an outside service is listed in `tools/BehaviorTracer/effect-paths.json`, and one that only looks like it in `non-effects.json`. A product lists its own in `behavior-effect-paths.json` and `behavior-non-effects.json` at the repository root.
+An API change ends with `make openapi` and the committed file. A new interface or class that sends, stores or calls an outside service is listed in `tools/BehaviorTracer/effect-paths.json`, a factory that builds such an object at call time is listed there with the kind `creates`, and one that only looks like it goes in `non-effects.json`. A product lists its own in `behavior-effect-paths.json` and `behavior-non-effects.json` at the repository root.

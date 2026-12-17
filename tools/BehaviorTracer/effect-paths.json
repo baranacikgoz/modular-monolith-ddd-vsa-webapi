@@ -8,6 +8,7 @@
     { "type": "IPrivateObjectStore", "kind": "stores", "methods": [ "UploadAsync", "DeleteAsync", "DeleteManyAsync" ] },
     { "type": "IPublicObjectStore", "kind": "stores", "methods": [ "UploadAsync", "DeleteAsync", "DeleteManyAsync" ] },
     { "type": "IWarehouseGateway", "kind": "calls", "methods": [ "RequestReleaseAsync", "ReconcileReleaseAsync", "PushStockAsync" ] },
+    { "type": "IWarehouseGatewayFactory", "kind": "creates", "methods": [ "Create" ] },
     {
       "type": "IKeycloakAdminClient",
       "kind": "calls",
@@ -16,6 +17,9 @@
     { "type": "IKeycloakApiKeyStore", "kind": "calls", "methods": [ "CreateAsync", "UpdateAsync", "RotateSecretAsync", "RevokeAsync" ] },
     { "type": "IKeycloakTokenClient", "kind": "calls", "methods": [ "TrustedLoginAsync", "PasswordLoginAsync", "RefreshAsync", "ClientCredentialsAsync" ] },
     { "type": "ICaptchaService", "kind": "calls", "methods": [ "ValidateAsync" ] },
+    { "type": "IGroupManager", "kind": "stores", "methods": [ "AddToGroupAsync", "RemoveFromGroupAsync" ] },
+    { "type": "IPublishEndpoint", "kind": "publishes", "methods": [ "Publish" ] },
+    { "type": "IInterModuleRequestClient", "kind": "requests", "methods": [ "SendAsync" ] },
     { "type": "ProjectionUpsertExtensions", "kind": "upserts", "targetFromTypeArgument": true, "methods": [ "UpsertIfNewerAsync" ] }
   ]
 }

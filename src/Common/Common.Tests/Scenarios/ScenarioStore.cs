@@ -12,10 +12,17 @@ namespace Common.Tests.Scenarios;
 /// <param name="ErrorKey">The refusal key of a failed request.</param>
 /// <param name="Rows">Entity, state and the changed properties of every row the save wrote.</param>
 /// <param name="DomainEvents">Domain events raised, in the order they were raised.</param>
-/// <param name="IntegrationEvents">Integration events written to the outbox.</param>
+/// <param name="IntegrationEvents">
+///     Integration events written to the outbox, then the ones the entry point put straight on the bus (a module without a
+///     database has no outbox), the second part sorted.
+/// </param>
 /// <param name="OutboundCalls">
 ///     Calls that left the system through an interface on an effect path list, <c>Interface.Method</c> each, sorted, one
 ///     entry per call. Never their arguments: a phone number or a message text is personal data.
+/// </param>
+/// <param name="Requests">
+///     Requests to other modules that the entry point sent through the request client, by request type, sorted. Null when it
+///     sent none, so a record that never had the field stays as it was committed.
 /// </param>
 internal sealed record ScenarioRecord(
     string Test,
@@ -24,7 +31,8 @@ internal sealed record ScenarioRecord(
     IReadOnlyList<string> Rows,
     IReadOnlyList<string> DomainEvents,
     IReadOnlyList<string> IntegrationEvents,
-    IReadOnlyList<string> OutboundCalls);
+    IReadOnlyList<string> OutboundCalls,
+    IReadOnlyList<string>? Requests = null);
 
 /// <summary>The committed file of one entry point.</summary>
 internal sealed record ScenarioFile(string Entry, IReadOnlyList<ScenarioRecord> Scenarios);

@@ -7,7 +7,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_EmptyLedger_DoesNotAskIam",
@@ -23,7 +26,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_KnownActingUser_CarriesTheDisplayNameFromOneLookupForThePage",
@@ -31,7 +37,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_MalformedCursor_ReturnsBadRequest",
@@ -55,7 +64,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_UnknownStockLevel_ReturnsNotFound",

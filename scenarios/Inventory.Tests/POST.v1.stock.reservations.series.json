@@ -40,7 +40,10 @@
         "StockReservation:V1StockReservationReservedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetProductRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_HappyPath_FirstOccurrenceGetsSafetyBufferOthersDoNot",
@@ -58,7 +61,10 @@
         "StockReservation:V1StockReservationReservedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetProductRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_NonPositiveWarehouseQuantity_ReturnsBadRequest",
@@ -84,7 +90,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetProductRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_WarehouseQuantitySumMismatch_ReturnsBadRequest",

@@ -12,6 +12,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.LogoutUserAsync"
+      ],
+      "requests": [
+        "DeactivateDeviceSessionsRequest"
       ]
     },
     {
@@ -25,6 +28,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.LogoutUserAsync"
+      ],
+      "requests": [
+        "DeactivateDeviceSessionsRequest"
       ]
     }
   ]

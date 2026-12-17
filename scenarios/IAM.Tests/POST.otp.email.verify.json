@@ -7,7 +7,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "IssueVerificationTokenRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Otp.EmailVerificationPurposesTests.VerifyEmail_UnknownAddress_StoresTheTokenUnderTheSharedNewAddressPurpose",
@@ -15,7 +19,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "IssueVerificationTokenRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_CorrectCodeAndRegisteredEmail_ReturnsIsRegisteredTrueWithToken",
@@ -23,7 +31,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "IssueVerificationTokenRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_CorrectCodeAndUnknownEmail_ReturnsIsRegisteredFalseWithToken",
@@ -31,7 +43,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "IssueVerificationTokenRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_MixedCaseEmail_MatchesLowercasedRegisteredUser",
@@ -39,7 +55,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "IssueVerificationTokenRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_SameCodeTwice_SecondAttemptFails",
@@ -48,7 +68,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_WrongCode_Returns400",
@@ -57,7 +80,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyEmailOtpRequest"
+      ]
     }
   ]
 }

@@ -199,8 +199,9 @@ scenarios:
 
 # Writes artifacts/behavior/behavior-cards.json: for every endpoint, message handler and recurring job, what it can
 # refuse, write, raise, publish or send, and under which conditions. Fails when a route or recurring job registration
-# has no handler the tool can read, and when an interface named like a gateway or a class that holds an HttpClient is on no
-# effect path list and not in the non-effects list (tools/BehaviorTracer/non-effects.json, which holds the format).
+# has no handler the tool can read, and when an interface named like a gateway, a class that holds an HttpClient or a method
+# that builds an object of a listed interface (a factory) is on no effect path list and not in the non-effects list
+# (tools/BehaviorTracer/non-effects.json, which holds the format). A factory is listed with the kind creates.
 # A product lists the calls of its own that leave the system in behavior-effect-paths.json, and the types it has judged not
 # to be a way out in behavior-non-effects.json, both at the repository root.
 behavior-cards:

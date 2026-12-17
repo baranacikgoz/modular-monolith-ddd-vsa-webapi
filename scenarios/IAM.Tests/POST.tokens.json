@@ -18,6 +18,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakTokenClient.TrustedLoginAsync"
+      ],
+      "requests": [
+        "VerifyPhoneOtpRequest"
       ]
     },
     {
@@ -32,6 +35,10 @@
       ],
       "outboundCalls": [
         "IKeycloakTokenClient.TrustedLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyPhoneOtpRequest"
       ]
     },
     {
@@ -41,7 +48,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyPhoneOtpRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_WithoutOtp_Returns400",
@@ -64,6 +74,10 @@
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync",
         "IKeycloakTokenClient.TrustedLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyPhoneOtpRequest"
       ]
     }
   ]

@@ -13,6 +13,10 @@
       ],
       "outboundCalls": [
         "IKeycloakTokenClient.PasswordLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -41,6 +45,9 @@
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync",
         "IKeycloakTokenClient.PasswordLoginAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -66,6 +73,10 @@
       ],
       "outboundCalls": [
         "IKeycloakTokenClient.PasswordLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -80,6 +91,10 @@
       ],
       "outboundCalls": [
         "IKeycloakTokenClient.PasswordLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -103,6 +118,9 @@
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync",
         "IKeycloakTokenClient.PasswordLoginAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
       ]
     }
   ]

@@ -8,7 +8,8 @@ internal enum EntryKind
     ScheduledJob,
     DomainEventHandler,
     IntegrationEventHandler,
-    RequestHandler
+    RequestHandler,
+    Hub
 }
 
 internal enum EffectKind

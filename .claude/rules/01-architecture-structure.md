@@ -9,7 +9,7 @@ These exist. Never build a second one beside them.
 
 | Need | Use | Never |
 | :-- | :-- | :-- |
-| Publish | `Aggregate.RaiseEvent(e)`, `outbox.Collect(...)` in a domain event handler | Publish on the bus from application code |
+| Publish | `Aggregate.RaiseEvent(e)`, `outbox.Collect(...)` in a domain event handler | Publish on the bus from application code. Only `OutboxProcessor` and the classes in an `IntegrationEventHandlers` folder name `IPublishEndpoint`, `IBus` or `IBusControl` (`SourceRuleTests`). A module without a database has no outbox, so its integration event handler publishes with `IPublishEndpoint` |
 | Consume | `IntegrationEventHandlerBase<T>` with `IInboxStore<I{M}DbContext>` of your own module | Inject the non-generic `IInboxStore`. A module without a database takes `StatelessInboxStore`, and its consumer must be idempotent on its own |
 | Save transaction | `OutboxSaveHelper` opens it before it dispatches the domain events, so their handlers run inside it, also one that writes its own SQL | Open, commit or roll back a transaction you did not open |
 | Audit | `ApplyAuditingInterceptor`, `AuditLogRetentionService` | Set audit fields or delete `AuditLog` rows by hand |
