@@ -1,20 +1,23 @@
 ## 14. Architecture decisions
 
-The target is the simplest design that stays maintainable and stays cheap to read and write when tables hold a lot of data. This section binds proposals and plans as much as code.
+The target is the design that is easiest to extend and maintain, and that stays cheap to read and write when tables hold a lot of data. This section binds proposals and plans as much as code.
 
 ### Approval gate
 
 Before writing code, ask the user and get the technique approved when a change needs any of:
 
-- a new or changed cross-module contract (`IntegrationEvent`, `InterModuleRequest`);
 - a new table, persisted column or projection;
+- a new or changed cross-module contract (`IntegrationEvent`, `InterModuleRequest`);
 - deciding which module owns a fact or a capability;
-- deciding where a policy is enforced (subscription, preference, limit);
-- a new abstraction (interface, decorator, shared service);
 - a new background job, sweep or queue;
 - a new infrastructure dependency.
 
-The question names the owner of each fact, the flow from trigger to effect, the growth (below), the options that respect this section and the recommended one with its reason. A technique other than the approved one needs a new approval.
+The question names the owner of each fact, the flow from trigger to effect, the growth (below), the options that respect this section and the recommended one with its reason. A technique other than the approved one needs a new approval. A new type (decorator, strategy, policy object) needs none.
+
+### General code stays general
+
+- Code that serves many callers never learns about one of them: no parameter, flag, enum case, null check or type check for a single module, capability or customer type.
+- What varies gets its own type. Decorators in this repository: `ThrottledSmsGateway`, `ThrottledEmailGateway`, `CachedCaptchaService`.
 
 ### One owner per fact
 
@@ -40,4 +43,4 @@ For every new table the plan states what makes it grow, which index serves which
 
 ### No shortcuts
 
-Less effort or fewer files never justifies breaking this section. An option that breaks it is not offered. A rule that looks wrong for a case is raised as its own question before any code.
+Less effort or fewer files never justifies breaking this section. A rule that looks wrong for a case is raised as its own question before any code.
