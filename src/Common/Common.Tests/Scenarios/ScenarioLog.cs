@@ -10,7 +10,7 @@ internal sealed class ActState(string project, string test)
     public string Project { get; } = project;
     public string Test { get; } = test;
 
-    /// <summary>How many requests or deliveries reached an entry point inside the act. One is what an act is.</summary>
+    /// <summary>How many requests or marked calls reached an entry point inside the act. One is what an act is.</summary>
     public int EntryPoints { get; set; }
 
     public string? Entry { get; set; }
@@ -75,8 +75,11 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         }
     }
 
-    /// <summary>A message was delivered to a consumer.</summary>
-    public void NoteConsumer(string entry)
+    /// <summary>
+    ///     An entry point that no pipeline announces was reached: a message delivered to a consumer, a request handler
+    ///     called, a sweep run or a hub method called. <see cref="ScenarioActs" /> names each one.
+    /// </summary>
+    public void NoteEntry(string entry)
     {
         if (Current is not { } act)
         {
@@ -122,14 +125,14 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         if (act.EntryPoints == 0)
         {
             _violations.Enqueue(
-                $"'{act.Test}' has an act that reached no entry point: no request hit an endpoint and no consumer was delivered a message inside it.");
+                $"'{act.Test}' has an act that reached no entry point: no request hit an endpoint, and no consumer, request handler, sweep or hub method was marked inside it (ScenarioActs).");
             return;
         }
 
         if (act.EntryPoints > 1)
         {
             _violations.Enqueue(
-                $"'{act.Test}' has an act that reached {act.EntryPoints} entry points. An act is one request or one delivery.");
+                $"'{act.Test}' has an act that reached {act.EntryPoints} entry points. An act is one request, one delivery, one request handler call, one sweep run or one hub call.");
             return;
         }
 

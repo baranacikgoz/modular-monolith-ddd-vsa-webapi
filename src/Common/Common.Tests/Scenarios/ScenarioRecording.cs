@@ -239,7 +239,51 @@ public static class ScenarioActs
     /// </summary>
     public static void Consumer(IServiceProvider services, Type handler)
     {
-        services.GetService<ScenarioLog>()?.NoteConsumer($"consume {handler.FullName}");
+        services.GetService<ScenarioLog>()?.NoteEntry($"consume {handler.FullName}");
+    }
+
+    /// <summary>
+    ///     Names the inter-module request handler an open act is about, for a harness that calls <c>HandleAsync</c> on a
+    ///     handler the container built. A handler is called with the bus out of the way in a test, so nothing but the call
+    ///     can announce it. Nothing happens while no act is open.
+    /// </summary>
+    public static void RequestHandler(IServiceProvider services, Type handler)
+    {
+        services.GetService<ScenarioLog>()?.NoteEntry($"handle {handler.FullName}");
+    }
+
+    /// <summary>
+    ///     Names the sweep an open act is about: the method of the service that a recurring job registration calls. A sweep
+    ///     is a class without a shared interface and with its own method name, so the method is part of the entry point.
+    ///     Nothing happens while no act is open.
+    /// </summary>
+    public static void Sweep(IServiceProvider services, Type service, string method)
+    {
+        services.GetService<ScenarioLog>()?.NoteEntry($"sweep {MethodOf(service, method)}");
+    }
+
+    /// <summary>
+    ///     Names the hub method an open act is about, including the connection events <c>OnConnectedAsync</c> and
+    ///     <c>OnDisconnectedAsync</c>. Nothing happens while no act is open.
+    /// </summary>
+    public static void Hub(IServiceProvider services, Type hub, string method)
+    {
+        services.GetService<ScenarioLog>()?.NoteEntry($"hub {MethodOf(hub, method)}");
+    }
+
+    /// <summary>
+    ///     <c>Type.Method</c>, and a method the type does not have is an error at once: a misspelled name would otherwise
+    ///     commit a scenario under an entry point that no card has.
+    /// </summary>
+    private static string MethodOf(Type type, string method)
+    {
+        const BindingFlags any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        if (type.GetMethods(any).All(m => m.Name != method))
+        {
+            throw new ArgumentException($"{type.FullName} has no method '{method}'.", nameof(method));
+        }
+
+        return $"{type.FullName}.{method}";
     }
 
     /// <summary>
