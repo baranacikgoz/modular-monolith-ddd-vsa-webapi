@@ -8,6 +8,7 @@ using Inventory.Application.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using Common.Tests.Scenarios;
 
 namespace Inventory.Tests.Support;
 
@@ -18,7 +19,7 @@ public abstract class BulkAdjustIntegrationTest(IntegrationTestWebAppFactory fac
 {
     protected static ApplicationUserId DefaultUser { get; } = new(TestAuthHandler.DefaultUserId);
 
-    protected InMemoryObjectStore PrivateStore => (InMemoryObjectStore)Scope.ServiceProvider.GetRequiredService<IPrivateObjectStore>();
+    protected InMemoryObjectStore PrivateStore => (InMemoryObjectStore)ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IPrivateObjectStore>());
 
     protected IInventoryDbContext Db => Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
 

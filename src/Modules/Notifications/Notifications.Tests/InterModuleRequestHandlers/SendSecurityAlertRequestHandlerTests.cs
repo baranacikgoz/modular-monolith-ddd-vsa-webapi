@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using Notifications.Application.Push;
 using NSubstitute;
 using Xunit;
+using Common.Tests.Scenarios;
 
 namespace Notifications.Tests.InterModuleRequestHandlers;
 
@@ -20,7 +21,7 @@ public sealed class SendSecurityAlertRequestHandlerTests(NotificationsTestFactor
     {
         // IPushGateway is a singleton substitute shared by every test in this collection: clear its call
         // log first so an earlier test's send does not leak into this assertion.
-        var pushGateway = Scope.ServiceProvider.GetRequiredService<IPushGateway>();
+        var pushGateway = ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IPushGateway>());
         pushGateway.ClearReceivedCalls();
 
         var userId = ApplicationUserId.New();
@@ -43,7 +44,7 @@ public sealed class SendSecurityAlertRequestHandlerTests(NotificationsTestFactor
     [Fact]
     public async Task SendSecurityAlert_UserHasAnActivePushToken_UsesTheTemplateOfTheConfiguredDefaultCulture()
     {
-        var pushGateway = Scope.ServiceProvider.GetRequiredService<IPushGateway>();
+        var pushGateway = ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IPushGateway>());
         pushGateway.ClearReceivedCalls();
         var defaultCulture = Scope.ServiceProvider.GetRequiredService<IOptions<ResxLocalizationOptions>>().Value.DefaultCulture;
         var expected = Scope.ServiceProvider.GetRequiredService<IOptions<PushOptions>>().Value.Templates.SecurityAlert[
@@ -69,7 +70,7 @@ public sealed class SendSecurityAlertRequestHandlerTests(NotificationsTestFactor
     [Fact]
     public async Task SendSecurityAlert_UserHasNoActiveDevices_SendsNoPush()
     {
-        var pushGateway = Scope.ServiceProvider.GetRequiredService<IPushGateway>();
+        var pushGateway = ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IPushGateway>());
         pushGateway.ClearReceivedCalls();
 
         var alertClient = Scope.ServiceProvider

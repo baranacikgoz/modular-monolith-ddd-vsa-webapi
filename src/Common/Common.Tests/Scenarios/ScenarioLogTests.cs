@@ -121,6 +121,73 @@ public sealed class ScenarioLogTests : IDisposable
     }
 
     [Fact]
+    public void Act_WithOutboundCalls_WritesThemSortedAndOncePerCall()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "T"))
+        {
+            log.NoteRequest(Entry, 204, null);
+            log.NoteOutbound("IStaffPushSender.SendAsync");
+            log.NoteOutbound("ICustomerSmsSender.SendAsync");
+            log.NoteOutbound("ICustomerSmsSender.SendAsync");
+        }
+
+        Assert.Empty(log.Drain());
+        var text = File.ReadAllText(Path.Combine(_root, "Shop.Tests", ScenarioStore.FileName(Entry)));
+        var first = text.IndexOf("ICustomerSmsSender.SendAsync", StringComparison.Ordinal);
+        var second = text.IndexOf("ICustomerSmsSender.SendAsync", first + 1, StringComparison.Ordinal);
+        var push = text.IndexOf("IStaffPushSender.SendAsync", StringComparison.Ordinal);
+        Assert.True(first >= 0 && second > first && push > second, text);
+    }
+
+    [Fact]
+    public void Act_WithoutOutboundCalls_WritesAnEmptyList()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "T"))
+        {
+            log.NoteRequest(Entry, 204, null);
+        }
+
+        Assert.Contains("\"outboundCalls\": []",
+            File.ReadAllText(Path.Combine(_root, "Shop.Tests", ScenarioStore.FileName(Entry))), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Outbound_WhileNoActIsOpen_IsIgnored()
+    {
+        var log = Log();
+
+        log.NoteOutbound("ICustomerSmsSender.SendAsync");
+
+        Assert.Empty(log.Drain());
+        Assert.False(Directory.Exists(_root));
+    }
+
+    [Fact]
+    public void Act_WhoseCommittedScenarioHasNoOutboundCalls_IsReportedAsDifferent()
+    {
+        var update = Log();
+        using (update.Begin("Shop.Tests", "T"))
+        {
+            update.NoteRequest(Entry, 204, null);
+        }
+
+        var compare = Log(update: false);
+        using (compare.Begin("Shop.Tests", "T"))
+        {
+            compare.NoteRequest(Entry, 204, null);
+            compare.NoteOutbound("ICustomerSmsSender.SendAsync");
+        }
+
+        var problem = Assert.Single(compare.Drain());
+        Assert.Contains("differs", problem, StringComparison.Ordinal);
+        Assert.Contains("ICustomerSmsSender.SendAsync", problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Act_WhoseScenarioIsNotCommitted_IsReportedWithTheCommandThatCommitsIt()
     {
         var log = Log(update: false);

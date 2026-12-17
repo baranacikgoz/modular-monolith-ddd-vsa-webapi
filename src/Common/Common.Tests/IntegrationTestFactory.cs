@@ -154,6 +154,10 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
 
     protected override IHost CreateHost(IHostBuilder builder)
     {
+        // Queued after the ConfigureWebHost of this factory and of every factory derived from it, so a registration a derived
+        // factory replaces is the one that gets wrapped (what the scenario recorder notes of the calls that leave the system).
+        builder.ConfigureServices(ScenarioRecording.WrapOutbound);
+
         var host = base.CreateHost(builder);
         _lifetimes.Add(host.Services.GetRequiredService<IHostApplicationLifetime>());
         return host;

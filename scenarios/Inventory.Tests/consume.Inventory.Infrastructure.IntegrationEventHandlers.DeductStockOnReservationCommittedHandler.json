@@ -10,13 +10,15 @@
       "domainEvents": [
         "StockLevel:V1StockQuantityChangedDomainEvent"
       ],
-      "integrationEvents": []
+      "integrationEvents": [],
+      "outboundCalls": []
     },
     {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_SameEventTwiceWithCacheEvicted_DeductsOnce",
       "rows": [],
       "domainEvents": [],
-      "integrationEvents": []
+      "integrationEvents": [],
+      "outboundCalls": []
     }
   ]
 }

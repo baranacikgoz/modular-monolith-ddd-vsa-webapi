@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Xunit;
+using Common.Tests.Scenarios;
 
 namespace Products.Tests.Support;
 
@@ -21,9 +22,9 @@ public abstract class ProductsIntegrationTest(IntegrationTestWebAppFactory facto
 {
     protected static ApplicationUserId DefaultUser { get; } = new(TestAuthHandler.DefaultUserId);
 
-    protected InMemoryObjectStore PublicStore => (InMemoryObjectStore)Scope.ServiceProvider.GetRequiredService<IPublicObjectStore>();
+    protected InMemoryObjectStore PublicStore => (InMemoryObjectStore)ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IPublicObjectStore>());
 
-    protected InMemoryObjectStore PrivateStore => (InMemoryObjectStore)Scope.ServiceProvider.GetRequiredService<IPrivateObjectStore>();
+    protected InMemoryObjectStore PrivateStore => (InMemoryObjectStore)ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IPrivateObjectStore>());
 
     protected IProductsDbContext Db => Scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 

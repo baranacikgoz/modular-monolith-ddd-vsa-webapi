@@ -214,6 +214,16 @@ internal static class ScenarioRecording
         }
     }
 
+    /// <summary>
+    ///     Puts the recorder around every interface on an effect path list (<see cref="OutboundCallList" />). Call it once
+    ///     every registration of the host is made, a derived factory's included, because a registration added or replaced
+    ///     later is not wrapped.
+    /// </summary>
+    public static void WrapOutbound(IServiceCollection services)
+    {
+        OutboundRecording.Wrap(services, OutboundCallList.OfRepository);
+    }
+
     private static void AttachTo<TContext>(IServiceCollection services) where TContext : DbContext
     {
         services.ConfigureDbContext<TContext>((sp, options) => options.AddInterceptors(sp.GetRequiredService<ScenarioInterceptor>()));
@@ -230,5 +240,15 @@ public static class ScenarioActs
     public static void Consumer(IServiceProvider services, Type handler)
     {
         services.GetService<ScenarioLog>()?.NoteConsumer($"consume {handler.FullName}");
+    }
+
+    /// <summary>
+    ///     The service behind the recorder's stand-in. A test that needs the fake it registered (to queue an answer or read
+    ///     what it was sent) takes it from here, because the container hands out the stand-in for a listed interface.
+    ///     A service that is not a stand-in comes back as it is.
+    /// </summary>
+    public static T Unwrap<T>(T service) where T : class
+    {
+        return service is OutboundProxy proxy ? (T)proxy.Target : service;
     }
 }

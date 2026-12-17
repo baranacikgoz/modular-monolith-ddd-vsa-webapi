@@ -8,7 +8,8 @@
         "ProductTemplate Added: IsActive=True"
       ],
       "domainEvents": [],
-      "integrationEvents": []
+      "integrationEvents": [],
+      "outboundCalls": []
     }
   ]
 }
