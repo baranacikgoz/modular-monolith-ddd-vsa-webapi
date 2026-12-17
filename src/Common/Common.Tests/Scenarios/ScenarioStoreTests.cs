@@ -20,7 +20,8 @@ public sealed class ScenarioStoreTests : IDisposable
     }
 
     private static ScenarioRecord Cancelled(string test) =>
-        new(test, 204, null, ["Booking Modified: Status=Cancelled"], ["Booking:V1BookingCancelledDomainEvent"], ["BookingCancelledIntegrationEvent"]);
+        new(test, 204, null, ["Booking Modified: Status=Cancelled"], ["Booking:V1BookingCancelledDomainEvent"], ["BookingCancelledIntegrationEvent"],
+            ["ICustomerSmsSender.SendAsync"]);
 
     private string FileOf(string project) =>
         Path.Combine(_root, project, ScenarioStore.FileName(Entry));

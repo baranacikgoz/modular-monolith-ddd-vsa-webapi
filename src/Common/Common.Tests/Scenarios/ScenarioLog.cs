@@ -22,6 +22,9 @@ internal sealed class ActState(string project, string test)
 
     public List<string> Rows { get; } = [];
     public List<string> DomainEvents { get; } = [];
+
+    /// <summary>The listed calls that left the system, <c>Interface.Method</c> each, one entry per call.</summary>
+    public List<string> OutboundCalls { get; } = [];
 }
 
 /// <summary>
@@ -86,6 +89,20 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         }
     }
 
+    /// <summary>A call went through a listed interface (<see cref="OutboundRecording" />).</summary>
+    public void NoteOutbound(string call)
+    {
+        if (Current is not { } act)
+        {
+            return;
+        }
+
+        lock (act.Gate)
+        {
+            act.OutboundCalls.Add(call);
+        }
+    }
+
     /// <summary>The problems found since the last call.</summary>
     public IReadOnlyList<string> Drain()
     {
@@ -132,7 +149,8 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             act.ErrorKey,
             [.. act.Rows.Order(StringComparer.Ordinal)],
             [.. act.DomainEvents],
-            ReadOutbox(outboxMark));
+            ReadOutbox(outboxMark),
+            [.. act.OutboundCalls.Order(StringComparer.Ordinal)]);
 
         var problem = store.Record(act.Project, entry, record);
         if (problem is not null)

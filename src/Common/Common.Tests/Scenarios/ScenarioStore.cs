@@ -13,13 +13,18 @@ namespace Common.Tests.Scenarios;
 /// <param name="Rows">Entity, state and the changed properties of every row the save wrote.</param>
 /// <param name="DomainEvents">Domain events raised, in the order they were raised.</param>
 /// <param name="IntegrationEvents">Integration events written to the outbox.</param>
+/// <param name="OutboundCalls">
+///     Calls that left the system through an interface on an effect path list, <c>Interface.Method</c> each, sorted, one
+///     entry per call. Never their arguments: a phone number or a message text is personal data.
+/// </param>
 internal sealed record ScenarioRecord(
     string Test,
     int? Status,
     string? ErrorKey,
     IReadOnlyList<string> Rows,
     IReadOnlyList<string> DomainEvents,
-    IReadOnlyList<string> IntegrationEvents);
+    IReadOnlyList<string> IntegrationEvents,
+    IReadOnlyList<string> OutboundCalls);
 
 /// <summary>The committed file of one entry point.</summary>
 internal sealed record ScenarioFile(string Entry, IReadOnlyList<ScenarioRecord> Scenarios);
