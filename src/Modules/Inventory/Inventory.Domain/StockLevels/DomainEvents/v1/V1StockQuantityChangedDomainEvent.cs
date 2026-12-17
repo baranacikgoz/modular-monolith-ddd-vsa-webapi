@@ -1,8 +1,10 @@
+using Common.Domain;
 using Common.Domain.Events;
 
 namespace Inventory.Domain.StockLevels.DomainEvents.v1;
 
 /// <summary>The on-hand quantity changed by one ledger movement. The signed <see cref="Quantity" /> is plus for stock in.</summary>
+[BusinessTerm("Eldeki stok miktarı bir stok hareketiyle değişti")]
 public sealed record V1StockQuantityChangedDomainEvent(
     StockLevelId StockLevelId,
     DefaultIdType ProductId,

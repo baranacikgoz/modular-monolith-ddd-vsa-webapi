@@ -1,4 +1,5 @@
 using System.Net;
+using Common.Domain;
 using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Contracts;
 
@@ -12,6 +13,7 @@ public enum EmailOtpDispatchOutcome
 }
 
 /// <summary><paramref name="Email" /> must already be trimmed and lowercased by the caller.</summary>
+[BusinessTerm("E-posta adresine doğrulama kodu gönderilsin")]
 public sealed record SendEmailOtpRequest(
     string Email,
     string Purpose,

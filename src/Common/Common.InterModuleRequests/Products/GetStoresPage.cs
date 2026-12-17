@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 
@@ -10,6 +11,7 @@ namespace Common.InterModuleRequests.Products;
 ///     otherwise the page holds the stores older than it; the response's
 ///     <see cref="GetStoresPageResponse.NextAfterStoreId" /> is null on the last page.
 /// </summary>
+[BusinessTerm("Mağazaların bir sayfası sorulsun")]
 public sealed record GetStoresPageRequest(DefaultIdType? AfterStoreId, int PageSize)
     : IInterModuleRequest<GetStoresPageResponse>;
 

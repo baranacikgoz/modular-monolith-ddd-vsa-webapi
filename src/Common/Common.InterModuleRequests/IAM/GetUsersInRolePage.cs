@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 
@@ -9,6 +10,7 @@ namespace Common.InterModuleRequests.IAM;
 ///     heals it on a schedule (a reconciliation pager, like GetStoresPage), never for a per-request lookup.
 ///     <see cref="Skip" /> and <see cref="Take" /> page over one deduplicated sequence in a stable order.
 /// </summary>
+[BusinessTerm("Bir role sahip kullanıcıların bir sayfası sorulsun")]
 public sealed record GetUsersInRolePageRequest(string RoleName, int Skip, int Take) : IInterModuleRequest<GetUsersInRolePageResponse>;
 
 /// <summary><see cref="HasMore" /> is true when the role has members past this page.</summary>

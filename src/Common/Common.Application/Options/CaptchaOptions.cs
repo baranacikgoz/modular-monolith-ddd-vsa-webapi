@@ -16,7 +16,11 @@ public class CaptchaOptions
 
     public required string CaptchaEndpoint { get; init; }
 
+    [PublicSetting("The site key. GET /captcha/client-key hands it to every browser, only SecretKey is secret.")]
+
     public required string ClientKey { get; init; }
+
+    [SecretSetting]
 
     public required string SecretKey { get; init; }
 

@@ -6,6 +6,7 @@ namespace Common.Application.Options;
 public class SignalROptions
 {
     public required bool UseRedisBackplane { get; set; }
+    [SecretSetting]
     public required string RedisConnectionString { get; set; }
 
     /// <summary>

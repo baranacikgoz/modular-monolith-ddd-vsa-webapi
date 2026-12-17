@@ -6,4 +6,5 @@ namespace Common.Domain.Events;
 /// modules.json, so the assembly is never loaded). Keeps an AuditLog read path from throwing
 /// a NullReferenceException on <c>DomainEvent.GetType()</c> for an unresolvable row.
 /// </summary>
+[BusinessTerm("Türü çözülemeyen eski bir olay kaydı okundu")]
 public sealed record UnknownDomainEvent(string EventTypeFullName, string RawEventData) : DomainEvent;

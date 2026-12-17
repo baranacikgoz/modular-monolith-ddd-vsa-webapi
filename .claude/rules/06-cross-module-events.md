@@ -21,6 +21,7 @@ Whether a change may use a call, an event or a projection: §14.
 - Never raise before the mutation is done, and never build the event from the state after it.
 - Never depend on delivery order: a consumer that needs it carries the source version (`UpsertIfNewerAsync`).
 - Never give two consumers the same class name, in any module: queue and idempotency key are named after the class alone.
+- Never add a domain event, an integration event or an inter-module request without `[BusinessTerm("...")]`: one Turkish line that names the type in the business's own words, never an endpoint (`BusinessTermTests`).
 - Never coalesce an event that reports one fact per item. `ICoalescableIntegrationEvent` is for a trigger whose consumer recomputes from the current state.
 
 ### Copies of another module's data

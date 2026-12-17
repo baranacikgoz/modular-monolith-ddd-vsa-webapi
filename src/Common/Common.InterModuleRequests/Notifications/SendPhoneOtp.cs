@@ -1,4 +1,5 @@
 using System.Net;
+using Common.Domain;
 using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Contracts;
 
@@ -11,6 +12,7 @@ public enum SmsOtpDispatchOutcome
     ProviderUnavailable
 }
 
+[BusinessTerm("Telefon numarasına doğrulama kodu gönderilsin")]
 public sealed record SendPhoneOtpRequest(
     string PhoneNumber,
     string Purpose,

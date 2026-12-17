@@ -5,6 +5,7 @@ namespace Common.Application.Options;
 
 public class DatabaseOptions
 {
+    [SecretSetting]
     public required string ConnectionString { get; set; }
 }
 

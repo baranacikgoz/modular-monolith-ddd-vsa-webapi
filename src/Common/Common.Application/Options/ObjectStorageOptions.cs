@@ -27,7 +27,11 @@ public class ObjectStorageOptions
     /// pending decision.</summary>
     public required string Region { get; set; }
 
+    [SecretSetting]
+
     public required string AccessKey { get; set; }
+
+    [SecretSetting]
 
     public required string SecretKey { get; set; }
 

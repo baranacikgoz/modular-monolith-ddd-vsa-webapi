@@ -19,9 +19,11 @@ public class SmsOptions
     public string? BaseUrl { get; set; }
 
     /// <summary>NetGSM account user code. Required when Provider is NetGsm.</summary>
+    [SecretSetting]
     public string? UserCode { get; set; }
 
     /// <summary>NetGSM account password. Required when Provider is NetGsm.</summary>
+    [SecretSetting]
     public string? Password { get; set; }
 
     /// <summary>Approved NetGSM sender header (msgheader). Required when Provider is NetGsm.</summary>

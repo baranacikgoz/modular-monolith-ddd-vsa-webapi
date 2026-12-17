@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.InterModuleRequests.Contracts;
 
 namespace Common.InterModuleRequests.Products;
@@ -9,6 +10,7 @@ namespace Common.InterModuleRequests.Products;
 ///     otherwise the page holds the products older than it; the response's
 ///     <see cref="GetProductsPageResponse.NextAfterProductId" /> is null on the last page.
 /// </summary>
+[BusinessTerm("Ürünlerin bir sayfası sorulsun")]
 public sealed record GetProductsPageRequest(DefaultIdType? AfterProductId, int PageSize)
     : IInterModuleRequest<GetProductsPageResponse>;
 
