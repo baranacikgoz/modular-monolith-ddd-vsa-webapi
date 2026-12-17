@@ -70,7 +70,7 @@ public sealed class ScenarioLogTests : IDisposable
         using (log.Begin("Shop.Tests", "T"))
         {
             log.NoteRequest(Entry, 204, null);
-            log.NoteConsumer("consume Shop.Handler");
+            log.NoteEntry("consume Shop.Handler");
         }
 
         Assert.Single(log.Drain());
@@ -114,7 +114,7 @@ public sealed class ScenarioLogTests : IDisposable
         var log = Log();
 
         log.NoteRequest(Entry, 204, null);
-        log.NoteConsumer("consume Shop.Handler");
+        log.NoteEntry("consume Shop.Handler");
 
         Assert.Null(log.Current);
         Assert.Empty(log.Drain());

@@ -45,8 +45,8 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     }
 
     /// <summary>
-    ///     Marks the call the test is about: one request to an endpoint, or one message delivered to a consumer, inside a
-    ///     <c>using</c> block. What it changes, raises and answers is the scenario this test's name states, committed in
+    ///     Marks the call the test is about: one request to an endpoint, or one call that a harness names through
+    ///     <see cref="ScenarioActs" />, inside a <c>using</c> block. What it changes, raises and answers is the scenario this test's name states, committed in
     ///     <c>scenarios/</c> (<c>make scenarios</c> rewrites it), and the steps that arrange the test stay outside the block.
     /// </summary>
     protected IDisposable Act()

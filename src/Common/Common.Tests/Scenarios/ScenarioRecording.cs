@@ -1,7 +1,9 @@
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
 using Common.Application.Persistence.Inbox;
 using Common.Domain.Entities;
+using Common.InterModuleRequests.Contracts;
 using Common.Tests.OpenApi;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -239,7 +241,47 @@ public static class ScenarioActs
     /// </summary>
     public static void Consumer(IServiceProvider services, Type handler)
     {
-        services.GetService<ScenarioLog>()?.NoteConsumer($"consume {handler.FullName}");
+        Note(services, $"consume {handler.FullName}");
+    }
+
+    /// <summary>
+    ///     Calls an inter-module request handler that the container builds and names it as the entry point of the open
+    ///     act, in one step, so the name is always the handler that was called. The handler runs in a scope of its own,
+    ///     with the bus out of the way, as <c>ConsumerHarness</c> runs a consumer. A handler built by hand cannot be an act.
+    /// </summary>
+    public static async Task<TResponse> RequestHandlerAsync<THandler, TRequest, TResponse>(IServiceProvider root, TRequest request)
+        where THandler : class, IInterModuleRequestHandler<TRequest, TResponse>
+        where TRequest : class, IInterModuleRequest<TResponse>
+        where TResponse : class
+    {
+        Note(root, $"handle {typeof(THandler).FullName}");
+        await using var scope = root.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<THandler>().HandleAsync(request, CancellationToken.None);
+    }
+
+    /// <summary>
+    ///     Runs one method of a sweep service that the container builds and names it as the entry point of the open act,
+    ///     in one step. The method is read from the call, as a recurring job registration names it, so a sweep that has no
+    ///     shared interface still gets a name that cannot be misspelled or differ from the call. A sweep built by hand
+    ///     cannot be an act.
+    /// </summary>
+    public static async Task SweepAsync<TService>(IServiceProvider root, Expression<Func<TService, Task>> run)
+        where TService : class
+    {
+        if (run.Body is not MethodCallExpression { Object: ParameterExpression } call)
+        {
+            throw new ArgumentException("A sweep run is one call of a method of the service, such as s => s.SweepAsync().", nameof(run));
+        }
+
+        Note(root, $"sweep {typeof(TService).FullName}.{call.Method.Name}");
+        await using var scope = root.CreateAsyncScope();
+        await run.Compile()(scope.ServiceProvider.GetRequiredService<TService>());
+    }
+
+    /// <summary>Nothing happens while no act is open or the host has no recorder, so a call that only arranges a test is not a scenario.</summary>
+    private static void Note(IServiceProvider services, string entry)
+    {
+        services.GetService<ScenarioLog>()?.NoteEntry(entry);
     }
 
     /// <summary>

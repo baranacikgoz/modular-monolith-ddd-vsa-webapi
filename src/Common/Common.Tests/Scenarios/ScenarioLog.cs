@@ -10,7 +10,7 @@ internal sealed class ActState(string project, string test)
     public string Project { get; } = project;
     public string Test { get; } = test;
 
-    /// <summary>How many requests or deliveries reached an entry point inside the act. One is what an act is.</summary>
+    /// <summary>How many entry points the act reached. One is what an act is.</summary>
     public int EntryPoints { get; set; }
 
     public string? Entry { get; set; }
@@ -30,7 +30,7 @@ internal sealed class ActState(string project, string test)
 /// <summary>
 ///     The acts of one test host. A test marks the call it is about (<c>BaseIntegrationTest.Act</c>); everything the host
 ///     does until the mark is released belongs to that scenario, and the steps that arrange the test do not. A scenario
-///     that does not fit the committed one, or an act that is not one request or one delivery, fails the test that made
+///     that does not fit the committed one, or an act that is not one entry point, fails the test that made
 ///     it, like <see cref="OpenApi.OpenApiConformanceLog" />.
 /// </summary>
 /// <param name="connectionString">
@@ -75,8 +75,8 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         }
     }
 
-    /// <summary>A message was delivered to a consumer.</summary>
-    public void NoteConsumer(string entry)
+    /// <summary>An entry point that no pipeline announces was reached. <see cref="ScenarioActs" /> names it.</summary>
+    public void NoteEntry(string entry)
     {
         if (Current is not { } act)
         {
@@ -122,14 +122,14 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         if (act.EntryPoints == 0)
         {
             _violations.Enqueue(
-                $"'{act.Test}' has an act that reached no entry point: no request hit an endpoint and no consumer was delivered a message inside it.");
+                $"'{act.Test}' has an act that reached no entry point: no request hit an endpoint and no entry point was named inside it (ScenarioActs).");
             return;
         }
 
         if (act.EntryPoints > 1)
         {
             _violations.Enqueue(
-                $"'{act.Test}' has an act that reached {act.EntryPoints} entry points. An act is one request or one delivery.");
+                $"'{act.Test}' has an act that reached {act.EntryPoints} entry points. An act is one entry point.");
             return;
         }
 
