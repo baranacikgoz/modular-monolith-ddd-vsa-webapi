@@ -57,6 +57,15 @@ internal static class Conventions
     public static readonly IReadOnlySet<string> CollectionMutators =
         new HashSet<string>(StringComparer.Ordinal) { "Add", "AddRange", "Remove", "RemoveAt", "RemoveAll", "Clear", "Insert" };
 
+    /// <summary>An interface whose name ends like this is taken to be a way out of the system until a list says it is not.</summary>
+    public static readonly IReadOnlyList<string> GatewayInterfaceSuffixes =
+        ["Sender", "Gateway", "Client", "Store", "Dispatcher", "Publisher", "Notifier", "Uploader", "Mailer"];
+
+    /// <summary>A class that holds one of these types calls over the network.</summary>
+    public const string HttpNamespace = "System.Net.Http";
+
+    public static readonly IReadOnlySet<string> HttpClientTypes = new HashSet<string>(StringComparer.Ordinal) { "HttpClient", "IHttpClientFactory" };
+
     public static readonly IReadOnlySet<string> BulkSqlMethods =
         new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdateAsync", "ExecuteDeleteAsync", "ExecuteSqlAsync", "ExecuteSqlRawAsync", "ExecuteSqlInterpolatedAsync", "ExecuteNonQueryAsync" };
 }

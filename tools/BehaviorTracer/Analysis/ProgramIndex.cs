@@ -81,7 +81,7 @@ internal sealed class ProgramIndex
 
     private static string MethodSlot(string name, int arity) => $"{name}/{arity}";
 
-    private static bool IsAnalyzed(SyntaxTree tree) =>
+    public static bool IsAnalyzed(SyntaxTree tree) =>
         !tree.FilePath.Contains("/Migrations/", StringComparison.Ordinal) && !tree.FilePath.Contains("/obj/", StringComparison.Ordinal);
 
     private void AddTree(ProjectCompilation project, SyntaxTree tree)

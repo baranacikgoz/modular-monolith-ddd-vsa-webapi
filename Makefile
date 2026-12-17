@@ -187,11 +187,13 @@ openapi:
 
 # Writes artifacts/behavior/behavior-cards.json: for every endpoint, message handler and recurring job, what it can
 # refuse, write, raise, publish or send, and under which conditions. Fails when a route or recurring job registration
-# has no handler the tool can read.
-# A product lists the calls of its own that leave the system in behavior-effect-paths.json at the repository root.
+# has no handler the tool can read, and when an interface named like a gateway or a class that holds an HttpClient is on no
+# effect path list and not in the non-effects list (tools/BehaviorTracer/non-effects.json, which holds the format).
+# A product lists the calls of its own that leave the system in behavior-effect-paths.json, and the types it has judged not
+# to be a way out in behavior-non-effects.json, both at the repository root.
 behavior-cards:
 	dotnet build src/Host/Host/Host.csproj
-	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-effect-paths.json),--effect-paths $(file))
+	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-effect-paths.json),--effect-paths $(file)) $(foreach file,$(wildcard behavior-non-effects.json),--non-effects $(file))
 
 # ── Performance / Load Testing ───────────────────────────────────────────────
 # Requires: docker network create local_shared_network  (once, if not already present)
