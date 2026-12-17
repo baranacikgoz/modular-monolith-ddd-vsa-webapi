@@ -1,0 +1,13 @@
+{
+  "entry": "GET /v1/api-keys/scopes",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_ListsTheGrantableScopesThatOpenAnEndpoint",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

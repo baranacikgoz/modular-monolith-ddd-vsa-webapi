@@ -1,0 +1,79 @@
+{
+  "entry": "GET /users/search",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",
+      "status": 403,
+      "errorKey": "Forbidden",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.UnknownKey_Returns401(unknown: \"ak_0000000000000000_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"···)",
+      "status": 401,
+      "errorKey": "Unauthorized",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.ClientCredentialsAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.UnknownKey_Returns401(unknown: \"ak_not-a-key\")",
+      "status": 401,
+      "errorKey": "Unauthorized",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.UserKey_IsRefusedOnceItsUserIsDisabled",
+      "status": 401,
+      "errorKey": "Unauthorized",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.ClientCredentialsAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.ProtectedEndpoint_DeniedPermissionIsAbsentFromTheCachedSet_NoSecondKeycloakCall",
+      "status": 403,
+      "errorKey": "Forbidden",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SearchTests.Search_AsBasicUser_Returns403",
+      "status": 403,
+      "errorKey": "Forbidden",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SearchTests.Search_AsStaff_MatchesLastNameSubstring",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SearchTests.Search_Paginates",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

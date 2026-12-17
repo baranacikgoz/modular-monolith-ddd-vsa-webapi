@@ -12,7 +12,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task CreateTokens_WithValidOtp_ReturnsKeycloakTokensBoundToSession()
     {
-        var tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
+        TokenPair tokens;
+        using (Act())
+        {
+            tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
+        }
 
         Assert.False(string.IsNullOrWhiteSpace(tokens.AccessToken));
         Assert.False(string.IsNullOrWhiteSpace(tokens.RefreshToken));
@@ -24,7 +28,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task CreateTokens_WithWrongOtp_Returns400()
     {
-        using var response = await IamTestClient.LoginByPhoneRawAsync(Factory, SeedUsers.BasicPhone, otp: "000000");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByPhoneRawAsync(Factory, SeedUsers.BasicPhone, otp: "000000");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -34,7 +42,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         // OTP delivery does not reveal registration state, so an unregistered number can still hold a valid
         // code; Keycloak then rejects the trusted login as invalid credentials.
-        using var response = await IamTestClient.LoginByPhoneRawAsync(Factory, IamTestClient.NewPhoneNumber());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByPhoneRawAsync(Factory, IamTestClient.NewPhoneNumber());
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -42,7 +54,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task CreateTokens_UnknownClientId_Returns400()
     {
-        using var response = await IamTestClient.LoginByPhoneRawAsync(Factory, SeedUsers.BasicPhone, clientId: "not-allowed");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByPhoneRawAsync(Factory, SeedUsers.BasicPhone, clientId: "not-allowed");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -52,10 +68,14 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var client = Factory.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(new Uri("/tokens", UriKind.Relative), new Request
+        HttpResponseMessage response;
+        using (Act())
         {
-            PhoneNumber = SeedUsers.BasicPhone, Otp = string.Empty, DeviceId = Guid.NewGuid(), ClientId = "mobile-app-1"
-        });
+            response = await client.PostAsJsonAsync(new Uri("/tokens", UriKind.Relative), new Request
+            {
+                PhoneNumber = SeedUsers.BasicPhone, Otp = string.Empty, DeviceId = Guid.NewGuid(), ClientId = "mobile-app-1"
+            });
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

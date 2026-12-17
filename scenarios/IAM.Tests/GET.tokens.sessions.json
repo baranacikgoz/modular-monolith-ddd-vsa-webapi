@@ -1,0 +1,30 @@
+{
+  "entry": "GET /tokens/sessions/",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",
+      "status": 403,
+      "errorKey": "Forbidden",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.List_TwoDevices_ReturnsBothWithDeviceMetadataAndCurrentFlag",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.List_TwoRegistrationsOnOneSession_Returns200WithSingleEntry",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

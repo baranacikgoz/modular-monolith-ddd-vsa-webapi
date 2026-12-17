@@ -38,7 +38,11 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
     {
         var phone = IamTestClient.NewPhoneNumber();
 
-        using var response = await RegisterRawAsync(Factory, phone, firstName: "Mehmet", lastName: "Kaya");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RegisterRawAsync(Factory, phone, firstName: "Mehmet", lastName: "Kaya");
+        }
         var tokens = await IamTestClient.ReadTokensAsync(response);
 
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
@@ -63,7 +67,11 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
         var phone = IamTestClient.NewPhoneNumber();
         FaultInjectingKeycloakAdminClient.FailNextRoleAssignmentFor(phone);
 
-        using var response = await RegisterRawAsync(Factory, phone);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RegisterRawAsync(Factory, phone);
+        }
 
         Assert.False(response.IsSuccessStatusCode);
 
@@ -83,7 +91,11 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
     [Fact]
     public async Task Register_PhoneAlreadyRegistered_Returns409()
     {
-        using var response = await RegisterRawAsync(Factory, SeedUsers.BasicPhone);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RegisterRawAsync(Factory, SeedUsers.BasicPhone);
+        }
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -91,7 +103,11 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
     [Fact]
     public async Task Register_WrongOtp_Returns400()
     {
-        using var response = await RegisterRawAsync(Factory, IamTestClient.NewPhoneNumber(), otp: "999999");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RegisterRawAsync(Factory, IamTestClient.NewPhoneNumber(), otp: "999999");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -103,7 +119,11 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
     [InlineData("Ay5e", "Yılmaz", "20-06-2001")]
     public async Task Register_InvalidNamesOrBirthDate_Returns400(string firstName, string lastName, string birthDate)
     {
-        using var response = await RegisterRawAsync(Factory, IamTestClient.NewPhoneNumber(), firstName, lastName, birthDate);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RegisterRawAsync(Factory, IamTestClient.NewPhoneNumber(), firstName, lastName, birthDate);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -111,8 +131,12 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
     [Fact]
     public async Task Register_YoungerThanTheMinimumAge_Returns400()
     {
-        using var response = await RegisterRawAsync(
-            Factory, IamTestClient.NewPhoneNumber(), birthDate: BornYearsAgo(18, plusDays: 1));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RegisterRawAsync(
+                Factory, IamTestClient.NewPhoneNumber(), birthDate: BornYearsAgo(18, plusDays: 1));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -120,8 +144,12 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
     [Fact]
     public async Task Register_ExactlyTheMinimumAge_Succeeds()
     {
-        using var response = await RegisterRawAsync(
-            Factory, IamTestClient.NewPhoneNumber(), birthDate: BornYearsAgo(18, plusDays: 0));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RegisterRawAsync(
+                Factory, IamTestClient.NewPhoneNumber(), birthDate: BornYearsAgo(18, plusDays: 0));
+        }
 
         Assert.True(response.IsSuccessStatusCode, $"Refused with {(int)response.StatusCode}.");
     }

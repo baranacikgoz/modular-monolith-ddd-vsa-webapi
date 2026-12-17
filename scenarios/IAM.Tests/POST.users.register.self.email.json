@@ -1,0 +1,158 @@
+{
+  "entry": "POST /users/register/self/email",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_InvalidNames_Returns400(firstName: \"\", lastName: \"Yılmaz\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_InvalidNames_Returns400(firstName: \"Ay5e\", lastName: \"Yılmaz\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_InvalidNames_Returns400(firstName: \"Ayşe\", lastName: \"\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_LoginPurposeToken_Returns400",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_MixedCaseEmail_StoresAndLooksUpLowercased",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_PasswordViolatesKeycloakPolicy_Returns400",
+      "status": 400,
+      "errorKey": "IdentityProviderRejectedUser",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_RoleAssignmentFails_RollsBackTheCreatedUser",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakAdminClient.DeleteUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_SameEmailTwice_Returns409EmailAlreadyRegistered",
+      "status": 409,
+      "errorKey": "EmailAlreadyRegistered",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_SeedStaffEmail_Returns409EmailAlreadyRegistered",
+      "status": 409,
+      "errorKey": "EmailAlreadyRegistered",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_ThenLoginWithPasswordAndLoginToken_ReturnsTokens",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_ValidRequest_CreatesKeycloakUserWithBasicRoleAndSignsIn",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_ValidRequest_MarksTheEmailVerified",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    }
+  ]
+}

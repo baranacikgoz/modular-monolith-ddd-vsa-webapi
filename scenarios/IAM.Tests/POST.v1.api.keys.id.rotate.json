@@ -1,0 +1,26 @@
+{
+  "entry": "POST /v1/api-keys/{id}/rotate",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Revoke_StopsTheKeyAtOnce_KeepsItListed_AndRefusesChanges",
+      "status": 409,
+      "errorKey": "ApiKeyRevoked",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.RotateSecretAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Rotate_StopsTheOldKey_AndStartsTheNewOne",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.RotateSecretAsync"
+      ]
+    }
+  ]
+}

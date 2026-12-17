@@ -18,7 +18,11 @@ public class ClientKeyGetTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync(new Uri("/captcha/client-key", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/captcha/client-key", UriKind.Relative));
+        }
 
         // Assert
         if (!response.IsSuccessStatusCode)

@@ -146,8 +146,12 @@ public class InventoryPermissionTests(IntegrationTestWebAppFactory factory) : Ba
 
         await AssignStoreOwnerRoleAsync(tokens);
 
-        var me = await IamTestClient.Authorized(Factory, tokens)
-            .GetFromJsonAsync<MeGetTests.MeResponse>(new Uri("/users/me", UriKind.Relative));
+        MeGetTests.MeResponse? me;
+        using (Act())
+        {
+            me = await IamTestClient.Authorized(Factory, tokens)
+                .GetFromJsonAsync<MeGetTests.MeResponse>(new Uri("/users/me", UriKind.Relative));
+        }
         Assert.NotNull(me);
         Assert.DoesNotContain(KeycloakScopes.WarehouseConnections.Connect, me.Permissions);
         Assert.Contains(KeycloakScopes.Users.ViewOwn, me.Permissions);

@@ -24,7 +24,11 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         var phoneLogin = await IamTestClient.LoginByPhoneAsync(Factory, phone, deviceName: "Pixel 9");
         var tabletLogin = await IamTestClient.LoginByPhoneAsync(Factory, phone, clientId: "mobile-app-2", deviceName: "iPad");
 
-        var sessions = await ListAsync(tabletLogin);
+        List<SessionResponse> sessions;
+        using (Act())
+        {
+            sessions = await ListAsync(tabletLogin);
+        }
 
         Assert.Equal(2, sessions.Count);
         var current = Assert.Single(sessions, s => s.IsCurrent);
@@ -51,7 +55,11 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
                 Guid.NewGuid(), "mobile-app-2", "Clone", PushToken: null),
             CancellationToken.None);
 
-        var sessions = await ListAsync(login);
+        List<SessionResponse> sessions;
+        using (Act())
+        {
+            sessions = await ListAsync(login);
+        }
 
         var single = Assert.Single(sessions);
         Assert.Equal(login.SessionId, single.Id);
@@ -63,7 +71,11 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         var phone = await RegisterFreshUserAsync();
         var deviceId = Guid.NewGuid();
         var first = await IamTestClient.LoginByPhoneAsync(Factory, phone, deviceId);
-        var second = await IamTestClient.LoginByPhoneAsync(Factory, phone, deviceId);
+        TokenPair second;
+        using (Act())
+        {
+            second = await IamTestClient.LoginByPhoneAsync(Factory, phone, deviceId);
+        }
 
         var sessions = await ListAsync(second);
 
@@ -83,7 +95,11 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         var tabletLogin = await IamTestClient.LoginByPhoneAsync(Factory, phone, clientId: "mobile-app-2");
         var client = IamTestClient.Authorized(Factory, tabletLogin);
 
-        using var revoke = await client.DeleteAsync(new Uri($"/tokens/sessions/{phoneLogin.SessionId}", UriKind.Relative));
+        HttpResponseMessage revoke;
+        using (Act())
+        {
+            revoke = await client.DeleteAsync(new Uri($"/tokens/sessions/{phoneLogin.SessionId}", UriKind.Relative));
+        }
         Assert.Equal(HttpStatusCode.NoContent, revoke.StatusCode);
 
         var sessions = await ListAsync(tabletLogin);
@@ -98,7 +114,11 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         var attacker = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
         var client = IamTestClient.Authorized(Factory, attacker);
 
-        using var response = await client.DeleteAsync(new Uri($"/tokens/sessions/{victim.SessionId}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.DeleteAsync(new Uri($"/tokens/sessions/{victim.SessionId}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var victimSessions = await ListAsync(victim);
@@ -113,7 +133,11 @@ public class SessionsTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         var tabletLogin = await IamTestClient.LoginByPhoneAsync(Factory, phone, clientId: "mobile-app-2");
         var client = IamTestClient.Authorized(Factory, tabletLogin);
 
-        using var revokeAll = await client.PostAsync(new Uri("/tokens/sessions/revoke-all", UriKind.Relative), content: null);
+        HttpResponseMessage revokeAll;
+        using (Act())
+        {
+            revokeAll = await client.PostAsync(new Uri("/tokens/sessions/revoke-all", UriKind.Relative), content: null);
+        }
         Assert.Equal(HttpStatusCode.NoContent, revokeAll.StatusCode);
 
         foreach (var refreshToken in new[] { phoneLogin.RefreshToken, tabletLogin.RefreshToken })

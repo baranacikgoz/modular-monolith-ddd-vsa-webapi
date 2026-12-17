@@ -34,7 +34,11 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
     [Fact]
     public async Task CreateTokensByEmail_ValidPassword_ReturnsTokensWithStaffRole()
     {
-        var tokens = await IamTestClient.LoginByEmailAsync(Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword);
+        TokenPair tokens;
+        using (Act())
+        {
+            tokens = await IamTestClient.LoginByEmailAsync(Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword);
+        }
 
         var jwt = new JsonWebToken(tokens.AccessToken);
         Assert.Contains(KeycloakRoles.Staff, jwt.Claims.Where(c => c.Type == JwtClaimNames.Roles).Select(c => c.Value));
@@ -46,7 +50,11 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
     {
         var email = await CreateThrowawayUserAsync(IamTestClient.ValidPassword);
 
-        using var response = await IamTestClient.LoginByEmailRawAsync(Factory, email, "definitely-wrong");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(Factory, email, "definitely-wrong");
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -54,7 +62,11 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
     [Fact]
     public async Task CreateTokensByEmail_UnknownEmail_Returns401()
     {
-        using var response = await IamTestClient.LoginByEmailRawAsync(Factory, "nobody@modular-monolith.local", "whatever");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(Factory, "nobody@modular-monolith.local", "whatever");
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -62,7 +74,11 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
     [Fact]
     public async Task CreateTokensByEmail_MalformedEmail_Returns400()
     {
-        using var response = await IamTestClient.LoginByEmailRawAsync(Factory, "not-an-email", "whatever");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(Factory, "not-an-email", "whatever");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -71,14 +87,18 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
     public async Task CreateTokensByEmail_EmptyEmailVerificationToken_Returns400()
     {
         var client = Factory.CreateClient();
-        var response = await client.PostAsJsonAsync(new Uri("/tokens/email", UriKind.Relative), new CreateByEmailRequest
+        HttpResponseMessage response;
+        using (Act())
         {
-            Email = SeedUsers.StaffEmail,
-            Password = SeedUsers.StaffPassword,
-            EmailVerificationToken = string.Empty,
-            DeviceId = Guid.NewGuid(),
-            ClientId = "web-app-1"
-        });
+            response = await client.PostAsJsonAsync(new Uri("/tokens/email", UriKind.Relative), new CreateByEmailRequest
+            {
+                Email = SeedUsers.StaffEmail,
+                Password = SeedUsers.StaffPassword,
+                EmailVerificationToken = string.Empty,
+                DeviceId = Guid.NewGuid(),
+                ClientId = "web-app-1"
+            });
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -89,8 +109,12 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
     {
         var token = await IamTestClient.SeedEmailVerificationTokenAsync(Factory, SeedUsers.StaffEmail, "email_verified_register");
 
-        using var response = await IamTestClient.LoginByEmailRawAsync(
-            Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword, emailVerificationToken: token);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(
+                Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword, emailVerificationToken: token);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -108,8 +132,12 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
         Assert.NotNull(staff);
         var sessionsBefore = (await adminClient.GetUserSessionsAsync(staff.Id, CancellationToken.None)).Count;
 
-        using var response = await IamTestClient.LoginByEmailRawAsync(
-            Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword, emailVerificationToken: "definitely-not-a-token");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(
+                Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword, emailVerificationToken: "definitely-not-a-token");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var sessionsAfter = (await adminClient.GetUserSessionsAsync(staff.Id, CancellationToken.None)).Count;
@@ -136,8 +164,12 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
         using var realm = await KeycloakRealmAdmin.ConnectAsync("modular-monolith");
         await realm.WaitForRecordedLoginFailureAsync(user.Id);
 
-        using var correctPassword = await IamTestClient.LoginByEmailRawAsync(
-            Factory, email, IamTestClient.ValidPassword, emailVerificationToken: token);
+        HttpResponseMessage correctPassword;
+        using (Act())
+        {
+            correctPassword = await IamTestClient.LoginByEmailRawAsync(
+                Factory, email, IamTestClient.ValidPassword, emailVerificationToken: token);
+        }
         Assert.Equal(HttpStatusCode.OK, correctPassword.StatusCode);
     }
 }

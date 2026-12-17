@@ -17,8 +17,12 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var staff = await IamTestClient.LoginByEmailAsync(Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword);
 
-        var page = await IamTestClient.Authorized(Factory, staff)
-            .GetFromJsonAsync<Page>(new Uri("/users/search?searchTerm=doe&pageNumber=1&pageSize=10", UriKind.Relative));
+        Page? page;
+        using (Act())
+        {
+            page = await IamTestClient.Authorized(Factory, staff)
+                .GetFromJsonAsync<Page>(new Uri("/users/search?searchTerm=doe&pageNumber=1&pageSize=10", UriKind.Relative));
+        }
 
         Assert.NotNull(page);
         Assert.Contains(page.Data, u => u.Username == SeedUsers.BasicPhone && u.LastName == "Doe");
@@ -30,8 +34,12 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var staff = await IamTestClient.LoginByEmailAsync(Factory, SeedUsers.StaffEmail, SeedUsers.StaffPassword);
 
-        var page = await IamTestClient.Authorized(Factory, staff)
-            .GetFromJsonAsync<Page>(new Uri("/users/search?searchTerm=9011111111&pageNumber=1&pageSize=2", UriKind.Relative));
+        Page? page;
+        using (Act())
+        {
+            page = await IamTestClient.Authorized(Factory, staff)
+                .GetFromJsonAsync<Page>(new Uri("/users/search?searchTerm=9011111111&pageNumber=1&pageSize=2", UriKind.Relative));
+        }
 
         Assert.NotNull(page);
         Assert.Equal(2, page.Data.Count);
@@ -43,8 +51,12 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var basic = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
 
-        using var response = await IamTestClient.Authorized(Factory, basic)
-            .GetAsync(new Uri("/users/search?pageNumber=1&pageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.Authorized(Factory, basic)
+                .GetAsync(new Uri("/users/search?pageNumber=1&pageSize=10", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

@@ -27,7 +27,11 @@ public class SendForLoginTests : BaseIntegrationTest
             CaptchaToken = "dummyToken"
         };
 
-        var response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        }
 
         if (!response.IsSuccessStatusCode)
         {
@@ -47,7 +51,11 @@ public class SendForLoginTests : BaseIntegrationTest
             CaptchaToken = "dummyToken"
         };
 
-        var response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -62,7 +70,11 @@ public class SendForLoginTests : BaseIntegrationTest
             CaptchaToken = string.Empty
         };
 
-        var response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -77,7 +89,11 @@ public class SendForLoginTests : BaseIntegrationTest
             CaptchaToken = "invalid-token"
         };
 
-        var response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative), request);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
@@ -108,7 +124,11 @@ public class SendForRegistrationTests : BaseIntegrationTest
             CaptchaToken = "dummyToken"
         };
 
-        var response = await client.PostAsJsonAsync(new Uri("/otp/registration", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/registration", UriKind.Relative), request);
+        }
 
         if (!response.IsSuccessStatusCode)
         {
@@ -128,7 +148,11 @@ public class SendForRegistrationTests : BaseIntegrationTest
             CaptchaToken = "dummyToken"
         };
 
-        var response = await client.PostAsJsonAsync(new Uri("/otp/registration", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/registration", UriKind.Relative), request);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -143,7 +167,11 @@ public class SendForRegistrationTests : BaseIntegrationTest
             CaptchaToken = "invalid-token"
         };
 
-        var response = await client.PostAsJsonAsync(new Uri("/otp/registration", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/otp/registration", UriKind.Relative), request);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 

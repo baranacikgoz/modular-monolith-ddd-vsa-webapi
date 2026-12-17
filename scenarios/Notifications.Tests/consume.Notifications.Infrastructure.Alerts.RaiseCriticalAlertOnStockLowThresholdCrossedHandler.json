@@ -1,0 +1,30 @@
+{
+  "entry": "consume Notifications.Infrastructure.Alerts.RaiseCriticalAlertOnStockLowThresholdCrossedHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Alerts.RaiseCriticalAlertOnStockLowThresholdCrossedHandlerTests.Consume_SameEventTwiceWithCacheEvicted_QueuesOneAlert",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Alerts.RaiseCriticalAlertOnStockLowThresholdCrossedHandlerTests.Consume_ThreadCultureDiffersFromTheDefaultCulture_TextUsesTheDefaultCulture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "CriticalAlertRaisedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Alerts.RaiseCriticalAlertOnStockLowThresholdCrossedHandlerTests.Consume_ThresholdCrossed_QueuesACriticalAlertForTheAlertRoleWithTheStockFacts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "CriticalAlertRaisedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    }
+  ]
+}

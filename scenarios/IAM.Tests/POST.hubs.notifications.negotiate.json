@@ -1,0 +1,30 @@
+{
+  "entry": "POST /hubs/notifications/negotiate",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Auth.HubAuthenticationTests.Negotiate_Anonymous_Returns401",
+      "status": 401,
+      "errorKey": "Unauthorized",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Auth.HubAuthenticationTests.Negotiate_BearerHeaderWithoutQueryToken_IsAuthenticated",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Auth.HubAuthenticationTests.Negotiate_QueryStringToken_IsAuthenticated",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

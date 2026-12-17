@@ -7,6 +7,7 @@ using Common.IntegrationEvents;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
+using Common.Tests.Scenarios;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
 using IAM.Infrastructure.IntegrationEventHandlers;
@@ -36,7 +37,10 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
     {
         var ownerId = await ProvisionUserAsync();
 
-        await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
+        using (Act())
+        {
+            await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
+        }
 
         Assert.Contains(ownerId, await StoreOwnerIdsAsync());
     }
@@ -48,7 +52,10 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
         var ownerId = await ProvisionUserAsync();
 
         await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
-        await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
+        using (Act())
+        {
+            await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), ownerId));
+        }
 
         Assert.Single(await StoreOwnerIdsAsync(), id => id == ownerId);
     }
@@ -76,7 +83,10 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
     {
         var unknownOwnerId = new ApplicationUserId(Guid.NewGuid());
 
-        await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), unknownOwnerId));
+        using (Act())
+        {
+            await ConsumeAsync(new StoreApprovedIntegrationEvent(Guid.NewGuid(), unknownOwnerId));
+        }
 
         Assert.DoesNotContain(unknownOwnerId, await StoreOwnerIdsAsync());
     }
@@ -118,6 +128,7 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
 
     private async Task ConsumeAsync(StoreApprovedIntegrationEvent @event)
     {
+        ScenarioActs.Consumer(Factory.Services, typeof(AssignStoreOwnerRoleOnStoreApprovedHandler));
         var handler = Scope.ServiceProvider.GetRequiredService<AssignStoreOwnerRoleOnStoreApprovedHandler>();
         await handler.Consume(ContextFor(@event));
     }

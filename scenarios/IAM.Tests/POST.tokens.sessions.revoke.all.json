@@ -1,0 +1,31 @@
+{
+  "entry": "POST /tokens/sessions/revoke-all",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.RevokeAll_PurgesCachedDecisionsOfEverySession",
+      "status": 204,
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False",
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.LogoutUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.RevokeAll_KillsEverySession",
+      "status": 204,
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False",
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.LogoutUserAsync"
+      ]
+    }
+  ]
+}

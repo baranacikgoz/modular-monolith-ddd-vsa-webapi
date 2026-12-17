@@ -12,8 +12,12 @@ public class CheckRegistrationTests(IntegrationTestWebAppFactory factory) : Base
     [Fact]
     public async Task CheckRegistration_RegisteredPhone_ReturnsTrue()
     {
-        var response = await Factory.CreateClient()
-            .GetFromJsonAsync<Response>(new Uri($"/users/check-registration?phoneNumber={SeedUsers.BasicPhone}", UriKind.Relative));
+        Response? response;
+        using (Act())
+        {
+            response = await Factory.CreateClient()
+                .GetFromJsonAsync<Response>(new Uri($"/users/check-registration?phoneNumber={SeedUsers.BasicPhone}", UriKind.Relative));
+        }
 
         Assert.NotNull(response);
         Assert.True(response.IsRegistered);
@@ -22,8 +26,12 @@ public class CheckRegistrationTests(IntegrationTestWebAppFactory factory) : Base
     [Fact]
     public async Task CheckRegistration_UnknownPhone_ReturnsFalse()
     {
-        var response = await Factory.CreateClient()
-            .GetFromJsonAsync<Response>(new Uri($"/users/check-registration?phoneNumber={IamTestClient.NewPhoneNumber()}", UriKind.Relative));
+        Response? response;
+        using (Act())
+        {
+            response = await Factory.CreateClient()
+                .GetFromJsonAsync<Response>(new Uri($"/users/check-registration?phoneNumber={IamTestClient.NewPhoneNumber()}", UriKind.Relative));
+        }
 
         Assert.NotNull(response);
         Assert.False(response.IsRegistered);

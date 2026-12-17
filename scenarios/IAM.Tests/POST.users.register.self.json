@@ -1,0 +1,133 @@
+{
+  "entry": "POST /users/register/self",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterPhoneVerificationTests.Register_ByPhoneOtp_MarksThePhoneNumberVerified",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_ExactlyTheMinimumAge_Succeeds",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_InvalidNamesOrBirthDate_Returns400(firstName: \"\", lastName: \"Yılmaz\", birthDate: \"20-06-2001\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_InvalidNamesOrBirthDate_Returns400(firstName: \"Ay5e\", lastName: \"Yılmaz\", birthDate: \"20-06-2001\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_InvalidNamesOrBirthDate_Returns400(firstName: \"Ayşe\", lastName: \"\", birthDate: \"20-06-2001\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_InvalidNamesOrBirthDate_Returns400(firstName: \"Ayşe\", lastName: \"Yılmaz\", birthDate: \"2001-06-20\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_PhoneAlreadyRegistered_Returns409",
+      "status": 409,
+      "errorKey": "PhoneNumberAlreadyRegistered",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_RoleAssignmentFails_RollsBackTheCreatedUser",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakAdminClient.DeleteUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_ValidRequest_CreatesKeycloakUserWithBasicRoleAndSignsIn",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_WrongOtp_Returns400",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_YoungerThanTheMinimumAge_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}
