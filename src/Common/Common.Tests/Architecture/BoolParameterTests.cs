@@ -9,22 +9,24 @@ namespace Common.Tests.Architecture;
 
 /// <summary>
 /// Shared code does not take a bool that switches its behaviour: a caller that needs something else wraps the type or
-/// brings its own (CLAUDE.md §14). Records are left out, because a bool there is a fact that travels and not a switch.
-/// Private members and overrides are left out too: the first serve one class, the second repeat a signature.
+/// brings its own (CLAUDE.md §14). An inter-module request counts as a call. Any other record is left out, because a
+/// bool there is a fact that travels and not a switch. Private members, overrides and the dispose pattern are left out
+/// too: the first serve one class, the others repeat a signature.
 /// </summary>
 public sealed partial class BoolParameterTests
 {
     private const string SharedCode = "src/Common/";
 
-    // The parameters that exist today. This list only gets shorter. A repository that forks this one adds its own from a
-    // second part of this class.
+    // The parameters that exist today, each with its whole signature so that a new overload is a new row. This list only
+    // gets shorter. A repository that forks this one adds its own from a second part of this class.
     private static readonly HashSet<string> _known = new(StringComparer.Ordinal)
     {
-        "PersistenceQueryableExtensions.WhereIf(condition)",
-        "PaginationQueryableExtensions.PaginateKeyedAsync(descending)",
-        "Setup.AddResilientHttpClient(useStandardPipeline)",
-        "RedisFixedWindowRateLimiter.RedisFixedWindowRateLimiter(failOpen)",
-        "StringExtensions.ContainsOnlyTurkishCharacters(allowWhiteSpace)",
+        "PaginationQueryableExtensions.PaginateKeyedAsync(IQueryable<TRow>, Expression<Func<TRow, TDto>>, PaginationRequest, Expression<Func<TRow, object>>, Expression<Func<TRow, object>>, bool descending, CancellationToken)",
+        "PersistenceQueryableExtensions.WhereIf(IQueryable<T>, Expression<Func<T, bool>>, bool condition)",
+        "RedisFixedWindowRateLimiter.RedisFixedWindowRateLimiter(IConnectionMultiplexer, string, int, TimeSpan, bool failOpen, ILogger)",
+        "Setup.AddResilientHttpClient(IServiceCollection, Action<HttpClient>, Action<HttpStandardResilienceOptions>?, bool useStandardPipeline)",
+        "Setup.AddResilientHttpClient(IServiceCollection, Action<IServiceProvider, HttpClient>, Action<HttpStandardResilienceOptions, IServiceProvider>?, bool useStandardPipeline)",
+        "StringExtensions.ContainsOnlyTurkishCharacters(string, bool allowWhiteSpace)",
     };
 
     [Fact]
@@ -40,7 +42,7 @@ public sealed partial class BoolParameterTests
     }
 
     [Fact]
-    public void Detector_FindsSwitches_AndIgnoresFactsPrivatesAndOverrides()
+    public void Detector_FindsSwitches_AndIgnoresFactsPrivatesAndRepeatedSignatures()
     {
         const string source = """
             public class Sample(bool primary) : Base
@@ -48,13 +50,15 @@ public sealed partial class BoolParameterTests
                 public Sample(int x, bool constructed) : this(constructed) { }
                 public void Method(string name, bool flag) { }
                 internal void Nullable(bool? maybe) { }
-                protected override void Dispose(bool disposing) { }
+                protected override void Write(bool flush) { }
+                protected virtual void Dispose(bool disposing) { }
                 private void Hidden(bool hidden) { }
                 public void Callback(System.Func<string, bool> predicate, out bool result) { result = true; }
                 private sealed class Nested(bool inner) { public void Deep(bool deep) { } }
             }
             public interface ISample { void Call(bool requested); }
             public sealed record Fact(bool IsActive);
+            public sealed record Ask(string Name, bool KeepName) : IInterModuleRequest<Fact>;
             """;
 
         var found = Find(CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)
@@ -62,11 +66,12 @@ public sealed partial class BoolParameterTests
 
         string[] expected =
         [
-            "ISample.Call(requested)",
-            "Sample.Method(flag)",
-            "Sample.Nullable(maybe)",
-            "Sample.Sample(constructed)",
-            "Sample.Sample(primary)",
+            "Ask.Ask(string, bool KeepName)",
+            "ISample.Call(bool requested)",
+            "Sample.Method(string, bool flag)",
+            "Sample.Nullable(bool? maybe)",
+            "Sample.Sample(bool primary)",
+            "Sample.Sample(int, bool constructed)",
         ];
 
         Assert.Equal(expected, found);
@@ -78,7 +83,7 @@ public sealed partial class BoolParameterTests
             .OfType<ParameterSyntax>()
             .Where(parameter => IsBool(parameter.Type)
                                 && !parameter.Modifiers.Any(SyntaxKind.OutKeyword)
-                                && !parameter.Ancestors().OfType<MemberDeclarationSyntax>().Any(IsPrivateOrOverride))
+                                && !parameter.Ancestors().OfType<MemberDeclarationSyntax>().Any(IsPrivateOrRepeated))
             .Select(Describe)
             .OfType<string>();
     }
@@ -92,10 +97,26 @@ public sealed partial class BoolParameterTests
             MethodDeclarationSyntax method => method.Identifier.ValueText,
             ConstructorDeclarationSyntax => type,
             ClassDeclarationSyntax or StructDeclarationSyntax => type,
+            RecordDeclarationSyntax record when IsInterModuleRequest(record) => type,
             _ => null,
         };
 
-        return member is null ? null : $"{type}.{member}({parameter.Identifier.ValueText})";
+        return member is null ? null : $"{type}.{member}({Signature(parameter)})";
+    }
+
+    /// <summary>The types of every parameter, and the name of the one that is reported.</summary>
+    private static string Signature(ParameterSyntax reported)
+    {
+        var parameters = ((BaseParameterListSyntax)reported.Parent!).Parameters;
+
+        return string.Join(", ", parameters.Select(parameter =>
+            parameter == reported ? $"{parameter.Type} {parameter.Identifier.ValueText}" : $"{parameter.Type}"));
+    }
+
+    private static bool IsInterModuleRequest(RecordDeclarationSyntax record)
+    {
+        return record.BaseList?.Types.Any(type =>
+            type.Type is GenericNameSyntax { Identifier.ValueText: "IInterModuleRequest" }) == true;
     }
 
     private static bool IsBool(TypeSyntax? type)
@@ -108,9 +129,10 @@ public sealed partial class BoolParameterTests
         };
     }
 
-    private static bool IsPrivateOrOverride(MemberDeclarationSyntax member)
+    private static bool IsPrivateOrRepeated(MemberDeclarationSyntax member)
     {
         return member.Modifiers.Any(SyntaxKind.OverrideKeyword)
+               || member is MethodDeclarationSyntax { Identifier.ValueText: "Dispose", ParameterList.Parameters.Count: 1 }
                || (member.Modifiers.Any(SyntaxKind.PrivateKeyword) && !member.Modifiers.Any(SyntaxKind.ProtectedKeyword));
     }
 }
