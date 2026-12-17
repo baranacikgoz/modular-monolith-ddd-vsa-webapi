@@ -1,0 +1,25 @@
+{
+  "entry": "POST /v1/products/exports",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.ExportTests.Export_Returns202AndQueuesTheJobForTheStoreWithOneMessage",
+      "status": 202,
+      "rows": [
+        "ProductExportJob Added: Status=Queued"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "ProductExportRequestedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ExportTests.Export_WhileAnotherExportIsActive_ReturnsTheActiveJob",
+      "status": 202,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

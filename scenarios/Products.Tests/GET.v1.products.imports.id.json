@@ -1,0 +1,22 @@
+{
+  "entry": "GET /v1/products/imports/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportJobPollingTests.GetImport_JobOfAnotherUser_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportJobPollingTests.GetImport_OwnJob_ReturnsItsStatusAndCounters",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "entry": "POST /v1/stores/{id}/suspend",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Suspend_ActiveStore_SuspendsIt",
+      "status": 204,
+      "rows": [
+        "Store Modified: Status=Suspended"
+      ],
+      "domainEvents": [
+        "Store:V1StoreSuspendedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StoreAccessChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Suspend_PendingStore_ReturnsConflict",
+      "status": 409,
+      "errorKey": "NotActive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

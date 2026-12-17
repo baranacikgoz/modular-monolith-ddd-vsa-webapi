@@ -1,0 +1,82 @@
+{
+  "entry": "POST /v1/products/{id}/images",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_FileOverTheSizeLimit_Returns413AndStoresNothing",
+      "status": 413,
+      "errorKey": "ImageFileTooLarge",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_FileThatIsNotAnImageDespiteItsName_Returns415AndStoresNothing",
+      "status": 415,
+      "errorKey": "ImageUnsupportedType",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_ProductOfAnotherOwner_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_SameFileTwice_SecondUploadIsAConflict",
+      "status": 409,
+      "errorKey": "ImageAlreadyAdded",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_WithPng_StoresTheObjectAndTheRow",
+      "status": 201,
+      "rows": [
+        "ProductImage Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductImageAddedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPublicObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.AddImage_StoreNotActive_ReturnsConflictWithTheStatusKeyAndStoresNothing(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.AddImage_StoreNotActive_ReturnsConflictWithTheStatusKeyAndStoresNothing(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.AddImage_StoreNotActive_ReturnsConflictWithTheStatusKeyAndStoresNothing(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

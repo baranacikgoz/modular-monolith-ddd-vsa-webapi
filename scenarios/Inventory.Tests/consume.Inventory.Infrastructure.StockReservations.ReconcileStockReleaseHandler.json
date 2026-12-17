@@ -1,0 +1,23 @@
+{
+  "entry": "consume Inventory.Infrastructure.StockReservations.ReconcileStockReleaseHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_ReconcileMessage_ReconcilesTheReservation",
+      "rows": [
+        "StockReservation Modified: Status=Released"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseDoesNotAnswer_DoesNotThrowAndKeepsTheMarker",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

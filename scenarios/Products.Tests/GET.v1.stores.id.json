@@ -1,0 +1,57 @@
+{
+  "entry": "GET /v1/stores/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Get_StoreNotActive_ReturnsNotFound(status: Inactive)",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Get_StoreNotActive_ReturnsNotFound(status: PendingApproval)",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Get_StoreNotActive_ReturnsNotFound(status: Suspended)",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.GetTests.Get_WithExistingId_ReturnsStoreResponse",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.GetTests.Get_WithNonExistentId_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.GetTests.Get_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

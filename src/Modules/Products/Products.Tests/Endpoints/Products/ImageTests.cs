@@ -43,7 +43,11 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         var product = seeded.Products[0];
         var bytes = Png();
 
-        using var response = await UploadAsync(AuthorizedClient(), product.Id, bytes);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), product.Id, bytes);
+        }
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<AddImageResponse>(JsonSerializerOptions);
@@ -66,7 +70,11 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, Owner, "Lamp");
 
-        using var response = await UploadAsync(AuthorizedClient(), seeded.Products[0].Id, "<html></html>"u8.ToArray(), "image.png");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), seeded.Products[0].Id, "<html></html>"u8.ToArray(), "image.png");
+        }
 
         Assert.Equal(HttpStatusCode.UnsupportedMediaType, response.StatusCode);
         Assert.Contains(ProductErrors.ImageUnsupportedType.Key, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
@@ -79,7 +87,11 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, Owner, "Lamp");
         var limit = Scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<Common.Application.Options.ProductsOptions>>().Value.ImageMaxFileBytes;
 
-        using var response = await UploadAsync(AuthorizedClient(), seeded.Products[0].Id, Png((int)limit));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), seeded.Products[0].Id, Png((int)limit));
+        }
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
         Assert.Empty(PublicStore.Keys);
@@ -93,7 +105,11 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         var bytes = Png();
 
         using var first = await UploadAsync(client, seeded.Products[0].Id, bytes);
-        using var second = await UploadAsync(client, seeded.Products[0].Id, bytes);
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await UploadAsync(client, seeded.Products[0].Id, bytes);
+        }
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
@@ -105,7 +121,11 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()), "Lamp");
 
-        using var response = await UploadAsync(AuthorizedClient(), seeded.Products[0].Id, Png());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), seeded.Products[0].Id, Png());
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Empty(PublicStore.Keys);
@@ -121,7 +141,11 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         var uploaded = await upload.Content.ReadFromJsonAsync<AddImageResponse>(JsonSerializerOptions);
         var key = Assert.Single(PublicStore.Keys);
 
-        using var response = await client.DeleteAsync(new Uri($"/v1/products/{product.Id}/images/{uploaded!.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.DeleteAsync(new Uri($"/v1/products/{product.Id}/images/{uploaded!.Id}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         using var checkScope = Factory.Services.CreateScope();
@@ -142,8 +166,12 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()), "Lamp");
 
-        using var response = await AuthorizedClient().DeleteAsync(
-            new Uri($"/v1/products/{seeded.Products[0].Id}/images/{ProductImageId.New()}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().DeleteAsync(
+                new Uri($"/v1/products/{seeded.Products[0].Id}/images/{ProductImageId.New()}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

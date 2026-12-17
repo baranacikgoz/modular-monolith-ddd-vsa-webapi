@@ -1,0 +1,45 @@
+{
+  "entry": "GET /v1/stock-levels/my/daily-totals",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyDailyTotalsTests.GetMyDailyTotals_OwnActiveStore_ReturnsItsDays",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyDailyTotalsTests.GetMyDailyTotals_StoreOfAnotherOwner_ReturnsNoDays",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyDailyTotalsTests.GetMyDailyTotals_StoreThatIsNoLongerActive_ReturnsNoDays",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyDailyTotalsTests.GetMyDailyTotals_StoreTheCopyHasNeverSeen_ReturnsNoDays",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyDailyTotalsTests.GetMyDailyTotals_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

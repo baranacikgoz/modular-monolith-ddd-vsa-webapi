@@ -1,0 +1,53 @@
+{
+  "entry": "GET /v1/products/my/search",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.MySearchTests.MySearch_ReturnsOnlyOwnerProducts",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySearchTests.MySearch_WithFtsSearchTerm_ReturnsMatchingOwnProducts",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySearchTests.MySearch_WithNameFilter_ReturnsFilteredResults",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySearchTests.MySearch_WithSearchTermExceedingMaxLength_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySearchTests.MySearch_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.PriceRuleTests.MySearch_PriceFilterEqualToTheMinimum_IsAccepted",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

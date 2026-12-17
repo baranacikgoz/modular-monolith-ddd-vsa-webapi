@@ -76,8 +76,12 @@ public class ProductStatusGuardTests(IntegrationTestWebAppFactory factory) : Pro
     {
         var product = await SeedAsync(status);
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(
-            new Uri($"/v1/products/{product.Id}", UriKind.Relative), new { name = "Renamed", quantity = 9 });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(
+                new Uri($"/v1/products/{product.Id}", UriKind.Relative), new { name = "Renamed", quantity = 9 });
+        }
 
         await AssertRefusedAndUnchangedAsync(response, status, product, product.Version);
     }
@@ -88,8 +92,12 @@ public class ProductStatusGuardTests(IntegrationTestWebAppFactory factory) : Pro
     {
         var product = await SeedAsync(status);
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(
-            new Uri($"/v1/products/my/{product.Id}", UriKind.Relative), new { name = "Renamed", quantity = 9 });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(
+                new Uri($"/v1/products/my/{product.Id}", UriKind.Relative), new { name = "Renamed", quantity = 9 });
+        }
 
         await AssertRefusedAndUnchangedAsync(response, status, product, product.Version);
     }
@@ -101,8 +109,12 @@ public class ProductStatusGuardTests(IntegrationTestWebAppFactory factory) : Pro
         var product = await SeedAsync(status);
         var body = new { attributes = new[] { new { name = "Color", value = "Red" } } };
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(
-            new Uri($"/v1/products/my/{product.Id}/attributes", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(
+                new Uri($"/v1/products/my/{product.Id}/attributes", UriKind.Relative), body);
+        }
 
         await AssertRefusedAndUnchangedAsync(response, status, product, product.Version);
     }
@@ -114,8 +126,12 @@ public class ProductStatusGuardTests(IntegrationTestWebAppFactory factory) : Pro
         var product = await SeedAsync(status);
         var body = new { lengthCm = 10m, widthCm = 5m, heightCm = 4m, weightKg = 1.5m };
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(
-            new Uri($"/v1/products/my/{product.Id}/package-dimensions", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(
+                new Uri($"/v1/products/my/{product.Id}/package-dimensions", UriKind.Relative), body);
+        }
 
         await AssertRefusedAndUnchangedAsync(response, status, product, product.Version);
     }
@@ -130,7 +146,11 @@ public class ProductStatusGuardTests(IntegrationTestWebAppFactory factory) : Pro
         file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         content.Add(file, "File", "image.png");
 
-        using var response = await AuthorizedClient().PostAsync(new Uri($"/v1/products/{product.Id}/images", UriKind.Relative), content);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsync(new Uri($"/v1/products/{product.Id}/images", UriKind.Relative), content);
+        }
 
         await AssertRefusedAndUnchangedAsync(response, status, product, product.Version);
         Assert.Empty(PublicStore.Keys);
@@ -143,8 +163,12 @@ public class ProductStatusGuardTests(IntegrationTestWebAppFactory factory) : Pro
         var product = await SeedAsync(status, withImage: true);
         var imageId = product.Images.Single().Id;
 
-        using var response = await AuthorizedClient().DeleteAsync(
-            new Uri($"/v1/products/{product.Id}/images/{imageId}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().DeleteAsync(
+                new Uri($"/v1/products/{product.Id}/images/{imageId}", UriKind.Relative));
+        }
 
         await AssertRefusedAndUnchangedAsync(response, status, product, product.Version);
         Assert.Empty((await OutboxEventsAsync()).OfType<ProductImageObjectsOrphanedIntegrationEvent>());

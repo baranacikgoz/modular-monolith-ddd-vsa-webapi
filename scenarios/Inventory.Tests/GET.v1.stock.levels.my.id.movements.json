@@ -1,0 +1,39 @@
+{
+  "entry": "GET /v1/stock-levels/my/{id}/movements",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyMovementsTests.GetMyMovements_OwnStockLevel_ReturnsTheLedgerNewestFirst",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyMovementsTests.GetMyMovements_StockLevelOfAnotherOwnersStore_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyMovementsTests.GetMyMovements_StoreThatIsNoLongerActive_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyMovementsTests.GetMyMovements_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -14,7 +14,43 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_CrossingTheThreshold_QueuesTheCrossedIntegrationEventInTheSameTransaction",
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=ReservationCommitted"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent",
+        "StockLevel:V1StockLowThresholdCrossedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockLowThresholdCrossedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_MoreThanOnHand_IsAcknowledgedWithoutEffect",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_NoStockLevelForTheProduct_IsAcknowledgedWithoutEffect",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_SameEventTwiceWithCacheEvicted_DeductsOnce",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_SameReservationUnderTwoMessageIds_DeductsOnce",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],

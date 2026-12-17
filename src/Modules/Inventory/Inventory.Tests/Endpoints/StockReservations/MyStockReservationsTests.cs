@@ -47,7 +47,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
         var owner = NewOwner();
         var (_, productId, reservation) = await SeedStoreWithReservationAsync(owner);
 
-        var response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(GetRoute(reservation.Id));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(GetRoute(reservation.Id));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = (await response.Content.ReadFromJsonAsync<Response>(JsonSerializerOptions))!;
@@ -63,7 +67,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     {
         var (_, _, theirs) = await SeedStoreWithReservationAsync(NewOwner());
 
-        var response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(theirs.Id));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(theirs.Id));
+        }
         var unknown = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(StockReservationId.New()));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -76,7 +84,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
         var owner = NewOwner();
         var (_, _, reservation) = await SeedStoreWithReservationAsync(owner, isActive: false);
 
-        var response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(GetRoute(reservation.Id));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(GetRoute(reservation.Id));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -86,7 +98,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     {
         var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, DefaultIdType.CreateVersion7());
 
-        var response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(reservation.Id));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(GetRoute(reservation.Id));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -94,7 +110,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     [Fact]
     public async Task GetMy_WithoutAuthentication_ReturnsUnauthorized()
     {
-        var response = await Factory.CreateClient().GetAsync(GetRoute(StockReservationId.New()));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().GetAsync(GetRoute(StockReservationId.New()));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -107,7 +127,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
         var (_, _, second) = await SeedStoreWithReservationAsync(owner);
         await SeedStoreWithReservationAsync(NewOwner());
 
-        var page = await SearchAsync(owner);
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await SearchAsync(owner);
+        }
 
         Assert.Equal([second.Id, first.Id], page.Data.Select(r => r.Id).ToArray());
     }
@@ -134,7 +158,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
         await SeedStoreWithReservationAsync(owner);
         var (_, theirProductId, _) = await SeedStoreWithReservationAsync(NewOwner());
 
-        var page = await SearchAsync(owner, $"pageNumber=1&pageSize=10&productId={theirProductId}");
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await SearchAsync(owner, $"pageNumber=1&pageSize=10&productId={theirProductId}");
+        }
 
         Assert.Empty(page.Data);
     }
@@ -173,7 +201,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     [Fact]
     public async Task SearchMy_UnknownStatus_ReturnsBadRequest()
     {
-        var response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(SearchRoute("status=99"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(SearchRoute("status=99"));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -181,7 +213,11 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     [Fact]
     public async Task SearchMy_WithoutAuthentication_ReturnsUnauthorized()
     {
-        var response = await Factory.CreateClient().GetAsync(SearchRoute());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().GetAsync(SearchRoute());
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -192,8 +228,12 @@ public class MyStockReservationsTests(IntegrationTestWebAppFactory factory) : Ba
     {
         var (_, _, theirs) = await SeedStoreWithReservationAsync(NewOwner());
 
-        var response = await StockLevelTestData.AuthedClient(Factory)
-            .GetAsync(new Uri($"/v1/stock-reservations/{theirs.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClient(Factory)
+                .GetAsync(new Uri($"/v1/stock-reservations/{theirs.Id}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

@@ -2,9 +2,25 @@
   "entry": "GET /v1/product-templates/{id}",
   "scenarios": [
     {
+      "test": "Products.Tests.Endpoints.ProductTemplates.GetTests.Get_WithExistingId_ReturnsOkAndTemplate",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.ProductTemplates.GetTests.Get_WithNonExistentId_ReturnsNotFound",
       "status": 404,
       "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.GetTests.Get_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],

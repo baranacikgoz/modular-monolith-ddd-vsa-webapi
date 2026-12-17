@@ -35,8 +35,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     {
         var seeded = await SeedAsync();
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(
-            new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), NewProductBody(seeded, Minimum));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(
+                new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), NewProductBody(seeded, Minimum));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -46,8 +50,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     {
         var seeded = await SeedAsync();
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(
-            new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), NewProductBody(seeded, BelowMinimum));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(
+                new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), NewProductBody(seeded, BelowMinimum));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -57,8 +65,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     {
         var seeded = await SeedAsync();
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(
-            new Uri("/v1/stores/my/products", UriKind.Relative), NewProductBody(seeded, Minimum));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(
+                new Uri("/v1/stores/my/products", UriKind.Relative), NewProductBody(seeded, Minimum));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -68,8 +80,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     {
         var seeded = await SeedAsync();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(
-            new Uri($"/v1/products/{seeded.Products[0].Id}", UriKind.Relative), new { price = Minimum });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(
+                new Uri($"/v1/products/{seeded.Products[0].Id}", UriKind.Relative), new { price = Minimum });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -79,8 +95,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     {
         var seeded = await SeedAsync();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(
-            new Uri($"/v1/products/my/{seeded.Products[0].Id}", UriKind.Relative), new { price = Minimum });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(
+                new Uri($"/v1/products/my/{seeded.Products[0].Id}", UriKind.Relative), new { price = Minimum });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
@@ -88,8 +108,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     [Fact]
     public async Task Search_PriceFilterEqualToTheMinimum_IsAccepted()
     {
-        using var response = await AuthorizedClient().GetAsync(new Uri(
-            $"/v1/products/search?PageNumber=1&PageSize=10&MinPrice={Query(Minimum)}&MaxPrice={Query(Minimum)}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetAsync(new Uri(
+                $"/v1/products/search?PageNumber=1&PageSize=10&MinPrice={Query(Minimum)}&MaxPrice={Query(Minimum)}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -97,8 +121,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     [Fact]
     public async Task Search_PriceFilterBelowTheMinimum_ReturnsBadRequest()
     {
-        using var response = await AuthorizedClient().GetAsync(new Uri(
-            $"/v1/products/search?PageNumber=1&PageSize=10&MinPrice={Query(BelowMinimum)}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetAsync(new Uri(
+                $"/v1/products/search?PageNumber=1&PageSize=10&MinPrice={Query(BelowMinimum)}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -106,8 +134,12 @@ public class PriceRuleTests(IntegrationTestWebAppFactory factory) : ProductsInte
     [Fact]
     public async Task MySearch_PriceFilterEqualToTheMinimum_IsAccepted()
     {
-        using var response = await AuthorizedClient().GetAsync(new Uri(
-            $"/v1/products/my/search?PageNumber=1&PageSize=10&MinPrice={Query(Minimum)}&MaxPrice={Query(Minimum)}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetAsync(new Uri(
+                $"/v1/products/my/search?PageNumber=1&PageSize=10&MinPrice={Query(Minimum)}&MaxPrice={Query(Minimum)}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

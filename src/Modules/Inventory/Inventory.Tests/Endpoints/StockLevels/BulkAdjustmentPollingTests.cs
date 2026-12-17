@@ -27,8 +27,12 @@ public class BulkAdjustmentPollingTests(IntegrationTestWebAppFactory factory) : 
     {
         var job = await AddJobAsync(DefaultUser, Now, "request-1");
 
-        var response = await AuthorizedClient().GetFromJsonAsync<BulkAdjustResponse>(
-            new Uri($"/v1/stock-levels/bulk-adjustments/{job.Id}", UriKind.Relative), JsonSerializerOptions);
+        BulkAdjustResponse? response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetFromJsonAsync<BulkAdjustResponse>(
+                new Uri($"/v1/stock-levels/bulk-adjustments/{job.Id}", UriKind.Relative), JsonSerializerOptions);
+        }
 
         Assert.NotNull(response);
         Assert.Equal(job.Id, response.JobId);
@@ -43,7 +47,11 @@ public class BulkAdjustmentPollingTests(IntegrationTestWebAppFactory factory) : 
     {
         var job = await AddJobAsync(new ApplicationUserId(Guid.NewGuid()), Now, "request-1");
 
-        using var response = await AuthorizedClient().GetAsync(new Uri($"/v1/stock-levels/bulk-adjustments/{job.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetAsync(new Uri($"/v1/stock-levels/bulk-adjustments/{job.Id}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

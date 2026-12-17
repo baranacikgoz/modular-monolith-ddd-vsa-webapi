@@ -19,7 +19,11 @@ public class RotateWebhookSecretTests(IntegrationTestWebAppFactory factory) : Ba
         var (connection, oldSecret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services);
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PostAsync(RouteOf(connection.Id), null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsync(RouteOf(connection.Id), null);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var rotated = (await response.Content.ReadFromJsonAsync<Response>(JsonSerializerOptions))!;
@@ -35,7 +39,11 @@ public class RotateWebhookSecretTests(IntegrationTestWebAppFactory factory) : Ba
     {
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PostAsync(RouteOf(WarehouseConnectionId.New()), null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsync(RouteOf(WarehouseConnectionId.New()), null);
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -46,7 +54,11 @@ public class RotateWebhookSecretTests(IntegrationTestWebAppFactory factory) : Ba
         var (connection, secret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, deactivated: true);
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PostAsync(RouteOf(connection.Id), null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsync(RouteOf(connection.Id), null);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var stored = await WarehouseConnectionTestData.ReloadAsync(Factory.Services, connection.Id);

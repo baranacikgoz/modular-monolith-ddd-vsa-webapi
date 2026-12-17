@@ -68,7 +68,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         var client = StockLevelTestData.AuthedClient(Factory);
         var stockLevel = await SeedLedgerAsync(client);
 
-        var page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        }
 
         Assert.Equal([3, 2, 1], page.Data.Select(m => m.Quantity).ToArray());
         Assert.Equal([6, 3, 1], page.Data.Select(m => m.QuantityOnHandAfter).ToArray());
@@ -130,7 +134,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
     {
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.GetAsync(MovementsRouteOf(StockLevelId.New(), "pageNumber=1&pageSize=10"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(MovementsRouteOf(StockLevelId.New(), "pageNumber=1&pageSize=10"));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -141,7 +149,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services);
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.GetAsync(MovementsRouteOf(stockLevel.Id, "pageNumber=1&pageSize=10&after=not-a-cursor"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(MovementsRouteOf(stockLevel.Id, "pageNumber=1&pageSize=10&after=not-a-cursor"));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -153,7 +165,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         var client = StockLevelTestData.AuthedClient(Factory);
         var stockLevel = await SeedLedgerAsync(client);
 
-        var page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        }
 
         Assert.Equal(3, page.Data.Count);
         Assert.All(page.Data, m => Assert.Equal("Ada Lovelace", m.ActingUserName));
@@ -185,7 +201,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         var client = StockLevelTestData.AuthedClient(Factory);
         var stockLevel = await SeedLedgerAsync(client);
 
-        var page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        }
 
         Assert.All(page.Data, m => Assert.Null(m.ActingUserName));
         Assert.All(page.Data, m => Assert.Equal(TestAuthHandler.DefaultUserId, m.ActingUserId?.Value));
@@ -200,7 +220,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
             .SendAsync(Arg.Any<GetUsersRequest>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new RequestTimeoutException("get-users"));
 
-        var page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        }
 
         Assert.Equal(3, page.Data.Count);
         Assert.All(page.Data, m => Assert.Null(m.ActingUserName));
@@ -221,7 +245,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
 
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        }
 
         var movement = Assert.Single(page.Data);
         Assert.Null(movement.ActingUserId);
@@ -235,7 +263,11 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 3);
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        PaginationResponse<Response> page;
+        using (Act())
+        {
+            page = await GetPageAsync(client, stockLevel.Id, "pageNumber=1&pageSize=10");
+        }
 
         Assert.Empty(page.Data);
         await factory.UsersClient.DidNotReceive().SendAsync(Arg.Any<GetUsersRequest>(), Arg.Any<CancellationToken>());

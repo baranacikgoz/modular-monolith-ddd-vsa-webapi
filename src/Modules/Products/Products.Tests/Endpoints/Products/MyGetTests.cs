@@ -44,7 +44,11 @@ public class MyGetTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/my/{product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/my/{product.Id}", UriKind.Relative));
+        }
 
         // Assert
         if (!response.IsSuccessStatusCode)
@@ -81,7 +85,11 @@ public class MyGetTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act: authenticated as test user, but the product belongs to another user
-        var response = await client.GetAsync(new Uri($"/v1/products/my/{otherProduct.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/my/{otherProduct.Id}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -94,7 +102,11 @@ public class MyGetTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/my/{ProductId.New()}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/my/{ProductId.New()}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

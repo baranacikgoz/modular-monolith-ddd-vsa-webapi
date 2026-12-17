@@ -1,0 +1,61 @@
+{
+  "entry": "PUT /v1/products/my/{id}/package-dimensions",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MySetPackageDimensions_OnAnotherOwnersProduct_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MySetPackageDimensions_WithAZeroSide_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MySetPackageDimensions_WithValidValues_StoresThemAndRecordsTheEvent",
+      "status": 204,
+      "rows": [
+        "PackageDimensions Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductPackageDimensionsChangedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.MySetPackageDimensions_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.MySetPackageDimensions_StoreNotActive_ReturnsConflictWithTheStatusKey(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.MySetPackageDimensions_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

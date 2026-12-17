@@ -1,0 +1,93 @@
+{
+  "entry": "DELETE /v1/stores/my/products/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyRemoveProductTests.MyRemoveProduct_WithExistingProduct_ReturnsNoContentAndRemovesProduct",
+      "status": 204,
+      "rows": [
+        "Product Deleted"
+      ],
+      "domainEvents": [
+        "Store:V1ProductRemovedFromStoreDomainEvent",
+        "Store:V1StoreEmptiedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyRemoveProductTests.MyRemoveProduct_WithNoStore_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyRemoveProductTests.MyRemoveProduct_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.RemoveProductImageObjectsTests.MyRemoveProduct_ProductWithImages_QueuesTheObjectKeysForDeletion",
+      "status": 204,
+      "rows": [
+        "Product Deleted",
+        "ProductImage Deleted",
+        "ProductImage Deleted"
+      ],
+      "domainEvents": [
+        "Store:V1ProductRemovedFromStoreDomainEvent",
+        "Store:V1ProductImagesRemovedWithProductDomainEvent",
+        "Store:V1StoreEmptiedDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductImageObjectsOrphanedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.RemoveProductImageObjectsTests.MyRemoveProduct_ProductWithoutImages_QueuesNoObjectDeletion",
+      "status": 204,
+      "rows": [
+        "Product Deleted"
+      ],
+      "domainEvents": [
+        "Store:V1ProductRemovedFromStoreDomainEvent",
+        "Store:V1StoreEmptiedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyRemoveProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyRemoveProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyRemoveProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

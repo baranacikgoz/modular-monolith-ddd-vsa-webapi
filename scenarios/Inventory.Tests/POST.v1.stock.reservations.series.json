@@ -1,0 +1,98 @@
+{
+  "entry": "POST /v1/stock-reservations/series",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_DuplicateWarehouseIds_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_EmptyWarehouses_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_FirstDeadlineInPast_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "DeadlinePassed",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_HappyPath_DeadlinesSpacedByIntervalDays",
+      "status": 200,
+      "rows": [
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active",
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active",
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReservedDomainEvent",
+        "StockReservation:V1StockReservationReservedDomainEvent",
+        "StockReservation:V1StockReservationReservedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_HappyPath_FirstOccurrenceGetsSafetyBufferOthersDoNot",
+      "status": 200,
+      "rows": [
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active",
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active",
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active",
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReservedDomainEvent",
+        "StockReservation:V1StockReservationReservedDomainEvent",
+        "StockReservation:V1StockReservationReservedDomainEvent",
+        "StockReservation:V1StockReservationReservedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_NonPositiveWarehouseQuantity_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_OccurrenceCountExceedsMax_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "SeriesTooLong",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_ProductDoesNotExist_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "ProductNotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_WarehouseQuantitySumMismatch_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

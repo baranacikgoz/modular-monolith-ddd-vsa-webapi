@@ -58,10 +58,14 @@ public class MyUpdateTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.PutAsJsonAsync(
-            new Uri($"/v1/products/my/{product.Id}", UriKind.Relative),
-            body
-        );
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/my/{product.Id}", UriKind.Relative),
+                body
+            );
+        }
 
         // Assert
         if (!response.IsSuccessStatusCode)
@@ -105,10 +109,14 @@ public class MyUpdateTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.PutAsJsonAsync(
-            new Uri($"/v1/products/my/{otherProduct.Id}", UriKind.Relative),
-            body
-        );
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/my/{otherProduct.Id}", UriKind.Relative),
+                body
+            );
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -122,10 +130,14 @@ public class MyUpdateTests : BaseIntegrationTest
         var body = new Request.RequestBody { Name = "Name" };
 
         // Act
-        var response = await client.PutAsJsonAsync(
-            new Uri($"/v1/products/my/{ProductId.New()}", UriKind.Relative),
-            body
-        );
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/my/{ProductId.New()}", UriKind.Relative),
+                body
+            );
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

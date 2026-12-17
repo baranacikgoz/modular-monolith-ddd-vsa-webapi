@@ -20,7 +20,11 @@ public class GetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTes
         var (connection, webhookSecret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, WarehouseProvider.FormApi);
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.GetAsync(RouteOf(connection.Id));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(RouteOf(connection.Id));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
@@ -42,7 +46,11 @@ public class GetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTes
     {
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.GetAsync(RouteOf(WarehouseConnectionId.New()));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(RouteOf(WarehouseConnectionId.New()));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

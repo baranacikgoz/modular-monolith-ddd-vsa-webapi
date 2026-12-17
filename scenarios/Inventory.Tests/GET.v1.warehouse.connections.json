@@ -1,0 +1,21 @@
+{
+  "entry": "GET /v1/warehouse-connections/",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.SearchTests.Search_ByStatus_ListsOnlyThatStatus",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.SearchTests.Search_ByStore_ListsThatStoresConnectionsNewestFirstWithoutSecrets",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

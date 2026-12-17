@@ -95,7 +95,10 @@ public class StoreDailyStockTotalsTests(IntegrationTestWebAppFactory factory) : 
 
         await CountAsync(@event);
         await ConsumerHarness.ForgetAsync<CountCommittedStockOnReservationCommittedHandler>(Root, @event);
-        await CountAsync(@event);
+        using (Act())
+        {
+            await CountAsync(@event);
+        }
 
         var total = Assert.Single(await TotalsAsync(storeId));
         Assert.Equal(1, total.CommittedReservations);

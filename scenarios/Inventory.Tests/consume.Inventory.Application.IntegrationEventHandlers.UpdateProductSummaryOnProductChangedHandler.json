@@ -1,0 +1,30 @@
+{
+  "entry": "consume Inventory.Application.IntegrationEventHandlers.UpdateProductSummaryOnProductChangedHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.ProductSummaryProjectionTests.Consume_NewerVersion_UpdatesTheName",
+      "rows": [
+        "ProductSummary Modified: Name, SourceVersion"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.ProductSummaryProjectionTests.Consume_StaleVersion_LeavesTheRowUntouched",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.ProductSummaryProjectionTests.Consume_UnknownProduct_CreatesTheRow",
+      "rows": [
+        "ProductSummary Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "entry": "GET /v1/products/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.GetTests.Get_WithExistingId_ReturnsProductResponse",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.GetTests.Get_WithMalformedId_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "BadHttpRequestException",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.GetTests.Get_WithNonExistentId_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.GetTests.Get_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

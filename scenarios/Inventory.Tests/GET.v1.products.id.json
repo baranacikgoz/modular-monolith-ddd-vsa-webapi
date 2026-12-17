@@ -1,0 +1,13 @@
+{
+  "entry": "GET /v1/products/{id}",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.GetProduct_AvailableQuantity_SubtractsActiveReservations",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

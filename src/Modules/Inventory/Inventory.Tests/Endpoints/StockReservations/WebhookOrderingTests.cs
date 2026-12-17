@@ -61,7 +61,11 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
         var scenario = await SeedAsync();
         await PostAsync(scenario, "delivery-2", "released", T0.AddSeconds(2));
 
-        var late = await PostAsync(scenario, "delivery-1", "confirmed", T0.AddSeconds(1), providerReference: "provider-ref-1");
+        HttpResponseMessage late;
+        using (Act())
+        {
+            late = await PostAsync(scenario, "delivery-1", "confirmed", T0.AddSeconds(1), providerReference: "provider-ref-1");
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, late.StatusCode);
         var reloaded = await ReloadAsync(scenario);
@@ -92,7 +96,10 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
     {
         var scenario = await SeedAsync();
         await PostAsync(scenario, "delivery-2", "released", T0.AddSeconds(2));
-        await PostAsync(scenario, "delivery-1", "confirmed", T0.AddSeconds(1), providerReference: "provider-ref-1");
+        using (Act())
+        {
+            await PostAsync(scenario, "delivery-1", "confirmed", T0.AddSeconds(1), providerReference: "provider-ref-1");
+        }
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
 
@@ -108,7 +115,11 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
         var scenario = await SeedAsync();
         await PostAsync(scenario, "delivery-2", "held", T0.AddSeconds(2));
 
-        var late = await PostAsync(scenario, "delivery-1", "partially_picked", T0.AddSeconds(1));
+        HttpResponseMessage late;
+        using (Act())
+        {
+            late = await PostAsync(scenario, "delivery-1", "partially_picked", T0.AddSeconds(1));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, late.StatusCode);
         var reloaded = await ReloadAsync(scenario);
@@ -123,7 +134,11 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
         await PostAsync(scenario, "delivery-1", "partially_picked", T0.AddSeconds(1));
         await PostAsync(scenario, "delivery-3", "confirmed", T0.AddSeconds(3), providerReference: "provider-ref-1");
 
-        var late = await PostAsync(scenario, "delivery-2", "released", T0.AddSeconds(2));
+        HttpResponseMessage late;
+        using (Act())
+        {
+            late = await PostAsync(scenario, "delivery-2", "released", T0.AddSeconds(2));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, late.StatusCode);
         var reloaded = await ReloadAsync(scenario);
@@ -149,7 +164,11 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
         var scenario = await SeedAsync();
         await PostAsync(scenario, "delivery-1", "held", T0.AddSeconds(5));
 
-        var unstamped = await PostAsync(scenario, "delivery-2", "released", occurredOn: null);
+        HttpResponseMessage unstamped;
+        using (Act())
+        {
+            unstamped = await PostAsync(scenario, "delivery-2", "released", occurredOn: null);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, unstamped.StatusCode);
         var reloaded = await ReloadAsync(scenario);
@@ -161,7 +180,10 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
     public async Task Webhook_TimestampWithAnOffset_IsKeptAsTheSameInstant()
     {
         var scenario = await SeedAsync();
-        await PostAsync(scenario, "delivery-1", "held", new DateTimeOffset(2026, 10, 27, 13, 0, 5, TimeSpan.FromHours(3)));
+        using (Act())
+        {
+            await PostAsync(scenario, "delivery-1", "held", new DateTimeOffset(2026, 10, 27, 13, 0, 5, TimeSpan.FromHours(3)));
+        }
 
         var older = await PostAsync(scenario, "delivery-2", "released", T0.AddSeconds(4));
 
@@ -194,7 +216,10 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
         });
         listener.Start();
 
-        await PostAsync(scenario, "delivery-1", "confirmed", T0.AddSeconds(1), providerReference: "provider-ref-1");
+        using (Act())
+        {
+            await PostAsync(scenario, "delivery-1", "confirmed", T0.AddSeconds(1), providerReference: "provider-ref-1");
+        }
 
         Assert.Equal(1, Volatile.Read(ref staleOutcomes));
     }

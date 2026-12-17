@@ -1,0 +1,31 @@
+{
+  "entry": "GET /v1/products/exports/{id}/download",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.ExportTests.Download_JobOfAnotherUser_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ExportTests.Download_JobThatHasNotSucceeded_Returns409",
+      "status": 409,
+      "errorKey": "NotReady",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ExportTests.Download_SucceededJob_ReturnsTheCsvAsAFile",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

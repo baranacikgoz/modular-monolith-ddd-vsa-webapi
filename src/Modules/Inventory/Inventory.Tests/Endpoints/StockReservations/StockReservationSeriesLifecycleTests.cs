@@ -123,7 +123,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var deadline = DateTimeOffset.UtcNow.AddDays(1);
         var body = new ReserveRequest.RequestBody { ProductId = productId, Quantity = 5, ReservationDeadline = deadline };
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations", UriKind.Relative), body);
+        }
 
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         var result = await response.Content.ReadFromJsonAsync<ReserveResponse>(JsonSerializerOptions);
@@ -146,7 +150,12 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
             var options = scope.ServiceProvider.GetRequiredService<IOptions<InventoryOptions>>().Value;
             var body = BuildBody(productId, quantityPerOccurrence: 10, occurrenceCount: 4);
 
-            var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+            HttpResponseMessage response;
+            using (Act())
+            {
+                response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+            }
+
             Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
             var result = await response.Content.ReadFromJsonAsync<ReserveSeriesResponse>(JsonSerializerOptions);
 
@@ -172,7 +181,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var first = DateTimeOffset.UtcNow.AddDays(10);
         var body = BuildBody(productId, occurrenceCount: 3, intervalDays: 7, firstDeadline: first);
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         var result = await response.Content.ReadFromJsonAsync<ReserveSeriesResponse>(JsonSerializerOptions);
 
@@ -201,7 +214,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var productId = await SeedProductAsync(client);
         var body = BuildBody(productId, occurrenceCount: maxOccurrences + 1);
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -213,7 +230,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var productId = await SeedProductAsync(client);
         var body = BuildBody(productId, firstDeadline: DateTimeOffset.UtcNow.AddDays(-1));
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -232,7 +253,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
             new ReserveSeriesRequest.RequestBody.WarehouseAllocation { WarehouseId = duplicateId, Quantity = 5 }
         ]);
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -248,7 +273,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
             new ReserveSeriesRequest.RequestBody.WarehouseAllocation { WarehouseId = Guid.NewGuid(), Quantity = 3 }
         ]);
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -260,7 +289,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var productId = await SeedProductAsync(client);
         var body = BuildBody(productId, warehouses: []);
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -276,7 +309,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
             new ReserveSeriesRequest.RequestBody.WarehouseAllocation { WarehouseId = Guid.NewGuid(), Quantity = 10 }
         ]);
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -289,7 +326,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var client = AuthedClient(Factory);
         var body = BuildBody(Guid.NewGuid());
 
-        var response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -305,9 +346,13 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var productId = await SeedProductAsync(client);
         var reservation = await SeedReservationAsync(productId, 10, DateTimeOffset.UtcNow.AddDays(5));
 
-        var response = await client.PostAsJsonAsync(
-            new Uri($"/v1/stock-reservations/{reservation.Id.Value}/commit", UriKind.Relative),
-            new { ProviderReference = new string('r', Constants.ProviderReferenceMaxLength + 1) });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(
+                new Uri($"/v1/stock-reservations/{reservation.Id.Value}/commit", UriKind.Relative),
+                new { ProviderReference = new string('r', Constants.ProviderReferenceMaxLength + 1) });
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var reloaded = await FindReservationAsync(reservation.Id);
@@ -322,9 +367,13 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var reservation = await SeedReservationAsync(productId, 10, DateTimeOffset.UtcNow.AddDays(5));
         var reference = new string('r', Constants.ProviderReferenceMaxLength);
 
-        var response = await client.PostAsJsonAsync(
-            new Uri($"/v1/stock-reservations/{reservation.Id.Value}/commit", UriKind.Relative),
-            new { ProviderReference = reference });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(
+                new Uri($"/v1/stock-reservations/{reservation.Id.Value}/commit", UriKind.Relative),
+                new { ProviderReference = reference });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await FindReservationAsync(reservation.Id);
@@ -397,7 +446,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
             await db.SaveChangesAsync();
         }
 
-        var response = await client.GetAsync(new Uri($"/v1/products/{productId}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/{productId}", UriKind.Relative));
+        }
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         var body = await response.Content.ReadFromJsonAsync<Products.Endpoints.Products.v1.Get.Response>(JsonSerializerOptions);
 

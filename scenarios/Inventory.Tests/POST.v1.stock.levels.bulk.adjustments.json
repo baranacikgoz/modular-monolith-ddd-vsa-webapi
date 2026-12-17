@@ -1,0 +1,68 @@
+{
+  "entry": "POST /v1/stock-levels/bulk-adjustments",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_FileOverTheSizeLimit_Returns413AndStoresNothing",
+      "status": 413,
+      "errorKey": "FileTooLarge",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_FileThatIsNotAWorkbookByName_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_RepeatedClientRequestId_ReturnsTheFirstJobAndQueuesNothingNew",
+      "status": 202,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_WhileAnotherAdjustmentIsActive_ReturnsTheActiveJob",
+      "status": 202,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_WithAWorkbook_Returns202AndQueuesTheJobWithItsUploadAndOneMessage",
+      "status": 202,
+      "rows": [
+        "StockBulkAdjustJob Added: Status=Queued"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockBulkAdjustRequestedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_WithoutAReason_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_WithoutAuthentication_Returns401",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -71,7 +71,11 @@ public class CreateTests : BaseIntegrationTest
         // NOT setting Authorization header
 
         // Act
-        var response = await client.PostAsJsonAsync(new Uri("/v1/product-templates", UriKind.Relative), request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/product-templates", UriKind.Relative), request);
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

@@ -71,7 +71,10 @@ public class MyAddProductTests : BaseIntegrationTest
         using (var content = new StringContent(BuildJson(template.Id.Value, name, description, quantity, price),
                    Encoding.UTF8, "application/json"))
         {
-            response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            using (Act())
+            {
+                response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            }
         }
 
         // Assert
@@ -115,7 +118,10 @@ public class MyAddProductTests : BaseIntegrationTest
         using (var content = new StringContent(BuildJson(template.Id.Value, "Product", "Desc", 5, 99.99m),
                    Encoding.UTF8, "application/json"))
         {
-            response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            using (Act())
+            {
+                response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            }
         }
 
         // Assert
@@ -147,7 +153,10 @@ public class MyAddProductTests : BaseIntegrationTest
         using (var content = new StringContent(BuildJson(inactiveTemplate.Id.Value, "Product", "Desc", 1, 10m),
                    Encoding.UTF8, "application/json"))
         {
-            response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            using (Act())
+            {
+                response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            }
         }
 
         // Assert - template is inactive, so it won't be found
@@ -164,7 +173,10 @@ public class MyAddProductTests : BaseIntegrationTest
         using (var content = new StringContent(BuildJson(ProductTemplateId.New().Value, "Product", "Desc", 1, 10m),
                    Encoding.UTF8, "application/json"))
         {
-            response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            using (Act())
+            {
+                response = await client.PostAsync(new Uri("/v1/stores/my/products", UriKind.Relative), content);
+            }
         }
 
         // Assert

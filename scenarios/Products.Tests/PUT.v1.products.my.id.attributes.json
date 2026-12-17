@@ -1,0 +1,79 @@
+{
+  "entry": "PUT /v1/products/my/{id}/attributes",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_BeyondTheConfiguredMaximum_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "TooManyAttributes",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_OnAnotherOwnersProduct_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_WithABlankName_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_WithAList_ReplacesTheWholeListAndRecordsTheEvent",
+      "status": 204,
+      "rows": [
+        "Product Modified: Attributes"
+      ],
+      "domainEvents": [
+        "Product:V1ProductAttributesReplacedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_WithTheSameNameTwice_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "DuplicateAttributeName",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.MySetAttributes_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.MySetAttributes_StoreNotActive_ReturnsConflictWithTheStatusKey(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.MySetAttributes_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

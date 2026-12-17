@@ -31,7 +31,10 @@ public class PushStockToWarehouseHandlerTests(IntegrationTestWebAppFactory facto
         var @event = new StockPushDueIntegrationEvent(store.Connection!.Id.Value);
 
         await ConsumerHarness.DeliverAsync<PushStockToWarehouseHandler, StockPushDueIntegrationEvent>(Factory.Services, @event);
-        await ConsumerHarness.DeliverAsync<PushStockToWarehouseHandler, StockPushDueIntegrationEvent>(Factory.Services, @event);
+        using (Act())
+        {
+            await ConsumerHarness.DeliverAsync<PushStockToWarehouseHandler, StockPushDueIntegrationEvent>(Factory.Services, @event);
+        }
 
         Assert.Single(factory.Warehouse.Requests);
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Factory.Services));

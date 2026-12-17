@@ -32,7 +32,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var client = StockLevelTestData.AuthedClient(Factory);
         var storeId = DefaultIdType.CreateVersion7();
 
-        var response = await client.PostAsJsonAsync(Route, BodyOf(storeId, provider: "FormApi"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(Route, BodyOf(storeId, provider: "FormApi"));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var created = (await response.Content.ReadFromJsonAsync<Response>(JsonSerializerOptions))!;
@@ -56,7 +60,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PostAsJsonAsync(Route, BodyOf(DefaultIdType.CreateVersion7()));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(Route, BodyOf(DefaultIdType.CreateVersion7()));
+        }
 
         var created = (await response.Content.ReadFromJsonAsync<Response>(JsonSerializerOptions))!;
         await using var scope = Factory.Services.CreateAsyncScope();
@@ -75,7 +83,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var storeId = DefaultIdType.CreateVersion7();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
-        var response = await client.PostAsJsonAsync(Route, BodyOf(storeId));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(Route, BodyOf(storeId));
+        }
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -87,7 +99,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var storeId = DefaultIdType.CreateVersion7();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, deactivated: true);
 
-        var response = await client.PostAsJsonAsync(Route, BodyOf(storeId));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(Route, BodyOf(storeId));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -117,7 +133,11 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var client = StockLevelTestData.AuthedClient(Factory);
         var storeId = DefaultIdType.CreateVersion7();
 
-        var response = await client.PostAsJsonAsync(Route, BodyOf(storeId, baseUrl: address));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(Route, BodyOf(storeId, baseUrl: address));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         await using var scope = Factory.Services.CreateAsyncScope();
@@ -132,8 +152,12 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var storeId = DefaultIdType.CreateVersion7();
 
         // A plain http address and an empty credential: both are refused before anything is encrypted or saved.
-        var response = await client.PostAsJsonAsync(
-            Route, BodyOf(storeId, baseUrl: "http://warehouse.example-partner.local/api", apiCredential: string.Empty));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(
+                Route, BodyOf(storeId, baseUrl: "http://warehouse.example-partner.local/api", apiCredential: string.Empty));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         await using var scope = Factory.Services.CreateAsyncScope();

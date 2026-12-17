@@ -1,0 +1,420 @@
+{
+  "entry": "POST /v1/stock-reservations/webhooks/warehouse/{connectionId}",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_BodyOverTheLimit_Returns413BeforeTheEndpointReadsIt",
+      "status": 413,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ConflictingProviderReference_TransitionsToRequiresReconciliation",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: Status=RequiresReconciliation",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommitConflictDetectedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_DeactivatedConnection_IsAcknowledgedAndNothingIsApplied",
+      "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_DuplicateDelivery_IsAcknowledgedAgainAndAppliedOnce",
+      "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_InvalidSignature_ReturnsUnauthorizedAndChangesNothing",
+      "status": 401,
+      "errorKey": "InvalidWebhookSignature",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_MalformedBody_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "MalformedWebhookBody",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_MissingSignatureHeader_ReturnsUnauthorized",
+      "status": 401,
+      "errorKey": "MissingWebhookSignature",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ProviderReferenceOverMaxLength_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "Validation",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_RedeliveryAfterTheReservationMovedOn_IsStillAcknowledged",
+      "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ReservationOfAnotherStore_ReturnsNotFoundAndChangesNothing",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_SameProviderReferenceUnderANewDeliveryId_IsABenignDuplicateWithoutASecondEvent",
+      "status": 204,
+      "rows": [
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_SignedWithTheSecretOfAnotherConnection_ReturnsUnauthorized",
+      "status": 401,
+      "errorKey": "InvalidWebhookSignature",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_UnknownConnection_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ValidSignature_CommitsTheReservationAndRecordsTheDelivery",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderReference, Status=Committed",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookFutureTimestampTests.Webhook_DeliveryWithoutATimestamp_IsNotAffectedByTheTolerance",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: Status=Released",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookFutureTimestampTests.Webhook_RefusedFutureTimestamp_DoesNotMakeTheNextDeliveryStale",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: LastProviderEventOn, Status=Released",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent",
+        "StockReservation:V1StockReservationProviderEventTimeRecordedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookFutureTimestampTests.Webhook_TimestampFarInTheFuture_IsRefusedAndNothingIsRecordedOrApplied",
+      "status": 400,
+      "errorKey": "WebhookOccurredOnInTheFuture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookFutureTimestampTests.Webhook_TimestampSlightlyAhead_IsWithinTheToleranceAndApplied",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: LastProviderEventOn, Status=Released",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent",
+        "StockReservation:V1StockReservationProviderEventTimeRecordedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookOrderingTests.Webhook_DeliveryWithoutATimestampAfterAStampedOne_IsAppliedAsBefore",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: Status=Released",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookOrderingTests.Webhook_OlderDeliveryArrivesAfterANewerOne_IsAcknowledgedAndChangesNothing",
+      "status": 204,
+      "rows": [
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookOrderingTests.Webhook_ReadOnlyReservationGetsAnOlderStatus_KeepsTheNewerMirror",
+      "status": 204,
+      "rows": [
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookOrderingTests.Webhook_StaleDeliveryCarryingAnUnrecognizedWord_DoesNotTurnTheReservationReadOnly",
+      "status": 204,
+      "rows": [
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookOrderingTests.Webhook_StaleDeliveryIsRecorded_SoItsRedeliveryIsADuplicateNotAGainedChance",
+      "status": 204,
+      "rows": [
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookOrderingTests.Webhook_StaleDelivery_IsCountedWithTheStaleOutcome",
+      "status": 204,
+      "rows": [
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookOrderingTests.Webhook_TimestampWithAnOffset_IsKeptAsTheSameInstant",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: LastProviderEventOn",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderEventTimeRecordedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_BodyWithoutAStatus_IsTheOriginalConfirmationDelivery",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderReference, Status=Committed",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_ConfirmedStatusWithoutAProviderReference_ReturnsBadRequestAndChangesNothing",
+      "status": 400,
+      "errorKey": "Validation",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_KnownStatusAfterTheReservationTurnedReadOnly_OnlyMirrorsItWithNoLocalEffect",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderStatus=Committed",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusMirroredDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_ReleasedStatus_ReleasesTheReservationWithoutAProviderReference",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: Status=Released",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_StatusThatIsAnOversizedJsonObject_IsRecordedCutToTheBound",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_StatusThatIsJsonNull_IsTheOriginalConfirmationDelivery",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderReference, Status=Committed",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_StatusThatIsNotAJsonString_IsHandledAsAnUnrecognizedWordNotRefusedAsMalformed(rawJsonValue: \"42\", expectedWord: \"42\")",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_StatusThatIsNotAJsonString_IsHandledAsAnUnrecognizedWordNotRefusedAsMalformed(rawJsonValue: \"[\\\"held\\\"]\", expectedWord: \"[\\\"held\\\"]\")",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_StatusThatIsNotAJsonString_IsHandledAsAnUnrecognizedWordNotRefusedAsMalformed(rawJsonValue: \"true\", expectedWord: \"true\")",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_StatusThatIsNotAJsonString_IsHandledAsAnUnrecognizedWordNotRefusedAsMalformed(rawJsonValue: \"{\\\"code\\\":7}\", expectedWord: \"{\\\"code\\\":7}\")",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_UnrecognizedStatusLongerThanTheBound_IsStillAcknowledgedAndRecordedCut",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookProviderStatusTests.Webhook_UnrecognizedStatus_IsAcknowledgedRecordedAndTurnsTheReservationReadOnly",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

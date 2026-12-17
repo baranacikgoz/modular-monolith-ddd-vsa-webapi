@@ -1,0 +1,12 @@
+{
+  "entry": "consume Inventory.Infrastructure.StockPushes.MarkStoreStockForPushHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.StockPushes.InitialStockPushTests.Consume_RequestDeliveredTwice_LeavesOneMarkPerStockLevel",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}
