@@ -50,8 +50,10 @@ public class MyUpdateTests : BaseIntegrationTest
         {
             Name = _faker.Commerce.ProductName(),
             Description = _faker.Lorem.Sentence(),
-            Quantity = _faker.Random.Int(1, 50),
-            Price = _faker.Random.Decimal(10m, 500m)
+            // Both are above the seeded 5 and 50: the scenario records which way each one moved, so a random value
+            // below the seeded one would record another event.
+            Quantity = 20,
+            Price = 75.25m
         };
 
         var client = Factory.CreateClient();
