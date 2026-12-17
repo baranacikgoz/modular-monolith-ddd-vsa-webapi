@@ -56,27 +56,38 @@ internal static class RandomSources
 
     private static string? Member(MemberAccessExpressionSyntax access)
     {
-        if (access.Expression is not IdentifierNameSyntax type)
+        var type = TypeNamed(access.Expression);
+        if (type is null)
         {
             return null;
         }
 
         var member = access.Name.Identifier.ValueText;
-        return _members.Any(known => known.Type == type.Identifier.ValueText && (known.Member == "*" || known.Member == member))
-            ? $"{type.Identifier.ValueText}.{member}"
+        return _members.Any(known => known.Type == type && (known.Member == "*" || known.Member == member))
+            ? $"{type}.{member}"
             : null;
     }
 
     /// <summary>The factory of a strongly typed identifier (<c>StoreId.New()</c>), which draws a version 7 identifier.</summary>
     private static string? IdentifierFactory(MemberAccessExpressionSyntax access) =>
-        access is { Expression: IdentifierNameSyntax type, Name.Identifier.ValueText: "New" }
-        && type.Identifier.ValueText.EndsWith("Id", StringComparison.Ordinal)
-            ? $"{type.Identifier.ValueText}.New"
+        TypeNamed(access.Expression) is { } type
+        && access.Name.Identifier.ValueText == "New"
+        && type.EndsWith("Id", StringComparison.Ordinal)
+            ? $"{type}.New"
             : null;
+
+    /// <summary>The name of a type as written, with or without its namespace (<c>Guid</c>, <c>System.Guid</c>, <c>global::System.Guid</c>).</summary>
+    private static string? TypeNamed(ExpressionSyntax expression) => expression switch
+    {
+        IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+        MemberAccessExpressionSyntax qualified => qualified.Name.Identifier.ValueText,
+        AliasQualifiedNameSyntax aliased => aliased.Name.Identifier.ValueText,
+        _ => null
+    };
 
     private static string? Creation(ObjectCreationExpressionSyntax creation)
     {
-        var type = creation.Type.ToString();
+        var type = creation.Type.ToString().Split('.')[^1];
         if (type is "Random" or "Faker" || type.StartsWith("Faker<", StringComparison.Ordinal))
         {
             return $"new {type}";

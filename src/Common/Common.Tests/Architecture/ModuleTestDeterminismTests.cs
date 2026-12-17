@@ -54,6 +54,9 @@ public sealed class ModuleTestDeterminismTests
     [InlineData("var clock = TimeProvider.System;", "TimeProvider.System")]
     [InlineData("var ticks = Environment.TickCount64;", "Environment.TickCount64")]
     [InlineData("var file = Path.GetRandomFileName();", "Path.GetRandomFileName")]
+    [InlineData("var bytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);", "RandomNumberGenerator.GetBytes")]
+    [InlineData("var id = global::System.Guid.NewGuid();", "Guid.NewGuid")]
+    [InlineData("var random = new System.Random(1);", "new Random")]
     public void Detector_FindsEverySourceByTheWayTheSourceNamesIt(string statement, string expected)
     {
         var tree = CSharpSyntaxTree.ParseText($"class C {{ void M() {{ {statement} }} }}");
