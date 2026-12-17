@@ -1,21 +1,16 @@
 ---
-description: Add an EF Core migration, generate the idempotent SQL script, and verify with check-migration-drift.
+description: Add an EF Core migration with its committed SQL script, or remove and squash migrations safely.
 argument-hint: "<Module> <MigrationName>"
 allowed-tools: Read, Bash, Glob, Grep
 ---
 
-Add migration: $ARGUMENTS
+`make ef-add-{Module} name=X`, then `make ef-script-{Module} from={Previous} to=X` (`from=0` for the first), then `make check-migration-drift`. Only the script under `migrations/{Module}/` reaches a deployed database, and a build does not see that folder.
 
-1. `make ef-add-{Module} name={MigrationName}`.
-2. Review the generated files: unintended drops or renames, missing indexes. A change to shared EF config (for example the `AuditLog` base configuration) needs a migration in every module that shares it, or boot fails with `PendingModelChangesWarning`. A generated `STORED` tsvector column (full-text search, see `docs/full-text-search.md`) is recomputed for every existing row on creation, taking an `ACCESS EXCLUSIVE` lock; treat it as a maintenance-window operation on a large table. A plain `CREATE INDEX` on a table that already holds production data takes a write lock while it builds: create the index `CONCURRENTLY` instead, through `migrationBuilder.Sql(..., suppressTransaction: true)` (Postgres cannot run it inside a transaction block), and confirm with devops that the script runner does not wrap the file in one. On a table that is still empty a plain index is fine.
-3. `make ef-script-{Module} from={PreviousMigration} to={MigrationName}` (`from=0` for a first migration). Confirm the script landed in `migrations/{Module}/` and is tracked by git.
-4. `make build`.
-5. `make check-migration-drift`. This is the gate, not `make build`: the deploy sidecar applies only what is committed under `migrations/`, and build cannot see that directory.
+- A change to a shared EF configuration (the `AuditLog` base, for example) needs a migration in every module that shares it, otherwise the host fails at startup with `PendingModelChangesWarning`.
+- A generated `STORED` column (full-text search) rewrites every row under an `ACCESS EXCLUSIVE` lock. On a large table that is a maintenance window.
+- A plain `CREATE INDEX` on a table with production data blocks writes. Use `CREATE INDEX CONCURRENTLY` through `migrationBuilder.Sql(..., suppressTransaction: true)`, and make sure the script runner does not wrap the file in a transaction.
+- Read the generated files for unintended drops and renames.
 
-## Removing, renaming, or squashing migrations
+## Removing, renaming or squashing
 
-`dotnet ef migrations remove`, hand-deleting migration files, or squashing history leaves `.sql` scripts whose MigrationId the model no longer has. `check-migration-drift` only matches ids that exist, so an orphaned script passes the check and then reapplies dead schema on a fresh DB.
-
-1. Delete every `migrations/{Module}/*.sql` whose 14-digit MigrationId is absent from `src/Modules/{Module}/{Module}.Infrastructure/Persistence/Migrations/*.cs`.
-2. Regenerate scripts for the remaining migrations in order via `ef-script-{Module}`.
-3. `make check-migration-drift`: every model migration has exactly one script, no script references a missing id.
+`check-migration-drift` matches only ids that exist in the model, so an orphaned script passes it and later applies a dead schema to a fresh database. Delete every `migrations/{Module}/*.sql` whose migration id has no file in `{Module}.Infrastructure/Persistence/Migrations/`, regenerate the scripts of the remaining migrations in order, and run the check again.

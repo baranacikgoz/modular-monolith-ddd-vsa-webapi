@@ -4,46 +4,25 @@
   var MM = window.MM, $ = MM.$, el = MM.el, C = MM.colors, T = MM.t;
 
   var GROUPS = {
-    plan: { c: '#b99cff', n: { en: 'plan', tr: 'planla' } },
-    build: { c: '#6fe3a5', n: { en: 'build', tr: 'üret' } },
-    contract: { c: '#ff6a1f', n: { en: 'cross-module contract', tr: 'modüller arası sözleşme' } },
     platform: { c: '#ffb347', n: { en: 'platform', tr: 'platform' } },
-    fix: { c: '#ff5252', n: { en: 'fix', tr: 'düzelt' } },
     guard: { c: '#5cc8ff', n: { en: 'guard', tr: 'koru' } }
   };
 
   var CMDS = [
-    { n: 'plan-feature', g: 'plan', d: { en: 'Plan a feature: owning module, cross-module contracts, file inventory, data model, tests, telemetry. No code until approved.', tr: 'Bir özelliği planla: sahip modül, modüller arası sözleşmeler, dosya envanteri, veri modeli, testler, telemetri. Onaylanana kadar kod yok.' } },
-    { n: 'plan-refactor', g: 'plan', d: { en: 'Plan a refactor: current violations, exact file changes, risks. No code until approved.', tr: 'Bir refactor planla: mevcut ihlaller, kesin dosya değişiklikleri, riskler. Onaylanana kadar kod yok.' } },
-    { n: 'scaffold-feature', g: 'build', d: { en: 'Scaffold a vertical slice (Endpoint, Request with inline validator, Response, domain method) and register it in Setup.cs.', tr: 'Dikey bir dilim üret (Endpoint, satır içi doğrulayıcılı Request, Response, domain metodu) ve Setup.cs içine kaydet.' } },
-    { n: 'scaffold-module', g: 'build', d: { en: 'Scaffold a new top-level module: four projects, DbContext, persistence setup, IModule, telemetry, tests, Makefile targets.', tr: 'Yeni bir üst düzey modül üret: dört proje, DbContext, kalıcılık kurulumu, IModule, telemetri, testler, Makefile hedefleri.' } },
-    { n: 'scaffold-test', g: 'build', d: { en: 'Scaffold integration and unit tests for a feature. Use before implementation for a Red baseline, or after for coverage.', tr: 'Bir özellik için entegrasyon ve birim testleri üret. Kırmızı başlangıç için uygulamadan önce, kapsama için sonra kullan.' } },
-    { n: 'execute-feature', g: 'build', d: { en: 'Implement an approved feature plan end-to-end.', tr: 'Onaylanmış bir özellik planını uçtan uca uygula.' } },
-    { n: 'execute-refactor', g: 'build', d: { en: 'Execute an approved refactor plan incrementally with zero regressions.', tr: 'Onaylanmış bir refactor planını sıfır gerilemeyle adım adım uygula.' } },
-    { n: 'add-integration-event', g: 'contract', d: { en: 'Declare an IntegrationEvent, publish it from a DomainEventHandler in the source module, and scaffold the consumer in the target module.', tr: 'Bir IntegrationEvent bildir, kaynak modüldeki DomainEventHandler içinden yayınla ve hedef modülde tüketiciyi üret.' } },
-    { n: 'add-inter-module-request', g: 'contract', d: { en: 'Declare an InterModuleRequest contract, implement the handler in the source module, and wire the caller.', tr: 'Bir InterModuleRequest sözleşmesi bildir, handler\'ı kaynak modülde uygula ve çağıranı bağla.' } },
-    { n: 'manage-feature-flag', g: 'platform', d: { en: 'Create, toggle, add a variant for, or apply a feature flag to endpoints.', tr: 'Bir özellik bayrağı oluştur, aç/kapat, varyant ekle ya da uç noktalara uygula.' } },
     { n: 'manage-migration', g: 'platform', d: { en: 'Add an EF Core migration, generate the idempotent SQL script, and verify with check-migration-drift.', tr: 'Bir EF Core migration\'ı ekle, idempotent SQL betiğini üret ve check-migration-drift ile doğrula.' } },
-    { n: 'update-dependencies', g: 'platform', d: { en: 'Update NuGet packages via Central Package Management, then build and run the full suite.', tr: 'NuGet paketlerini Central Package Management ile güncelle, sonra derle ve tüm paketi çalıştır.' } },
-    { n: 'fix-bug', g: 'fix', d: { en: 'Reproduce, diagnose, and fix a bug with a Red/Green test. No guesswork.', tr: 'Bir hatayı Kırmızı/Yeşil testle yeniden üret, teşhis et ve düzelt. Tahmin yok.' } },
-    { n: 'audit-architecture', g: 'guard', d: { en: 'Audit the codebase against CLAUDE.md rules. Reports PASS, FAIL, or WARNING per check with file:line.', tr: 'Kod tabanını CLAUDE.md kurallarına göre denetle. Her kontrol için dosya:satır ile PASS, FAIL ya da WARNING raporlar.' } },
-    { n: 'verify-feature', g: 'guard', d: { en: 'Quality gate: architecture audit, architecture tests, module or full test suite. Fix failures before reporting done.', tr: 'Kalite kapısı: mimari denetim, mimari testler, modül ya da tam test paketi. Bitti demeden önce hataları düzelt.' } }
+    { n: 'audit-architecture', g: 'guard', d: { en: 'Check the codebase, or the changes of the branch, against the prohibitions that no test enforces.', tr: 'Kod tabanını ya da dalın değişikliklerini, hiçbir testin zorlamadığı yasaklara göre denetler.' } }
   ];
 
   var RULES = [
-    { n: 0, t: { en: 'Discovery: graph first', tr: 'Keşif: önce graf' } },
-    { n: 1, t: { en: 'Architecture', tr: 'Mimari' } },
-    { n: 2, t: { en: 'Exemplars to copy', tr: 'Kopyalanacak örnekler' } },
+    { n: 1, t: { en: 'Platform services', tr: 'Platform servisleri' } },
     { n: 3, t: { en: 'Functional pipeline', tr: 'Fonksiyonel boru hattı' } },
     { n: 4, t: { en: 'Persistence', tr: 'Kalıcılık' } },
     { n: 5, t: { en: 'Endpoints and C#', tr: 'Uç noktalar ve C#' } },
     { n: 6, t: { en: 'Cross-module and events', tr: 'Modüller arası ve olaylar' } },
-    { n: 7, t: { en: 'Observability', tr: 'Gözlemlenebilirlik' } },
     { n: 8, t: { en: 'Testing', tr: 'Test' } },
-    { n: 9, t: { en: 'Options pattern', tr: 'Options deseni' } },
-    { n: 10, t: { en: 'Report every issue you see', tr: 'Gördüğün her sorunu bildir' } },
-    { n: 11, t: { en: 'Make targets', tr: 'Make hedefleri' } },
-    { n: 12, t: { en: 'Heavy work: accept, queue, poll', tr: 'Ağır iş: kabul et, kuyruğa al, sorgula' } }
+    { n: 9, t: { en: 'Options', tr: 'Options' } },
+    { n: 12, t: { en: 'Heavy work', tr: 'Ağır iş' } },
+    { n: 14, t: { en: 'Architecture decisions', tr: 'Mimari kararlar' } }
   ];
 
   var REF = '<ProjectReference Include="..\\..\\Inventory\\Inventory.Domain\\Inventory.Domain.csproj"/>';
@@ -91,7 +70,7 @@
     });
     var cmd = CMDS.filter(function (c) { return c.n === curCmd; })[0];
     if (!shown.length) {
-      palDetail.replaceChildren(el('b', { text: '/' + q }), T({ en: 'No command matches. The repository ships fifteen.', tr: 'Eşleşen komut yok. Depo on beş komut sunar.' }));
+      palDetail.replaceChildren(el('b', { text: '/' + q }), T({ en: 'No command matches. The repository ships two.', tr: 'Eşleşen komut yok. Depo iki komut sunar.' }));
       return;
     }
     palDetail.style.setProperty('--g', GROUPS[cmd.g].c);

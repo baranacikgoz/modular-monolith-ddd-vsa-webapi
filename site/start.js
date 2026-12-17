@@ -64,7 +64,6 @@
     { f: 'docs/platform.md', t: { en: 'Platform', tr: 'Platform' }, d: { en: 'How the shared building blocks work and when to use each.', tr: 'Ortak yapı taşlarının nasıl çalıştığı ve hangisinin ne zaman kullanılacağı.' } },
     { f: 'docs/full-text-search.md', t: { en: 'Full-text search', tr: 'Tam metin arama' }, d: { en: 'Add or tune multilingual search.', tr: 'Çok dilli aramayı ekle ya da ayarla.' } },
     { f: 'docs/split-deployment-poc.md', t: { en: 'Split deployment', tr: 'Bölünmüş dağıtım' }, d: { en: 'Watch two processes cooperate with no HTTP between them.', tr: 'İki sürecin aralarında HTTP olmadan işbirliği yapışını izle.' } },
-    { f: 'docs/ai-workflow.md', t: { en: 'AI workflow', tr: 'Yapay zeka iş akışı' }, d: { en: 'Use or adapt the agent workflow.', tr: 'Ajan iş akışını kullan ya da uyarla.' } },
     { f: 'keycloak/README.md', t: { en: 'Keycloak realm', tr: 'Keycloak realm\'i' }, d: { en: 'Edit the realm, understand the permission model, rotate secrets.', tr: 'Realm\'i düzenle, izin modelini anla, sırları yenile.' } }
   ];
 

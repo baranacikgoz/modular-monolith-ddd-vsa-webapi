@@ -9,7 +9,7 @@ namespace Common.Tests.Architecture;
 #pragma warning disable CA1515 // Consider making public types internal
 
 /// <summary>
-/// A shipped DomainEvent's payload is its own frozen contract (CLAUDE.md §5): AuditLog
+/// A shipped DomainEvent's payload is its own frozen contract (CLAUDE.md §6): AuditLog
 /// deserializes rows back into the event's CLR type forever, by type name. This test enforces
 /// the allow-list of property types a DomainEvent (or a nested snapshot type) may carry, so a
 /// shared domain type (entity, aggregate root, ValueObject, or domain enum) nested inside an
@@ -41,7 +41,7 @@ public sealed class DomainEventContractTests
 
         Assert.True(
             violations.Count == 0,
-            "DomainEvent payload contract violated (CLAUDE.md §5):\n" + string.Join("\n", violations));
+            "DomainEvent payload contract violated (CLAUDE.md §6):\n" + string.Join("\n", violations));
     }
 
     private static void Walk(Type root, Type type, HashSet<Type> visited, List<string> violations)

@@ -4,14 +4,14 @@ Thank you for helping improve this template. The fastest way to a merged change 
 
 ## Before you start
 
-1. Read [`CLAUDE.md`](CLAUDE.md). It is the architecture as numbered rules: module boundaries, the platform services you must not re-implement, persistence, endpoints, events, testing and the options pattern. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains the reasoning behind them.
+1. Read [`CLAUDE.md`](CLAUDE.md). It and [`.claude/rules/`](.claude/rules) hold the limits: module boundaries, the platform services you must not re-implement, persistence, endpoints, events, testing and options. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains the reasoning behind them.
 2. Get the system running with [`docs/getting-started.md`](docs/getting-started.md).
 3. Open an issue first for anything larger than a small fix, so the approach can be agreed before you invest time.
 
 ## Making a change
 
 1. Fork the repository and branch from `main`.
-2. Find the closest exemplar in section 2 of `CLAUDE.md` and copy its shape. Products is the standard module, Inventory shows the advanced patterns.
+2. Find the closest feature that exists and follow its shape. Products is the standard module, Inventory shows the advanced patterns.
 3. For a bug, write a failing test first, then fix it. Never edit a test to make it pass.
 4. Keep the change focused. A refactor and a feature belong in separate pull requests.
 
@@ -27,15 +27,13 @@ Thank you for helping improve this template. The fastest way to a merged change 
 
 | You want to | Do this |
 | :-- | :-- |
-| Add an endpoint | Follow `scaffold-feature`: `Endpoint.cs`, `Request.cs` with its validator inline, `Response.cs`, one registration line in the feature's `Setup.cs`, and `.RequireScope(...)` with a scope that exists in `keycloak/realm-modular-monolith.json` |
+| Add an endpoint | `Endpoint.cs`, `Request.cs` with its validator inline, `Response.cs`, one registration line in the feature's `Setup.cs`, and `.RequireScope(...)` with a scope that exists in `keycloak/realm-modular-monolith.json` |
 | Add a setting | `{Name}Options` class with a validator in `Common.Application/Options`, a JSON file in `src/Host/Host/Configurations`, an entry in `Configurations/Setup.cs`. Say in the pull request which deployed environments need the new field |
-| Tell another module something happened | An integration event (`add-integration-event`) |
-| Need an answer from another module | An inter-module request (`add-inter-module-request`) |
-| Add a feature flag | `manage-feature-flag`, with a constant in `FeatureFlags` |
+| Tell another module something happened | An integration event in `Common.IntegrationEvents`, collected on the outbox in a domain event handler |
+| Need an answer from another module | An inter-module request in `Common.InterModuleRequests`, with its handler in the module that owns the data |
+| Add a feature flag | A constant in `FeatureFlags` and its definition in the configuration |
 | Change the schema | `make ef-add-{Module} name=X`, then `make ef-script-{Module} from=A to=B`, commit both |
-| Add a module | `scaffold-module` |
-
-The commands are described in [`docs/ai-workflow.md`](docs/ai-workflow.md). You can follow the same steps by hand.
+| Add a module | Mirror Products: four projects, a test project, an `IModule` and Makefile targets |
 
 ## Check your work
 
@@ -53,7 +51,7 @@ make check-migration-drift       # if you changed the model
 
 - Use conventional commit prefixes with a scope, as in the history: `feat(outbox): ...`, `fix(host): ...`, `refactor(common): ...`, `test: ...`, `docs: ...`, `chore(deps): ...`.
 - Describe what changed and why. Mention the issue it closes.
-- Dependency bumps arrive from Renovate. Reviewing and merging them is welcome. Run `update-dependencies` (or the equivalent by hand) when bumping several at once.
+- Dependency bumps arrive from Renovate. Reviewing and merging them is welcome. Build and run the full suite when bumping several at once.
 
 ## Reporting problems
 

@@ -1,53 +1,23 @@
 ---
-description: Audit the codebase against CLAUDE.md rules. Reports PASS, FAIL, or WARNING per check with file:line.
-argument-hint: ""
+description: Check the codebase, or the changes of the branch, against the prohibitions that no test enforces.
+argument-hint: "[path or module]"
 allowed-tools: Read, Bash, Glob, Grep
 ---
 
-ultrathink
+The yardstick is `.claude/rules/`. What `Common.Tests/Architecture`, `Host.Tests` and the module architecture tests already decide is not repeated here: run those for it.
 
-Audit the codebase. One line per check: PASS, FAIL, or WARNING, with `file:line` for every hit. Rule references point to CLAUDE.md.
+Look for what only a reader can judge:
 
-1. Cross-module `ProjectReference` in any `src/Modules/**/*.csproj` (§1).
-2. `IPublishEndpoint.Publish` or `IBus.Publish` outside `IntegrationEventHandler`s (§1 Outbox). `SourceRuleTests` gives the verdict.
-3. Any class deriving `ControllerBase` (§5). `TypeRuleTests` gives the verdict.
-4. `IStringLocalizer` or raw string localization keys (§5). PASS exceptions: `StringLocalizerExtensions.LocalizeFromError` and its caller `ResultToResponseTransformer` (a runtime `Error.Key` lookup), and a lookup whose key comes from stored data, provided an architecture test covers every key the data can name (§5). For `IStringLocalizer`, `SourceRuleTests` gives the verdict.
-5. AutoMapper, Mapster, or `.Map<>()` outside `.Select` (§5). `SourceRuleTests` gives the verdict.
-6. Read queries (`.Select` projections) missing `.AsNoTracking()` (§4).
-7. Hardcoded `.Add{Module}()` in `Setup.Modules.cs` (§1). `SourceRuleTests` gives the verdict.
-8. `if (result.IsFailure)` / `IsSuccess` branching in endpoints where a pipeline extension applies (§3). PASS exception: a compensation after a failed external call, or a save before and after one, when the endpoint's doc says so.
-9. `.Find(` / `.FirstOrDefault(` on entity fetches; `if (cond) query = query.Where`; `.GroupJoin(...).SelectMany(` (§4). PASS exception: `FindAsync` in the keyed projection upsert helpers and in `ProductSummariesReconciliationJob` and `StoreAccessReconciliationJob`, and a commented `FirstOrDefaultAsync` that is not an id lookup.
-10. Interpolated or concatenated log strings (§5).
-11. DomainEvent versioning: diff touching a shipped `V{n}` record in place; event property types off the allow-list; entity, aggregate, ValueObject, or domain enum used directly (§6). Run `DomainEventContractTests` for the verdict.
-12. `services.BuildServiceProvider()` inside DI registration (§5). `SourceRuleTests` gives the verdict.
-13. Persisted types (`DbSet<T>`, `IEntityTypeConfiguration<T>`) that are bare classes; `OutboxMessage` is the only PASS exception (§4). `TypeRuleTests` gives the verdict.
-14. Endpoint branching on raw `string` route/query values (§5).
-15. Any `Request.cs` without an inline `RequestValidator : CustomValidator<T>`; separate `RequestValidator.cs` files (§5). `TypeRuleTests` (missing validator) and `SourceRuleTests` (separate file) give the verdict.
-16. Classes implementing `IConsumer<T>` directly instead of `IntegrationEventHandlerBase<T>` or `InterModuleRequestHandler<,>` (§1). `TypeRuleTests` gives the verdict.
-17. Test fixtures: two `IClassFixture<T>` on the same factory type; lazy `CreateClient()` under `IClassFixture` (§8).
-18. Literal tunables (timeout, retry, threshold, duration, limit, interval, cron, template) in application code instead of Options (§9). Structural constants PASS.
-19. `grep -rn 'ApplyEvent\|LoadFromHistory' --include='*.cs' src/` must be empty (§6). `SourceRuleTests` gives the verdict.
-20. Endpoints without `.RequireScope(...)` on a `RequireAuthorization` group; scopes missing from `keycloak/realm-modular-monolith.json` (§1 Identity).
-21. Aggregate methods or constructors taking one of their own child entities' ids (bare, nullable, or inside a collection) instead of the child entity (§4). Run `AggregateChildEntityParameterTests` for the verdict.
-22. Heavy work shape (§12): a `JobRow<TId>` subclass that raises events or derives from `AggregateRoot`; a `*JobRunner.cs` with neither `TryClaimAsync` nor a lease (`StockPushLease`); a runner that loads tracked rows in a loop without `ChangeTracker.Clear()`; the `ConsumerDefinition<T>` of a queue consumer that does not call `SetConcurrency(options.X)` with one value for both prefetch and concurrency; an endpoint taking an `IFormFile` that queues work and does not end in `.TransformResultToAcceptedResponse<`. PASS exceptions: `InterModuleRequestHandlerDefinition` (two options on purpose), `ProductExportJobRunner` (`AsNoTracking` keyset pages, nothing tracked), `AddImage` (one bounded object, no job).
-23. Ledger single write path (§4): `grep -rn 'StockMovement.Create(\|new StockMovement' src/` hits outside `StockLevel.cs` and `StockMovement.cs`; `StockMovements.Add`/`AddRange`/`Update`/`Remove`/`ExecuteUpdate`/`ExecuteDelete`; a raw SQL string naming `"StockMovements"`. Run `Inventory.Tests/Architecture/StockMovementWriteGuardTests` for the verdict, and give every new ledger the same test.
-24. Projection writes (§4, §6): a class deriving `ProjectionEntity` (`grep -rn ': ProjectionEntity' src/`) that is written other than through `UpsertIfNewerAsync` in an `IntegrationEventHandlerBase` or by its `ProjectionReconciliationJob`; a pager request (`grep -rn 'Get[A-Za-z]*PageRequest' src/Modules/*/*.Endpoints`) used on a request path.
-25. Secrets (§1 Secret protection): `grep -rn 'AesGcm\|Aes.Create\|ProtectedData\|Rfc2898' src/` hits outside `Common.Infrastructure/Security`; a persisted property named `*Secret*`, `*Credential*`, `*ApiKey*` or `*Password*` in a `*.Domain` project that is not `Encrypted`-prefixed, filled from `SecretProtector.Encrypt` or a hash; a `VerifySha256(` call whose secret comes from `IOptions` or a constant instead of a per-connection value decrypted through `SecretProtector`.
-26. Raw SQL (§4): `grep -rln 'ExecuteSql\|FromSql\|SqlQuery<' src/` hits outside migrations and tests other than the named single writers (`OutboxSaveHelper`, `OutboxProcessor`, `StockCounterWriter`, `StockPushMarks`, `StockLevelRowLock`, `StockPushLease`). WARNING for any other hit unless a doc comment explains why.
-27. Actor names (§1 Bulk user lookup): `new GetUsersRequest(` outside `Common.Endpoints/ActorNames.cs` and tests (one IAM request per page, never per row).
-28. Constraint violations (§4): `DbUpdateException` or `UniqueConstraintException` caught in a `*.Endpoints` project (`grep -rn 'DbUpdateException\|UniqueConstraintException' src/Modules/*/*.Endpoints`); endpoints save through `SaveChangesDetectingUniqueViolationAsync` or `SaveChangesDetectingConflictAsync` and return the mapped `Error`.
-29. Anonymous endpoints (§5): `.AllowAnonymous()` on an endpoint that writes or costs money without `.RequireRateLimiting(`; an anonymous endpoint that carries a credential without the redaction declaration of §5. PASS exceptions: the captcha client key and the split-deployment probe (read-only).
-30. Status transition table (§4): `grep -rn 'CanTransition(' src/ --include='*.cs'` hits outside `ReservationStatusTransitions.cs`, `StockReservation.CanMoveTo` and tests; `grep -rn 'Status = ReservationStatus\.' src/ --include='*.cs'` hits outside `StockReservation.cs`; inside it, an assignment that is neither `Reserve` (the initial status) nor preceded by a `CanMoveTo` check or the `Committed` branch of `Commit`; a provider status word (`grep -rniE '"(held|confirmed|released|expired)"' src/Modules/Inventory --include='*.cs'`) spelled outside `ProviderStatusMap.cs` and tests. Run `ReservationStatusTransitionsTests` and `StockReservationTests` for the verdict, and give every other status an outside system reports the same table, map and tests.
-31. Raw SQL is tagged (§4): `for f in $(grep -rlE 'FromSql|SqlQuery<' src --include='*.cs' | grep -v 'Migrations/\|Tests/'); do grep -q TagWith $f || echo $f; done` must print nothing. WARNING per file printed (a statement without `.TagWith(...)` cannot be traced from `pg_stat_activity`); read the file to tell a tagged statement in a file that also holds an untagged one.
-32. Product writes only through the store gate (§4): `grep -rnE '\.(SetAttributes|SetPackageDimensions|AddImage|RemoveImage)\(' src/Modules/Products --include='*.cs'` and `grep -rnE 'product\.Update\(' src/Modules/Products --include='*.cs'` hit only `Products.Domain/Stores/Store.cs` outside tests; `grep -nE 'public (Result|void|Result<[A-Za-z]+>) (Update|SetAttributes|SetPackageDimensions|AddImage|RemoveImage)\(' src/Modules/Products/Products.Domain/Products/Product.cs` is empty (the mutators stay `internal`); a store write or a product write endpoint that does not reach `Store.EnsureActive()` through a `Store` method FAILS. Run `Products.Tests/Stores/StoreStatusGuardTests` for the verdict.
-33. Error keys have texts (§5 Localization): run `Inventory.Tests/Architecture/ErrorKeyLocalizationTests` (every key of an Inventory error class and every not-found entity name has a text in `ResxLocalizer.resx` and `ResxLocalizer.en.resx`). For the other modules, every `Key = nameof(X)` or `Key = "X"` in a `*Errors.cs` that an endpoint can return needs a `<data name="X">` in both resource files: WARNING per missing key (a row reason key stored on a job, never shown as a sentence, PASSES). Give a new module the same test.
-34. Route scopes are pinned (§1 Identity, §8): the route tables of `StockLevelRouteScopesTests`, `StockReservationRouteScopesTests` and `StoreRouteScopesTests` list every Inventory stock level and stock reservation route and the Products store read routes with the scope each asks; a route added with `-view-all`, `-view-own`, `stores:approve` or `warehouse-connections:connect` and missing from the matching table FAILS. An administration route and its `my` twin ask different scopes (`-view-all`, `-view-own`), and the `my` twin runs the administration code over a `*OfActiveStoresOwnedBy` query, never its own copy of the logic.
-35. Secrets are never logged (§1 Secret protection, §5): `grep -rniE 'Message = .*\{[A-Za-z]*(secret|credential|apikey|password)[A-Za-z]*\}' src --include='*.cs'` and `grep -rnE 'Log[A-Z][A-Za-z]*\([^)]*([Ss]ecret|[Cc]redential|[Aa]piKey|[Pp]assword|plaintext)' src --include='*.cs'` outside tests hit only a log that names a secret by its kind (`WarehouseSecretReprotectSweepService`, `ReprotectWarehouseSecretsHandler` log the secret's name beside the connection id); an exception message that interpolates a decrypted value, a `Decrypt` result passed to a logger, or a route that carries a stored secret under a name `LogRedactionCoverageTests` does not recognize and has no row in its `RoutesCarryingASecret` FAILS.
-36. Caller-supplied addresses (§5): `grep -rn 'SocketsHttpHandler\|AddHttpClient\|AddResilientHttpClient' src/Modules/Inventory --include='*.cs'` outside tests hit only `Inventory.Infrastructure/Gateway/Setup.cs`, whose handler sets `AllowAutoRedirect = false`, `UseProxy = false` and `ConnectCallback = guard.ConnectAsync`; the create validator keeps `WarehouseAddressPolicy.IsPublicHost`; `InventoryOptions.AllowPrivateWarehouseAddresses` keeps its Production rule. Run `Inventory.Tests/Gateway/WarehouseConnectGuardTests` and `WarehouseGatewaySetupTests` for the verdict.
-37. Personal data (§5, §6): a domain event member holding a name, phone, email, note, IBAN or card data without `PiiData`/`SensitiveData`, or an endpoint carrying one without `Redact*InLogs()`: FAIL, also for names `PersonalDataMembers` misses. Run `AuditLogRedactionCoverageTests`, `LogRedactionCoverageTests`.
+- **General code that learned about one caller** (§14): a parameter, flag, enum case, null check or type check in `src/Common` or in a class that serves many callers, needed by one module, capability or customer type. Name the type it should have been: decorator, strategy, a type per state, event handler, policy object.
+- A policy that a triggering module decides for another module, or a check that every caller has to remember (§14).
+- A persisted fact that another module owns, outside a `ProjectionEntity` (§14).
+- `IInterModuleRequestClient` in an event consumer or a domain event handler, and a pager request on a request path (§6, §14).
+- Work that grows with the caller's data inside a request, and a runner without an atomic claim or without `ChangeTracker.Clear()` (§12).
+- A hand-written `UPDATE`, `INSERT` or lock outside the named single writers, and raw SQL without a tag (§4).
+- A lost race on a unique index that reaches the caller as an exception (§4).
+- A secret compared with or decrypted from a global option instead of the record it belongs to, and a secret in a log or an exception message (§1, §5).
+- Personal data in a domain event or an endpoint under a name that the coverage tests do not recognise (§5, §6).
+- An anonymous endpoint that writes or costs money without a rate limit, and an outbound call to a caller-supplied address without both guards (§5).
+- A literal timeout, limit, interval or cron (§9).
 
-## Architecture decisions (§14)
-
-A1. `IInterModuleRequestClient` in a class deriving `IntegrationEventHandlerBase` or `DomainEventHandlerBase`: FAIL for one the branch adds (`git diff main`), WARNING for one already on `main`.
-A2. A persisted column or property the branch adds outside a `ProjectionEntity` that restates a fact another module owns: FAIL.
-A3. A subscription, preference or limit check a triggering module makes on behalf of another module, or one gate that several callers of a capability each have to call: FAIL for one the branch adds, WARNING for one already on `main`.
+Report each finding with `file:line`, what breaks because of it, and the structure that would remove it. On a branch, separate what the branch adds (`git diff main...HEAD`) from what was there before. Change nothing.

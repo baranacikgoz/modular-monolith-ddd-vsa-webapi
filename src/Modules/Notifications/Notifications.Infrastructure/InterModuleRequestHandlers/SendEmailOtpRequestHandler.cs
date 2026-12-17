@@ -89,7 +89,7 @@ public sealed class SendEmailOtpRequestHandler(
             new FusionCacheEntryOptions { Duration = TimeSpan.FromSeconds(opts.ResendIntervalSeconds) },
             cancellationToken);
 
-        // ponytail: read-modify-write, not atomic. Concurrent requests for the same address can overshoot
+        // Read-modify-write, not atomic. Concurrent requests for the same address can overshoot
         // the cap by a few sends. Acceptable for a spend cap; upgrade to a Redis INCR+PEXPIRE Lua script
         // if tighter enforcement is ever needed. Only incremented after a successful send, matching the
         // resend guard above.

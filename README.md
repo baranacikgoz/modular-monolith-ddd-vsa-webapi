@@ -325,13 +325,13 @@ Everything goes through the Makefile.
 
 This repository treats AI agents as first-class contributors, because strict architecture is exactly what makes them useful.
 
-- [`CLAUDE.md`](CLAUDE.md) is the numbered rulebook an agent (or a new teammate) reads first: architecture, platform services, exemplar files to copy, persistence rules, testing rules and the options pattern.
-- [`.claude/commands/`](.claude/commands) holds 15 slash commands that encode the workflow: `plan-feature`, `scaffold-feature`, `scaffold-module`, `scaffold-test`, `execute-feature`, `add-integration-event`, `add-inter-module-request`, `manage-feature-flag`, `manage-migration`, `fix-bug`, `plan-refactor`, `execute-refactor`, `audit-architecture`, `verify-feature` and `update-dependencies`.
+- [`CLAUDE.md`](CLAUDE.md) and [`.claude/rules/`](.claude/rules) tell an agent (or a new teammate) what never to do here and which facts the code does not show. A rule that a test can enforce is a test.
+- [`.claude/commands/`](.claude/commands) holds two slash commands: `manage-migration` and `audit-architecture`.
 - Two hooks in [`.claude/hooks/`](.claude/hooks) stop an agent from creating a cross-module project reference, after a project file edit and again before a commit.
 - A generated knowledge graph in `graphify-out/` lets an agent answer "where does this live" without grepping the tree.
 - [`AGENTS.md`](AGENTS.md) points agents that look for that file to the rulebook, and the live site publishes an [`llms.txt`](site/llms.txt) index of the documents.
 
-Details are in [`docs/ai-workflow.md`](docs/ai-workflow.md). None of it is required: the code is ordinary .NET and works with any editor.
+None of it is required: the code is ordinary .NET and works with any editor.
 
 ## Documentation map
 
@@ -343,7 +343,6 @@ Details are in [`docs/ai-workflow.md`](docs/ai-workflow.md). None of it is requi
 | [`docs/platform.md`](docs/platform.md) | See how the shared building blocks work and when to use each |
 | [`docs/full-text-search.md`](docs/full-text-search.md) | Add or tune multilingual search |
 | [`docs/split-deployment-poc.md`](docs/split-deployment-poc.md) | Watch two processes cooperate with no HTTP between them |
-| [`docs/ai-workflow.md`](docs/ai-workflow.md) | Use or adapt the agent workflow |
 | [`keycloak/README.md`](keycloak/README.md) | Edit the realm, understand the permission model, rotate secrets |
 | [`src/Host/Host/Configurations/README.md`](src/Host/Host/Configurations/README.md) | Configure an environment and deploy |
 
