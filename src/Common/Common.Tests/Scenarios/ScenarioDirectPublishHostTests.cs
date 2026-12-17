@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Common.Application.EventBus;
 using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
@@ -40,10 +41,13 @@ public sealed class ScenarioDirectPublishHostTests
 
         Assert.Empty(log.Drain());
         var entry = EntryNames.Consume(typeof(PublishingHandler));
-        var committed = await File.ReadAllTextAsync(
-            Path.Combine(TestPaths.RepositoryRoot, "scenarios", "Common.Tests", ScenarioStore.FileName(entry)),
-            TestContext.Current.CancellationToken);
-        Assert.Contains(nameof(ContactResolved), committed, StringComparison.Ordinal);
+        using var record = JsonDocument.Parse(await File.ReadAllTextAsync(
+            Path.Combine(factory.Records, "Common.Tests", ScenarioStore.FileName(entry)), TestContext.Current.CancellationToken));
+        Assert.Equal(entry, record.RootElement.GetProperty("entry").GetString());
+        var scenario = Assert.Single(record.RootElement.GetProperty("scenarios").EnumerateArray());
+        Assert.Equal(
+            [nameof(ContactResolved)],
+            scenario.GetProperty("integrationEvents").EnumerateArray().Select(published => published.GetString()));
     }
 
     [Fact]
@@ -95,8 +99,14 @@ public sealed class ScenarioDirectPublishHostTests
         }
     }
 
+    /// <summary>
+    ///     A host whose recorder writes into a folder of its own, deleted with the host. The handler of this test is no entry
+    ///     point of the cards, so its record is no committed scenario: the test reads it where it was written.
+    /// </summary>
     private sealed class PublishingFactory : IntegrationTestFactory
     {
+        public string Records { get; } = Path.Combine(Path.GetTempPath(), "scenario-publish-" + Guid.NewGuid().ToString("N"));
+
         protected override string[] GetActiveModules()
         {
             return ["Outbox"];
@@ -105,7 +115,20 @@ public sealed class ScenarioDirectPublishHostTests
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             base.ConfigureWebHost(builder);
-            builder.ConfigureTestServices(services => services.AddScoped<PublishingHandler>());
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddScoped<PublishingHandler>();
+                services.AddSingleton(_ => new ScenarioLog(ConnectionString, new ScenarioStore(Records, update: true)));
+            });
+        }
+
+        public override async ValueTask DisposeAsync()
+        {
+            await base.DisposeAsync();
+            if (Directory.Exists(Records))
+            {
+                Directory.Delete(Records, recursive: true);
+            }
         }
     }
 }
