@@ -5,23 +5,71 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Common.Tests.Scenarios;
 
-/// <summary>What a listed type is to the recorder, and so what it writes of a call on it.</summary>
-internal enum ListedKind
+/// <summary>
+///     What a listed type is to the recorder: how the recorder gets in front of its objects and what it writes of a call on
+///     them. Every kind is its own type, so the recorder asks the kind and never branches on it.
+/// </summary>
+internal abstract class ListedKind
 {
     /// <summary>A call that leaves the system or changes another system: written as <c>Interface.Method</c>.</summary>
-    Call,
+    public static readonly ListedKind Call = new NotedCalls(OutboundCallNote.Instance);
 
     /// <summary>A message put straight on the bus: its type is written among the integration events.</summary>
-    Publish,
+    public static readonly ListedKind Publish = new NotedCalls(PublishedEventNote.Instance);
 
-    /// <summary>A request to another module: its type is written, or the handler it reaches is the entry.</summary>
-    Request,
+    /// <summary>The request client: the request is written, or the handler it reaches is the entry point.</summary>
+    public static readonly ListedKind Request = new RequestClientKind();
 
     /// <summary>
     ///     A type that builds objects of listed interfaces when it is asked, which no registration names: what its listed
     ///     methods return is recorded as the listed interface is.
     /// </summary>
-    Factory
+    public static readonly ListedKind Factory = new FactoryKind();
+
+    /// <summary>Puts the recorder in front of the registrations of the listed type called <paramref name="typeName" />.</summary>
+    public virtual void Record(IServiceCollection services, string typeName, OutboundCallList list)
+    {
+        OutboundRecording.WrapRegistrations(services, typeName, list);
+    }
+
+    /// <summary>The stand-in of an object of the listed type, which is the object itself when the kind needs none.</summary>
+    public abstract object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed);
+
+    public override string ToString()
+    {
+        return GetType().Name;
+    }
+
+    /// <summary>A kind whose objects get a stand-in that notes each listed call in the way <paramref name="note" /> says.</summary>
+    private sealed class NotedCalls(CallNote note) : ListedKind
+    {
+        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed)
+        {
+            return OutboundProxy.Wrap(serviceType, target, log, listed.Methods, note);
+        }
+    }
+
+    /// <summary>The request client is generic and has its own recorder (<see cref="RequestRecording" />) instead of a stand-in.</summary>
+    private sealed class RequestClientKind : ListedKind
+    {
+        public override void Record(IServiceCollection services, string typeName, OutboundCallList list)
+        {
+            RequestRecording.Wrap(services);
+        }
+
+        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed)
+        {
+            return target;
+        }
+    }
+
+    private sealed class FactoryKind : ListedKind
+    {
+        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed)
+        {
+            return FactoryProxy.Wrap(serviceType, target, log, list, listed.Methods);
+        }
+    }
 }
 
 internal sealed record ListedType(ListedKind Kind, HashSet<string> Methods);
@@ -73,6 +121,9 @@ internal sealed class OutboundCallList
     {
         return _types.TryGetValue(typeName, out listed!);
     }
+
+    /// <summary>Every listed type by its simple name.</summary>
+    public IEnumerable<KeyValuePair<string, ListedType>> Listed => _types;
 
     private static readonly Dictionary<string, ListedKind> _kinds = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -133,22 +184,32 @@ internal interface IStandIn
 internal static class OutboundRecording
 {
     /// <summary>
-    ///     Puts the recorder around every registration of a listed interface, so a call made while an act is open is noted
-    ///     as the kind of its entry says (<see cref="CallNote" />). The registration it replaces moves to a key of its own,
-    ///     so the container still builds the service with the lifetime, constructor and disposal it had. Call it after every
-    ///     other registration, the ones a derived factory adds included: a registration added later would not be wrapped,
-    ///     and one that replaces a wrapped service would remove the wrapper. A service that is asked for by a key is not
-    ///     wrapped: the calls made on it directly are not in the scenarios. A request client has its own way
-    ///     (<see cref="RequestRecording" />).
+    ///     Puts the recorder around every registration of a listed type, in the way the kind of the type says
+    ///     (<see cref="ListedKind" />). Call it after every other registration, the ones a derived factory adds included: a
+    ///     registration added later would not be wrapped, and one that replaces a wrapped service would remove the wrapper.
     /// </summary>
     public static void Wrap(IServiceCollection services, OutboundCallList list)
+    {
+        foreach (var (typeName, listed) in list.Listed)
+        {
+            listed.Kind.Record(services, typeName, list);
+        }
+    }
+
+    /// <summary>
+    ///     Puts a stand-in around every registration of the interface called <paramref name="typeName" />, so a call made while
+    ///     an act is open is noted as the kind of the type says (<see cref="CallNote" />). The registration it replaces moves
+    ///     to a key of its own, so the container still builds the service with the lifetime, constructor and disposal it had.
+    ///     A service that is asked for by a key is not wrapped: the calls made on it directly are not in the scenarios.
+    /// </summary>
+    public static void WrapRegistrations(IServiceCollection services, string typeName, OutboundCallList list)
     {
         var registered = services.Count;
         for (var i = 0; i < registered; i++)
         {
             var descriptor = services[i];
             var type = descriptor.ServiceType;
-            if (!type.IsInterface || !list.TryGet(type.Name, out var listed) || listed.Kind == ListedKind.Request)
+            if (!type.IsInterface || type.Name != typeName)
             {
                 continue;
             }
@@ -189,7 +250,7 @@ internal static class OutboundRecording
     private sealed class InnerKey;
 }
 
-/// <summary>Chooses the stand-in a listed type gets by what the list says it is.</summary>
+/// <summary>Gives an object the stand-in its listed type's kind makes.</summary>
 internal static class StandIns
 {
     /// <summary>
@@ -203,9 +264,7 @@ internal static class StandIns
             return target;
         }
 
-        return listed.Kind == ListedKind.Factory
-            ? FactoryProxy.Wrap(serviceType, target, log, list, listed.Methods)
-            : OutboundProxy.Wrap(serviceType, target, log, listed);
+        return listed.Kind.StandIn(serviceType, target, log, list, listed);
     }
 
     /// <summary>Calls <paramref name="target" /> as the caller did: what it throws is what the caller sees.</summary>
@@ -223,14 +282,9 @@ internal static class StandIns
     }
 }
 
-/// <summary>What the recorder writes of a call on a listed type, by the kind its list entry has.</summary>
+/// <summary>What the recorder writes of a call on a listed type: the kind of the type chooses the note.</summary>
 internal abstract class CallNote
 {
-    public static CallNote Of(ListedKind kind)
-    {
-        return kind == ListedKind.Publish ? PublishedEventNote.Instance : OutboundCallNote.Instance;
-    }
-
     public abstract void Note(ScenarioLog log, string typeName, MethodInfo method, object?[]? args);
 }
 
@@ -274,14 +328,14 @@ internal class OutboundProxy : DispatchProxy, IStandIn
     /// <summary>The service the proxy passes its calls on to.</summary>
     public object Target => _target;
 
-    public static object Wrap(Type serviceType, object target, ScenarioLog log, ListedType listed)
+    public static object Wrap(Type serviceType, object target, ScenarioLog log, HashSet<string> methods, CallNote note)
     {
         var proxy = (OutboundProxy)Create(serviceType, typeof(OutboundProxy));
         proxy._target = target;
         proxy._log = log;
         proxy._type = serviceType.Name;
-        proxy._methods = listed.Methods;
-        proxy._note = CallNote.Of(listed.Kind);
+        proxy._methods = methods;
+        proxy._note = note;
         return proxy;
     }
 

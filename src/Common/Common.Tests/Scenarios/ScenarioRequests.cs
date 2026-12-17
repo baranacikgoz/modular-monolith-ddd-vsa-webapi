@@ -28,28 +28,21 @@ internal static class EntryNames
 /// <summary>
 ///     Puts the recorder in front of the request client. A request that code sends inside an entry point is one of that
 ///     entry point's effects and goes into its record; a request that the test itself sends as its act is the call of the
-///     handler that answers it, and that handler is the entry point (<see cref="ScenarioLog.NoteSent" />).
+///     handler that answers it, and that handler is the entry point (<see cref="ScenarioLog.NoteSent" />). The kind of the
+///     listed request client calls it (<see cref="ListedKind.Request" />).
 /// </summary>
 internal static class RequestRecording
 {
     /// <summary>The key the registrations of the client move to. A constant, because an attribute can only name a constant.</summary>
     public const string InnerKey = "ScenarioRecorder.RequestClient";
 
-    private const string ListedName = "IInterModuleRequestClient";
-
     /// <summary>
     ///     Moves every registration of the client under a key (the open generic one of the host and the closed ones a test
     ///     factory adds for a module that is not active) and puts one open generic recorder in front of them. Does nothing
-    ///     when the lists do not name the client as a request, or the host has no client. Call it after every other
-    ///     registration, like <see cref="OutboundRecording.Wrap" />.
+    ///     when the host has no client. Call it after every other registration, like <see cref="OutboundRecording.Wrap" />.
     /// </summary>
-    public static void Wrap(IServiceCollection services, OutboundCallList list)
+    public static void Wrap(IServiceCollection services)
     {
-        if (!list.TryGet(ListedName, out var listed) || listed.Kind != ListedKind.Request)
-        {
-            return;
-        }
-
         var moved = false;
         for (var i = 0; i < services.Count; i++)
         {

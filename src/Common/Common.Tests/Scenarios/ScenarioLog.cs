@@ -32,16 +32,23 @@ internal sealed class ActState(string project, string test)
     /// <summary>The integration events that the entry point put straight on the bus, by event type.</summary>
     public List<string> PublishedEvents { get; } = [];
 
-    /// <summary>
-    ///     Whether the entry point was named by a call that does not see where the entry point ends (a consumer delivery
-    ///     is made by the harness after the name is noted), so everything that happens in the act belongs to it.
-    /// </summary>
-    public bool EndsUnseen { get; set; }
-
     private int _running;
 
-    /// <summary>Whether an entry point whose end the recorder sees is being run: a request, or a call it runs itself.</summary>
+    /// <summary>
+    ///     Whether an entry point is under way: a request, a call the recorder runs itself, or an entry point whose end the
+    ///     recorder does not see (a consumer delivery the harness makes after the name is noted), which stays under way to the
+    ///     end of the act.
+    /// </summary>
     public bool Running => Volatile.Read(ref _running) > 0;
+
+    /// <summary>An entry point was reached: the first of an act gives it its name, any more make the act fail.</summary>
+    public void Reach(string entry)
+    {
+        if (EntryPoints++ == 0)
+        {
+            Entry = entry;
+        }
+    }
 
     public void Enter()
     {
@@ -113,11 +120,8 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             return;
         }
 
-        act.EndsUnseen = true;
-        if (act.EntryPoints++ == 0)
-        {
-            act.Entry = entry;
-        }
+        act.Reach(entry);
+        act.Enter();
     }
 
     /// <summary>
@@ -131,11 +135,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             return NoAct.Instance;
         }
 
-        if (act.EntryPoints++ == 0)
-        {
-            act.Entry = entry;
-        }
-
+        act.Reach(entry);
         return new Running(act);
     }
 
@@ -161,7 +161,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
 
         lock (act.Gate)
         {
-            if (act.Running || act.EndsUnseen)
+            if (act.Running)
             {
                 act.Requests.Add(request);
                 return NoAct.Instance;
@@ -169,11 +169,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
 
             if (handlerEntry() is { } entry)
             {
-                if (act.EntryPoints++ == 0)
-                {
-                    act.Entry = entry;
-                }
-
+                act.Reach(entry);
                 return new Running(act);
             }
         }

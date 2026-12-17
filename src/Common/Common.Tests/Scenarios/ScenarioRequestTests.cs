@@ -84,7 +84,7 @@ public sealed class ScenarioRequestTests : IDisposable
         services.AddScoped<NoticeHandler>();
         services.AddTransient(typeof(IInterModuleRequestClient<,>), typeof(Bus<,>));
         register?.Invoke(services);
-        RequestRecording.Wrap(services, OutboundCallList.Parse(List));
+        OutboundRecording.Wrap(services, OutboundCallList.Parse(List));
         return (log, services.BuildServiceProvider());
     }
 
@@ -261,7 +261,7 @@ public sealed class ScenarioRequestTests : IDisposable
     {
         var services = new ServiceCollection();
 
-        RequestRecording.Wrap(services, OutboundCallList.Parse(List));
+        OutboundRecording.Wrap(services, OutboundCallList.Parse(List));
 
         Assert.Empty(services);
     }
@@ -272,7 +272,7 @@ public sealed class ScenarioRequestTests : IDisposable
         var services = new ServiceCollection();
         services.AddTransient(typeof(IInterModuleRequestClient<,>), typeof(Bus<,>));
 
-        RequestRecording.Wrap(services, OutboundCallList.Parse("""{ "effectPaths": [] }"""));
+        OutboundRecording.Wrap(services, OutboundCallList.Parse("""{ "effectPaths": [] }"""));
 
         Assert.Single(services);
     }

@@ -230,7 +230,6 @@ internal static class ScenarioRecording
     public static void WrapOutbound(IServiceCollection services)
     {
         OutboundRecording.Wrap(services, OutboundCallList.OfRepository);
-        RequestRecording.Wrap(services, OutboundCallList.OfRepository);
     }
 
     private static void AttachTo<TContext>(IServiceCollection services) where TContext : DbContext
