@@ -1,0 +1,37 @@
+{
+  "entry": "POST /v1/stores/{id}/approve",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Approve_InactiveStore_ReturnsConflictAndPublishesNothing",
+      "status": 409,
+      "errorKey": "NotPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Approve_PendingStore_ActivatesItAndQueuesTheApprovedEventForTheOwner",
+      "status": 204,
+      "rows": [
+        "Store Modified: Status=Active"
+      ],
+      "domainEvents": [
+        "Store:V1StoreApprovedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StoreAccessChangedIntegrationEvent",
+        "StoreApprovedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Approve_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

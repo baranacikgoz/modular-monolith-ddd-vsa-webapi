@@ -1,0 +1,41 @@
+{
+  "entry": "consume Products.Application.IntegrationEventHandlers.DeleteOrphanedProductImageObjectsHandler",
+  "scenarios": [
+    {
+      "test": "Products.Tests.IntegrationEventHandlers.DeleteOrphanedProductImageObjectsHandlerTests.Consume_Event_DeletesTheListedObjectsAndNothingElse",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPublicObjectStore.DeleteManyAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.IntegrationEventHandlers.DeleteOrphanedProductImageObjectsHandlerTests.Consume_KeyReferencedAgainByAnImageRow_KeepsThatObject",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPublicObjectStore.DeleteManyAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.IntegrationEventHandlers.DeleteOrphanedProductImageObjectsHandlerTests.Consume_ObjectsAlreadyGone_Succeeds",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPublicObjectStore.DeleteManyAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.IntegrationEventHandlers.DeleteOrphanedProductImageObjectsHandlerTests.Consume_RedeliveredAfterTheIdempotencyKeyIsLost_DeletesNothingMore",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPublicObjectStore.DeleteManyAsync"
+      ]
+    }
+  ]
+}

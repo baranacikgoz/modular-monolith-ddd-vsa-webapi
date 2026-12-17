@@ -1,0 +1,32 @@
+{
+  "entry": "POST /v1/product-templates/{id}/deactivate",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.DeactivateTests.Deactivate_WithExistingActiveTemplate_ReturnsNoContentAndDeactivatesTemplate",
+      "status": 204,
+      "rows": [
+        "ProductTemplate Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.DeactivateTests.Deactivate_WithNonExistentTemplate_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.DeactivateTests.Deactivate_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

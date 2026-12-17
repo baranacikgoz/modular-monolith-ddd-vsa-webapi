@@ -1,0 +1,38 @@
+{
+  "entry": "GET /v1/stock-reservations/my",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.SearchMy_FilterNamingAnotherOwnersProduct_ListsNothing",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.SearchMy_OwnerWithTwoStores_ListsTheirReservationsNewestFirstAndNoOneElses",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.SearchMy_UnknownStatus_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "BadHttpRequestException",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.SearchMy_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

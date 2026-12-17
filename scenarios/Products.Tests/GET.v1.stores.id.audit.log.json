@@ -1,0 +1,13 @@
+{
+  "entry": "GET /v1/stores/{id}/audit-log",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Stores.StoreAddressEventVersioningTests.AuditLog_HistoryWrittenByBothVersions_ReadsBackEachInItsOwnType",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "entry": "POST /v1/stock-reservations/{id}/commit",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_ActiveReservation_ReturnsNoContentAndQueuesTheCommittedIntegrationEvent",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderReference, Status=Committed"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_WebhookConfirmsAnotherReferenceJustBeforeTheSave_AppliesTheCommandToTheFreshCopyAndFlagsTheConflict",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderReference, Status=Committed",
+        "StockReservation Modified: ProviderReference, Status=Committed",
+        "StockReservation Modified: Status=RequiresReconciliation"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent",
+        "StockReservation:V1StockReservationCommittedDomainEvent",
+        "StockReservation:V1StockReservationCommitConflictDetectedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_WebhookConfirmsTheSameReferenceJustBeforeTheSave_ReloadsAndSucceedsWithOneEvent",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderReference, Status=Committed",
+        "StockReservation Modified: ProviderReference, Status=Committed"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent",
+        "StockReservation:V1StockReservationCommittedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.Commit_ReadOnlyReservation_ReturnsConflictAndChangesNothing",
+      "status": 409,
+      "errorKey": "ReservationReadOnly",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Commit_ProviderReferenceAtMaxLength_CommitsReservation",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: ProviderReference, Status=Committed"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Commit_ProviderReferenceOverMaxLength_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

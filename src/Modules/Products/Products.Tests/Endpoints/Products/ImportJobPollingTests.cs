@@ -30,8 +30,12 @@ public class ImportJobPollingTests(IntegrationTestWebAppFactory factory) : Produ
     {
         var job = await AddJobAsync(DefaultUser, Now, "request-1");
 
-        var response = await AuthorizedClient().GetFromJsonAsync<ImportResponse>(
-            new Uri($"/v1/products/imports/{job.Id}", UriKind.Relative), JsonSerializerOptions);
+        ImportResponse? response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetFromJsonAsync<ImportResponse>(
+                new Uri($"/v1/products/imports/{job.Id}", UriKind.Relative), JsonSerializerOptions);
+        }
 
         Assert.NotNull(response);
         Assert.Equal(job.Id, response.JobId);
@@ -45,7 +49,11 @@ public class ImportJobPollingTests(IntegrationTestWebAppFactory factory) : Produ
     {
         var job = await AddJobAsync(new ApplicationUserId(Guid.NewGuid()), Now, "request-1");
 
-        using var response = await AuthorizedClient().GetAsync(new Uri($"/v1/products/imports/{job.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetAsync(new Uri($"/v1/products/imports/{job.Id}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

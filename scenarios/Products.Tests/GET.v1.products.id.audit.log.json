@@ -1,0 +1,37 @@
+{
+  "entry": "GET /v1/products/{id}/audit-log",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.AuditLogTests.AuditLog_MalformedCursor_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.AuditLogTests.AuditLog_WhenEventWasWrittenWithoutUser_ReturnsNullCreatedBy",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.AuditLogTests.AuditLog_WithExistingProduct_ReturnsOkWithPaginationResponse",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.AuditLogTests.AuditLog_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

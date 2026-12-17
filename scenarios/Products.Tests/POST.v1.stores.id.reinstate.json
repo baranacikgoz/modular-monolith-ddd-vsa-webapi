@@ -1,0 +1,28 @@
+{
+  "entry": "POST /v1/stores/{id}/reinstate",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Reinstate_DeactivatedStore_ReturnsConflict",
+      "status": 409,
+      "errorKey": "NotSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Reinstate_SuspendedStore_ActivatesIt",
+      "status": 204,
+      "rows": [
+        "Store Modified: Status=Active"
+      ],
+      "domainEvents": [
+        "Store:V1StoreReinstatedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StoreAccessChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    }
+  ]
+}

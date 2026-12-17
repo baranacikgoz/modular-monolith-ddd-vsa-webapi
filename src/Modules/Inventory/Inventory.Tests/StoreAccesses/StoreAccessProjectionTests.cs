@@ -38,7 +38,10 @@ public class StoreAccessProjectionTests(IntegrationTestWebAppFactory factory) : 
     {
         var storeId = DefaultIdType.CreateVersion7();
 
-        await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, true, 1));
+        using (Act())
+        {
+            await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, true, 1));
+        }
 
         var row = await RowAsync(storeId);
         Assert.Equal(Owner, row.OwnerId);
@@ -52,7 +55,10 @@ public class StoreAccessProjectionTests(IntegrationTestWebAppFactory factory) : 
         var storeId = DefaultIdType.CreateVersion7();
         await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, true, 1));
 
-        await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, false, 2));
+        using (Act())
+        {
+            await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, false, 2));
+        }
 
         var row = await RowAsync(storeId);
         Assert.False(row.IsActive);
@@ -66,7 +72,10 @@ public class StoreAccessProjectionTests(IntegrationTestWebAppFactory factory) : 
         var storeId = DefaultIdType.CreateVersion7();
         await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, false, 3));
 
-        await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, true, 2));
+        using (Act())
+        {
+            await DeliverAsync(new StoreAccessChangedIntegrationEvent(storeId, Owner, true, 2));
+        }
 
         var row = await RowAsync(storeId);
         Assert.False(row.IsActive);

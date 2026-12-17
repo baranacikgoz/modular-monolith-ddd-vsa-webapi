@@ -1,0 +1,70 @@
+{
+  "entry": "GET /v1/stock-levels/{id}/movements",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_ActingUserUnknownToIam_HasNoNameButKeepsTheId",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_EmptyLedger_DoesNotAskIam",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_IamTimesOut_StillReturnsTheLedgerWithIdsOnly",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_KnownActingUser_CarriesTheDisplayNameFromOneLookupForThePage",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_MalformedCursor_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_PageWithoutAnyActingUser_DoesNotAskIam",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_ReturnsTheLedgerNewestFirstWithTheActingUser",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_UnknownStockLevel_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

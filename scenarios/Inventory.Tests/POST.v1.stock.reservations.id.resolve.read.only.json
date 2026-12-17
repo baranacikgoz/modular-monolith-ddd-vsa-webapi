@@ -1,0 +1,68 @@
+{
+  "entry": "POST /v1/stock-reservations/{id}/resolve-read-only",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_TargetThatIsNotAResolution_ReturnsBadRequestFromTheValidator",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_ToCommittedWithoutAReference_ReturnsBadRequestAndKeepsTheReservationReadOnly",
+      "status": 400,
+      "errorKey": "ProviderReferenceRequired",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_ToCommitted_CommitsWithTheReferenceAndQueuesTheCommittedIntegrationEvent",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=False, ProviderReference, ProviderStatus=, Status=Committed"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationCommittedDomainEvent",
+        "StockReservation:V1StockReservationReadOnlyResolvedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockReservationCommittedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_ToReleased_LiftsTheFlagReleasesTheReservationAndTheOrdinaryCommandsWorkAgain",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=False, ProviderStatus=, Status=Released"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent",
+        "StockReservation:V1StockReservationReadOnlyResolvedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_UnknownReservation_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_WritableReservation_ReturnsConflict",
+      "status": 409,
+      "errorKey": "NotReadOnly",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

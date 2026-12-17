@@ -47,7 +47,11 @@ public class AuditLogTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/{product.Id}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/{product.Id}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert
         if (!response.IsSuccessStatusCode)
@@ -80,7 +84,11 @@ public class AuditLogTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/{product.Id}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/{product.Id}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert: a system-written row must read as null, not as the empty uuid.
         response.EnsureSuccessStatusCode();
@@ -154,7 +162,11 @@ public class AuditLogTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
-        var response = await client.GetAsync(new Uri($"/v1/products/{ProductId.New()}/audit-log?PageNumber=1&PageSize=3&After=not-a-cursor", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/{ProductId.New()}/audit-log?PageNumber=1&PageSize=3&After=not-a-cursor", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -185,7 +197,11 @@ public class AuditLogTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/{ProductId.New()}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/{ProductId.New()}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -198,7 +214,11 @@ public class AuditLogTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
-        var response = await client.GetAsync(new Uri($"/v1/products/my/{productId}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/my/{productId}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -210,7 +230,11 @@ public class AuditLogTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
-        var response = await client.GetAsync(new Uri($"/v1/products/my/{productId}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/my/{productId}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

@@ -1,0 +1,71 @@
+{
+  "entry": "POST /v1/stores/{id}/products",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.PriceRuleTests.AddProduct_PriceBelowTheMinimum_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.PriceRuleTests.AddProduct_PriceEqualToTheMinimum_Succeeds",
+      "status": 200,
+      "rows": [
+        "Product Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.AddProductSkuTests.AddProduct_WithASkuTheStoreAlreadyUses_ReturnsConflict",
+      "status": 409,
+      "errorKey": "SkuAlreadyExists",
+      "rows": [
+        "Product Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductSkuAssignedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.AddProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.AddProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.AddProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

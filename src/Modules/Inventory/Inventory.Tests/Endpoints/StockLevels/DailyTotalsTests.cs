@@ -64,7 +64,11 @@ public class DailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         await SeedAsync(storeId, first.AddDays(3), 100);
         await SeedAsync(otherStoreId, first, 100);
 
-        var days = await GetDaysAsync(RouteOf(storeId, first, first.AddDays(2)));
+        List<Response> days;
+        using (Act())
+        {
+            days = await GetDaysAsync(RouteOf(storeId, first, first.AddDays(2)));
+        }
 
         Assert.Equal([first, first.AddDays(2)], days.Select(d => d.Day).ToArray());
         Assert.Equal(2, days[0].CommittedReservations);
@@ -82,7 +86,11 @@ public class DailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         await SeedAsync(storeId, today, 2);
         await SeedAsync(storeId, today.AddDays(1), 3);
 
-        var days = await GetDaysAsync(RouteOf(storeId, today.AddDays(-1)));
+        List<Response> days;
+        using (Act())
+        {
+            days = await GetDaysAsync(RouteOf(storeId, today.AddDays(-1)));
+        }
 
         Assert.Equal([today.AddDays(-1), today], days.Select(d => d.Day).ToArray());
     }
@@ -93,7 +101,11 @@ public class DailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         var from = new DateOnly(2026, 1, 1);
         var to = from.AddDays(Options.DailyTotalsMaxRangeDays);
 
-        var response = await StockLevelTestData.AuthedClient(Factory).GetAsync(RouteOf(DefaultIdType.CreateVersion7(), from, to));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClient(Factory).GetAsync(RouteOf(DefaultIdType.CreateVersion7(), from, to));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -104,7 +116,11 @@ public class DailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         var from = new DateOnly(2026, 1, 1);
         var to = from.AddDays(Options.DailyTotalsMaxRangeDays - 1);
 
-        var days = await GetDaysAsync(RouteOf(DefaultIdType.CreateVersion7(), from, to));
+        List<Response> days;
+        using (Act())
+        {
+            days = await GetDaysAsync(RouteOf(DefaultIdType.CreateVersion7(), from, to));
+        }
 
         Assert.Empty(days);
     }
@@ -114,8 +130,12 @@ public class DailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     {
         var from = new DateOnly(2026, 3, 10);
 
-        var response = await StockLevelTestData.AuthedClient(Factory)
-            .GetAsync(RouteOf(DefaultIdType.CreateVersion7(), from, from.AddDays(-1)));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClient(Factory)
+                .GetAsync(RouteOf(DefaultIdType.CreateVersion7(), from, from.AddDays(-1)));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -125,7 +145,11 @@ public class DailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     {
         var from = new DateOnly(2026, 3, 10);
 
-        var response = await StockLevelTestData.AuthedClient(Factory).GetAsync(RouteOf(DefaultIdType.Empty, from, from));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClient(Factory).GetAsync(RouteOf(DefaultIdType.Empty, from, from));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -135,7 +159,11 @@ public class DailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     {
         var from = new DateOnly(2026, 3, 10);
 
-        var response = await Factory.CreateClient().GetAsync(RouteOf(DefaultIdType.CreateVersion7(), from, from));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().GetAsync(RouteOf(DefaultIdType.CreateVersion7(), from, from));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

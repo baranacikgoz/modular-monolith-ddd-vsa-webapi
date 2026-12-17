@@ -1,0 +1,22 @@
+{
+  "entry": "GET /v1/products/my/{id}/audit-log",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.AuditLogTests.MyAuditLog_OfAnotherOwnersProduct_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.AuditLogTests.MyAuditLog_OfOwnProduct_ReturnsOk",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

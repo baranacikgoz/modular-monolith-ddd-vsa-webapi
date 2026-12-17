@@ -1,0 +1,48 @@
+{
+  "entry": "GET /v1/stores/applications/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.GetApplication_PendingStore_ReturnsTheApplication",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.GetApplication_StoreThatIsNotAnApplication_ReturnsNotFound(status: Active)",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.GetApplication_StoreThatIsNotAnApplication_ReturnsNotFound(status: Inactive)",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.GetApplication_StoreThatIsNotAnApplication_ReturnsNotFound(status: Suspended)",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.GetApplication_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

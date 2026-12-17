@@ -1,0 +1,12 @@
+{
+  "entry": "consume Inventory.Infrastructure.StockCounters.CountCommittedStockOnReservationCommittedHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.StockCounters.StoreDailyStockTotalsTests.Count_SameEventTwiceWithCacheEvicted_CountsOnceBecauseTheRedeliveryRollsBack",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

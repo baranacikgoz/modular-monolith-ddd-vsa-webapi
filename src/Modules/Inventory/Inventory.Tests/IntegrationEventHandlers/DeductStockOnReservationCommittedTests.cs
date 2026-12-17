@@ -86,7 +86,10 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
         var reservationId = DefaultIdType.CreateVersion7();
 
         await DeliverAsync(Committed(stockLevel.ProductId, 4, reservationId));
-        await DeliverAsync(Committed(stockLevel.ProductId, 4, reservationId));
+        using (Act())
+        {
+            await DeliverAsync(Committed(stockLevel.ProductId, 4, reservationId));
+        }
 
         Assert.Equal(6, (await StockLevelTestData.ReloadStockLevelAsync(Root, stockLevel.Id)).QuantityOnHand);
         Assert.Single(await StockLevelTestData.LedgerOfAsync(Root, stockLevel.Id));
@@ -125,7 +128,10 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
     {
         var @event = Committed(DefaultIdType.CreateVersion7(), 4);
 
-        await DeliverAsync(@event);
+        using (Act())
+        {
+            await DeliverAsync(@event);
+        }
 
         Assert.True(await InboxRowExistsAsync(@event));
     }
@@ -136,7 +142,10 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 3);
         var @event = Committed(stockLevel.ProductId, 4);
 
-        await DeliverAsync(@event);
+        using (Act())
+        {
+            await DeliverAsync(@event);
+        }
 
         Assert.Equal(3, (await StockLevelTestData.ReloadStockLevelAsync(Root, stockLevel.Id)).QuantityOnHand);
         Assert.Empty(await StockLevelTestData.LedgerOfAsync(Root, stockLevel.Id));
@@ -148,7 +157,10 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
     {
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10, lowStockThreshold: 5);
 
-        await DeliverAsync(Committed(stockLevel.ProductId, 6));
+        using (Act())
+        {
+            await DeliverAsync(Committed(stockLevel.ProductId, 6));
+        }
 
         var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Root);
         var crossed = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);

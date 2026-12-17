@@ -172,7 +172,10 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         var request = new StockPushInitialMarkRequestedIntegrationEvent(connection.Id.Value);
 
         await ConsumerHarness.DeliverAsync<MarkStoreStockForPushHandler, StockPushInitialMarkRequestedIntegrationEvent>(Root, request);
-        await ConsumerHarness.DeliverAsync<MarkStoreStockForPushHandler, StockPushInitialMarkRequestedIntegrationEvent>(Root, request);
+        using (Act())
+        {
+            await ConsumerHarness.DeliverAsync<MarkStoreStockForPushHandler, StockPushInitialMarkRequestedIntegrationEvent>(Root, request);
+        }
 
         Assert.Equal(3, (await StockPushTestData.DirtyItemsAsync(Root)).Count);
     }

@@ -42,7 +42,11 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
     [Fact]
     public async Task BulkAdjust_WithAWorkbook_Returns202AndQueuesTheJobWithItsUploadAndOneMessage()
     {
-        using var response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1");
+        }
 
         var job = await ReadJobAsync(response);
         Assert.Equal("Queued", job.Status);
@@ -65,7 +69,11 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
         var client = AuthorizedClient();
 
         using var first = await UploadAsync(client, SmallWorkbook, "request-1");
-        using var second = await UploadAsync(client, Workbooks.Build([Guid.NewGuid(), 1]), "request-1");
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await UploadAsync(client, Workbooks.Build([Guid.NewGuid(), 1]), "request-1");
+        }
 
         Assert.Equal((await ReadJobAsync(first)).JobId, (await ReadJobAsync(second)).JobId);
         Assert.Equal(1, await Db.StockBulkAdjustJobs.CountAsync());
@@ -79,7 +87,11 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
         var client = AuthorizedClient();
 
         using var first = await UploadAsync(client, SmallWorkbook, "request-1");
-        using var doubleClick = await UploadAsync(client, SmallWorkbook, "request-2");
+        HttpResponseMessage doubleClick;
+        using (Act())
+        {
+            doubleClick = await UploadAsync(client, SmallWorkbook, "request-2");
+        }
 
         Assert.Equal((await ReadJobAsync(first)).JobId, (await ReadJobAsync(doubleClick)).JobId);
         Assert.Equal(1, await Db.StockBulkAdjustJobs.CountAsync());
@@ -90,7 +102,11 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
     {
         var limit = TestInventoryOptions.BulkImport().Value.MaxFileBytes;
 
-        using var response = await UploadAsync(AuthorizedClient(), new byte[limit + 1], "request-1");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), new byte[limit + 1], "request-1");
+        }
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
         Assert.Empty(PrivateStore.Keys);
@@ -100,7 +116,11 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
     [Fact]
     public async Task BulkAdjust_FileThatIsNotAWorkbookByName_Returns400()
     {
-        using var response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", fileName: "adjustments.txt");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", fileName: "adjustments.txt");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, await Db.StockBulkAdjustJobs.CountAsync());
@@ -109,7 +129,11 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
     [Fact]
     public async Task BulkAdjust_WithoutAReason_Returns400()
     {
-        using var response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", reason: "");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", reason: "");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, await Db.StockBulkAdjustJobs.CountAsync());
@@ -118,7 +142,11 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
     [Fact]
     public async Task BulkAdjust_WithoutAuthentication_Returns401()
     {
-        using var response = await UploadAsync(Factory.CreateClient(), SmallWorkbook, "request-1");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(Factory.CreateClient(), SmallWorkbook, "request-1");
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

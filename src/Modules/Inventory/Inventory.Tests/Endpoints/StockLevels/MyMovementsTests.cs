@@ -44,7 +44,11 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
         var stockLevel = await SeedLedgerOfStoreAsync(storeId, 1, 2, 3);
 
-        var response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(RouteOf(stockLevel.Id, "pageNumber=1&pageSize=10"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(RouteOf(stockLevel.Id, "pageNumber=1&pageSize=10"));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = (await response.Content.ReadFromJsonAsync<PaginationResponse<Response>>(JsonSerializerOptions))!;
@@ -77,7 +81,11 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, NewOwner());
         var theirs = await SeedLedgerOfStoreAsync(storeId, 1);
 
-        var response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(RouteOf(theirs.Id, "pageNumber=1&pageSize=10"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, NewOwner()).GetAsync(RouteOf(theirs.Id, "pageNumber=1&pageSize=10"));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -90,7 +98,11 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner, isActive: false);
         var stockLevel = await SeedLedgerOfStoreAsync(storeId, 1);
 
-        var response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(RouteOf(stockLevel.Id, "pageNumber=1&pageSize=10"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClientOf(Factory, owner).GetAsync(RouteOf(stockLevel.Id, "pageNumber=1&pageSize=10"));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -98,7 +110,11 @@ public class MyMovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegr
     [Fact]
     public async Task GetMyMovements_WithoutAuthentication_ReturnsUnauthorized()
     {
-        var response = await Factory.CreateClient().GetAsync(RouteOf(StockLevelId.New(), "pageNumber=1&pageSize=10"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().GetAsync(RouteOf(StockLevelId.New(), "pageNumber=1&pageSize=10"));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

@@ -54,7 +54,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     {
         var (template, owner) = await SeedStoreAndTemplateAsync();
 
-        using var response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        }
 
         var job = await ReadJobAsync(response);
         Assert.Equal("Queued", job.Status);
@@ -81,7 +85,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         Db.ProductTemplates.Add(template);
         await Db.SaveChangesAsync();
 
-        using var response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        }
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Contains(expectedKey, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
@@ -97,7 +105,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         var client = AuthorizedClient();
         client.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue("tr"));
 
-        using var response = await UploadAsync(client, SmallWorkbook, "request-1", template.Id.Value);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(client, SmallWorkbook, "request-1", template.Id.Value);
+        }
 
         var job = await ReadJobAsync(response);
         var row = await Db.ImportJobs.AsNoTracking().SingleAsync(j => j.Id == job.JobId);
@@ -111,7 +123,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         var client = AuthorizedClient();
 
         using var first = await UploadAsync(client, SmallWorkbook, "request-1", template.Id.Value);
-        using var second = await UploadAsync(client, Workbooks.Build(["Other", "x", 1, 5m]), "request-1", template.Id.Value);
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await UploadAsync(client, Workbooks.Build(["Other", "x", 1, 5m]), "request-1", template.Id.Value);
+        }
 
         Assert.Equal((await ReadJobAsync(first)).JobId, (await ReadJobAsync(second)).JobId);
         Assert.Equal(1, await Db.ImportJobs.CountAsync());
@@ -126,7 +142,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         var client = AuthorizedClient();
 
         using var first = await UploadAsync(client, SmallWorkbook, "request-1", template.Id.Value);
-        using var doubleClick = await UploadAsync(client, SmallWorkbook, "request-2", template.Id.Value);
+        HttpResponseMessage doubleClick;
+        using (Act())
+        {
+            doubleClick = await UploadAsync(client, SmallWorkbook, "request-2", template.Id.Value);
+        }
 
         Assert.Equal((await ReadJobAsync(first)).JobId, (await ReadJobAsync(doubleClick)).JobId);
         Assert.Equal(1, await Db.ImportJobs.CountAsync());
@@ -137,7 +157,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     {
         var template = await ProductsSeed.TemplateAsync(Db);
 
-        using var response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Empty(PrivateStore.Keys);
@@ -149,7 +173,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         var (template, _) = await SeedStoreAndTemplateAsync();
         var limit = TestOptions.BulkImport().Value.MaxFileBytes;
 
-        using var response = await UploadAsync(AuthorizedClient(), new byte[limit + 1], "request-1", template.Id.Value);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), new byte[limit + 1], "request-1", template.Id.Value);
+        }
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
         Assert.Empty(PrivateStore.Keys);
@@ -161,7 +189,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     {
         var (template, _) = await SeedStoreAndTemplateAsync();
 
-        using var response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value, "products.txt");
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value, "products.txt");
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, await Db.ImportJobs.CountAsync());
@@ -170,7 +202,11 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     [Fact]
     public async Task Import_WithoutAuthentication_Returns401()
     {
-        using var response = await UploadAsync(Factory.CreateClient(), SmallWorkbook, "request-1", Guid.NewGuid());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(Factory.CreateClient(), SmallWorkbook, "request-1", Guid.NewGuid());
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

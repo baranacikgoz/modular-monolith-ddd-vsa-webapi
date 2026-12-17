@@ -74,7 +74,11 @@ public class StoreAddressEventVersioningTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/stores/{store.Id}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/stores/{store.Id}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert: newest first, the V2 row carries the previous address and the V1 row is still served as the V1 type.
         response.EnsureSuccessStatusCode();

@@ -1,0 +1,70 @@
+{
+  "entry": "GET /v1/stock-levels/",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_BlankProductName_DoesNotAskProducts",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_CursorOfAnotherKeyType_ReturnsBadRequest",
+      "status": 400,
+      "errorKey": "Validation",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_MalformedCursor_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_ProductNameFilter_KeepsOnlyMatchedProductsAndReportsTruncation",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_ProductNameFilter_ListsAMatchedProductThatIsNotProjectedYet",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_ProductNameMatchesNothing_ReturnsAnEmptyPageNotEveryStockLevel",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_StockLevelWithoutProductCopy_IsListedWithANullName",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "entry": "GET /v1/products/my/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.MyGetTests.MyGet_WithAnotherUserProduct_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MyGetTests.MyGet_WithExistingOwnerProduct_ReturnsProductResponse",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MyGetTests.MyGet_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MyGet_ReturnsTheAttributesOfTheProduct",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MyGet_ReturnsThePackageDimensionsAndNullWhenNoneAreSet",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

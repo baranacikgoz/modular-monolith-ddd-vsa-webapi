@@ -41,8 +41,12 @@ public class RemoveProductImageObjectsTests(IntegrationTestWebAppFactory factory
     {
         var (store, product) = await SeedAsync(ImageKeys);
 
-        using var response = await AuthorizedClient().DeleteAsync(
-            new Uri($"/v1/stores/{store.Id}/products/{product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().DeleteAsync(
+                new Uri($"/v1/stores/{store.Id}/products/{product.Id}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         await AssertObjectKeysQueuedAsync(product.Id);
@@ -53,7 +57,11 @@ public class RemoveProductImageObjectsTests(IntegrationTestWebAppFactory factory
     {
         var (_, product) = await SeedAsync(ImageKeys);
 
-        using var response = await AuthorizedClient().DeleteAsync(new Uri($"/v1/stores/my/products/{product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().DeleteAsync(new Uri($"/v1/stores/my/products/{product.Id}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         await AssertObjectKeysQueuedAsync(product.Id);
@@ -64,7 +72,11 @@ public class RemoveProductImageObjectsTests(IntegrationTestWebAppFactory factory
     {
         var (_, product) = await SeedAsync();
 
-        using var response = await AuthorizedClient().DeleteAsync(new Uri($"/v1/stores/my/products/{product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().DeleteAsync(new Uri($"/v1/stores/my/products/{product.Id}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Empty((await OutboxEventsAsync()).OfType<ProductImageObjectsOrphanedIntegrationEvent>());

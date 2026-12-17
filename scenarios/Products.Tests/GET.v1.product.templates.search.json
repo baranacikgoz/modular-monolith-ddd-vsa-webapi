@@ -1,0 +1,62 @@
+{
+  "entry": "GET /v1/product-templates/search",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.GetTests.Search_WithUnbindableQueryParameter_ReturnsBadRequestInTheCommonErrorEnvelope",
+      "status": 400,
+      "errorKey": "BadHttpRequestException",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.SearchTests.Search_WithBrandFilter_ReturnsFilteredResults",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.SearchTests.Search_WithColorFilter_ReturnsFilteredResults",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.SearchTests.Search_WithFtsSearchTermMatchingModelAndColor_ReturnsMatchingProductTemplates",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.SearchTests.Search_WithFtsSearchTerm_ReturnsMatchingProductTemplates",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.SearchTests.Search_WithSearchTermExceedingMaxLength_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.SearchTests.Search_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

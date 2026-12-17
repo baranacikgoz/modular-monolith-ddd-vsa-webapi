@@ -30,7 +30,11 @@ public class MySetPackageDimensionsTests(IntegrationTestWebAppFactory factory) :
     {
         var product = await SeedProductAsync();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body());
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var stored = await Db.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id);
@@ -44,7 +48,11 @@ public class MySetPackageDimensionsTests(IntegrationTestWebAppFactory factory) :
     {
         var product = await SeedProductAsync();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(width: 0m));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(width: 0m));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var stored = await Db.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id);
@@ -56,7 +64,11 @@ public class MySetPackageDimensionsTests(IntegrationTestWebAppFactory factory) :
     {
         var product = await SeedProductAsync(new ApplicationUserId(Guid.NewGuid()));
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body());
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -68,7 +80,11 @@ public class MySetPackageDimensionsTests(IntegrationTestWebAppFactory factory) :
         var without = (await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()), "Chair")).Products[0];
         using var set = await AuthorizedClient().PutAsJsonAsync(Route(withDimensions), Body());
 
-        using var response = await AuthorizedClient().GetAsync(new Uri($"/v1/products/my/{withDimensions.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetAsync(new Uri($"/v1/products/my/{withDimensions.Id}", UriKind.Relative));
+        }
         var body = await response.Content.ReadFromJsonAsync<MyGetResponse>(JsonSerializerOptions);
 
         Assert.Equal(30.5m, body!.PackageDimensions!.LengthCm);

@@ -43,7 +43,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/stores/search?PageNumber=1&PageSize=50&Name={targetName}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/stores/search?PageNumber=1&PageSize=50&Name={targetName}", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -72,7 +76,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -90,7 +98,11 @@ public class SearchTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -114,7 +126,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act: "artisan" only matches the first store
-        var response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm=artisan", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm=artisan", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -141,7 +157,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act: "cobblestone" only exists in the first store's address
-        var response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm=cobblestone", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm=cobblestone", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -168,7 +188,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act: "porcelain" only exists in the first store's description
-        var response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm=porcelain", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm=porcelain", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -188,7 +212,11 @@ public class SearchTests : BaseIntegrationTest
         var tooLongSearchTerm = new string('a', 257); // MaxLength is 256
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm={tooLongSearchTerm}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/stores/search?PageNumber=1&PageSize=10&SearchTerm={tooLongSearchTerm}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -213,8 +241,12 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri(
-            $"/v1/stores/search?PageNumber=1&PageSize=50&Name={Uri.EscapeDataString(literal)}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri(
+                $"/v1/stores/search?PageNumber=1&PageSize=50&Name={Uri.EscapeDataString(literal)}", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();

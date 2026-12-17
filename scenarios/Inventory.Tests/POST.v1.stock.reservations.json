@@ -1,0 +1,17 @@
+{
+  "entry": "POST /v1/stock-reservations/",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Reserve_HappyPath_PersistsTheReservationFromTheFlatBody",
+      "status": 200,
+      "rows": [
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReservedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

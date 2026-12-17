@@ -44,7 +44,11 @@ public class MyRemoveProductTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{product.Id}", UriKind.Relative));
+        }
 
         // Assert
         if (!response.IsSuccessStatusCode)
@@ -69,7 +73,11 @@ public class MyRemoveProductTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{ProductId.New()}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{ProductId.New()}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -82,7 +90,11 @@ public class MyRemoveProductTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{ProductId.New()}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.DeleteAsync(new Uri($"/v1/stores/my/products/{ProductId.New()}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

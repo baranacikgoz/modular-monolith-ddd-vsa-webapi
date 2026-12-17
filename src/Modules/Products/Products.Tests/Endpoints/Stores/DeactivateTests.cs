@@ -16,7 +16,11 @@ public class DeactivateTests(IntegrationTestWebAppFactory factory) : ProductsInt
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "Lamp", "Desk");
 
-        using var response = await AuthorizedClient().PostAsync(Route(seeded.Store.Id), content: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsync(Route(seeded.Store.Id), content: null);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var events = await Db.AuditLog.AsNoTracking()
@@ -35,7 +39,11 @@ public class DeactivateTests(IntegrationTestWebAppFactory factory) : ProductsInt
         Db.Stores.Add(store);
         await Db.SaveChangesAsync();
 
-        using var response = await AuthorizedClient().PostAsync(Route(store.Id), content: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsync(Route(store.Id), content: null);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var events = await Db.AuditLog.AsNoTracking()

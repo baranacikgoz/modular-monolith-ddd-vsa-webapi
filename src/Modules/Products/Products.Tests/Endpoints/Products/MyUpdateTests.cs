@@ -50,18 +50,24 @@ public class MyUpdateTests : BaseIntegrationTest
         {
             Name = _faker.Commerce.ProductName(),
             Description = _faker.Lorem.Sentence(),
-            Quantity = _faker.Random.Int(1, 50),
-            Price = _faker.Random.Decimal(10m, 500m)
+            // Both are above the seeded 5 and 50: the scenario records which way each one moved, so a random value
+            // below the seeded one would record another event.
+            Quantity = 20,
+            Price = 75.25m
         };
 
         var client = Factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.PutAsJsonAsync(
-            new Uri($"/v1/products/my/{product.Id}", UriKind.Relative),
-            body
-        );
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/my/{product.Id}", UriKind.Relative),
+                body
+            );
+        }
 
         // Assert
         if (!response.IsSuccessStatusCode)
@@ -105,10 +111,14 @@ public class MyUpdateTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.PutAsJsonAsync(
-            new Uri($"/v1/products/my/{otherProduct.Id}", UriKind.Relative),
-            body
-        );
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/my/{otherProduct.Id}", UriKind.Relative),
+                body
+            );
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -122,10 +132,14 @@ public class MyUpdateTests : BaseIntegrationTest
         var body = new Request.RequestBody { Name = "Name" };
 
         // Act
-        var response = await client.PutAsJsonAsync(
-            new Uri($"/v1/products/my/{ProductId.New()}", UriKind.Relative),
-            body
-        );
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/my/{ProductId.New()}", UriKind.Relative),
+                body
+            );
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

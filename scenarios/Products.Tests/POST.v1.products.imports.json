@@ -1,0 +1,110 @@
+{
+  "entry": "POST /v1/products/imports",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_FileOverTheSizeLimit_Returns413AndStoresNothing",
+      "status": 413,
+      "errorKey": "FileTooLarge",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_FileThatIsNotAWorkbookByName_Returns400",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_RepeatedClientRequestId_ReturnsTheFirstJobAndQueuesNothingNew",
+      "status": 202,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_StoreNotActive_ReturnsConflictWithTheStatusKeyAndStoresNothing(status: Inactive, expectedKey: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_StoreNotActive_ReturnsConflictWithTheStatusKeyAndStoresNothing(status: PendingApproval, expectedKey: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_StoreNotActive_ReturnsConflictWithTheStatusKeyAndStoresNothing(status: Suspended, expectedKey: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_WhileAnotherImportIsActive_ReturnsTheActiveJob",
+      "status": 202,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_WithAWorkbook_Returns202AndQueuesTheJobWithItsUploadAndOneMessage",
+      "status": 202,
+      "rows": [
+        "ProductImportJob Added: Status=Queued"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "ProductImportRequestedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_WithAnAcceptLanguage_RecordsTheUploadersCultureOnTheJob",
+      "status": 202,
+      "rows": [
+        "ProductImportJob Added: Status=Queued"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "ProductImportRequestedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_WithoutAStore_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_WithoutAuthentication_Returns401",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

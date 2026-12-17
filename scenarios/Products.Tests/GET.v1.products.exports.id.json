@@ -1,0 +1,22 @@
+{
+  "entry": "GET /v1/products/exports/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.ExportTests.GetExport_JobOfAnotherUser_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ExportTests.GetExport_OwnJob_ReturnsItsStatus",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}
