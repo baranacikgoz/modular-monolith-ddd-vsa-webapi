@@ -38,7 +38,7 @@ internal sealed class AuthorizationMatrixGenerator(string openApiFile, string re
             1,
             new MatrixSources(RelativeToRoot(openApiFile), RelativeToRoot(realmFile), RealmAuthorization.ResourceServerClientId),
             realm.Roles
-                .Select(role => new RoleEntry(role.Name, role.Description, evaluation.Included(role.Name)))
+                .Select(role => new RoleEntry(role.Name, role.Description, evaluation.Roles.Included(role.Name)))
                 .OrderBy(role => role.Name, StringComparer.Ordinal)
                 .ToList(),
             scopes,

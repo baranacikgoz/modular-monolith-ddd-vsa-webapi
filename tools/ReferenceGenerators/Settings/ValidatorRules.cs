@@ -8,13 +8,45 @@ namespace ReferenceGenerators.Settings;
 internal sealed record PathRule(string Path, RuleEntry Rule);
 
 /// <summary>
+///     What a rule chain of a validator is about: one value (<c>RuleFor</c>) or every item of a list (<c>RuleForEach</c>). The
+///     two differ in the path of the settings a nested validator checks, so each says its own.
+/// </summary>
+internal abstract record RuleSubject(string Path)
+{
+    /// <summary>True when the rules apply to every item of the list at <see cref="Path" />.</summary>
+    public abstract bool Each { get; }
+
+    /// <summary>What a path inside a validator handed to this subject starts with.</summary>
+    public abstract string ChildPrefix { get; }
+}
+
+internal sealed record SingleValue(string Path) : RuleSubject(Path)
+{
+    public override bool Each => false;
+
+    public override string ChildPrefix => Path + ".";
+}
+
+internal sealed record EachItem(string Path) : RuleSubject(Path)
+{
+    public override bool Each => true;
+
+    public override string ChildPrefix => Path + "[].";
+}
+
+/// <summary>
 ///     Reads the rules out of a FluentValidation validator class: every <c>RuleFor(x =&gt; x.Setting)</c> chain, the call that
 ///     states the rule, the message that says it in words, the condition it holds under, and the validators it hands a
 ///     nested setting to. The text of each call is kept as written.
 /// </summary>
 internal static class ValidatorRules
 {
-    private static readonly HashSet<string> _roots = new(StringComparer.Ordinal) { "RuleFor", "RuleForEach" };
+    // The calls that open a rule chain, and what each says its rules are about.
+    private static readonly Dictionary<string, Func<string, RuleSubject>> _roots = new(StringComparer.Ordinal)
+    {
+        ["RuleFor"] = path => new SingleValue(path),
+        ["RuleForEach"] = path => new EachItem(path)
+    };
 
     // Calls that shape the report of a failure and state no rule of their own.
     private static readonly HashSet<string> _notRules = new(StringComparer.Ordinal)
@@ -42,18 +74,18 @@ internal static class ValidatorRules
             {
                 rules.AddRange(Nested(call.ArgumentList.Arguments.FirstOrDefault()?.Expression, source, prefix, visiting));
             }
-            else if (_roots.Contains(name.Identifier.Text))
+            else if (_roots.TryGetValue(name.Identifier.Text, out var subjectOf))
             {
-                rules.AddRange(Chain(call, name.Identifier.Text == "RuleForEach", source, prefix, visiting));
+                var path = prefix + PathOf(call.ArgumentList.Arguments.FirstOrDefault()?.Expression);
+                rules.AddRange(Chain(call, subjectOf(path), source, visiting));
             }
         }
 
         return rules;
     }
 
-    private static List<PathRule> Chain(InvocationExpressionSyntax root, bool each, OptionsSource source, string prefix, HashSet<string> visiting)
+    private static List<PathRule> Chain(InvocationExpressionSyntax root, RuleSubject subject, OptionsSource source, HashSet<string> visiting)
     {
-        var path = prefix + PathOf(root.ArgumentList.Arguments.FirstOrDefault()?.Expression);
         var blockCondition = BlockCondition(root);
         var entries = new List<PathRule>();
         var chainRules = new List<int>();
@@ -73,14 +105,14 @@ internal static class ValidatorRules
                     chainCondition.Add(method == "Unless" ? $"unless {TextOf(argument)}" : TextOf(argument));
                     break;
                 case "SetValidator":
-                    entries.Add(new PathRule(path, new RuleEntry(Compact($"{method}{call.ArgumentList}"), null, null, each)));
+                    entries.Add(new PathRule(subject.Path, new RuleEntry(Compact($"{method}{call.ArgumentList}"), null, null, subject.Each)));
                     chainRules.Add(entries.Count - 1);
-                    entries.AddRange(Nested(argument, source, each ? path + "[]." : path + ".", visiting));
+                    entries.AddRange(Nested(argument, source, subject.ChildPrefix, visiting));
                     break;
                 default:
                     if (!_notRules.Contains(method))
                     {
-                        entries.Add(new PathRule(path, new RuleEntry(Compact($"{method}{call.ArgumentList}"), null, null, each)));
+                        entries.Add(new PathRule(subject.Path, new RuleEntry(Compact($"{method}{call.ArgumentList}"), null, null, subject.Each)));
                         chainRules.Add(entries.Count - 1);
                     }
 

@@ -13,9 +13,6 @@ namespace ReferenceGenerators.Settings;
 /// </summary>
 internal sealed class SettingsReferenceGenerator(string optionsDirectory, string configurationsDirectory, string root) : IReferenceGenerator
 {
-    public const string SecretMark = "SecretSetting";
-    public const string PublicMark = "PublicSetting";
-
     private const int MaxDepth = 8;
 
     private static readonly HashSet<string> _listTypes = new(StringComparer.Ordinal)
@@ -132,24 +129,8 @@ internal sealed class SettingsReferenceGenerator(string optionsDirectory, string
         ILookup<string, RuleEntry> rules,
         List<string> problems)
     {
-        var secret = member.Marks.ContainsKey(SecretMark);
-        member.Marks.TryGetValue(PublicMark, out var publicBecause);
-        var publicMarked = member.Marks.ContainsKey(PublicMark);
-
-        if (!secret && !publicMarked && SecretNames.LooksSecret(member.Name, member.TypeText))
-        {
-            problems.Add($"{section}.{path}: the name says it holds a secret and the code does not. Mark it [{SecretMark}], or [{PublicMark}(\"reason\")] when it is not one.");
-        }
-
-        if (publicMarked && string.IsNullOrWhiteSpace(publicBecause))
-        {
-            problems.Add($"{section}.{path}: [{PublicMark}] needs the reason the setting is not a secret.");
-        }
-
-        if (secret && member.Default is { } written && written.StartsWith('"') && written != "\"\"")
-        {
-            problems.Add($"{section}.{path}: a secret setting has the value {written} written in the code as its default.");
-        }
+        var marks = SecretMarks.Of(member);
+        problems.AddRange(marks.Problems($"{section}.{path}", member));
 
         return new SettingEntry(
             path,
@@ -160,8 +141,8 @@ internal sealed class SettingsReferenceGenerator(string optionsDirectory, string
             member.Summary is null ? member.Comment : null,
             member.Default,
             source.EnumNamed(core.Name)?.Members.Select(m => m.Identifier.Text).ToList(),
-            secret,
-            publicMarked ? publicBecause : null,
+            marks.Secret,
+            marks.Public ? marks.PublicBecause : null,
             files.Carries(section, segments),
             EnvironmentKey(section, segments),
             [.. rules[path]]);
