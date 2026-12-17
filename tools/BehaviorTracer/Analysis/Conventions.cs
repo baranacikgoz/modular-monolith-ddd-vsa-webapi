@@ -1,0 +1,62 @@
+using BehaviorTracer.Model;
+
+namespace BehaviorTracer.Analysis;
+
+/// <summary>
+///     The names the template's code uses for the things the tracer follows. They live here and nowhere else, so a
+///     rename in the template is one edit.
+/// </summary>
+internal static class Conventions
+{
+    public static readonly IReadOnlyDictionary<string, EntryKind> HandlerBases = new Dictionary<string, EntryKind>(StringComparer.Ordinal)
+    {
+        ["DomainEventHandlerBase"] = EntryKind.DomainEventHandler,
+        ["IntegrationEventHandlerBase"] = EntryKind.IntegrationEventHandler,
+        ["InterModuleRequestHandler"] = EntryKind.RequestHandler
+    };
+
+    public static readonly IReadOnlySet<string> HandlerMethods = new HashSet<string>(StringComparer.Ordinal) { "HandleAsync", "ProcessAsync" };
+
+    public static readonly IReadOnlyDictionary<string, string> RouteMethods = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["MapGet"] = "GET",
+        ["MapPost"] = "POST",
+        ["MapPut"] = "PUT",
+        ["MapPatch"] = "PATCH",
+        ["MapDelete"] = "DELETE"
+    };
+
+    /// <summary>A call of this name on one of these types registers a recurring job: <c>AddOrUpdate&lt;Job&gt;(id, job => job.Run(), () => cron)</c>.</summary>
+    public const string RecurringRegistrationMethod = "AddOrUpdate";
+
+    public static readonly IReadOnlySet<string> RecurringRegistrationTypes =
+        new HashSet<string>(StringComparer.Ordinal) { "IRecurringBackgroundJobs", "IRecurringJobManager", "RecurringJobManagerExtensions" };
+
+    /// <summary>A type of this kind of name holds the refusals (<c>BookingGroupErrors.ItemNotFound</c>).</summary>
+    public const string ErrorHolderSuffix = "Errors";
+
+    public const string ErrorTypeName = "Error";
+
+    public const string RaiseMethod = "RaiseEvent";
+
+    public const string CollectMethod = "Collect";
+
+    public const string RequestClientType = "IInterModuleRequestClient";
+
+    public const string RequestSendMethod = "SendAsync";
+
+    public const string DbSetType = "DbSet";
+
+    /// <summary>Platform code (the result helpers, the outbox, the base DbContext) is never walked into: it holds no business effect.</summary>
+    public const string PlatformProjectPrefix = "Common.";
+
+    public static readonly IReadOnlyList<string> NoiseTypeSuffixes = ["Telemetry", "Metrics"];
+
+    public const string DomainNamespacePart = ".Domain";
+
+    public static readonly IReadOnlySet<string> CollectionMutators =
+        new HashSet<string>(StringComparer.Ordinal) { "Add", "AddRange", "Remove", "RemoveAt", "RemoveAll", "Clear", "Insert" };
+
+    public static readonly IReadOnlySet<string> BulkSqlMethods =
+        new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdateAsync", "ExecuteDeleteAsync", "ExecuteSqlAsync", "ExecuteSqlRawAsync", "ExecuteSqlInterpolatedAsync", "ExecuteNonQueryAsync" };
+}

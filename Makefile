@@ -6,10 +6,10 @@
 # Temporary solution filter that excludes docker-compose.dcproj
 SLNF_BUILD = ModularMonolith.Build.slnf
 
-.PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs sonar \
+.PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer sonar \
         ef-add-Notifications ef-add-Products ef-add-Inventory ef-add-Outbox ef-update-all \
         ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox ef-script-all \
-        check-migration-drift openapi \
+        check-migration-drift openapi behavior-cards \
         perf perf-smoke perf-down \
         perf-rider perf-rider-smoke perf-rider-down
 # ── Build & Test ──────────────────────────────────────────────────────────────
@@ -55,7 +55,11 @@ test-backgroundjobs:
 	@echo "▶️ Testing BackgroundJobs..."
 	dotnet test --project src/Modules/BackgroundJobs/BackgroundJobs.Tests/BackgroundJobs.Tests.csproj
 
-test: test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs
+test-behavior-tracer:
+	@echo "▶️ Testing BehaviorTracer..."
+	dotnet test --project tools/BehaviorTracer.Tests/BehaviorTracer.Tests.csproj
+
+test: test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer
 	@echo "=========================================================="
 	@echo "✅ All tests completed successfully!"
 
@@ -180,6 +184,14 @@ check-migration-drift:
 # Needs Docker: the test boots the host. SwaggerContractTests compares the committed file with a fresh one.
 openapi:
 	OPENAPI_UPDATE=1 dotnet test --project src/Host/Host.Tests/Host.Tests.csproj --filter-method "*OpenApiDocument_MatchesTheCommittedFile"
+
+# Writes artifacts/behavior/behavior-cards.json: for every endpoint, message handler and recurring job, what it can
+# refuse, write, raise, publish or send, and under which conditions. Fails when a route or recurring job registration
+# has no handler the tool can read.
+# A product lists the calls of its own that leave the system in behavior-effect-paths.json at the repository root.
+behavior-cards:
+	dotnet build src/Host/Host/Host.csproj
+	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-effect-paths.json),--effect-paths $(file))
 
 # ── Performance / Load Testing ───────────────────────────────────────────────
 # Requires: docker network create local_shared_network  (once, if not already present)

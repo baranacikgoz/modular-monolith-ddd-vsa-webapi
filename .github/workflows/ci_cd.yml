@@ -39,6 +39,9 @@ jobs:
       - name: Migration drift check (model migrations must all have committed SQL)
         run: make check-migration-drift
 
+      - name: Behavior cards (every route and recurring job registration must resolve to a handler the tracer can read)
+        run: make behavior-cards
+
       # The deploy job publishes this image; building it here catches an SDK or Dockerfile mismatch before merge.
       - name: Docker image build
         run: docker build --file src/Host/Host/Dockerfile --tag webapi:ci .
@@ -70,6 +73,8 @@ jobs:
             csproj: src/Modules/Notifications/Notifications.Tests/Notifications.Tests.csproj
           - module: backgroundjobs
             csproj: src/Modules/BackgroundJobs/BackgroundJobs.Tests/BackgroundJobs.Tests.csproj
+          - module: behavior-tracer
+            csproj: tools/BehaviorTracer.Tests/BehaviorTracer.Tests.csproj
     steps:
       - uses: actions/checkout@v7
 

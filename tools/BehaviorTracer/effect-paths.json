@@ -1,0 +1,20 @@
+{
+  "effectPaths": [
+    { "type": "ISmsGateway", "kind": "sends", "methods": [ "SendAsync" ] },
+    { "type": "IEmailGateway", "kind": "sends", "methods": [ "SendAsync" ] },
+    { "type": "IPushGateway", "kind": "sends", "methods": [ "SendAsync" ] },
+    { "type": "INotificationDispatcher", "kind": "sends", "methods": [ "SendToUserAsync", "SendToGroupAsync", "SendToAllAsync", "SendToAllExceptAsync" ] },
+    { "type": "IOtpService", "kind": "stores", "methods": [ "StoreAsync", "VerifyThenRemoveAsync" ] },
+    { "type": "IPrivateObjectStore", "kind": "stores", "methods": [ "UploadAsync", "DeleteAsync", "DeleteManyAsync" ] },
+    { "type": "IPublicObjectStore", "kind": "stores", "methods": [ "UploadAsync", "DeleteAsync", "DeleteManyAsync" ] },
+    { "type": "IWarehouseGateway", "kind": "calls", "methods": [ "ReconcileReleaseAsync", "PushStockAsync" ] },
+    {
+      "type": "IKeycloakAdminClient",
+      "kind": "calls",
+      "methods": [ "CreateUserAsync", "AssignRealmRoleAsync", "RemoveRealmRoleAsync", "UpdateUserAsync", "DeleteUserAsync", "DeleteSessionAsync", "LogoutUserAsync" ]
+    },
+    { "type": "IKeycloakApiKeyStore", "kind": "calls", "methods": [ "CreateAsync", "UpdateAsync", "RotateSecretAsync", "RevokeAsync" ] },
+    { "type": "IKeycloakTokenClient", "kind": "calls", "methods": [ "TrustedLoginAsync", "PasswordLoginAsync", "RefreshAsync", "ClientCredentialsAsync" ] },
+    { "type": "ProjectionUpsertExtensions", "kind": "upserts", "targetFromTypeArgument": true, "methods": [ "UpsertIfNewerAsync" ] }
+  ]
+}
