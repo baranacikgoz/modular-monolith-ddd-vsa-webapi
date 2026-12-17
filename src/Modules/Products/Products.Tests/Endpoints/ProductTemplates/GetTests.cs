@@ -62,7 +62,11 @@ public class GetTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/product-templates/{ProductTemplateId.New()}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/product-templates/{ProductTemplateId.New()}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

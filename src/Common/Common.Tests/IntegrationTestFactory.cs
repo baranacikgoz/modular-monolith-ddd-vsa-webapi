@@ -1,5 +1,6 @@
 using Common.Infrastructure.Persistence;
 using Common.Tests.OpenApi;
+using Common.Tests.Scenarios;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
@@ -120,6 +121,9 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
             // Every response is checked against openapi/openapi.json, see OpenApiConformanceLog.
             services.AddSingleton<OpenApiConformanceLog>();
             services.AddSingleton<IStartupFilter, OpenApiConformanceStartupFilter>();
+
+            // What a marked act of a test did, see ScenarioLog.
+            ScenarioRecording.Attach(services, ConnectionString);
 
             if (UseTestAuthentication)
             {

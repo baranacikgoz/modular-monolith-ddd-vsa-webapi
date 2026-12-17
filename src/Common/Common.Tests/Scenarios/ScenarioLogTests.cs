@@ -1,0 +1,135 @@
+using Xunit;
+
+namespace Common.Tests.Scenarios;
+
+#pragma warning disable CA1707 // Remove the underscores from member name
+
+public sealed class ScenarioLogTests : IDisposable
+{
+    private const string Entry = "POST /v1/bookings/{bookingItemId}/cancel";
+
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "scenario-log-" + Guid.NewGuid().ToString("N"), "scenarios");
+
+    public void Dispose()
+    {
+        var parent = Path.GetDirectoryName(_root)!;
+        if (Directory.Exists(parent))
+        {
+            Directory.Delete(parent, recursive: true);
+        }
+    }
+
+    private ScenarioLog Log(bool update = true) => new(connectionString: null, new ScenarioStore(_root, update));
+
+    [Fact]
+    public void Act_OneRequest_IsWrittenAsTheScenarioOfItsEntryPoint()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "CancelTests.Cancel_Returns204"))
+        {
+            log.NoteRequest(Entry, 204, null);
+            log.Current!.Rows.Add("Booking Modified: Status=Cancelled");
+        }
+
+        Assert.Empty(log.Drain());
+        Assert.Contains("Status=Cancelled",
+            File.ReadAllText(Path.Combine(_root, "Shop.Tests", ScenarioStore.FileName(Entry))), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Act_ThatReachedNoEntryPoint_IsReported()
+    {
+        var log = Log();
+
+        log.Begin("Shop.Tests", "T").Dispose();
+
+        Assert.Contains("reached no entry point", Assert.Single(log.Drain()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Act_WithTwoRequests_IsReportedAndWritesNothing()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "T"))
+        {
+            log.NoteRequest(Entry, 204, null);
+            log.NoteRequest("GET /v1/bookings/{bookingId}", 200, null);
+        }
+
+        Assert.Contains("2 entry points", Assert.Single(log.Drain()), StringComparison.Ordinal);
+        Assert.False(Directory.Exists(_root));
+    }
+
+    [Fact]
+    public void Act_RequestAndDeliveryTogether_IsReported()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "T"))
+        {
+            log.NoteRequest(Entry, 204, null);
+            log.NoteConsumer("consume Shop.Handler");
+        }
+
+        Assert.Single(log.Drain());
+    }
+
+    [Fact]
+    public void Act_OfTheSameTestOnTheSameEntryPointTwice_IsReported()
+    {
+        var log = Log();
+
+        for (var i = 0; i < 2; i++)
+        {
+            using (log.Begin("Shop.Tests", "T"))
+            {
+                log.NoteRequest(Entry, 204, null);
+            }
+        }
+
+        Assert.Contains("twice", Assert.Single(log.Drain()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Act_OpenedInsideAnotherAct_IsReportedAndTheOuterActStillRecords()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "Outer"))
+        {
+            log.Begin("Shop.Tests", "Inner").Dispose();
+
+            log.NoteRequest(Entry, 204, null);
+        }
+
+        Assert.Contains("inside another act", Assert.Single(log.Drain()), StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(_root, "Shop.Tests", ScenarioStore.FileName(Entry))));
+    }
+
+    [Fact]
+    public void Request_WhileNoActIsOpen_IsIgnored()
+    {
+        var log = Log();
+
+        log.NoteRequest(Entry, 204, null);
+        log.NoteConsumer("consume Shop.Handler");
+
+        Assert.Null(log.Current);
+        Assert.Empty(log.Drain());
+    }
+
+    [Fact]
+    public void Act_WhoseScenarioIsNotCommitted_IsReportedWithTheCommandThatCommitsIt()
+    {
+        var log = Log(update: false);
+
+        using (log.Begin("Shop.Tests", "T"))
+        {
+            log.NoteRequest(Entry, 204, null);
+        }
+
+        Assert.Contains("make scenarios", Assert.Single(log.Drain()), StringComparison.Ordinal);
+    }
+}
