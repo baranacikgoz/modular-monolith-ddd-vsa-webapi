@@ -1,0 +1,63 @@
+{
+  "entry": "PUT /v1/stores/my",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyUpdateTests.MyUpdate_WithNoStore_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyUpdateTests.MyUpdate_WithValidPayload_ReturnsNoContentAndUpdatesStore",
+      "status": 204,
+      "rows": [
+        "Store Modified: Address, Description, Name"
+      ],
+      "domainEvents": [
+        "Store:V1StoreNameUpdatedDomainEvent",
+        "Store:V1StoreDescriptionUpdatedDomainEvent",
+        "Store:V2StoreAddressUpdatedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyUpdateTests.MyUpdate_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyUpdate_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyUpdate_StoreNotActive_ReturnsConflictWithTheStatusKey(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyUpdate_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

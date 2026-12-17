@@ -1,0 +1,12 @@
+{
+  "entry": "consume Inventory.Infrastructure.StockPushes.PushStockToWarehouseHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_DueEvent_PushesTheStoresMarksOnceEvenWhenDeliveredAgain",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

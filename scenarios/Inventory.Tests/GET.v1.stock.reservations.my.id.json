@@ -1,0 +1,48 @@
+{
+  "entry": "GET /v1/stock-reservations/my/{id}",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.GetMy_ReservationOfAProductNobodyProjectedYet_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.GetMy_ReservationOfAStoreThatIsNoLongerActive_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.GetMy_ReservationOfAnOwnActiveStore_ReturnsIt",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.GetMy_ReservationOfAnotherOwnersStore_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.GetMy_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -53,7 +53,11 @@ public class MySearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -90,7 +94,11 @@ public class MySearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10&Name=SpecialWidgetZZZ", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10&Name=SpecialWidgetZZZ", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -108,7 +116,11 @@ public class MySearchTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -140,7 +152,11 @@ public class MySearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10&SearchTerm=velvet", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/my/search?PageNumber=1&PageSize=10&SearchTerm=velvet", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -160,7 +176,11 @@ public class MySearchTests : BaseIntegrationTest
         var tooLongSearchTerm = new string('a', 257); // MaxLength is 256
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/my/search?PageNumber=1&PageSize=10&SearchTerm={tooLongSearchTerm}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/my/search?PageNumber=1&PageSize=10&SearchTerm={tooLongSearchTerm}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

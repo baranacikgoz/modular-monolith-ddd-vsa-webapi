@@ -7,7 +7,7 @@
     { "type": "IOtpService", "kind": "stores", "methods": [ "StoreAsync", "VerifyThenRemoveAsync" ] },
     { "type": "IPrivateObjectStore", "kind": "stores", "methods": [ "UploadAsync", "DeleteAsync", "DeleteManyAsync" ] },
     { "type": "IPublicObjectStore", "kind": "stores", "methods": [ "UploadAsync", "DeleteAsync", "DeleteManyAsync" ] },
-    { "type": "IWarehouseGateway", "kind": "calls", "methods": [ "ReconcileReleaseAsync", "PushStockAsync" ] },
+    { "type": "IWarehouseGateway", "kind": "calls", "methods": [ "RequestReleaseAsync", "ReconcileReleaseAsync", "PushStockAsync" ] },
     {
       "type": "IKeycloakAdminClient",
       "kind": "calls",

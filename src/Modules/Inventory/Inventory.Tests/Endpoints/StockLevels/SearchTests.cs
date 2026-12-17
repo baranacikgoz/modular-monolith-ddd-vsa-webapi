@@ -58,7 +58,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var notProjected = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 2);
         await SeedProductSummaryAsync(projected.ProductId, "Widget");
 
-        var page = await GetPageAsync("pageNumber=1&pageSize=10");
+        PageResponse page;
+        using (Act())
+        {
+            page = await GetPageAsync("pageNumber=1&pageSize=10");
+        }
 
         Assert.Equal(2, page.TotalCount);
         var named = Assert.Single(page.Data, r => r.ProductId == projected.ProductId);
@@ -96,7 +100,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         await SeedProductSummaryAsync(other.ProductId, "Red gadget");
         ProductSearchReturns(isTruncated: true, matched.ProductId, DefaultIdType.CreateVersion7());
 
-        var page = await GetPageAsync("pageNumber=1&pageSize=10&productName=widget");
+        PageResponse page;
+        using (Act())
+        {
+            page = await GetPageAsync("pageNumber=1&pageSize=10&productName=widget");
+        }
 
         var row = Assert.Single(page.Data);
         Assert.Equal(matched.ProductId, row.ProductId);
@@ -113,7 +121,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var matched = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 1);
         ProductSearchReturns(isTruncated: false, matched.ProductId);
 
-        var page = await GetPageAsync("pageNumber=1&pageSize=10&productName=widget");
+        PageResponse page;
+        using (Act())
+        {
+            page = await GetPageAsync("pageNumber=1&pageSize=10&productName=widget");
+        }
 
         var row = Assert.Single(page.Data);
         Assert.Null(row.ProductName);
@@ -126,7 +138,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 1);
         ProductSearchReturns(isTruncated: false);
 
-        var page = await GetPageAsync("pageNumber=1&pageSize=10&productName=nothing");
+        PageResponse page;
+        using (Act())
+        {
+            page = await GetPageAsync("pageNumber=1&pageSize=10&productName=nothing");
+        }
 
         Assert.Empty(page.Data);
         Assert.Equal(0, page.TotalCount);
@@ -137,7 +153,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         await StockLevelTestData.SeedStockLevelAsync(Factory.Services);
 
-        var page = await GetPageAsync("pageNumber=1&pageSize=10&productName=%20");
+        PageResponse page;
+        using (Act())
+        {
+            page = await GetPageAsync("pageNumber=1&pageSize=10&productName=%20");
+        }
 
         Assert.Single(page.Data);
         await factory.ProductSearchClient.DidNotReceive()
@@ -199,7 +219,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.GetAsync(new Uri("/v1/stock-levels?pageNumber=1&pageSize=10&after=not-a-cursor", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/stock-levels?pageNumber=1&pageSize=10&after=not-a-cursor", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -211,7 +235,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var client = StockLevelTestData.AuthedClient(Factory);
         var cursor = PaginationCursor.Encode("Widget", DefaultIdType.CreateVersion7());
 
-        var response = await client.GetAsync(new Uri($"/v1/stock-levels?pageNumber=1&pageSize=10&after={cursor}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/stock-levels?pageNumber=1&pageSize=10&after={cursor}", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -221,7 +249,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var client = Factory.CreateClient();
 
-        var response = await client.GetAsync(new Uri("/v1/stock-levels?pageNumber=1&pageSize=10", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/stock-levels?pageNumber=1&pageSize=10", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

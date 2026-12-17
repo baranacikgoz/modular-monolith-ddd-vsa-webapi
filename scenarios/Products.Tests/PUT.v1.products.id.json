@@ -1,0 +1,77 @@
+{
+  "entry": "PUT /v1/products/{id}",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.PriceRuleTests.Update_PriceEqualToTheMinimum_Succeeds",
+      "status": 204,
+      "rows": [
+        "Product Modified: Price"
+      ],
+      "domainEvents": [
+        "Product:V1ProductPriceDecreasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.Update_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.Update_StoreNotActive_ReturnsConflictWithTheStatusKey(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ProductStatusGuardTests.Update_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.UpdateTests.Update_WithNonExistentId_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.UpdateTests.Update_WithValidPayload_ReturnsNoContentAndUpdatesProduct",
+      "status": 204,
+      "rows": [
+        "Product Modified: Name, Price, Quantity"
+      ],
+      "domainEvents": [
+        "Product:V1ProductNameUpdatedDomainEvent",
+        "Product:V1ProductQuantityIncreasedDomainEvent",
+        "Product:V1ProductPriceIncreasedDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.UpdateTests.Update_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

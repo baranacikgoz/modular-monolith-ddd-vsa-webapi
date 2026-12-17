@@ -1,0 +1,53 @@
+{
+  "entry": "GET /v1/stock-levels/my",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_CallerWithAnActiveStore_ListsOnlyTheStockLevelsOfThatStore",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_CallerWithoutAStore_GetsAnEmptyPageNotSomeoneElsesRows",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_ProductNameMatchingAnotherStoresProduct_StillListsOnlyMine",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_StockLevelWhoseProductIsNotProjectedYet_IsNotListed",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_StoreThatIsNoLongerActive_DisappearsFromTheList",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "entry": "GET /v1/stores/my",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.MyGet_ForAnApplicant_ShowsThatTheStoreIsPending",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyGetTests.MyGet_WithExistingStore_ReturnsStoreResponse",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyGetTests.MyGet_WithNoStore_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyGetTests.MyGet_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

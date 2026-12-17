@@ -47,7 +47,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
         var reservation = await SeedConnectedReservationAsync();
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -66,7 +70,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { result = new { reference = "wh-ref-2" } });
         var reservation = await SeedConnectedReservationAsync(WarehouseProvider.FormApi);
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var sent = Assert.Single(factory.Warehouse.Requests);
@@ -83,7 +91,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         var reservation = await SeedConnectedReservationAsync();
 
         var first = await ReleaseAsync(reservation);
-        var second = await ReleaseAsync(reservation);
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
@@ -95,7 +107,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
     {
         var reservation = await SeedConnectedReservationAsync(committed: true);
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Empty(factory.Warehouse.Requests);
@@ -106,7 +122,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
     {
         var reservation = await SeedConnectedReservationAsync(deactivated: true);
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -121,7 +141,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         factory.Warehouse.Responder = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
         var reservation = await SeedConnectedReservationAsync();
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -141,7 +165,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         };
         var reservation = await SeedConnectedReservationAsync();
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -154,7 +182,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         factory.Warehouse.Responder = _ => throw new HttpRequestException("Connection reset by peer.");
         var reservation = await SeedConnectedReservationAsync();
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
         var again = await ReleaseAsync(reservation);
 
         Assert.Equal(HttpStatusCode.GatewayTimeout, response.StatusCode);
@@ -186,7 +218,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
             return FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
         };
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -207,7 +243,11 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
             return FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
         };
 
-        var response = await ReleaseAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReleaseAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);

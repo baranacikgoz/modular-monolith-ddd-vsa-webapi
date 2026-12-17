@@ -56,7 +56,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         ProvisioningReturns(new ProvisionUserResponse(ownerId, ProvisionUserFailureReason.None));
         var request = ValidRequest();
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<Response>(JsonSerializerOptions);
@@ -81,7 +85,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         var request = ValidRequest();
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         await VerifyEmailOtpClient.Received(1).SendAsync(
@@ -100,7 +108,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         VerifyEmailOtpClient.SendAsync(Arg.Any<VerifyEmailOtpRequest>(), Arg.Any<CancellationToken>())
             .Returns(new VerifyEmailOtpResponse(reason));
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(expectedKey, await ErrorKeyAsync(response));
@@ -119,7 +131,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
             .Returns(new VerifyEmailOtpResponse(OtpVerificationFailureReason.None));
         var request = ValidRequest();
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        }
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("EmailAlreadyRegistered", await ErrorKeyAsync(response));
@@ -138,7 +154,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         VerifyEmailOtpClient.SendAsync(Arg.Any<VerifyEmailOtpRequest>(), Arg.Any<CancellationToken>())
             .Returns(new VerifyEmailOtpResponse(OtpVerificationFailureReason.TooManyAttempts));
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("TooManyEmailVerificationAttempts", await ErrorKeyAsync(response));
@@ -151,7 +171,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         VerifyEmailOtpClient.SendAsync(Arg.Any<VerifyEmailOtpRequest>(), Arg.Any<CancellationToken>())
             .Returns(new VerifyEmailOtpResponse(OtpVerificationFailureReason.InvalidOtp));
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("InvalidEmailVerificationToken", await ErrorKeyAsync(response));
@@ -163,7 +187,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         var request = ValidRequest() with { EmailVerificationToken = "" };
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         await VerifyEmailOtpClient.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
@@ -176,7 +204,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         ProvisioningReturns(new ProvisionUserResponse(new ApplicationUserId(Guid.NewGuid()), ProvisionUserFailureReason.None));
         var request = ValidRequest();
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var sent = ProvisionUserClient.ReceivedCalls().SelectMany(call => call.GetArguments()).OfType<ProvisionUserRequest>().Single();
@@ -195,7 +227,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         ProvisioningReturns(new ProvisionUserResponse(UserId: null, reason, RejectionMessage: "Password too weak."));
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        }
 
         Assert.Equal(expectedStatus, response.StatusCode);
         Assert.Equal(expectedKey, await ErrorKeyAsync(response));
@@ -212,7 +248,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
         await Db.SaveChangesAsync();
         ProvisioningReturns(new ProvisionUserResponse(takenOwner, ProvisionUserFailureReason.None));
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, ValidRequest());
+        }
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("ViolatesUniqueConstraint", await ErrorKeyAsync(response));
@@ -253,7 +293,11 @@ public class ApplyTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     {
         var request = ValidRequest() with { Email = "not-an-email" };
 
-        using var response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().PostAsJsonAsync(Route, request);
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         await ProvisionUserClient.DidNotReceiveWithAnyArgs().SendAsync(default!, default);

@@ -61,8 +61,12 @@ public class StatusGuardTests(IntegrationTestWebAppFactory factory) : ProductsIn
     {
         var seeded = await SeedAsync(status);
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(
-            new Uri($"/v1/stores/{seeded.Store.Id}", UriKind.Relative), new { name = "Renamed" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(
+                new Uri($"/v1/stores/{seeded.Store.Id}", UriKind.Relative), new { name = "Renamed" });
+        }
 
         await AssertRefusedAsync(response, status);
         await AssertStoreUnchangedAsync(seeded.Store.Id);
@@ -74,7 +78,11 @@ public class StatusGuardTests(IntegrationTestWebAppFactory factory) : ProductsIn
     {
         var seeded = await SeedAsync(status);
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(new Uri("/v1/stores/my", UriKind.Relative), new { name = "Renamed" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(new Uri("/v1/stores/my", UriKind.Relative), new { name = "Renamed" });
+        }
 
         await AssertRefusedAsync(response, status);
         await AssertStoreUnchangedAsync(seeded.Store.Id);
@@ -87,8 +95,12 @@ public class StatusGuardTests(IntegrationTestWebAppFactory factory) : ProductsIn
         var seeded = await SeedAsync(status);
         var body = new { productTemplateId = seeded.Template.Id.Value, name = "Desk", description = "Description", quantity = 1, price = 10m };
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(
-            new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(
+                new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), body);
+        }
 
         await AssertRefusedAsync(response, status);
         await AssertStoreUnchangedAsync(seeded.Store.Id);
@@ -101,7 +113,11 @@ public class StatusGuardTests(IntegrationTestWebAppFactory factory) : ProductsIn
         var seeded = await SeedAsync(status);
         var body = new { productTemplateId = seeded.Template.Id.Value, name = "Desk", description = "Description", quantity = 1, price = 10m };
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), body);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), body);
+        }
 
         await AssertRefusedAsync(response, status);
         await AssertStoreUnchangedAsync(seeded.Store.Id);
@@ -113,8 +129,12 @@ public class StatusGuardTests(IntegrationTestWebAppFactory factory) : ProductsIn
     {
         var seeded = await SeedAsync(status);
 
-        using var response = await AuthorizedClient().DeleteAsync(
-            new Uri($"/v1/stores/{seeded.Store.Id}/products/{seeded.Product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().DeleteAsync(
+                new Uri($"/v1/stores/{seeded.Store.Id}/products/{seeded.Product.Id}", UriKind.Relative));
+        }
 
         await AssertRefusedAsync(response, status);
         await AssertStoreUnchangedAsync(seeded.Store.Id);
@@ -126,8 +146,12 @@ public class StatusGuardTests(IntegrationTestWebAppFactory factory) : ProductsIn
     {
         var seeded = await SeedAsync(status);
 
-        using var response = await AuthorizedClient().DeleteAsync(
-            new Uri($"/v1/stores/my/products/{seeded.Product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().DeleteAsync(
+                new Uri($"/v1/stores/my/products/{seeded.Product.Id}", UriKind.Relative));
+        }
 
         await AssertRefusedAsync(response, status);
         await AssertStoreUnchangedAsync(seeded.Store.Id);

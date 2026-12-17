@@ -28,7 +28,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var (newer, _) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services);
 
-        var page = await GetPageAsync($"pageNumber=1&pageSize=10&storeId={storeId}");
+        PaginationResponse<WarehouseConnectionResponse> page;
+        using (Act())
+        {
+            page = await GetPageAsync($"pageNumber=1&pageSize=10&storeId={storeId}");
+        }
 
         Assert.Equal([newer.Id, older.Id], page.Data.Select(c => c.Id).ToArray());
         Assert.Equal(2, page.TotalCount);
@@ -44,7 +48,11 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, deactivated: true);
         var (active, _) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
-        var page = await GetPageAsync($"pageNumber=1&pageSize=10&storeId={storeId}&status=Active");
+        PaginationResponse<WarehouseConnectionResponse> page;
+        using (Act())
+        {
+            page = await GetPageAsync($"pageNumber=1&pageSize=10&storeId={storeId}&status=Active");
+        }
 
         Assert.Equal([active.Id], page.Data.Select(c => c.Id).ToArray());
     }

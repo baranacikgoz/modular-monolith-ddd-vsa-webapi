@@ -1,0 +1,22 @@
+{
+  "entry": "GET /v1/warehouse-connections/{id}",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.GetTests.Get_ExistingConnection_ReturnsItsFactsAndNoSecretInAnyForm",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.GetTests.Get_UnknownConnection_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

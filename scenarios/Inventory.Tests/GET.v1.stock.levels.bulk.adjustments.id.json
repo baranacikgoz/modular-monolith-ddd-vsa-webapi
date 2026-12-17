@@ -1,0 +1,22 @@
+{
+  "entry": "GET /v1/stock-levels/bulk-adjustments/{id}",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustmentPollingTests.GetBulkAdjustment_JobOfAnotherUser_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustmentPollingTests.GetBulkAdjustment_OwnJob_ReturnsItsStatusAndCounters",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

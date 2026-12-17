@@ -1,0 +1,32 @@
+{
+  "entry": "POST /v1/product-templates/{id}/activate",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.ActivateTests.Activate_WithExistingInactiveTemplate_ReturnsNoContentAndActivatesTemplate",
+      "status": 204,
+      "rows": [
+        "ProductTemplate Modified: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.ActivateTests.Activate_WithNonExistentTemplate_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.ProductTemplates.ActivateTests.Activate_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

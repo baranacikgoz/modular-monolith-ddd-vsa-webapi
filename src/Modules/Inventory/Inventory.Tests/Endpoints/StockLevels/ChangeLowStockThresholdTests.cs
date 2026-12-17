@@ -19,7 +19,11 @@ public class ChangeLowStockThresholdTests(IntegrationTestWebAppFactory factory) 
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 10);
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PutAsJsonAsync(RouteOf(stockLevel.Id), new { threshold = 12 });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(RouteOf(stockLevel.Id), new { threshold = 12 });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(12, (await StockLevelTestData.ReloadStockLevelAsync(Factory.Services, stockLevel.Id)).LowStockThreshold);
@@ -32,7 +36,11 @@ public class ChangeLowStockThresholdTests(IntegrationTestWebAppFactory factory) 
     {
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PutAsJsonAsync(RouteOf(StockLevelId.New()), new { threshold = 5 });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(RouteOf(StockLevelId.New()), new { threshold = 5 });
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -43,7 +51,11 @@ public class ChangeLowStockThresholdTests(IntegrationTestWebAppFactory factory) 
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services);
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PutAsJsonAsync(RouteOf(stockLevel.Id), new { threshold = -1 });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(RouteOf(stockLevel.Id), new { threshold = -1 });
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, (await StockLevelTestData.ReloadStockLevelAsync(Factory.Services, stockLevel.Id)).LowStockThreshold);

@@ -1,0 +1,71 @@
+{
+  "entry": "POST /v1/warehouse-connections/my",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_BaseUrlLeadingToAnInternalAddress_ReturnsBadRequestAndStoresNothing",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_OwnerOfAnActiveStore_ConnectsItWithBothSecretsEncryptedAndShowsTheWebhookSecretOnce",
+      "status": 200,
+      "rows": [
+        "WarehouseConnection Added: Provider=FormApi, Status=Active"
+      ],
+      "domainEvents": [
+        "WarehouseConnection:V1WarehouseConnectionCreatedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockPushInitialMarkRequestedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_StoreAlreadyHasAnActiveConnection_ReturnsConflict",
+      "status": 409,
+      "errorKey": "ViolatesUniqueConstraint",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_StoreOfAnotherOwner_ReturnsNotFoundAndStoresNothing",
+      "status": 404,
+      "errorKey": "StoreNotAccessible",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_StoreThatIsNotActive_ReturnsNotFoundAndStoresNothing",
+      "status": 404,
+      "errorKey": "StoreNotAccessible",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_StoreTheCopyHasNeverSeen_ReturnsNotFoundAndStoresNothing",
+      "status": 404,
+      "errorKey": "StoreNotAccessible",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

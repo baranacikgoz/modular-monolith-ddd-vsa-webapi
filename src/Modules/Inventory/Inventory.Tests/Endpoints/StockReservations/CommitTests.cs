@@ -28,9 +28,13 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
 
         var client = StockLevelTestData.AuthedClient(Factory);
 
-        var response = await client.PostAsJsonAsync(
-            new Uri($"/v1/stock-reservations/{reservation.Id}/commit", UriKind.Relative),
-            new { providerReference = "WH-1" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(
+                new Uri($"/v1/stock-reservations/{reservation.Id}/commit", UriKind.Relative),
+                new { providerReference = "WH-1" });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var queued = await StockLevelTestData.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
@@ -68,9 +72,13 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var reservation = await SeedActiveReservationAsync();
         WebhookCommitsBeforeTheEndpointSaves(reservation.Id, "WH-1");
 
-        var response = await StockLevelTestData.AuthedClient(Factory).PostAsJsonAsync(
-            new Uri($"/v1/stock-reservations/{reservation.Id}/commit", UriKind.Relative),
-            new { providerReference = "WH-1" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClient(Factory).PostAsJsonAsync(
+                new Uri($"/v1/stock-reservations/{reservation.Id}/commit", UriKind.Relative),
+                new { providerReference = "WH-1" });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -86,9 +94,13 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var reservation = await SeedActiveReservationAsync();
         WebhookCommitsBeforeTheEndpointSaves(reservation.Id, "WH-FROM-WEBHOOK");
 
-        var response = await StockLevelTestData.AuthedClient(Factory).PostAsJsonAsync(
-            new Uri($"/v1/stock-reservations/{reservation.Id}/commit", UriKind.Relative),
-            new { providerReference = "WH-FROM-CALLER" });
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClient(Factory).PostAsJsonAsync(
+                new Uri($"/v1/stock-reservations/{reservation.Id}/commit", UriKind.Relative),
+                new { providerReference = "WH-FROM-CALLER" });
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);

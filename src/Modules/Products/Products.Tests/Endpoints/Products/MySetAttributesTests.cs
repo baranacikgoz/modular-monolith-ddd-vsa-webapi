@@ -42,7 +42,11 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
         product.SetAttributes([new ProductAttribute("Old", "Value")], maxAttributes: 10);
         await Db.SaveChangesAsync();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body((" Color ", " Red "), ("Size", "L")));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body((" Color ", " Red "), ("Size", "L")));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var stored = await Db.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id);
@@ -56,7 +60,11 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
     {
         var product = await SeedProductAsync(new ApplicationUserId(Guid.NewGuid()));
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(("Color", "Red")));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(("Color", "Red")));
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -68,7 +76,11 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
         var max = Factory.Services.GetRequiredService<IOptions<ProductsOptions>>().Value.MaxAttributesPerProduct;
         var tooMany = Enumerable.Range(0, max + 1).Select(i => ($"Name{i}", "Value")).ToArray();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(tooMany));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(tooMany));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("TooManyAttributes", await ErrorKeyAsync(response));
@@ -79,7 +91,11 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
     {
         var product = await SeedProductAsync();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(("Color", "Red"), ("COLOR", "Blue")));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(("Color", "Red"), ("COLOR", "Blue")));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("DuplicateAttributeName", await ErrorKeyAsync(response));
@@ -90,7 +106,11 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
     {
         var product = await SeedProductAsync();
 
-        using var response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(("  ", "Red")));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(("  ", "Red")));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -101,7 +121,11 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
         var product = await SeedProductAsync();
         using var set = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(("Color", "Red")));
 
-        using var response = await AuthorizedClient().GetAsync(new Uri($"/v1/products/my/{product.Id}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().GetAsync(new Uri($"/v1/products/my/{product.Id}", UriKind.Relative));
+        }
 
         var body = await response.Content.ReadFromJsonAsync<MyGetResponse>(JsonSerializerOptions);
         Assert.Equal([new ProductAttribute("Color", "Red")], body!.Attributes);

@@ -37,7 +37,10 @@ public class ProductSummaryProjectionTests(IntegrationTestWebAppFactory factory)
     {
         var productId = DefaultIdType.CreateVersion7();
 
-        await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Widget", 1));
+        using (Act())
+        {
+            await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Widget", 1));
+        }
 
         var row = await RowAsync(productId);
         Assert.Equal("Widget", row.Name);
@@ -51,7 +54,10 @@ public class ProductSummaryProjectionTests(IntegrationTestWebAppFactory factory)
         var productId = DefaultIdType.CreateVersion7();
         await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Widget", 1));
 
-        await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Gadget", 2));
+        using (Act())
+        {
+            await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Gadget", 2));
+        }
 
         var row = await RowAsync(productId);
         Assert.Equal("Gadget", row.Name);
@@ -65,7 +71,10 @@ public class ProductSummaryProjectionTests(IntegrationTestWebAppFactory factory)
         var productId = DefaultIdType.CreateVersion7();
         await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Current", 3));
 
-        await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Stale", 2));
+        using (Act())
+        {
+            await DeliverAsync(new ProductChangedIntegrationEvent(productId, StoreId, "Stale", 2));
+        }
 
         var row = await RowAsync(productId);
         Assert.Equal("Current", row.Name);

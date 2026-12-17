@@ -50,7 +50,11 @@ public class WebhookFutureTimestampTests(IntegrationTestWebAppFactory factory) :
     {
         var scenario = await SeedAsync();
 
-        var response = await PostAsync(scenario, "delivery-1", "confirmed", DateTimeOffset.UtcNow.AddDays(1));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(scenario, "delivery-1", "confirmed", DateTimeOffset.UtcNow.AddDays(1));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains(
@@ -117,7 +121,11 @@ public class WebhookFutureTimestampTests(IntegrationTestWebAppFactory factory) :
         var scenario = await SeedAsync();
         await PostAsync(scenario, "delivery-1", "held", DateTimeOffset.UtcNow.AddDays(1));
 
-        var next = await PostAsync(scenario, "delivery-2", "released", DateTimeOffset.UtcNow.AddSeconds(-5));
+        HttpResponseMessage next;
+        using (Act())
+        {
+            next = await PostAsync(scenario, "delivery-2", "released", DateTimeOffset.UtcNow.AddSeconds(-5));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, next.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, scenario.Reservation.Id);
@@ -129,7 +137,11 @@ public class WebhookFutureTimestampTests(IntegrationTestWebAppFactory factory) :
     {
         var scenario = await SeedAsync();
 
-        var response = await PostAsync(scenario, "delivery-1", "released", DateTimeOffset.UtcNow.AddSeconds(30));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(scenario, "delivery-1", "released", DateTimeOffset.UtcNow.AddSeconds(30));
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, scenario.Reservation.Id);
@@ -142,7 +154,11 @@ public class WebhookFutureTimestampTests(IntegrationTestWebAppFactory factory) :
     {
         var scenario = await SeedAsync();
 
-        var response = await PostAsync(scenario, "delivery-1", "released", occurredOn: null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(scenario, "delivery-1", "released", occurredOn: null);
+        }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }

@@ -1,0 +1,30 @@
+{
+  "entry": "consume Inventory.Application.IntegrationEventHandlers.UpdateStoreAccessOnStoreAccessChangedHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.StoreAccesses.StoreAccessProjectionTests.Consume_NewerVersion_ClosesTheStore",
+      "rows": [
+        "StoreAccess Modified: IsActive=False, SourceVersion"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StoreAccesses.StoreAccessProjectionTests.Consume_StaleVersion_LeavesTheRowUntouched",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StoreAccesses.StoreAccessProjectionTests.Consume_UnknownStore_CreatesTheRow",
+      "rows": [
+        "StoreAccess Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

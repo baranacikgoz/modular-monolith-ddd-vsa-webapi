@@ -59,7 +59,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/search?PageNumber=1&PageSize=10&Name={targetName}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/search?PageNumber=1&PageSize=10&Name={targetName}", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -85,7 +89,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&MinPrice=100&MaxPrice=180", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&MinPrice=100&MaxPrice=180", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -107,7 +115,11 @@ public class SearchTests : BaseIntegrationTest
         var client = Factory.CreateClient();
 
         // Act
-        var response = await client.GetAsync(new Uri("/v1/products/search", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/search", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -130,7 +142,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act: "titanium boots" targets only the first product via FTS
-        var response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&SearchTerm=titanium+boots", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&SearchTerm=titanium+boots", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -156,7 +172,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act: "bamboo" only exists in the first product's description
-        var response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&SearchTerm=bamboo", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&SearchTerm=bamboo", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();
@@ -176,7 +196,11 @@ public class SearchTests : BaseIntegrationTest
         var tooLongSearchTerm = new string('a', 257); // MaxLength is 256
 
         // Act
-        var response = await client.GetAsync(new Uri($"/v1/products/search?PageNumber=1&PageSize=10&SearchTerm={tooLongSearchTerm}", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/search?PageNumber=1&PageSize=10&SearchTerm={tooLongSearchTerm}", UriKind.Relative));
+        }
 
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -200,7 +224,11 @@ public class SearchTests : BaseIntegrationTest
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
 
         // Act: FTS matches "bluetooth" (first two); Name filter matches "Mouse" (only second)
-        var response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&SearchTerm=bluetooth&Name=Wireless+Mouse", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri("/v1/products/search?PageNumber=1&PageSize=10&SearchTerm=bluetooth&Name=Wireless+Mouse", UriKind.Relative));
+        }
 
         // Assert
         response.EnsureSuccessStatusCode();

@@ -1,0 +1,45 @@
+{
+  "entry": "GET /v1/warehouse-connections/my",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MySearchTests.GetMine_CallerWithAnActiveStore_ListsOnlyTheConnectionsOfThatStore",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MySearchTests.GetMine_CallerWithoutAStore_GetsAnEmptyList",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MySearchTests.GetMine_StoreThatIsNoLongerActive_DisappearsFromTheList",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MySearchTests.GetMine_StoreTheCopyHasNeverSeen_IsNotListed",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.MySearchTests.GetMine_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

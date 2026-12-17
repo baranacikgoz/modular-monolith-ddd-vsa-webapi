@@ -1,0 +1,34 @@
+{
+  "entry": "POST /v1/warehouse-connections/{id}/deactivate",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.DeactivateTests.Deactivate_ActiveConnection_ReturnsNoContentAndKeepsTheRow",
+      "status": 204,
+      "rows": [
+        "WarehouseConnection Modified: Status=Deactivated"
+      ],
+      "domainEvents": [
+        "WarehouseConnection:V1WarehouseConnectionDeactivatedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.DeactivateTests.Deactivate_AlreadyDeactivated_IsAnIdempotentNoOp",
+      "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.WarehouseConnections.DeactivateTests.Deactivate_UnknownConnection_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

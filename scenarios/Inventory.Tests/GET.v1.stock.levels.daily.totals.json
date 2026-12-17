@@ -1,0 +1,61 @@
+{
+  "entry": "GET /v1/stock-levels/daily-totals",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_EmptyStoreId_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_FromAfterTo_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_RangeExactlyAtTheCap_IsAccepted",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_RangeLongerThanTheConfiguredCap_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_ReturnsOnlyThatStoresDaysInsideTheRangeOldestFirst",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_ToOmitted_StopsAtTodayInTheBusinessTimeZone",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

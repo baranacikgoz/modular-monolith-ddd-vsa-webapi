@@ -1,0 +1,147 @@
+{
+  "entry": "POST /v1/stores/my/products",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.PriceRuleTests.MyAddProduct_PriceEqualToTheMinimum_Succeeds",
+      "status": 200,
+      "rows": [
+        "Product Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.AddProductSkuTests.MyAddProduct_WithASkuAnotherStoreUses_Succeeds",
+      "status": 200,
+      "rows": [
+        "Product Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductSkuAssignedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.AddProductSkuTests.MyAddProduct_WithASkuTheStoreAlreadyUses_ReturnsConflict",
+      "status": 409,
+      "errorKey": "SkuAlreadyExists",
+      "rows": [
+        "Product Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductSkuAssignedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.AddProductSkuTests.MyAddProduct_WithBlankSkuText_ReturnsBadRequest",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.AddProductSkuTests.MyAddProduct_WithSku_StoresTheSku",
+      "status": 200,
+      "rows": [
+        "Product Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductSkuAssignedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyAddProductTests.MyAddProduct_WithInactiveTemplate_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyAddProductTests.MyAddProduct_WithNoStore_ReturnsNotFound",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyAddProductTests.MyAddProduct_WithValidPayload_ReturnsOkAndPersistsProduct",
+      "status": 200,
+      "rows": [
+        "Product Added"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyAddProductTests.MyAddProduct_WithoutAuthentication_ReturnsUnauthorized",
+      "status": 401,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyAddProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",
+      "status": 409,
+      "errorKey": "StoreIsInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyAddProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: PendingApproval, _: \"StoreIsPendingApproval\")",
+      "status": 409,
+      "errorKey": "StoreIsPendingApproval",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.MyAddProduct_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Suspended, _: \"StoreIsSuspended\")",
+      "status": 409,
+      "errorKey": "StoreIsSuspended",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

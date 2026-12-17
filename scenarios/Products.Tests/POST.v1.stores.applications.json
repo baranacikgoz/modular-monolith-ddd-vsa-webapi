@@ -1,0 +1,151 @@
+{
+  "entry": "POST /v1/stores/applications",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_NewAddressTokenRunsOutOfAttempts_DoesNotTryTheExistingAddressPurpose",
+      "status": 400,
+      "errorKey": "TooManyEmailVerificationAttempts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_TokenIssuedForAnAddressThatAlreadyHasAUser_ReturnsEmailAlreadyRegisteredAndTouchesNothing",
+      "status": 409,
+      "errorKey": "EmailAlreadyRegistered",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_TokenNeitherPurposeAccepts_ReturnsInvalidEmailVerificationTokenAfterTryingBoth",
+      "status": 400,
+      "errorKey": "InvalidEmailVerificationToken",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_ValidRequest_ChecksTheEmailVerificationTokenOfTheNormalizedAddress",
+      "status": 200,
+      "rows": [
+        "Store Added: Status=PendingApproval"
+      ],
+      "domainEvents": [
+        "Store:V1StoreApplicationSubmittedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_ValidRequest_ProvisionsTheOwnerAndSavesAPendingStore",
+      "status": 200,
+      "rows": [
+        "Store Added: Status=PendingApproval"
+      ],
+      "domainEvents": [
+        "Store:V1StoreApplicationSubmittedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_ValidRequest_SendsThePasswordEncryptedAndNeverInClear",
+      "status": 200,
+      "rows": [
+        "Store Added: Status=PendingApproval"
+      ],
+      "domainEvents": [
+        "Store:V1StoreApplicationSubmittedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: EmailAlreadyRegistered, expectedStatus: Conflict, expectedKey: \"EmailAlreadyRegistered\")",
+      "status": 409,
+      "errorKey": "EmailAlreadyRegistered",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: IdentityProviderUnavailable, expectedStatus: BadGateway, expectedKey: \"IdentityProviderUnavailable\")",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: PhoneNumberAlreadyRegistered, expectedStatus: Conflict, expectedKey: \"PhoneNumberAlreadyRegistered\")",
+      "status": 409,
+      "errorKey": "PhoneNumberAlreadyRegistered",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: Rejected, expectedStatus: BadRequest, expectedKey: \"IdentityProviderRejectedUser\")",
+      "status": 400,
+      "errorKey": "IdentityProviderRejectedUser",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenTheEmailVerificationTokenIsRefused_ReturnsTheErrorOfThatReasonAndTouchesNothing(reason: InvalidOtp, expectedKey: \"InvalidEmailVerificationToken\")",
+      "status": 400,
+      "errorKey": "InvalidEmailVerificationToken",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenTheEmailVerificationTokenIsRefused_ReturnsTheErrorOfThatReasonAndTouchesNothing(reason: TooManyAttempts, expectedKey: \"TooManyEmailVerificationAttempts\")",
+      "status": 400,
+      "errorKey": "TooManyEmailVerificationAttempts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenTheSaveReturnsAConflict_DeletesTheJustCreatedOwner",
+      "status": 409,
+      "errorKey": "ViolatesUniqueConstraint",
+      "rows": [
+        "Store Added: Status=PendingApproval"
+      ],
+      "domainEvents": [
+        "Store:V1StoreApplicationSubmittedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WithAnInvalidEmail_ReturnsBadRequestAndNeverProvisions",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WithoutAnEmailVerificationToken_ReturnsBadRequestAndNeverChecksOrProvisions",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

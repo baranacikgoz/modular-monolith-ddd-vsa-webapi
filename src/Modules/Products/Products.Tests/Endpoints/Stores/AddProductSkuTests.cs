@@ -36,7 +36,11 @@ public class AddProductSkuTests(IntegrationTestWebAppFactory factory) : Products
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(seeded.Template, "SKU-1"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(seeded.Template, "SKU-1"));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("SKU-1", await SkuOfAsync("Lamp", seeded.Store.Id));
@@ -49,7 +53,11 @@ public class AddProductSkuTests(IntegrationTestWebAppFactory factory) : Products
         var client = AuthorizedClient();
         using var first = await client.PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(seeded.Template, "SKU-1", "First"));
 
-        using var second = await client.PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(seeded.Template, "SKU-1", "Second"));
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await client.PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(seeded.Template, "SKU-1", "Second"));
+        }
 
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
@@ -65,7 +73,11 @@ public class AddProductSkuTests(IntegrationTestWebAppFactory factory) : Products
         await Db.SaveChangesAsync();
         var mine = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(mine.Template, "SKU-1"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(mine.Template, "SKU-1"));
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -75,7 +87,11 @@ public class AddProductSkuTests(IntegrationTestWebAppFactory factory) : Products
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(seeded.Template, "  "));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(new Uri("/v1/stores/my/products", UriKind.Relative), Body(seeded.Template, "  "));
+        }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -87,7 +103,11 @@ public class AddProductSkuTests(IntegrationTestWebAppFactory factory) : Products
         Db.Products.Add(Product.Create(seeded.Store.Id, seeded.Template.Id, "Taken", "Description", 1, 10m, "SKU-1"));
         await Db.SaveChangesAsync();
 
-        using var response = await AuthorizedClient().PostAsJsonAsync(new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), Body(seeded.Template, "SKU-1"));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), Body(seeded.Template, "SKU-1"));
+        }
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("SkuAlreadyExists", await ErrorKeyAsync(response));

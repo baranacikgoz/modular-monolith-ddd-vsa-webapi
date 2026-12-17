@@ -1,0 +1,13 @@
+{
+  "entry": "GET /v1/stores/applications",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.ListApplications_ReturnsOnlyPendingStoresOldestFirst",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -53,7 +53,11 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         await GrantAccessAsync(otherStoreId, NewOwner(), isActive: true);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, otherStoreId);
 
-        var page = await GetMineAsync(owner);
+        PaginationResponse<WarehouseConnectionResponse> page;
+        using (Act())
+        {
+            page = await GetMineAsync(owner);
+        }
 
         var listed = Assert.Single(page.Data);
         Assert.Equal(mine.Id, listed.Id);
@@ -68,7 +72,11 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         await GrantAccessAsync(storeId, NewOwner(), isActive: true);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
-        var page = await GetMineAsync(NewOwner());
+        PaginationResponse<WarehouseConnectionResponse> page;
+        using (Act())
+        {
+            page = await GetMineAsync(NewOwner());
+        }
 
         Assert.Empty(page.Data);
         Assert.Equal(0, page.TotalCount);
@@ -82,7 +90,11 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         await GrantAccessAsync(storeId, owner, isActive: false);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
-        var page = await GetMineAsync(owner);
+        PaginationResponse<WarehouseConnectionResponse> page;
+        using (Act())
+        {
+            page = await GetMineAsync(owner);
+        }
 
         Assert.Empty(page.Data);
     }
@@ -93,7 +105,11 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
         var owner = NewOwner();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, DefaultIdType.CreateVersion7());
 
-        var page = await GetMineAsync(owner);
+        PaginationResponse<WarehouseConnectionResponse> page;
+        using (Act())
+        {
+            page = await GetMineAsync(owner);
+        }
 
         Assert.Empty(page.Data);
     }
@@ -101,8 +117,12 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     [Fact]
     public async Task GetMine_WithoutAuthentication_ReturnsUnauthorized()
     {
-        var response = await Factory.CreateClient()
-            .GetAsync(new Uri("/v1/warehouse-connections/my", UriKind.Relative));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient()
+                .GetAsync(new Uri("/v1/warehouse-connections/my", UriKind.Relative));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

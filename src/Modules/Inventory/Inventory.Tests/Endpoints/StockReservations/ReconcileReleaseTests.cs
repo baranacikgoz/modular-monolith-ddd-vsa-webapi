@@ -64,7 +64,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         var reservation = await SeedUnansweredReleaseAsync();
         factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<ReconcileResponse>(JsonSerializerOptions);
@@ -82,7 +86,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         var reservation = await SeedUnansweredReleaseAsync();
         factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.NotFound, new { error = "release_not_found" });
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<ReconcileResponse>(JsonSerializerOptions);
@@ -93,7 +101,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         Assert.Null(reloaded.LastReleaseAttemptOn);
 
         factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-2" });
-        var again = await StockLevelTestData.AuthedClient(Factory).PostAsync(ReleaseRoute(reservation.Id), null);
+        HttpResponseMessage again;
+        using (Act())
+        {
+            again = await StockLevelTestData.AuthedClient(Factory).PostAsync(ReleaseRoute(reservation.Id), null);
+        }
         Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
     }
 
@@ -105,7 +117,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         var reservation = await SeedUnansweredReleaseAsync();
         factory.Warehouse.Responder = _ => new HttpResponseMessage(HttpStatusCode.NotFound);
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         Assert.Contains("WarehouseGatewayEndpointNotFound", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
@@ -186,7 +202,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         var reservation = await SeedUnansweredReleaseAsync();
         factory.Warehouse.Responder = _ => throw new HttpRequestException("Connection reset by peer.");
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.GatewayTimeout, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -200,7 +220,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         var reservation = await SeedUnansweredReleaseAsync();
         factory.Warehouse.Responder = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -212,7 +236,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
     {
         var reservation = await SeedConnectedReservationAsync();
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Contains(StockReservationErrors.NoReleaseAttempt.Key, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
@@ -227,7 +255,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         await StockLevelTestData.AuthedClient(Factory).PostAsync(ReleaseRoute(reservation.Id), null);
         factory.Warehouse.Reset();
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<ReconcileResponse>(JsonSerializerOptions);
@@ -249,7 +281,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
 
         factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
 
-        var response = await ReconcileAsync(reservation);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ReconcileAsync(reservation);
+        }
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
@@ -271,7 +307,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
     [Fact]
     public async Task Reconcile_UnknownReservation_ReturnsNotFound()
     {
-        var response = await StockLevelTestData.AuthedClient(Factory).PostAsync(ReconcileRoute(StockReservationId.New()), null);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await StockLevelTestData.AuthedClient(Factory).PostAsync(ReconcileRoute(StockReservationId.New()), null);
+        }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -282,8 +322,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         var reservation = await SeedUnansweredReleaseAsync();
         factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
 
-        await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
-            Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
+        using (Act())
+        {
+            await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
+                Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
+        }
 
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
         Assert.Equal(ReservationStatus.Released, reloaded.Status);
@@ -295,8 +338,11 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         var reservation = await SeedUnansweredReleaseAsync();
         factory.Warehouse.Responder = _ => throw new HttpRequestException("Connection reset by peer.");
 
-        await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
-            Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
+        using (Act())
+        {
+            await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
+                Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
+        }
 
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
         Assert.NotNull(reloaded.LastReleaseAttemptReference);

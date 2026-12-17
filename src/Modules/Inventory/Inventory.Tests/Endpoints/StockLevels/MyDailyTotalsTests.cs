@@ -46,7 +46,11 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
         await SeedAsync(storeId, 3);
         await SeedAsync(storeId, 4);
 
-        var days = await GetDaysAsync(owner, storeId);
+        List<Response> days;
+        using (Act())
+        {
+            days = await GetDaysAsync(owner, storeId);
+        }
 
         var day = Assert.Single(days);
         Assert.Equal(Day, day.Day);
@@ -62,7 +66,11 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, NewOwner());
         await SeedAsync(storeId, 9);
 
-        var days = await GetDaysAsync(NewOwner(), storeId);
+        List<Response> days;
+        using (Act())
+        {
+            days = await GetDaysAsync(NewOwner(), storeId);
+        }
 
         Assert.Empty(days);
     }
@@ -75,7 +83,11 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
         await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner, isActive: false);
         await SeedAsync(storeId, 9);
 
-        var days = await GetDaysAsync(owner, storeId);
+        List<Response> days;
+        using (Act())
+        {
+            days = await GetDaysAsync(owner, storeId);
+        }
 
         Assert.Empty(days);
     }
@@ -86,7 +98,11 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
         var storeId = DefaultIdType.CreateVersion7();
         await SeedAsync(storeId, 9);
 
-        var days = await GetDaysAsync(NewOwner(), storeId);
+        List<Response> days;
+        using (Act())
+        {
+            days = await GetDaysAsync(NewOwner(), storeId);
+        }
 
         Assert.Empty(days);
     }
@@ -94,7 +110,11 @@ public class MyDailyTotalsTests(IntegrationTestWebAppFactory factory) : BaseInte
     [Fact]
     public async Task GetMyDailyTotals_WithoutAuthentication_ReturnsUnauthorized()
     {
-        var response = await Factory.CreateClient().GetAsync(RouteOf(DefaultIdType.CreateVersion7()));
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await Factory.CreateClient().GetAsync(RouteOf(DefaultIdType.CreateVersion7()));
+        }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
