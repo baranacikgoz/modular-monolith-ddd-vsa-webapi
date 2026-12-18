@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Infrastructure/Persistence/DatabaseSeederOrchestrator.cs": {
-    "mtime": 1788520662.9160707,
-    "seen": 1788521409.363841,
-    "ast_hash": "c77b7340674ca809371ea2edfa02daf6",
+    "mtime": 1797602226.7222447,
+    "seen": 1797602233.1326091,
+    "ast_hash": "872f9bbdcbfd22b789c7b355ae7199a0",
     "semantic_hash": ""
   },
   "src/Common/Common.Infrastructure/Persistence/DbContext/Setup.cs": {
@@ -3399,18 +3399,6 @@
     "mtime": 1797601767.887408,
     "seen": 1797602039.312501,
     "ast_hash": "49a9c131c1aa3b20bb3edecec710a752",
-    "semantic_hash": ""
-  },
-  "docs/modules.md": {
-    "mtime": 1797596232.5418892,
-    "seen": 1797596237.2348921,
-    "ast_hash": "061b42d69bab4dc2af2217d98ceb679b",
-    "semantic_hash": ""
-  },
-  "docs/platform.md": {
-    "mtime": 1797596232.5421987,
-    "seen": 1797596237.2348921,
-    "ast_hash": "2da11cf8727ef4fdb716aa7a381a5ce8",
     "semantic_hash": ""
   },
   "src/Modules/Inventory/Inventory.Infrastructure/Gateway/DummyWarehouseGateway.cs": {

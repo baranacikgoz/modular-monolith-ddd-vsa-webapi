@@ -49,14 +49,6 @@
   },
   {
     "kind": "refuses",
-    "target": "EmailErrors.Rejected",
-    "reason": "SendEmailOtpRequestHandler.HandleAsync answers EmailOtpDispatchOutcome.ProviderUnavailable for every gateway failure other than EmailErrors.Throttled, and EmailOtpDispatchErrors.ToResult (SendEmailOtp.cs) gives the route no Rejected error.",
-    "entryPoints": [
-      "IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Endpoint.SendOtp"
-    ]
-  },
-  {
-    "kind": "refuses",
     "target": "IdentityErrors.EmailAlreadyRegistered",
     "reason": "The route is mapped only under IdentityScheme.PhoneNumber (Users/VersionNeutral/Setup.cs) and SelfRegister.Endpoint sends no email, so KeycloakAdminClient.MapConflict cannot see an email collision and answers PhoneNumberAlreadyRegistered.",
     "entryPoints": [
@@ -78,27 +70,6 @@
     "reason": "The route is mapped only under IdentityScheme.Email (Users/VersionNeutral/Setup.cs), where KeycloakAdminClient.MapConflict answers EmailAlreadyRegistered for every conflict.",
     "entryPoints": [
       "IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail.Endpoint.RegisterAsync"
-    ]
-  },
-  {
-    "kind": "refuses",
-    "target": "PushErrors.ProviderUnavailable",
-    "reason": "SendSecurityAlertRequestHandler ignores the result of the push gateway, so these routes never answer it.",
-    "entryPoints": [
-      "IAM.Endpoints.Tokens.VersionNeutral.Create.Endpoint.CreateTokens",
-      "IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail.Endpoint.CreateTokensByEmail",
-      "IAM.Endpoints.Tokens.VersionNeutral.Refresh.Endpoint.RefreshToken",
-      "IAM.Endpoints.Users.VersionNeutral.SelfRegister.Endpoint.RegisterAsync",
-      "IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail.Endpoint.RegisterAsync"
-    ]
-  },
-  {
-    "kind": "refuses",
-    "target": "SmsErrors.Rejected",
-    "reason": "SendPhoneOtpRequestHandler.HandleAsync answers SmsOtpDispatchOutcome.ProviderUnavailable for every gateway failure other than SmsErrors.Throttled, and OtpDispatchErrors.ToResult (SendPhoneOtp.cs) gives the route no Rejected error.",
-    "entryPoints": [
-      "IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Endpoint.SendOtp",
-      "IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Endpoint.SendOtp"
     ]
   },
   {
