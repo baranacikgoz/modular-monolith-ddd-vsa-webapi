@@ -1,4 +1,5 @@
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Products.Domain.Products;
 using Products.Domain.ProductTemplates;
 using Products.Domain.Stores;
@@ -10,7 +11,7 @@ namespace Products.Tests.Stores;
 
 public class StoreTests
 {
-    private readonly ApplicationUserId _ownerId = new(DefaultIdType.CreateVersion7());
+    private readonly ApplicationUserId _ownerId = new(TestIds.Next());
     private const string Name = "Sample Store";
     private const string Description = "Sample Description";
     private const string Address = "Sample Address";
@@ -94,7 +95,7 @@ public class StoreTests
         var store = Store.Create(_ownerId, Name, Description, Address);
         store.ClearEvents();
 
-        var product = Product.Create(store.Id, ProductTemplateId.New(), "P", "D", 1, 10m);
+        var product = Product.Create(store.Id, new ProductTemplateId(TestIds.Next()), "P", "D", 1, 10m);
 
         // Act
         store.AddProduct(product);
@@ -116,7 +117,7 @@ public class StoreTests
     {
         // Arrange
         var store = Store.Create(_ownerId, Name, Description, Address);
-        var product = Product.Create(store.Id, ProductTemplateId.New(), "P", "D", 1, 10m);
+        var product = Product.Create(store.Id, new ProductTemplateId(TestIds.Next()), "P", "D", 1, 10m);
         store.AddProduct(product);
         store.ClearEvents();
 
@@ -143,8 +144,8 @@ public class StoreTests
     {
         // Arrange
         var store = Store.Create(_ownerId, Name, Description, Address);
-        var product1 = Product.Create(store.Id, ProductTemplateId.New(), "P1", "D", 1, 10m);
-        var product2 = Product.Create(store.Id, ProductTemplateId.New(), "P2", "D", 1, 10m);
+        var product1 = Product.Create(store.Id, new ProductTemplateId(TestIds.Next()), "P1", "D", 1, 10m);
+        var product2 = Product.Create(store.Id, new ProductTemplateId(TestIds.Next()), "P2", "D", 1, 10m);
         store.AddProduct(product1);
         store.AddProduct(product2);
         store.ClearEvents();

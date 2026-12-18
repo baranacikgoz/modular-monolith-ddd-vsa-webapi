@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockLevels;
 using Inventory.Tests.Support;
 using Xunit;
@@ -39,7 +40,7 @@ public class ChangeLowStockThresholdTests(IntegrationTestWebAppFactory factory) 
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PutAsJsonAsync(RouteOf(StockLevelId.New()), new { threshold = 5 });
+            response = await client.PutAsJsonAsync(RouteOf(new StockLevelId(TestIds.Next())), new { threshold = 5 });
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

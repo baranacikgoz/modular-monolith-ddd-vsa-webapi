@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using Products.Domain.Products;
 using Products.Domain.Products.DomainEvents.v1;
 using Products.Domain.ProductTemplates;
@@ -8,8 +9,8 @@ namespace Products.Tests.Products;
 
 public class ProductTests
 {
-    private readonly StoreId _storeId = StoreId.New();
-    private readonly ProductTemplateId _templateId = ProductTemplateId.New();
+    private readonly StoreId _storeId = new StoreId(TestIds.Next());
+    private readonly ProductTemplateId _templateId = new ProductTemplateId(TestIds.Next());
     private const string Name = "Sample Product";
     private const string Description = "Sample Description";
     private const int Quantity = 100;

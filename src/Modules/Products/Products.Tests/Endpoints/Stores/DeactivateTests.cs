@@ -1,4 +1,5 @@
 using System.Net;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Domain.Stores;
 using Products.Domain.Stores.DomainEvents.v1;
@@ -35,7 +36,7 @@ public class DeactivateTests(IntegrationTestWebAppFactory factory) : ProductsInt
     [Fact]
     public async Task Deactivate_StoreWithoutStock_RaisesThePlainEvent()
     {
-        var store = Store.Create(DefaultUser, $"Store {Guid.NewGuid():N}", "Description", "Address");
+        var store = Store.Create(DefaultUser, $"Store {TestIds.Token()}", "Description", "Address");
         Db.Stores.Add(store);
         await Db.SaveChangesAsync();
 

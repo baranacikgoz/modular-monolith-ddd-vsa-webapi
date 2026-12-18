@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.Stores;
@@ -15,8 +15,6 @@ namespace Products.Tests.Endpoints.Stores;
 [Collection("IntegrationTestCollection")]
 public class GetTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public GetTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -28,8 +26,8 @@ public class GetTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
-        var store = Store.Create(new ApplicationUserId(Guid.NewGuid()),
-            _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()),
+            TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
         db.Stores.Add(store);
         await db.SaveChangesAsync();
 
@@ -69,7 +67,7 @@ public class GetTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.GetAsync(new Uri($"/v1/stores/{StoreId.New()}", UriKind.Relative));
+            response = await client.GetAsync(new Uri($"/v1/stores/{new StoreId(TestIds.Next())}", UriKind.Relative));
         }
 
         // Assert
@@ -86,7 +84,7 @@ public class GetTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.GetAsync(new Uri($"/v1/stores/{StoreId.New()}", UriKind.Relative));
+            response = await client.GetAsync(new Uri($"/v1/stores/{new StoreId(TestIds.Next())}", UriKind.Relative));
         }
 
         // Assert

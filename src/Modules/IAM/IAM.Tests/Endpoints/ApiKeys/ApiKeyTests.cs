@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Common.Application.Auth;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Xunit;
 
 namespace IAM.Tests.Endpoints.ApiKeys;
@@ -96,7 +97,7 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var admin = await AdminClientAsync();
         var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
         var key = KeyClient(created.Key);
-        var expiresAt = DateTimeOffset.UtcNow.AddDays(1);
+        var expiresAt = TestClock.HostNow(Factory.Services).AddDays(1);
         using var before = await key.GetAsync(Search);
 
         using var widen = await admin.PutAsJsonAsync(KeyUri(created.Id), new
@@ -258,7 +259,7 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         HttpResponseMessage response;
         using (Act())
         {
-            response = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], Guid.NewGuid().ToString());
+            response = await PostKeyAsync(admin, [KeycloakScopes.Stores.ViewOwn], TestIds.Next().ToString());
         }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -273,7 +274,7 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         using var noName = await admin.PostAsJsonAsync(ApiKeys, new { name = "", scopes });
         using var noScope = await admin.PostAsJsonAsync(ApiKeys, new { name = "k", scopes = Array.Empty<string>() });
         using var expired = await admin.PostAsJsonAsync(ApiKeys,
-            new { name = "k", scopes, expiresAt = DateTimeOffset.UtcNow.AddMinutes(-1) });
+            new { name = "k", scopes, expiresAt = TestClock.HostNow(Factory.Services).AddMinutes(-1) });
 
         Assert.Equal(HttpStatusCode.BadRequest, noName.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, noScope.StatusCode);

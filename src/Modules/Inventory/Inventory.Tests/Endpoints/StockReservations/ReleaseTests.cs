@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -30,7 +31,7 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
     private async Task<StockReservation> SeedConnectedReservationAsync(
         WarehouseProvider provider = WarehouseProvider.JsonApi, bool deactivated = false, bool committed = false)
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, provider, deactivated);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         return await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId, committed);
@@ -204,7 +205,7 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         var reservation = await db.StockReservations.SingleAsync(r => r.Id == id);
-        reservation.RecordUnrecognizedProviderStatus("partially_picked", DateTimeOffset.UtcNow);
+        reservation.RecordUnrecognizedProviderStatus("partially_picked", HostNow);
         await db.SaveChangesAsync();
     }
 
@@ -261,7 +262,7 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         var reservation = await db.StockReservations.SingleAsync(r => r.Id == id);
-        reservation.ReceiveProviderStatus(ReservationStatus.Released, null, DateTimeOffset.UtcNow);
+        reservation.ReceiveProviderStatus(ReservationStatus.Released, null, HostNow);
         await db.SaveChangesAsync();
     }
 }

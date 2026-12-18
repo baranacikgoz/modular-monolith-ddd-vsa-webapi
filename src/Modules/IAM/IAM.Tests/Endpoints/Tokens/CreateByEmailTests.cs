@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Auth;
 using Common.Tests;
+using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -95,7 +96,7 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
                 Email = SeedUsers.StaffEmail,
                 Password = SeedUsers.StaffPassword,
                 EmailVerificationToken = string.Empty,
-                DeviceId = Guid.NewGuid(),
+                DeviceId = TestIds.Next(),
                 ClientId = "web-app-1"
             });
         }

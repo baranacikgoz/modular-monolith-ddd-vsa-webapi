@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.IntegrationEventHandlers;
@@ -119,7 +120,7 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     [Fact]
     public async Task AddImage_ProductOfAnotherOwner_Returns404()
     {
-        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()), "Lamp");
+        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(TestIds.Next()), "Lamp");
 
         HttpResponseMessage response;
         using (Act())
@@ -164,13 +165,13 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     [Fact]
     public async Task RemoveImage_ProductOfAnotherOwner_Returns404()
     {
-        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()), "Lamp");
+        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(TestIds.Next()), "Lamp");
 
         HttpResponseMessage response;
         using (Act())
         {
             response = await AuthorizedClient().DeleteAsync(
-                new Uri($"/v1/products/{seeded.Products[0].Id}/images/{ProductImageId.New()}", UriKind.Relative));
+                new Uri($"/v1/products/{seeded.Products[0].Id}/images/{new ProductImageId(TestIds.Next())}", UriKind.Relative));
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

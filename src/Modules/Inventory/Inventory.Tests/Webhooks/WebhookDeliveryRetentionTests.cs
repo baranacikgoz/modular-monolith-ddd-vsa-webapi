@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Common.Application.BackgroundJobs;
 using Common.Application.Options;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -26,23 +27,23 @@ public class WebhookDeliveryRetentionTests(IntegrationTestWebAppFactory factory)
     {
         var options = Options.Create(TestInventoryOptions.Create(webhookDeliveryRetentionDays: retentionDays));
         return new WebhookDeliveryRetentionService(
-            Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>(), TimeProvider.System, options,
+            Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>(), HostClock, options,
             NullLogger<WebhookDeliveryRetentionService>.Instance);
     }
 
     private async Task SeedDeliveryAsync(WarehouseConnectionId connectionId, string deliveryId, DateTimeOffset receivedOn)
     {
         var db = Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
-        db.WebhookDeliveries.Add(WebhookDelivery.Receive(connectionId, deliveryId, StockReservationId.New(), receivedOn));
+        db.WebhookDeliveries.Add(WebhookDelivery.Receive(connectionId, deliveryId, new StockReservationId(TestIds.Next()), receivedOn));
         await db.SaveChangesAsync();
     }
 
     [Fact]
     public async Task PurgeAsync_DeletesDeliveriesOlderThanTheRetentionAndKeepsTheRest()
     {
-        var connectionId = WarehouseConnectionId.New();
-        await SeedDeliveryAsync(connectionId, "old", DateTimeOffset.UtcNow.AddDays(-31));
-        await SeedDeliveryAsync(connectionId, "recent", DateTimeOffset.UtcNow.AddDays(-29));
+        var connectionId = new WarehouseConnectionId(TestIds.Next());
+        await SeedDeliveryAsync(connectionId, "old", HostNow.AddDays(-31));
+        await SeedDeliveryAsync(connectionId, "recent", HostNow.AddDays(-29));
 
         await CreateService(retentionDays: 30).PurgeAsync();
 

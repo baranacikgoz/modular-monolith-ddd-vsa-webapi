@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -17,8 +17,6 @@ namespace Products.Tests.Endpoints.Products;
 [Collection("IntegrationTestCollection")]
 public class UpdateTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public UpdateTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -30,8 +28,8 @@ public class UpdateTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
-        var store = Store.Create(new ApplicationUserId(Guid.NewGuid()), _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()), TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
         var product = Product.Create(store.Id, template.Id, "Original", "OriginalDesc", 5, 50m);
         store.AddProduct(product);
         db.Stores.Add(store);
@@ -40,7 +38,7 @@ public class UpdateTests : BaseIntegrationTest
 
         var body = new Request.RequestBody
         {
-            Name = _faker.Commerce.ProductName(),
+            Name = TestData.ProductName(),
             // Both are above the seeded 5 and 50: the scenario records which way each one moved, so a random value
             // below the seeded one would record another event.
             Quantity = 20,
@@ -92,7 +90,7 @@ public class UpdateTests : BaseIntegrationTest
         using (Act())
         {
             response = await client.PutAsJsonAsync(
-                new Uri($"/v1/products/{ProductId.New()}", UriKind.Relative),
+                new Uri($"/v1/products/{new ProductId(TestIds.Next())}", UriKind.Relative),
                 body
             );
         }
@@ -113,7 +111,7 @@ public class UpdateTests : BaseIntegrationTest
         using (Act())
         {
             response = await client.PutAsJsonAsync(
-                new Uri($"/v1/products/{ProductId.New()}", UriKind.Relative),
+                new Uri($"/v1/products/{new ProductId(TestIds.Next())}", UriKind.Relative),
                 body
             );
         }

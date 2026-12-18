@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Domain.Products;
 using Products.Domain.Products.DomainEvents.v1;
@@ -62,7 +63,7 @@ public class MySetPackageDimensionsTests(IntegrationTestWebAppFactory factory) :
     [Fact]
     public async Task MySetPackageDimensions_OnAnotherOwnersProduct_ReturnsNotFound()
     {
-        var product = await SeedProductAsync(new ApplicationUserId(Guid.NewGuid()));
+        var product = await SeedProductAsync(new ApplicationUserId(TestIds.Next()));
 
         HttpResponseMessage response;
         using (Act())
@@ -77,7 +78,7 @@ public class MySetPackageDimensionsTests(IntegrationTestWebAppFactory factory) :
     public async Task MyGet_ReturnsThePackageDimensionsAndNullWhenNoneAreSet()
     {
         var withDimensions = await SeedProductAsync();
-        var without = (await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()), "Chair")).Products[0];
+        var without = (await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(TestIds.Next()), "Chair")).Products[0];
         using var set = await AuthorizedClient().PutAsJsonAsync(Route(withDimensions), Body());
 
         HttpResponseMessage response;

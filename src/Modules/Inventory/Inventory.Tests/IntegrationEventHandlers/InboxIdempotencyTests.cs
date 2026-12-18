@@ -3,6 +3,7 @@ using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.IntegrationEventHandlers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
@@ -31,7 +32,7 @@ public sealed class InboxIdempotencyTests(IntegrationTestWebAppFactory factory) 
     }
 
     private static ProductCreatedIntegrationEvent NewEvent()
-        => new(DefaultIdType.CreateVersion7(), "Widget", "A widget", 5);
+        => new(TestIds.Next(), "Widget", "A widget", 5);
 
     private static string CacheKeyOf<THandler>(ProductCreatedIntegrationEvent @event)
         => $"processed_event:{typeof(THandler).Name}:{@event.Id}";
@@ -171,8 +172,8 @@ public sealed class InboxIdempotencyTests(IntegrationTestWebAppFactory factory) 
     [Fact]
     public async Task CleanupAsync_DeletesOnlyRowsOlderThanTheCutoff_InBatches()
     {
-        var now = DateTimeOffset.UtcNow;
-        var consumer = $"CleanupProbe{Guid.NewGuid():N}";
+        var now = HostNow;
+        var consumer = $"CleanupProbe{TestIds.Token()}";
         await using (var seed = Factory.Services.CreateAsyncScope())
         {
             var db = (DbContext)seed.ServiceProvider.GetRequiredService<IInventoryDbContext>();
@@ -212,6 +213,6 @@ public sealed class InboxIdempotencyTests(IntegrationTestWebAppFactory factory) 
     private static Task<int> InsertProcessedMessageAsync(DbContext db, string consumer, DateTimeOffset processedOn)
         => db.Database.ExecuteSqlAsync($"""
             INSERT INTO "Inventory"."ProcessedMessages" ("ConsumerName", "MessageId", "ProcessedOn", "CreatedOn")
-            VALUES ({consumer}, {DefaultIdType.CreateVersion7()}, {processedOn}, {processedOn})
+            VALUES ({consumer}, {TestIds.Next()}, {processedOn}, {processedOn})
             """);
 }

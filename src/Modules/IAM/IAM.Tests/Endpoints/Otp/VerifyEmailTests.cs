@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Bogus;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Xunit;
 
 namespace IAM.Tests.Endpoints.Otp;
@@ -11,19 +11,15 @@ namespace IAM.Tests.Endpoints.Otp;
 public class VerifyEmailTests : BaseIntegrationTest
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-    private readonly Faker _faker = new();
-
     public VerifyEmailTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
 
     private sealed record VerifyResponseDto(bool IsRegistered, string EmailVerificationToken);
 
-    // Bogus's Internet.Email() is not guaranteed lowercase; the endpoint normalizes (trim + lowercase)
-    // before touching the cache, so tests that seed the cache directly must match that exactly.
-#pragma warning disable CA1308
-    private string NewEmail() => _faker.Internet.Email().Trim().ToLowerInvariant();
-#pragma warning restore CA1308
+    // The endpoint normalizes (trim + lowercase) before touching the cache, so tests that seed the cache
+    // directly must match that exactly: TestData.Email() is already trimmed and lowercase.
+    private static string NewEmail() => TestData.Email();
 
     [Fact]
     public async Task VerifyEmailOtp_CorrectCodeAndUnknownEmail_ReturnsIsRegisteredFalseWithToken()

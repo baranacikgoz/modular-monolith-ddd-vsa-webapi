@@ -4,6 +4,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Push;
@@ -24,11 +25,11 @@ public sealed class SendSecurityAlertRequestHandlerTests(NotificationsTestFactor
         var pushGateway = ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IPushGateway>());
         pushGateway.ClearReceivedCalls();
 
-        var userId = ApplicationUserId.New();
+        var userId = new ApplicationUserId(TestIds.Next());
         var bindClient = Scope.ServiceProvider
             .GetRequiredService<IInterModuleRequestClient<BindDeviceSessionRequest, BindDeviceSessionResponse>>();
         await bindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-1", Guid.NewGuid(), "mobile-app-1", "Pixel", "fcm-1"),
+            new BindDeviceSessionRequest(userId, "sid-1", TestIds.Next(), "mobile-app-1", "Pixel", "fcm-1"),
             CancellationToken.None);
 
         var alertClient = Scope.ServiceProvider
@@ -50,11 +51,11 @@ public sealed class SendSecurityAlertRequestHandlerTests(NotificationsTestFactor
         var expected = Scope.ServiceProvider.GetRequiredService<IOptions<PushOptions>>().Value.Templates.SecurityAlert[
             new CultureInfo(defaultCulture).TwoLetterISOLanguageName];
 
-        var userId = ApplicationUserId.New();
+        var userId = new ApplicationUserId(TestIds.Next());
         var bindClient = Scope.ServiceProvider
             .GetRequiredService<IInterModuleRequestClient<BindDeviceSessionRequest, BindDeviceSessionResponse>>();
         await bindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-2", Guid.NewGuid(), "mobile-app-2", "Pixel", "fcm-2"),
+            new BindDeviceSessionRequest(userId, "sid-2", TestIds.Next(), "mobile-app-2", "Pixel", "fcm-2"),
             CancellationToken.None);
         var alertClient = Scope.ServiceProvider
             .GetRequiredService<IInterModuleRequestClient<SendSecurityAlertRequest, SendSecurityAlertResponse>>();
@@ -77,7 +78,7 @@ public sealed class SendSecurityAlertRequestHandlerTests(NotificationsTestFactor
             .GetRequiredService<IInterModuleRequestClient<SendSecurityAlertRequest, SendSecurityAlertResponse>>();
 
         await alertClient.SendAsync(
-            new SendSecurityAlertRequest(ApplicationUserId.New(), SecurityAlertType.SessionRevokedTokenReuse),
+            new SendSecurityAlertRequest(new ApplicationUserId(TestIds.Next()), SecurityAlertType.SessionRevokedTokenReuse),
             CancellationToken.None);
 
         await pushGateway.DidNotReceive().SendAsync(Arg.Any<PushMessage>(), Arg.Any<CancellationToken>());

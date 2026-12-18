@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Tests.Support;
@@ -17,8 +18,8 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task Commit_ActiveReservation_ReturnsNoContentAndQueuesTheCommittedIntegrationEvent()
     {
-        var productId = DefaultIdType.CreateVersion7();
-        var reservation = StockReservation.Reserve(productId, 4, DateTimeOffset.UtcNow.AddDays(1));
+        var productId = TestIds.Next();
+        var reservation = StockReservation.Reserve(productId, 4, HostNow.AddDays(1));
         await using (var scope = Factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
@@ -45,7 +46,7 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
 
     private async Task<StockReservation> SeedActiveReservationAsync()
     {
-        var reservation = StockReservation.Reserve(DefaultIdType.CreateVersion7(), 4, DateTimeOffset.UtcNow.AddDays(1));
+        var reservation = StockReservation.Reserve(TestIds.Next(), 4, HostNow.AddDays(1));
         await using var scope = Factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         db.StockReservations.Add(reservation);
@@ -61,7 +62,7 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
             await using var scope = Factory.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
             var competing = await db.StockReservations.SingleAsync(r => r.Id == id);
-            Assert.False(competing.ReceiveProviderStatus(ReservationStatus.Committed, providerReference, DateTimeOffset.UtcNow).IsFailure);
+            Assert.False(competing.ReceiveProviderStatus(ReservationStatus.Committed, providerReference, HostNow).IsFailure);
             await db.SaveChangesAsync();
         };
     }

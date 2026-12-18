@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
+using Common.Tests.Helpers;
 using IAM.Endpoints.Tokens.VersionNeutral.Create;
 using Xunit;
 
@@ -21,7 +22,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         Assert.False(string.IsNullOrWhiteSpace(tokens.AccessToken));
         Assert.False(string.IsNullOrWhiteSpace(tokens.RefreshToken));
         Assert.False(string.IsNullOrWhiteSpace(tokens.SessionId));
-        Assert.True(tokens.AccessTokenExpiresAt > DateTimeOffset.UtcNow);
+        Assert.True(tokens.AccessTokenExpiresAt > TestClock.HostNow(Factory.Services));
         Assert.True(tokens.RefreshTokenExpiresAt > tokens.AccessTokenExpiresAt);
     }
 
@@ -73,7 +74,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         {
             response = await client.PostAsJsonAsync(new Uri("/tokens", UriKind.Relative), new Request
             {
-                PhoneNumber = SeedUsers.BasicPhone, Otp = string.Empty, DeviceId = Guid.NewGuid(), ClientId = "mobile-app-1"
+                PhoneNumber = SeedUsers.BasicPhone, Otp = string.Empty, DeviceId = TestIds.Next(), ClientId = "mobile-app-1"
             });
         }
 

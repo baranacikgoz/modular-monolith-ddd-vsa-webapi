@@ -4,6 +4,7 @@ using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
+using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.InterModuleRequestHandlers;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,13 +52,13 @@ public class EffectiveRoleMembersTests(IntegrationTestWebAppFactory factory) : B
         await Scope.ServiceProvider.GetRequiredService<IFusionCache>().RemoveAsync(CacheKeys.For.KeycloakRoleMembers(role));
     }
 
-    private static string NewRoleName(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
+    private static string NewRoleName(string prefix) => $"{prefix}-{TestIds.Token()}";
 
     private async Task<ApplicationUserId> CreateUserWithRolesAsync(params string[] roles)
     {
         var phone = IamTestClient.NewPhoneNumber();
         var created = await AdminClient.CreateUserAsync(
-            new CreateKeycloakUser(phone, "Ayşe", "Yılmaz", phone, null, $"{Guid.NewGuid():N}@example.com"), CancellationToken.None);
+            new CreateKeycloakUser(phone, "Ayşe", "Yılmaz", phone, null, $"{TestIds.Token()}@example.com"), CancellationToken.None);
         Assert.False(created.IsFailure);
 
         foreach (var role in roles)

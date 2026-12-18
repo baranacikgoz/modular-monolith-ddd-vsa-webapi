@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Common.Application.BackgroundJobs;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.StoreAccesses;
 using Inventory.Infrastructure.StoreAccesses;
@@ -62,8 +63,8 @@ public class StoreAccessReconciliationJobRegistrarTests(IntegrationTestWebAppFac
     public async Task StartAsync_CopyAlreadyFilled_QueuesNothingNow()
     {
         var db = Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
-        var row = StoreAccess.Create(DefaultIdType.CreateVersion7());
-        row.ApplyIfNewer(new ApplicationUserId(DefaultIdType.CreateVersion7()), true, 1);
+        var row = StoreAccess.Create(TestIds.Next());
+        row.ApplyIfNewer(new ApplicationUserId(TestIds.Next()), true, 1);
         db.StoreAccess.Add(row);
         await db.SaveChangesAsync();
 

@@ -4,6 +4,7 @@ using Common.Application.EventBus;
 using Common.Application.Jobs;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,7 +32,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
 {
     private async Task<(Store Store, ProductTemplate Template)> SeedSourceStoreAsync()
     {
-        var store = Store.Create(DefaultUser, $"Source {Guid.NewGuid():N}", "Description", "Address");
+        var store = Store.Create(DefaultUser, $"Source {TestIds.Token()}", "Description", "Address");
         var template = ProductTemplate.Create("Brand", "Model", "Color");
         Db.Stores.Add(store);
         Db.ProductTemplates.Add(template);
@@ -45,7 +46,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
 
     private async Task<Store> SeedEmptyTargetStoreAsync()
     {
-        var store = Store.Create(new ApplicationUserId(Guid.NewGuid()), $"Target {Guid.NewGuid():N}", "Description", "Address");
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()), $"Target {TestIds.Token()}", "Description", "Address");
         Db.Stores.Add(store);
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
@@ -54,7 +55,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
 
     private async Task<string> ExportCsvAsync(StoreId storeId)
     {
-        var job = ProductExportJob.Queue(DefaultUser, DateTimeOffset.UtcNow.AddMinutes(1), storeId);
+        var job = ProductExportJob.Queue(DefaultUser, HostNow.AddMinutes(1), storeId);
         Db.ExportJobs.Add(job);
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
@@ -65,7 +66,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
             PrivateStore,
             TestOptions.Products(),
             scope.ServiceProvider.GetRequiredService<IBackgroundUserContext>(),
-            TimeProvider.System,
+            HostClock,
             NullLogger<ProductExportJobRunner>.Instance);
         await runner.RunAsync(job.Id, CancellationToken.None);
 
@@ -77,7 +78,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
 
     private async Task<ProductImportJob> ImportAsync(byte[] workbook, StoreId storeId, ProductTemplateId templateId)
     {
-        var jobId = ProductImportJobId.New();
+        var jobId = new ProductImportJobId(TestIds.Next());
         var objectKey = $"products/imports/{jobId}.xlsx";
         using (var content = new MemoryStream(workbook))
         {
@@ -85,7 +86,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
         }
 
         var job = ProductImportJob.Queue(
-            jobId, DefaultUser, DateTimeOffset.UtcNow, storeId, templateId, Guid.NewGuid().ToString("N"), "products.xlsx", objectKey, string.Empty);
+            jobId, DefaultUser, HostNow, storeId, templateId, TestIds.Token(), "products.xlsx", objectKey, string.Empty);
         Db.ImportJobs.Add(job);
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
@@ -99,7 +100,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
             TestOptions.Products(),
             TestOptions.BulkImport(),
             services.GetRequiredService<IBackgroundUserContext>(),
-            TimeProvider.System,
+            HostClock,
             NullLogger<ProductImportJobRunner>.Instance);
         await runner.RunAsync(jobId, CancellationToken.None);
 
@@ -137,7 +138,7 @@ public class ExportImportRoundTripTests(IntegrationTestWebAppFactory factory) : 
     [Fact]
     public async Task Import_ExportedNamesThatLookLikeFormulas_ComeBackExactly()
     {
-        var source = Store.Create(DefaultUser, $"Source {Guid.NewGuid():N}", "Description", "Address");
+        var source = Store.Create(DefaultUser, $"Source {TestIds.Token()}", "Description", "Address");
         var template = ProductTemplate.Create("Brand", "Model", "Color");
         Db.Stores.Add(source);
         Db.ProductTemplates.Add(template);

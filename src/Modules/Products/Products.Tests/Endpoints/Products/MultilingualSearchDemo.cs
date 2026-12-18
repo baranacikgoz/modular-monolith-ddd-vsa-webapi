@@ -5,6 +5,7 @@ using System.Text;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -37,7 +38,7 @@ public class MultilingualSearchDemo : BaseIntegrationTest
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
         try
         {
-            var ownerId = new ApplicationUserId(Guid.NewGuid());
+            var ownerId = new ApplicationUserId(TestIds.Next());
             var store = Store.Create(ownerId, $"Store-{name}", "demo store", "demo address");
             var template = ProductTemplate.Create($"Brand-{name}", "Model-X", "Black");
             var product = DomainProduct.Create(store.Id, template.Id, name, description, 10, 100m);

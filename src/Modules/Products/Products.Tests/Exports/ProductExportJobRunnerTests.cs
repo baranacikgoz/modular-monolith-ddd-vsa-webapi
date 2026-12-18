@@ -4,6 +4,7 @@ using Common.Application.Jobs;
 using Common.Application.Options;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -26,7 +27,7 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
 
     private async Task<ProductExportJob> QueueJobAsync(StoreId? storeId = null, DateTimeOffset? queuedOn = null)
     {
-        var job = ProductExportJob.Queue(DefaultUser, queuedOn ?? DateTimeOffset.UtcNow.AddMinutes(1), storeId);
+        var job = ProductExportJob.Queue(DefaultUser, queuedOn ?? HostNow.AddMinutes(1), storeId);
         Db.ExportJobs.Add(job);
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
@@ -41,7 +42,7 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
             objectStore ?? PrivateStore,
             options ?? TestOptions.Products(),
             scope.ServiceProvider.GetRequiredService<IBackgroundUserContext>(),
-            TimeProvider.System,
+            HostClock,
             NullLogger<ProductExportJobRunner>.Instance);
 
         await runner.RunAsync(jobId, CancellationToken.None);
@@ -64,7 +65,7 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     public async Task Run_StoreFilter_WritesOnlyThatStoresProductsWithCorrectEscaping()
     {
         var wanted = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "Lamp, desk", "Say \"hi\"", "=SUM(A1)");
-        await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(Guid.NewGuid()), "Other store product");
+        await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(TestIds.Next()), "Other store product");
         var queued = await QueueJobAsync(wanted.Store.Id);
 
         await RunMessageAsync(queued.Id);
@@ -90,7 +91,7 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     [Fact]
     public async Task Run_ProductWithASku_WritesItInTheSkuColumn()
     {
-        var store = Store.Create(DefaultUser, $"Store {Guid.NewGuid():N}", "Description", "Address");
+        var store = Store.Create(DefaultUser, $"Store {TestIds.Token()}", "Description", "Address");
         var template = ProductTemplate.Create("Brand", "Model", "Color");
         Db.Stores.Add(store);
         Db.ProductTemplates.Add(template);
@@ -139,7 +140,7 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     public async Task Run_ProductsAddedAfterTheJobWasQueued_AreNotInTheFile()
     {
         await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "Added later");
-        var queued = await QueueJobAsync(queuedOn: DateTimeOffset.UtcNow.AddHours(-1));
+        var queued = await QueueJobAsync(queuedOn: HostNow.AddHours(-1));
 
         await RunMessageAsync(queued.Id);
 

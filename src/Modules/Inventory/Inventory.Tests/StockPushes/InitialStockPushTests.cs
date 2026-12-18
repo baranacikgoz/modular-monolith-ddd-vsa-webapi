@@ -2,6 +2,7 @@ using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Infrastructure.StockPushes;
 using Inventory.Tests.Support;
@@ -41,7 +42,7 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         var handler = new MarkStoreStockForPushHandler(
             services.GetRequiredService<IInventoryDbContext>(),
             services.GetRequiredService<EventBus.IIntegrationEventOutbox>(),
-            TimeProvider.System,
+            HostClock,
             TestInventoryOptions.Wrapped(configure),
             services.GetRequiredService<IFusionCache>(),
             services.GetRequiredService<IOptions<CachingOptions>>(),
@@ -110,7 +111,7 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
     {
         var store = await SeedStoreWithoutConnectionAsync(stockLevels: 1);
         var stockLevel = store.StockLevels.Single();
-        await StockPushTestData.MarkAsync(Root, stockLevel, store.StoreId, DateTimeOffset.UtcNow.AddHours(-1));
+        await StockPushTestData.MarkAsync(Root, stockLevel, store.StoreId, HostNow.AddHours(-1));
         var before = Assert.Single(await StockPushTestData.DirtyItemsAsync(Root));
         var (connection, _) = await WarehouseConnectionTestData.SeedAsync(Root, store.StoreId);
 
@@ -138,7 +139,7 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
     {
         await SeedStoreWithoutConnectionAsync(stockLevels: 1);
 
-        await DeliverAsync(new StockPushInitialMarkRequestedIntegrationEvent(DefaultIdType.CreateVersion7()));
+        await DeliverAsync(new StockPushInitialMarkRequestedIntegrationEvent(TestIds.Next()));
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
     }

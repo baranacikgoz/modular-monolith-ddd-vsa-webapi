@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.Stores;
@@ -15,8 +15,6 @@ namespace Products.Tests.Endpoints.Stores;
 [Collection("IntegrationTestCollection")]
 public class MyCreateTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public MyCreateTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -26,9 +24,9 @@ public class MyCreateTests : BaseIntegrationTest
     {
         // Arrange
         var request = new Request(
-            Name: _faker.Company.CompanyName(),
-            Description: _faker.Lorem.Sentence(),
-            Address: _faker.Address.FullAddress()
+            Name: TestData.CompanyName(),
+            Description: TestData.Sentence(),
+            Address: TestData.FullAddress()
         );
 
         var client = Factory.CreateClient();
@@ -92,7 +90,7 @@ public class MyCreateTests : BaseIntegrationTest
     public async Task MyCreate_WithoutAuthentication_ReturnsUnauthorized()
     {
         // Arrange
-        var request = new Request(_faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
+        var request = new Request(TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
         var client = Factory.CreateClient();
 
         // Act

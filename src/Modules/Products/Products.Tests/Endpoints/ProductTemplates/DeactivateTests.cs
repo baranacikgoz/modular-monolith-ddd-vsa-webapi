@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
-using Bogus;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -12,8 +12,6 @@ namespace Products.Tests.Endpoints.ProductTemplates;
 [Collection("IntegrationTestCollection")]
 public class DeactivateTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public DeactivateTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -25,7 +23,7 @@ public class DeactivateTests : BaseIntegrationTest
         using var scope = Factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
         // Templates start Active by default
         db.ProductTemplates.Add(template);
         await db.SaveChangesAsync();
@@ -68,7 +66,7 @@ public class DeactivateTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PostAsync(new Uri($"/v1/product-templates/{ProductTemplateId.New()}/deactivate", UriKind.Relative), content: null);
+            response = await client.PostAsync(new Uri($"/v1/product-templates/{new ProductTemplateId(TestIds.Next())}/deactivate", UriKind.Relative), content: null);
         }
 
         // Assert
@@ -85,7 +83,7 @@ public class DeactivateTests : BaseIntegrationTest
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PostAsync(new Uri($"/v1/product-templates/{ProductTemplateId.New()}/deactivate", UriKind.Relative), content: null);
+            response = await client.PostAsync(new Uri($"/v1/product-templates/{new ProductTemplateId(TestIds.Next())}/deactivate", UriKind.Relative), content: null);
         }
 
         // Assert

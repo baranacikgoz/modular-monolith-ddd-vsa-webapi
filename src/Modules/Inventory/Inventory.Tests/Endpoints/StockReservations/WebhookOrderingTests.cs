@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using System.Net;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.StockReservations.DomainEvents.v1;
@@ -27,7 +28,7 @@ public class WebhookOrderingTests(IntegrationTestWebAppFactory factory) : BaseIn
 
     private async Task<Scenario> SeedAsync()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var (connection, secret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId);

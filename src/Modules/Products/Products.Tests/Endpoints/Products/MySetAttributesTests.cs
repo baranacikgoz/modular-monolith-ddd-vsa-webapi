@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -58,7 +59,7 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
     [Fact]
     public async Task MySetAttributes_OnAnotherOwnersProduct_ReturnsNotFound()
     {
-        var product = await SeedProductAsync(new ApplicationUserId(Guid.NewGuid()));
+        var product = await SeedProductAsync(new ApplicationUserId(TestIds.Next()));
 
         HttpResponseMessage response;
         using (Act())

@@ -1,10 +1,10 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
@@ -18,8 +18,6 @@ namespace Products.Tests.Endpoints.Products;
 [Collection("IntegrationTestCollection")]
 public class MySearchTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public MySearchTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -33,15 +31,15 @@ public class MySearchTests : BaseIntegrationTest
 
         // Seed the test user's store with 2 products
         var ownerId = new ApplicationUserId(TestAuthHandler.DefaultUserId);
-        var myStore = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var myStore = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
         var myProduct1 = Product.Create(myStore.Id, template.Id, "My Product 1", "Desc 1", 10, 10m);
         var myProduct2 = Product.Create(myStore.Id, template.Id, "My Product 2", "Desc 2", 20, 20m);
         myStore.AddProduct(myProduct1);
         myStore.AddProduct(myProduct2);
 
         // Seed another user's store with 1 product (should NOT appear in results)
-        var otherStore = Store.Create(new ApplicationUserId(Guid.NewGuid()), "Other Store", "Desc", "Address");
+        var otherStore = Store.Create(new ApplicationUserId(TestIds.Next()), "Other Store", "Desc", "Address");
         var otherProduct = Product.Create(otherStore.Id, template.Id, "Other Product", "Desc", 5, 5m);
         otherStore.AddProduct(otherProduct);
 
@@ -78,8 +76,8 @@ public class MySearchTests : BaseIntegrationTest
         var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
 
         var ownerId = new ApplicationUserId(TestAuthHandler.DefaultUserId);
-        var store = Store.Create(ownerId, _faker.Company.CompanyName(), _faker.Lorem.Sentence(), _faker.Address.FullAddress());
-        var template = ProductTemplate.Create(_faker.Company.CompanyName(), _faker.Commerce.ProductName(), _faker.Commerce.Color());
+        var store = Store.Create(ownerId, TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
 
         var targetProduct = Product.Create(store.Id, template.Id, "SpecialWidgetZZZ", "Desc", 10, 10m);
         var otherProduct = Product.Create(store.Id, template.Id, "Regular Product", "Desc", 5, 5m);

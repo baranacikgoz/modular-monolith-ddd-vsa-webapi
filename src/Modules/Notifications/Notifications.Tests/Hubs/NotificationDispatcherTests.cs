@@ -1,4 +1,5 @@
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Microsoft.AspNetCore.SignalR;
 using Notifications.Application.Hubs;
 using Notifications.Infrastructure.Hubs;
@@ -31,7 +32,7 @@ public sealed class NotificationDispatcherTests
     [Fact]
     public async Task SendToUserAsync_CallsCorrectGroup()
     {
-        var userId = ApplicationUserId.New();
+        var userId = new ApplicationUserId(TestIds.Next());
         var payload = new NotificationPayload("product.price.updated", "prod-1");
         var expectedGroup = $"notifications:user:{userId}";
 
@@ -80,7 +81,7 @@ public sealed class NotificationDispatcherTests
     [Fact]
     public async Task SendToUserAsync_ClientThrows_PropagatesException()
     {
-        var userId = ApplicationUserId.New();
+        var userId = new ApplicationUserId(TestIds.Next());
         var payload = new NotificationPayload("product.price.updated", "prod-1");
         _proxy.ReceiveNotification(payload).Returns(Task.FromException(new InvalidOperationException("transport failure")));
 

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Endpoints.WarehouseConnections;
 using Inventory.Tests.Support;
@@ -16,7 +17,7 @@ public class GetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTes
     [Fact]
     public async Task Get_ExistingConnection_ReturnsItsFactsAndNoSecretInAnyForm()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var (connection, webhookSecret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, WarehouseProvider.FormApi);
         var client = StockLevelTestData.AuthedClient(Factory);
 
@@ -49,7 +50,7 @@ public class GetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTes
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.GetAsync(RouteOf(WarehouseConnectionId.New()));
+            response = await client.GetAsync(RouteOf(new WarehouseConnectionId(TestIds.Next())));
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

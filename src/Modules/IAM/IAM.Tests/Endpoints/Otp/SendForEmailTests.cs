@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using Bogus;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Xunit;
 
 namespace IAM.Tests.Endpoints.Otp;
@@ -9,8 +9,6 @@ namespace IAM.Tests.Endpoints.Otp;
 [Collection("IntegrationTestCollection")]
 public class SendForEmailTests : BaseIntegrationTest
 {
-    private readonly Faker _faker = new();
-
     public SendForEmailTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
     }
@@ -21,7 +19,7 @@ public class SendForEmailTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         var request = new IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Request
         {
-            Email = _faker.Internet.Email(),
+            Email = TestData.Email(),
             CaptchaToken = "dummyToken"
         };
 
@@ -84,7 +82,7 @@ public class SendForEmailTests : BaseIntegrationTest
         var client = Factory.CreateClient();
         var request = new IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Request
         {
-            Email = _faker.Internet.Email(),
+            Email = TestData.Email(),
             CaptchaToken = "invalid-token"
         };
 

@@ -4,6 +4,7 @@ using Common.Domain.Entities;
 using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.Persistence.ValueConverters;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Persistence;
 using Products.Domain.Stores;
@@ -60,7 +61,7 @@ public class StoreAddressEventVersioningTests : BaseIntegrationTest
     public async Task AuditLog_HistoryWrittenByBothVersions_ReadsBackEachInItsOwnType()
     {
         // Arrange: a store whose history holds a V1 row written long ago and a V2 row written by today's command.
-        var store = Store.Create(new ApplicationUserId(Guid.NewGuid()), "Store", "Description", "Old Road 1");
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()), "Store", "Description", "Old Road 1");
         store.ClearEvents();
         store.Update(null, null, "New Road 2");
 

@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using System.Net;
 using System.Text;
 using Common.Application.Caching;
@@ -137,7 +138,7 @@ public sealed class KeycloakAdminClientRoleGraphTests : IDisposable
             Options.Create(new IdentitySchemeOptions { Scheme = IdentityScheme.PhoneNumber }),
             _cache,
             new ApiKeyTokenCache(),
-            TimeProvider.System,
+            new TestClock(),
             NullLogger<KeycloakAdminClient>.Instance);
     }
 

@@ -5,6 +5,7 @@ using Common.Application.Jobs;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Application.Exports;
 using Products.Domain.Stores;
@@ -20,7 +21,7 @@ public class ExportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
 
     private async Task<ProductExportJob> AddJobAsync(ApplicationUserId owner, JobStatus status = JobStatus.Queued)
     {
-        var job = ProductExportJob.Queue(owner, DateTimeOffset.UtcNow, null);
+        var job = ProductExportJob.Queue(owner, HostNow, null);
         Db.ExportJobs.Add(job);
         await Db.SaveChangesAsync();
 
@@ -33,7 +34,7 @@ public class ExportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
                 .SetProperty(j => j.Status, JobStatus.Succeeded)
                 .SetProperty(j => j.FileName, "products-20261001120000.csv")
                 .SetProperty(j => j.ObjectKey, objectKey)
-                .SetProperty(j => j.FinishedOn, DateTimeOffset.UtcNow));
+                .SetProperty(j => j.FinishedOn, HostNow));
         }
 
         return job;
@@ -42,7 +43,7 @@ public class ExportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     [Fact]
     public async Task Export_Returns202AndQueuesTheJobForTheStoreWithOneMessage()
     {
-        var storeId = StoreId.New();
+        var storeId = new StoreId(TestIds.Next());
 
         HttpResponseMessage response;
         using (Act())
@@ -103,7 +104,7 @@ public class ExportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     [Fact]
     public async Task GetExport_JobOfAnotherUser_Returns404()
     {
-        var job = await AddJobAsync(new ApplicationUserId(Guid.NewGuid()));
+        var job = await AddJobAsync(new ApplicationUserId(TestIds.Next()));
 
         HttpResponseMessage response;
         using (Act())
@@ -149,7 +150,7 @@ public class ExportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     [Fact]
     public async Task Download_JobOfAnotherUser_Returns404()
     {
-        var job = await AddJobAsync(new ApplicationUserId(Guid.NewGuid()), JobStatus.Succeeded);
+        var job = await AddJobAsync(new ApplicationUserId(TestIds.Next()), JobStatus.Succeeded);
 
         HttpResponseMessage response;
         using (Act())

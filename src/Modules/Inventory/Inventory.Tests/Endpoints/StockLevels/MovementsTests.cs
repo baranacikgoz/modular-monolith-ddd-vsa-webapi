@@ -4,6 +4,7 @@ using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
 using Inventory.Tests.Support;
@@ -137,7 +138,7 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.GetAsync(MovementsRouteOf(StockLevelId.New(), "pageNumber=1&pageSize=10"));
+            response = await client.GetAsync(MovementsRouteOf(new StockLevelId(TestIds.Next()), "pageNumber=1&pageSize=10"));
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

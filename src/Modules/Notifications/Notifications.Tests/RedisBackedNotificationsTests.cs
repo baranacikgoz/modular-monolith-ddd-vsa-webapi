@@ -4,6 +4,7 @@ using System.Net.WebSockets;
 using System.Text;
 using Common.Application.Options;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.SignalR;
@@ -57,7 +58,7 @@ public sealed class RedisBackedNotificationsTests(RedisContainerFixture redis) :
         var ct = TestContext.Current.CancellationToken;
         await using var app = await StartInstanceAsync();
         var otp = OtpService(app);
-        var phone = Guid.NewGuid().ToString("N");
+        var phone = TestIds.Token();
         await otp.StoreAsync(phone, "123456", "login", TimeSpan.FromMinutes(1), contextId: null, ct);
 
         var wrong = await otp.VerifyThenRemoveAsync(phone, "000000", "login", contextId: null, ct);
@@ -75,7 +76,7 @@ public sealed class RedisBackedNotificationsTests(RedisContainerFixture redis) :
         var ct = TestContext.Current.CancellationToken;
         await using var app = await StartInstanceAsync();
         var otp = OtpService(app);
-        var phone = Guid.NewGuid().ToString("N");
+        var phone = TestIds.Token();
         await otp.StoreAsync(phone, "123456", "login", TimeSpan.FromMinutes(1), contextId: null, ct);
 
         await otp.VerifyThenRemoveAsync(phone, "000000", "login", contextId: null, ct);

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Web;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.StockReservations.Errors;
@@ -36,7 +37,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
 
     private async Task<StockReservation> SeedConnectedReservationAsync()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         return await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId);
@@ -162,7 +163,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
     [InlineData(WarehouseProvider.FormApi)]
     public async Task Reconcile_TwoReservationsOfOneProduct_AreReconciledIndependently(WarehouseProvider provider)
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, provider);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         var released = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId);
@@ -275,7 +276,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         {
             var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
             var tracked = await db.StockReservations.SingleAsync(r => r.Id == reservation.Id);
-            tracked.RecordUnrecognizedProviderStatus("partially_picked", DateTimeOffset.UtcNow);
+            tracked.RecordUnrecognizedProviderStatus("partially_picked", HostNow);
             await db.SaveChangesAsync();
         }
 
@@ -310,7 +311,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         HttpResponseMessage response;
         using (Act())
         {
-            response = await StockLevelTestData.AuthedClient(Factory).PostAsync(ReconcileRoute(StockReservationId.New()), null);
+            response = await StockLevelTestData.AuthedClient(Factory).PostAsync(ReconcileRoute(new StockReservationId(TestIds.Next())), null);
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -356,7 +357,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
             Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(withoutMarker.Id.Value));
         await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
-            Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(DefaultIdType.CreateVersion7()));
+            Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(TestIds.Next()));
 
         Assert.Empty(factory.Warehouse.Requests);
     }

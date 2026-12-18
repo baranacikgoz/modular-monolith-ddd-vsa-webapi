@@ -5,6 +5,7 @@ using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
+using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.InterModuleRequestHandlers;
 using IAM.Infrastructure.Keycloak;
@@ -29,7 +30,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
     {
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
         var phone = IamTestClient.NewPhoneNumber();
-        var email = $"{Guid.NewGuid():N}@example.com";
+        var email = $"{TestIds.Token()}@example.com";
         const string password = "A-Valid-Password-1";
 
         var result = await adminClient.CreateUserAsync(
@@ -62,7 +63,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
                 LastName: "Yılmaz",
                 PhoneNumber: phone,
                 BirthDate: new DateOnly(2001, 6, 20),
-                Email: $"{Guid.NewGuid():N}@example.com",
+                Email: $"{TestIds.Token()}@example.com",
                 Password: "short"),
             CancellationToken.None);
 
@@ -85,7 +86,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
                 LastName: "Yılmaz",
                 PhoneNumber: phone,
                 BirthDate: null,
-                Email: $"{Guid.NewGuid():N}@example.com"),
+                Email: $"{TestIds.Token()}@example.com"),
             CancellationToken.None);
 
         Assert.False(result.IsFailure);
@@ -131,7 +132,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
                 FirstName: "Ayşe",
                 LastName: "Yılmaz",
                 PhoneNumber: phone,
-                Email: $"{Guid.NewGuid():N}@example.com",
+                Email: $"{TestIds.Token()}@example.com",
                 EmailVerified: verified),
             CancellationToken.None);
 
@@ -146,7 +147,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
         var phone = IamTestClient.NewPhoneNumber();
 
         var result = await adminClient.CreateUserAsync(
-            new CreateKeycloakUser(phone, "Ayşe", "Yılmaz", phone, Email: $"{Guid.NewGuid():N}@example.com"),
+            new CreateKeycloakUser(phone, "Ayşe", "Yılmaz", phone, Email: $"{TestIds.Token()}@example.com"),
             CancellationToken.None);
 
         Assert.False(result.IsFailure);
@@ -163,7 +164,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
     private static async Task<(ApplicationUserId Id, string Email)> CreateStaffUserAsync(IKeycloakAdminClient adminClient)
     {
         var phone = IamTestClient.NewPhoneNumber();
-        var email = $"{Guid.NewGuid():N}@example.com";
+        var email = $"{TestIds.Token()}@example.com";
         var created = await adminClient.CreateUserAsync(
             new CreateKeycloakUser(phone, "Ayşe", "Yılmaz", phone, null, email), CancellationToken.None);
         Assert.False(created.IsFailure);
@@ -178,7 +179,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
 
         var result = await adminClient.AssignRealmRoleAsync(
-            new ApplicationUserId(Guid.NewGuid()), KeycloakRoles.StoreOwner, CancellationToken.None);
+            new ApplicationUserId(TestIds.Next()), KeycloakRoles.StoreOwner, CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal(HttpStatusCode.NotFound, result.Error!.StatusCode);
@@ -265,7 +266,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
 
         var result = await adminClient.UpdateUserAsync(
-            new ApplicationUserId(Guid.NewGuid()), new UpdateKeycloakUser(FirstName: "Zeynep"), CancellationToken.None);
+            new ApplicationUserId(TestIds.Next()), new UpdateKeycloakUser(FirstName: "Zeynep"), CancellationToken.None);
 
         Assert.True(result.IsFailure);
         Assert.Equal(HttpStatusCode.NotFound, result.Error!.StatusCode);
@@ -325,7 +326,7 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
     {
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
 
-        var users = await adminClient.GetUsersInRoleAsync($"no-such-role-{Guid.NewGuid():N}", 0, 10, CancellationToken.None);
+        var users = await adminClient.GetUsersInRoleAsync($"no-such-role-{TestIds.Token()}", 0, 10, CancellationToken.None);
 
         Assert.Empty(users);
     }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Endpoints.WarehouseConnections;
 using Inventory.Tests.Support;
@@ -23,7 +24,7 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task Search_ByStore_ListsThatStoresConnectionsNewestFirstWithoutSecrets()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var (older, _) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, deactivated: true);
         var (newer, _) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services);
@@ -44,7 +45,7 @@ public class SearchTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task Search_ByStatus_ListsOnlyThatStatus()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, deactivated: true);
         var (active, _) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 

@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Common.Application.BackgroundJobs;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.ProductSummaries;
 using Inventory.Infrastructure.ProductSummaries;
@@ -61,8 +62,8 @@ public class ProductSummariesReconciliationJobRegistrarTests(IntegrationTestWebA
     public async Task StartAsync_CopyAlreadyFilled_QueuesNothingNow()
     {
         var db = Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
-        var summary = ProductSummary.Create(DefaultIdType.CreateVersion7());
-        summary.ApplyIfNewer(DefaultIdType.CreateVersion7(), "Widget", 1);
+        var summary = ProductSummary.Create(TestIds.Next());
+        summary.ApplyIfNewer(TestIds.Next(), "Widget", 1);
         db.ProductSummaries.Add(summary);
         await db.SaveChangesAsync();
 

@@ -7,6 +7,7 @@ using Common.IntegrationEvents;
 using Common.Infrastructure.EventBus;
 using Common.Infrastructure.Persistence;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -56,7 +57,7 @@ public class WebhookDeliveryRaceTests(IntegrationTestWebAppFactory factory) : Ba
 
     private async Task<(WarehouseConnection Connection, StockReservation Reservation, string Secret)> SeedAsync(bool committed)
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var (connection, secret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId, committed);
@@ -90,7 +91,7 @@ public class WebhookDeliveryRaceTests(IntegrationTestWebAppFactory factory) : Ba
         await using var scope = Factory.Services.CreateAsyncScope();
         await using var racingDb = NewContext(scope.ServiceProvider, interceptor);
         var intake = new WarehouseWebhookIntake(
-            racingDb, TimeProvider.System, scope.ServiceProvider.GetRequiredService<IOptions<InventoryOptions>>());
+            racingDb, HostClock, scope.ServiceProvider.GetRequiredService<IOptions<InventoryOptions>>());
 
         return await intake.ReceiveAsync(connection, ownDeliveryId, reservation.Id, providerReference, null, null, CancellationToken.None);
     }

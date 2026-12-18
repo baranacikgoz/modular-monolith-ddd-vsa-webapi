@@ -2,6 +2,7 @@ using System.Globalization;
 using Common.Application.Options;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Notifications.Infrastructure.Alerts;
@@ -22,7 +23,7 @@ public sealed class RaiseCriticalAlertOnStockLowThresholdCrossedHandlerTests(Not
     private IServiceProvider Root => Factory.Services;
 
     private static StockLowThresholdCrossedIntegrationEvent Crossed(int quantityOnHand = 3, int lowStockThreshold = 10) =>
-        new(DefaultIdType.CreateVersion7(), quantityOnHand, lowStockThreshold);
+        new(TestIds.Next(), quantityOnHand, lowStockThreshold);
 
     private Task DeliverAsync(StockLowThresholdCrossedIntegrationEvent @event) =>
         ConsumerHarness.DeliverAsync<RaiseCriticalAlertOnStockLowThresholdCrossedHandler, StockLowThresholdCrossedIntegrationEvent>(Root, @event);

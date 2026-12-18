@@ -44,6 +44,8 @@ jobs:
 
       - name: Reference documents (a setting named like a secret must say whether it is one)
         run: make reference-docs CONFIGURATION=Release
+      - name: Scenario audit (every scenario has its test, every entry point its scenario, cards and scenarios agree)
+        run: make scenario-audit
 
       # The deploy job publishes this image; building it here catches an SDK or Dockerfile mismatch before merge.
       - name: Docker image build
@@ -80,6 +82,8 @@ jobs:
             csproj: tools/BehaviorTracer.Tests/BehaviorTracer.Tests.csproj
           - module: reference-generators
             csproj: tools/ReferenceGenerators.Tests/ReferenceGenerators.Tests.csproj
+          - module: scenario-audit
+            csproj: tools/ScenarioAudit.Tests/ScenarioAudit.Tests.csproj
     steps:
       - uses: actions/checkout@v7
 

@@ -3,6 +3,7 @@ using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,7 +32,7 @@ public sealed class NotifyRoleOnCriticalAlertRaisedHandlerTests(NotificationsTes
         var db = Scope.ServiceProvider.GetRequiredService<INotificationsDbContext>();
         foreach (var email in emails)
         {
-            db.AlertRecipients.Add(AlertRecipient.Create(ApplicationUserId.New(), email, DateTimeOffset.UtcNow));
+            db.AlertRecipients.Add(AlertRecipient.Create(new ApplicationUserId(TestIds.Next()), email, HostNow));
         }
 
         await db.SaveChangesAsync();

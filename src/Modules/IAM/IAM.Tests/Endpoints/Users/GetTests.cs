@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Xunit;
 
 namespace IAM.Tests.Endpoints.Users;
@@ -56,7 +57,7 @@ public class GetTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTes
         using (Act())
         {
             response = await IamTestClient.Authorized(Factory, staff)
-                .GetAsync(new Uri($"/users/{Guid.NewGuid()}", UriKind.Relative));
+                .GetAsync(new Uri($"/users/{TestIds.Next()}", UriKind.Relative));
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

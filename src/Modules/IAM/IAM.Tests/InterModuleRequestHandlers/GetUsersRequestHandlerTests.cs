@@ -3,6 +3,7 @@ using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.IAM;
+using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.InterModuleRequestHandlers;
 using Microsoft.Extensions.Options;
@@ -54,7 +55,7 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
     [Fact]
     public async Task HandleAsync_UserWithAPhoneNumber_ReturnsItOnTheFirstLookupAndFromTheCache()
     {
-        var id = new ApplicationUserId(Guid.NewGuid());
+        var id = new ApplicationUserId(TestIds.Next());
         _adminClient.GetUserAsync(id, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Result<KeycloakUser>>(NewUser(id)));
         var handler = CreateHandler(concurrency: 8);
@@ -70,8 +71,8 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
     [Fact]
     public async Task HandleAsync_UnknownUser_CachedAsNegativeEntryAndLeftOutOfTheResponse()
     {
-        var known = new ApplicationUserId(Guid.NewGuid());
-        var unknown = new ApplicationUserId(Guid.NewGuid());
+        var known = new ApplicationUserId(TestIds.Next());
+        var unknown = new ApplicationUserId(TestIds.Next());
         _adminClient.GetUserAsync(known, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Result<KeycloakUser>>(NewUser(known)));
         _adminClient.GetUserAsync(unknown, Arg.Any<CancellationToken>())
@@ -89,7 +90,7 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
     [Fact]
     public async Task HandleAsync_DuplicateIdsInOneRequest_LookedUpOnce()
     {
-        var id = new ApplicationUserId(Guid.NewGuid());
+        var id = new ApplicationUserId(TestIds.Next());
         _adminClient.GetUserAsync(id, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Result<KeycloakUser>>(NewUser(id)));
         var handler = CreateHandler(concurrency: 8);
@@ -119,7 +120,7 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
     [Fact]
     public async Task HandleAsync_AfterTheCacheEntryIsEvicted_AsksKeycloakAgain()
     {
-        var id = new ApplicationUserId(Guid.NewGuid());
+        var id = new ApplicationUserId(TestIds.Next());
         _adminClient.GetUserAsync(id, Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<Result<KeycloakUser>>(NewUser(id)));
         var handler = CreateHandler(concurrency: 8);
@@ -134,7 +135,7 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
     [Fact]
     public async Task HandleAsync_KeycloakFailsAfterAnEntryExpired_ServesTheStaleEntry()
     {
-        var id = new ApplicationUserId(Guid.NewGuid());
+        var id = new ApplicationUserId(TestIds.Next());
         _adminClient.GetUserAsync(id, Arg.Any<CancellationToken>())
             .Returns(
                 Task.FromResult<Result<KeycloakUser>>(NewUser(id)),
@@ -177,12 +178,12 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
 
     private static List<ApplicationUserId> NewIds(int count)
     {
-        return Enumerable.Range(0, count).Select(_ => new ApplicationUserId(Guid.NewGuid())).ToList();
+        return Enumerable.Range(0, count).Select(_ => new ApplicationUserId(TestIds.Next())).ToList();
     }
 
     private static KeycloakUser NewUser(ApplicationUserId id)
     {
-        return new KeycloakUser(id, id.ToString(), $"{id}@example.com", "Ada", "Lovelace", PhoneNumber, null, true, DateTimeOffset.UtcNow);
+        return new KeycloakUser(id, id.ToString(), $"{id}@example.com", "Ada", "Lovelace", PhoneNumber, null, true, TestClock.Start);
     }
 
     /// <summary>A slow fake lookup that records how many calls overlapped, so the concurrency cap can be asserted.</summary>

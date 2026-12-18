@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.StockLevels;
 using Inventory.Tests.Support;
 using Xunit;
@@ -61,7 +62,7 @@ public class ReceiveTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PostAsJsonAsync(RouteOf(StockLevelId.New()), new { quantity = 5 });
+            response = await client.PostAsJsonAsync(RouteOf(new StockLevelId(TestIds.Next())), new { quantity = 5 });
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -93,7 +94,7 @@ public class ReceiveTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PostAsJsonAsync(RouteOf(StockLevelId.New()), new { quantity = 5 });
+            response = await client.PostAsJsonAsync(RouteOf(new StockLevelId(TestIds.Next())), new { quantity = 5 });
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

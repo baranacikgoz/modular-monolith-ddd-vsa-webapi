@@ -1,5 +1,6 @@
 using System.Net;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Tests.Support;
 using Xunit;
@@ -51,7 +52,7 @@ public class DeactivateTests(IntegrationTestWebAppFactory factory) : BaseIntegra
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PostAsync(RouteOf(WarehouseConnectionId.New()), null);
+            response = await client.PostAsync(RouteOf(new WarehouseConnectionId(TestIds.Next())), null);
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

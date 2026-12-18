@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Domain.WarehouseConnections.DomainEvents.v1;
@@ -30,7 +31,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     public async Task Create_ValidRequest_StoresBothSecretsEncryptedAndShowsTheWebhookSecretOnce()
     {
         var client = StockLevelTestData.AuthedClient(Factory);
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
 
         HttpResponseMessage response;
         using (Act())
@@ -63,7 +64,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         HttpResponseMessage response;
         using (Act())
         {
-            response = await client.PostAsJsonAsync(Route, BodyOf(DefaultIdType.CreateVersion7()));
+            response = await client.PostAsJsonAsync(Route, BodyOf(TestIds.Next()));
         }
 
         var created = (await response.Content.ReadFromJsonAsync<Response>(JsonSerializerOptions))!;
@@ -80,7 +81,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     public async Task Create_StoreAlreadyHasAnActiveConnection_ReturnsConflict()
     {
         var client = StockLevelTestData.AuthedClient(Factory);
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
         HttpResponseMessage response;
@@ -96,7 +97,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     public async Task Create_AfterTheStoresConnectionWasDeactivated_Succeeds()
     {
         var client = StockLevelTestData.AuthedClient(Factory);
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId, deactivated: true);
 
         HttpResponseMessage response;
@@ -111,7 +112,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     [Fact]
     public async Task Create_TwoRequestsForOneStoreAtOnce_OneSucceedsAndTheOtherConflicts()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var clients = Enumerable.Range(0, 8).Select(_ => StockLevelTestData.AuthedClient(Factory)).ToList();
 
         var responses = await Task.WhenAll(clients.Select(c => c.PostAsJsonAsync(Route, BodyOf(storeId))));
@@ -131,7 +132,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     public async Task Create_BaseUrlLeadingToAnInternalAddress_ReturnsBadRequestAndStoresNothing(string address)
     {
         var client = StockLevelTestData.AuthedClient(Factory);
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
 
         HttpResponseMessage response;
         using (Act())
@@ -149,7 +150,7 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     public async Task Create_InvalidRequest_ReturnsBadRequestAndStoresNothing()
     {
         var client = StockLevelTestData.AuthedClient(Factory);
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
 
         // A plain http address and an empty credential: both are refused before anything is encrypted or saved.
         HttpResponseMessage response;

@@ -1,4 +1,5 @@
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Products.Domain.Products;
 using Products.Domain.ProductTemplates;
 using Products.Domain.Stores;
@@ -11,12 +12,12 @@ namespace Products.Tests.Stores;
 public class StoreRemoveProductImagesTests
 {
     private const int MaxImages = 8;
-    private readonly ApplicationUserId _ownerId = new(DefaultIdType.CreateVersion7());
+    private readonly ApplicationUserId _ownerId = new(TestIds.Next());
 
     private (Store Store, Product Product) StoreWithProduct()
     {
         var store = Store.Create(_ownerId, "Sample Store", "Description", "Address");
-        var product = Product.Create(store.Id, ProductTemplateId.New(), "Lamp", "Description", 1, 10m);
+        var product = Product.Create(store.Id, new ProductTemplateId(TestIds.Next()), "Lamp", "Description", 1, 10m);
         store.AddProduct(product);
         return (store, product);
     }

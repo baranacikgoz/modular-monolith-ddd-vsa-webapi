@@ -5,6 +5,7 @@ using Common.Application.Options;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
@@ -26,19 +27,19 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
 {
     private const string Reason = "Cycle count";
 
-    private static readonly ApplicationUserId Requester = new(Guid.NewGuid());
+    private static readonly ApplicationUserId Requester = new(DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000009"));
 
     private IServiceProvider Root => Factory.Services;
 
     private async Task<StockBulkAdjustJob> QueueJobAsync(byte[] workbook)
     {
-        var jobId = StockBulkAdjustJobId.New();
+        var jobId = new StockBulkAdjustJobId(TestIds.Next());
         var objectKey = $"inventory/bulk-adjustments/{jobId}.xlsx";
         using var content = new MemoryStream(workbook);
         await PrivateStore.UploadAsync(new UploadObjectRequest(objectKey, content, "application/octet-stream"), CancellationToken.None);
 
         var job = StockBulkAdjustJob.Queue(
-            jobId, Requester, DateTimeOffset.UtcNow, Guid.NewGuid().ToString("N"), "adjustments.xlsx", objectKey, Reason);
+            jobId, Requester, HostNow, TestIds.Token(), "adjustments.xlsx", objectKey, Reason);
         Db.StockBulkAdjustJobs.Add(job);
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
@@ -60,7 +61,7 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
             inventory ?? TestInventoryOptions.Wrapped(),
             bulkImport ?? TestInventoryOptions.BulkImport(),
             services.GetRequiredService<IBackgroundUserContext>(),
-            TimeProvider.System,
+            HostClock,
             NullLogger<StockBulkAdjustJobRunner>.Instance);
 
         await runner.RunAsync(jobId, CancellationToken.None);
@@ -114,7 +115,7 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
     {
         var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
         var job = await QueueJobAsync(Workbooks.Build(
-            [Guid.NewGuid(), 1],
+            [TestIds.Next(), 1],
             ["not-a-guid", 1],
             ["", 1],
             [stocked.ProductId, 0],
@@ -319,7 +320,7 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
     [Fact]
     public async Task Run_CancelledMidFile_HandsTheJobBackWithAMessageOfItsOwnAndRethrows()
     {
-        var job = await QueueJobAsync(Workbooks.Build([Guid.NewGuid(), 1]));
+        var job = await QueueJobAsync(Workbooks.Build([TestIds.Next(), 1]));
         var cancelling = Substitute.For<IPrivateObjectStore>();
         cancelling.DownloadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns<Task<Stream>>(_ => throw new OperationCanceledException());
 

@@ -1,4 +1,5 @@
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Microsoft.EntityFrameworkCore;
@@ -17,13 +18,13 @@ public class StockReservationTimestampTests : BaseIntegrationTest
     [Fact]
     public async Task Reservation_ReservationDeadline_SurvivesDbRoundTripWithinTolerance()
     {
-        var deadline = DateTimeOffset.UtcNow.AddDays(3);
+        var deadline = HostNow.AddDays(3);
         StockReservationId id;
 
         using (var scope = Factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
-            var reservation = StockReservation.Reserve(Guid.NewGuid(), 5, deadline);
+            var reservation = StockReservation.Reserve(TestIds.Next(), 5, deadline);
             db.StockReservations.Add(reservation);
             await db.SaveChangesAsync();
             id = reservation.Id;

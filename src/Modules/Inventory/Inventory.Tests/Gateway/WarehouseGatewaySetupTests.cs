@@ -2,6 +2,7 @@ using Common.Application.Options;
 using Common.Infrastructure.Resiliency;
 using Common.Infrastructure.Security;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Gateway;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -55,7 +56,7 @@ public sealed class WarehouseGatewaySetupTests : IDisposable
             WarehouseProvider.JsonApi, _protector.Encrypt("credential"), new Uri("https://localhost:9/api/"));
         var gateway = _provider.GetRequiredService<IWarehouseGatewayFactory>().Create(connection);
 
-        var released = await gateway.Value!.RequestReleaseAsync(StockReservationId.New(), "product-1", 1, CancellationToken.None);
+        var released = await gateway.Value!.RequestReleaseAsync(new StockReservationId(TestIds.Next()), "product-1", 1, CancellationToken.None);
 
         Assert.True(released.IsFailure);
         Assert.Equal(WarehouseGatewayErrors.AddressNotAllowed.Key, released.Error!.Key);
@@ -67,7 +68,7 @@ public sealed class WarehouseGatewaySetupTests : IDisposable
         var connection = TestWarehouseResilience.Connection(WarehouseProvider.Dummy, baseUrl: new Uri(WarehouseConstants.DummyBaseUrl));
         var factory = _provider.GetRequiredService<IWarehouseGatewayFactory>();
 
-        var reservationId = StockReservationId.New();
+        var reservationId = new StockReservationId(TestIds.Next());
 
         await factory.Create(connection).Value!.RequestReleaseAsync(reservationId, "product-1", 1, CancellationToken.None);
         var reconciled = await factory.Create(connection).Value!.ReconcileReleaseAsync(reservationId, CancellationToken.None);

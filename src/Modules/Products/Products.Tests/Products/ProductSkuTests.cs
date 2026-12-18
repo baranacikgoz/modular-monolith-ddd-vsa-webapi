@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using Products.Domain.Products;
 using Products.Domain.Products.DomainEvents.v1;
 using Products.Domain.ProductTemplates;
@@ -8,8 +9,8 @@ namespace Products.Tests.Products;
 
 public class ProductSkuTests
 {
-    private readonly StoreId _storeId = StoreId.New();
-    private readonly ProductTemplateId _templateId = ProductTemplateId.New();
+    private readonly StoreId _storeId = new StoreId(TestIds.Next());
+    private readonly ProductTemplateId _templateId = new ProductTemplateId(TestIds.Next());
 
     [Fact]
     public void Create_WithoutSku_LeavesItEmptyAndRaisesOnlyTheCreatedEvent()

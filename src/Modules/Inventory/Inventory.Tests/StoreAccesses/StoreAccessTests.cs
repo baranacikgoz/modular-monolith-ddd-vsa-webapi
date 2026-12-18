@@ -1,4 +1,5 @@
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Inventory.Application.StoreAccesses;
 using Xunit;
 
@@ -6,11 +7,11 @@ namespace Inventory.Tests.StoreAccesses;
 
 public class StoreAccessTests
 {
-    private static readonly ApplicationUserId Owner = new(DefaultIdType.CreateVersion7());
+    private static readonly ApplicationUserId Owner = new(DefaultIdType.Parse("018f2a00-0000-7000-8000-000000000006"));
 
     private static StoreAccess NewRow(bool isActive = true, long version = 1)
     {
-        var row = StoreAccess.Create(DefaultIdType.CreateVersion7());
+        var row = StoreAccess.Create(TestIds.Next());
         row.ApplyIfNewer(Owner, isActive, version);
         return row;
     }

@@ -1,5 +1,6 @@
 using System.Net;
 using Common.Domain.StronglyTypedIds;
+using Common.Tests.Helpers;
 using Products.Domain.Stores;
 using Products.Domain.Stores.DomainEvents.v1;
 using Products.Domain.Stores.Errors;
@@ -9,7 +10,7 @@ namespace Products.Tests.Stores;
 
 public class StoreApprovalTests
 {
-    private readonly ApplicationUserId _ownerId = new(DefaultIdType.CreateVersion7());
+    private readonly ApplicationUserId _ownerId = new(TestIds.Next());
 
     private Store PendingStore()
     {

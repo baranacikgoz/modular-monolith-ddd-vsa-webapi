@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Common.Application.Pagination;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Application.StoreAccesses;
 using Inventory.Endpoints.WarehouseConnections;
@@ -19,7 +20,7 @@ namespace Inventory.Tests.Endpoints.WarehouseConnections;
 [Collection("IntegrationTestCollection")]
 public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
-    private static ApplicationUserId NewOwner() => new(DefaultIdType.CreateVersion7());
+    private static ApplicationUserId NewOwner() => new(TestIds.Next());
 
     private async Task GrantAccessAsync(DefaultIdType storeId, ApplicationUserId owner, bool isActive)
     {
@@ -46,10 +47,10 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task GetMine_CallerWithAnActiveStore_ListsOnlyTheConnectionsOfThatStore()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await GrantAccessAsync(storeId, owner, isActive: true);
         var (mine, _) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
-        var otherStoreId = DefaultIdType.CreateVersion7();
+        var otherStoreId = TestIds.Next();
         await GrantAccessAsync(otherStoreId, NewOwner(), isActive: true);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, otherStoreId);
 
@@ -68,7 +69,7 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     [Fact]
     public async Task GetMine_CallerWithoutAStore_GetsAnEmptyList()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await GrantAccessAsync(storeId, NewOwner(), isActive: true);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
@@ -86,7 +87,7 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task GetMine_StoreThatIsNoLongerActive_DisappearsFromTheList()
     {
         var owner = NewOwner();
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await GrantAccessAsync(storeId, owner, isActive: false);
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
 
@@ -103,7 +104,7 @@ public class MySearchTests(IntegrationTestWebAppFactory factory) : BaseIntegrati
     public async Task GetMine_StoreTheCopyHasNeverSeen_IsNotListed()
     {
         var owner = NewOwner();
-        await WarehouseConnectionTestData.SeedAsync(Factory.Services, DefaultIdType.CreateVersion7());
+        await WarehouseConnectionTestData.SeedAsync(Factory.Services, TestIds.Next());
 
         PaginationResponse<WarehouseConnectionResponse> page;
         using (Act())

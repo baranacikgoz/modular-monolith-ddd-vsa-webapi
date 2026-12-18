@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.StockReservations.DomainEvents.v1;
@@ -31,7 +32,7 @@ public class ReadOnlyReservationTests(IntegrationTestWebAppFactory factory) : Ba
 
     private async Task<StockReservation> SeedReadOnlyReservationAsync(DateTimeOffset? deadline = null)
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         return await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId, readOnly: true, deadline: deadline);
@@ -97,7 +98,7 @@ public class ReadOnlyReservationTests(IntegrationTestWebAppFactory factory) : Ba
     [Fact]
     public async Task Sweep_ReadOnlyReservationPastItsDeadline_IsLeftAlone()
     {
-        var reservation = await SeedReadOnlyReservationAsync(DateTimeOffset.UtcNow.AddDays(-1));
+        var reservation = await SeedReadOnlyReservationAsync(HostNow.AddDays(-1));
 
         using var scope = Factory.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<StockReservationExpirySweepService>().SweepAsync();
@@ -183,7 +184,7 @@ public class ReadOnlyReservationTests(IntegrationTestWebAppFactory factory) : Ba
     [Fact]
     public async Task ResolveReadOnly_WritableReservation_ReturnsConflict()
     {
-        var storeId = DefaultIdType.CreateVersion7();
+        var storeId = TestIds.Next();
         var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
         var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId);
 
@@ -219,7 +220,7 @@ public class ReadOnlyReservationTests(IntegrationTestWebAppFactory factory) : Ba
         HttpResponseMessage response;
         using (Act())
         {
-            response = await ResolveAsync(StockReservationId.New(), new { targetStatus = "Released" });
+            response = await ResolveAsync(new StockReservationId(TestIds.Next()), new { targetStatus = "Released" });
         }
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);

@@ -13,7 +13,7 @@ namespace Products.Tests.Stores;
 /// </summary>
 public class StoreAccessPublishingTests(IntegrationTestWebAppFactory factory) : ProductsIntegrationTest(factory)
 {
-    private static readonly ApplicationUserId Owner = new(DefaultIdType.CreateVersion7());
+    private static readonly ApplicationUserId Owner = new(DefaultIdType.Parse("018f2a00-0000-7000-8000-00000000000a"));
 
     private async Task<Store> SaveAsync(Store store)
     {

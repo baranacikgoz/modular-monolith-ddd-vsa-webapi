@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
+using System.Text;
 using Common.Application.Options;
 using Common.Infrastructure.Security;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.WarehouseConnections;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,9 +17,9 @@ namespace Inventory.Tests.Support;
 /// </summary>
 internal static class WarehouseSecretKeys
 {
-    public static readonly string OldKey = NewKey();
+    public static readonly string OldKey = KeyNamed("old");
     public const string CurrentKey = SecretProtectionOptionsValidator.DevelopmentPlaceholderKey;
-    public static readonly string StrangerKey = NewKey();
+    public static readonly string StrangerKey = KeyNamed("stranger");
 
     /// <summary>Seals under the old key, like the system did before the rotation.</summary>
     public static readonly SecretProtector Before = Protector(OldKey);
@@ -28,9 +30,13 @@ internal static class WarehouseSecretKeys
     /// <summary>Seals under a key that is not configured anywhere, so nothing can open its values.</summary>
     public static readonly SecretProtector Stranger = Protector(StrangerKey);
 
-    public static string NewKey()
+    /// <summary>A key that is the same on every run: the digest of its name, which is as long as a key has to be.</summary>
+    public static string KeyNamed(string name)
     {
-        return Convert.ToBase64String(RandomNumberGenerator.GetBytes(SecretProtectionOptionsValidator.KeySizeBytes));
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(name));
+        return bytes.Length == SecretProtectionOptionsValidator.KeySizeBytes
+            ? Convert.ToBase64String(bytes)
+            : throw new InvalidOperationException("The digest is not as long as a key.");
     }
 
     public static SecretProtector Protector(string current, params string[] previous)
@@ -46,7 +52,7 @@ internal static class WarehouseSecretKeys
         var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
 
         var connection = WarehouseConnection.Create(
-            DefaultIdType.CreateVersion7(), WarehouseProvider.JsonApi, WarehouseConnectionTestData.BaseUrl, apiCredential, webhookSecret);
+            TestIds.Next(), WarehouseProvider.JsonApi, WarehouseConnectionTestData.BaseUrl, apiCredential, webhookSecret);
         if (deactivated)
         {
             connection.Deactivate();

@@ -1,5 +1,6 @@
 using Common.Application.Options;
 using Common.Infrastructure.Resiliency;
+using Common.Tests.Helpers;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Infrastructure.Gateway;
 using Microsoft.Extensions.Options;
@@ -69,7 +70,7 @@ internal static class TestWarehouseResilience
         WarehouseProvider provider = WarehouseProvider.JsonApi, byte[]? encryptedApiCredential = null, Uri? baseUrl = null)
     {
         return WarehouseConnection.Create(
-            DefaultIdType.CreateVersion7(),
+            TestIds.Next(),
             provider,
             baseUrl ?? new Uri("https://warehouse.example-partner.local/api/"),
             encryptedApiCredential ?? [1, 2, 3],

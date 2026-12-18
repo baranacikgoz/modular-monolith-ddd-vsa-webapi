@@ -6,6 +6,7 @@ using Common.Application.Options;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
+using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -24,7 +25,7 @@ namespace Products.Tests.Imports;
 /// scope of their own, against a workbook held by the in-memory object store.</summary>
 public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) : ProductsIntegrationTest(factory)
 {
-    private static readonly ApplicationUserId Requester = new(Guid.NewGuid());
+    private static readonly ApplicationUserId Requester = new(DefaultIdType.Parse("018f2a00-0000-7000-8000-00000000000b"));
 
     private Task<(ProductImportJob Job, SeededStore Seeded)> QueueJobAsync(byte[] workbook, params string[] existingProductNames)
     {
@@ -35,13 +36,13 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         string uiCulture, byte[] workbook, params string[] existingProductNames)
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, Requester, existingProductNames);
-        var jobId = ProductImportJobId.New();
+        var jobId = new ProductImportJobId(TestIds.Next());
         var objectKey = $"products/imports/{jobId}.xlsx";
         using var content = new MemoryStream(workbook);
         await PrivateStore.UploadAsync(new UploadObjectRequest(objectKey, content, "application/octet-stream"), CancellationToken.None);
 
         var job = ProductImportJob.Queue(
-            jobId, Requester, DateTimeOffset.UtcNow, seeded.Store.Id, seeded.Template.Id, Guid.NewGuid().ToString("N"), "products.xlsx", objectKey,
+            jobId, Requester, HostNow, seeded.Store.Id, seeded.Template.Id, TestIds.Token(), "products.xlsx", objectKey,
             uiCulture);
         Db.ImportJobs.Add(job);
         await Db.SaveChangesAsync();
@@ -64,7 +65,7 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
             products ?? TestOptions.Products(),
             bulkImport ?? TestOptions.BulkImport(),
             services.GetRequiredService<IBackgroundUserContext>(),
-            TimeProvider.System,
+            HostClock,
             NullLogger<ProductImportJobRunner>.Instance);
 
         await runner.RunAsync(jobId, CancellationToken.None);
