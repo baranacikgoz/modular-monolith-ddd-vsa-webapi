@@ -4,6 +4,7 @@ using Common.Application.Options;
 using Common.Infrastructure.Modules;
 using Host.Middlewares;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using SharpGrip.FluentValidation.AutoValidation.Endpoints.Extensions;
 
 namespace Host.Infrastructure;
@@ -233,7 +234,9 @@ internal static partial class Setup
             names = configuration.GetSection(nameof(ModulesOptions)).Get<ModulesOptions>()?.EnabledModules;
         }
 
-        var loadAll = names != null && names.Contains("*");
+        // A design-time tool ("dotnet ef") builds this host to read every module's model and migrations, so what one
+        // deployment runs does not apply to it.
+        var loadAll = EF.IsDesignTime || (names != null && names.Contains("*"));
         return (names, loadAll);
     }
 

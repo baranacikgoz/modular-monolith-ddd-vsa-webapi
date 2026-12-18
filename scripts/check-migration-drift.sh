@@ -12,14 +12,9 @@
 #
 # This guard fails CI when any migration present in a module's model has no committed .sql file
 # carrying its 14-digit MigrationId. Run locally with `make check-migration-drift`.
-#
-# Module DbContexts are only registered when the module is active (config-driven, Setup.Modules.cs).
-# TestModuleOverride=* forces loadAll so every context resolves at design time: otherwise disabled
-# modules (e.g. Products) would error and be silently skipped.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-export TestModuleOverride='*'
 
 # module : infrastructure project : DbContext  (mirrors the ef-script-* Makefile targets)
 MODULES="
