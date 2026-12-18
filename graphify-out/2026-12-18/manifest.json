@@ -2076,15 +2076,15 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1797596232.539829,
-    "seen": 1797596237.234889,
-    "ast_hash": "47fa00f542d24a6ce59c5c9c53f23b44",
+    "mtime": 1797601767.8868644,
+    "seen": 1797602039.3124979,
+    "ast_hash": "86b7f9abc8b156a06162aeb7c0df3993",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797596836.7157717,
-    "seen": 1797596883.546346,
-    "ast_hash": "5a3e5e54d5d93d43dc54b5c774c643b5",
+    "mtime": 1797601767.8871796,
+    "seen": 1797602039.312499,
+    "ast_hash": "dfb91682b8cb1d6fa447c9e14697dc8d",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -3402,9 +3402,9 @@
     "semantic_hash": ""
   },
   "docs/getting-started.md": {
-    "mtime": 1797596232.5415926,
-    "seen": 1797596237.234891,
-    "ast_hash": "a209375d154d523c6c73a9d5e6245036",
+    "mtime": 1797601767.887408,
+    "seen": 1797602039.312501,
+    "ast_hash": "49a9c131c1aa3b20bb3edecec710a752",
     "semantic_hash": ""
   },
   "docs/modules.md": {

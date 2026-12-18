@@ -80,7 +80,7 @@ public static class Setup
             options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(resiliency.TotalRequestTimeoutSeconds);
 
             // Retry: exponential backoff with jitter
-            options.Retry.MaxRetryAttempts = resiliency.MaxRetryAttempts;
+            options.Retry.SetAttempts(resiliency.MaxRetryAttempts);
             options.Retry.Delay = TimeSpan.FromSeconds(resiliency.RetryDelaySeconds);
             options.Retry.BackoffType = DelayBackoffType.Exponential;
             options.Retry.UseJitter = true;
@@ -99,6 +99,18 @@ public static class Setup
         });
 
         return builder;
+    }
+
+    /// <summary>
+    ///     Retries a failed call <paramref name="attempts" /> times. Zero sends it once: the retry strategy refuses a count
+    ///     below one, so it is told to treat no outcome as worth another attempt.
+    /// </summary>
+    public static void SetAttempts(this HttpRetryStrategyOptions retry, int attempts)
+    {
+        ArgumentNullException.ThrowIfNull(retry);
+
+        retry.ShouldHandle = attempts > 0 ? new HttpRetryStrategyOptions().ShouldHandle : static _ => ValueTask.FromResult(false);
+        retry.MaxRetryAttempts = Math.Max(attempts, 1);
     }
 
     /// <summary>Registers <see cref="KeyedResiliencePipelines" /> (one singleton registry of per-key pipelines).</summary>

@@ -44,6 +44,19 @@ public sealed class HttpClientResilienceTests
     }
 
     [Fact]
+    public async Task TypedClient_WithNoRetryAttempts_SendsTheCallOnce()
+    {
+        using var partner = new StubPartner(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
+        await using var services = Build(partner, maxRetryAttempts: 0, minimumThroughput: 100);
+        var client = services.GetRequiredService<IPartnerClient>();
+
+        using var response = await client.CallAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal(1, partner.Calls);
+    }
+
+    [Fact]
     public async Task TypedClient_RepeatedFailures_OpenTheCircuitAndStopCallingThePartner()
     {
         using var partner = new StubPartner(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)));
