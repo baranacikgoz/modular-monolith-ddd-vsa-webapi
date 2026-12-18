@@ -2,6 +2,7 @@
 
 using System.Collections.Concurrent;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
@@ -35,7 +36,7 @@ public sealed class RedisShutdownTests(RedisContainerFixture redis) : IClassFixt
         var services = new ServiceCollection();
         services.AddLogging(logging => logging.Services.AddSingleton<ILoggerProvider>(problems));
         CachingSetup.AddCommonCaching(services, configuration);
-        var channel = $"shutdown-{Guid.NewGuid():N}";
+        var channel = $"shutdown-{TestIds.Next():N}";
         services.ConfigureAll<FusionCacheOptions>(o => o.BackplaneChannelPrefix = channel);
         HubsSetup.AddNotificationsSignalR(services, configuration);
         var provider = services.BuildServiceProvider();

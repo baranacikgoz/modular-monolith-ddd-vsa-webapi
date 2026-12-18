@@ -12,7 +12,7 @@ internal static partial class EntryNames
         return route.Success ? $"{route.Groups[1].Value} {RoutePaths.Normalize(route.Groups[2].Value)}" : entry;
     }
 
-    /// <summary>The verb and path of a request entry, null for the other kinds (<c>consume</c>, <c>handle</c>, <c>sweep</c>).</summary>
+    /// <summary>The verb and path of a request entry, null for the other kinds (<c>consume</c>, <c>handle</c>, <c>sweep</c>, <c>hub</c>).</summary>
     public static (string Verb, string Path)? AsRoute(string entry)
     {
         var route = RouteName().Match(entry);

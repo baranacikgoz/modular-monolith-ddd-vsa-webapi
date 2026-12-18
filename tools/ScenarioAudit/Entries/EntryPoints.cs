@@ -21,6 +21,7 @@ internal static class EntryPoints
     private const string ScheduledJob = "scheduledJob";
     private const string IntegrationEventHandler = "integrationEventHandler";
     private const string RequestHandler = "requestHandler";
+    private const string HubMethod = "hub";
 
     /// <summary>A handler that runs inside the save of the entry point that raised its event, so it is never an act of its own.</summary>
     private const string DomainEventHandler = "domainEventHandler";
@@ -44,6 +45,7 @@ internal static class EntryPoints
                 ScheduledJob => $"sweep {Plain(card.Id)}",
                 IntegrationEventHandler => $"consume {Owner(card.Id)}",
                 RequestHandler => $"handle {Owner(card.Id)}",
+                HubMethod => $"hub {Plain(card.Id)}",
                 _ => null
             };
 

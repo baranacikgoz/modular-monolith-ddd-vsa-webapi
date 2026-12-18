@@ -51,6 +51,7 @@ public class EntryPointTests
     [InlineData("integrationEventHandler", "Shop.Handlers.OnApprovedHandler.ProcessAsync", "consume Shop.Handlers.OnApprovedHandler")]
     [InlineData("requestHandler", "Shop.Requests.GetThingRequestHandler.HandleAsync", "handle Shop.Requests.GetThingRequestHandler")]
     [InlineData("scheduledJob", "Shop.Jobs.ExpirySweepService.SweepAsync", "sweep Shop.Jobs.ExpirySweepService.SweepAsync")]
+    [InlineData("hub", "Shop.Hubs.ShopHub.OnConnectedAsync", "hub Shop.Hubs.ShopHub.OnConnectedAsync")]
     public void Handler_IsRecordedWhereTheRecorderNamesIt(string kind, string id, string entry)
     {
         var result = Run([Handler(kind, id)], [File("Shop.Tests", entry, Scenario("Shop.Tests.A.B"))]);
@@ -81,9 +82,9 @@ public class EntryPointTests
     [Fact]
     public void KindOfEntryPointTheAuditDoesNotKnow_IsCountedAndNeverFailsTheAudit()
     {
-        var result = Run([Handler("hub", "Shop.Hubs.NotificationsHub.OnConnectedAsync")], []);
+        var result = Run([Handler("grpcMethod", "Shop.Grpc.OrderService.Place")], []);
 
-        Assert.Equal(1, result.NotAudited["hub"]);
+        Assert.Equal(1, result.NotAudited["grpcMethod"]);
         Assert.Empty(result.Findings.UnrecordedEntryPoints);
         Assert.Empty(result.Findings.Problems);
     }
