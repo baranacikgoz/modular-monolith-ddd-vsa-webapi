@@ -25,6 +25,38 @@ public sealed class RedisContainerFixture : IAsyncLifetime
         await _container.DisposeAsync();
     }
 
+    /// <summary>Makes the server hold every command that changes something, a publish included, until
+    /// <see cref="ResumeAsync" />.</summary>
+    public async Task PauseWritesAsync()
+    {
+        // Longer than any test, so that the pause cannot end by itself.
+        Assert.Equal("OK", await CliAsync("CLIENT", "PAUSE", "60000", "WRITE"));
+    }
+
+    public async Task ResumeAsync()
+    {
+        Assert.Equal("OK", await CliAsync("CLIENT", "UNPAUSE"));
+    }
+
+    /// <summary>Returns once somebody is subscribed to a channel that matches the pattern.</summary>
+    public async Task WaitForSubscriberAsync(string pattern, CancellationToken cancellationToken)
+    {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        while ((await CliAsync("PUBSUB", "CHANNELS", pattern)).Length == 0)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(10), deadline.Token);
+        }
+    }
+
+    // Run inside the server: the application's connections are not allowed to send admin commands.
+    private async Task<string> CliAsync(params string[] command)
+    {
+        var result = await _container.ExecAsync(["redis-cli", "-a", Password, .. command]);
+        Assert.True(result.ExitCode == 0, result.Stderr);
+        return result.Stdout.Trim();
+    }
+
     public Dictionary<string, string?> CachingConfiguration()
     {
         return new Dictionary<string, string?>
