@@ -7,6 +7,7 @@ using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
 using Inventory.Infrastructure.Gateway;
+using Inventory.Infrastructure.Persistence;
 using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,6 +59,8 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
         Assert.Equal(ReservationStatus.Released, reloaded.Status);
+        Assert.Null(reloaded.LastReleaseAttemptReference);
+        Assert.Null(reloaded.LastReleaseAttemptOn);
         var sent = Assert.Single(factory.Warehouse.Requests);
         Assert.Equal(new Uri("https://warehouse.example-partner.local/api/releases"), sent.Uri);
         Assert.Equal($"Bearer {WarehouseConnectionTestData.ApiCredential}", sent.Authorization);
@@ -201,13 +204,14 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
     }
 
     /// <summary>Plays the warehouse webhook that lands while the release call is in flight and turns the reservation read-only.</summary>
-    private async Task TurnReadOnlyWhileTheProviderIsCalledAsync(StockReservationId id)
+    private Task TurnReadOnlyWhileTheProviderIsCalledAsync(StockReservationId id)
     {
-        await using var scope = Factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
-        var reservation = await db.StockReservations.SingleAsync(r => r.Id == id);
-        reservation.RecordUnrecognizedProviderStatus("partially_picked", HostNow);
-        await db.SaveChangesAsync();
+        return WriteAsAnotherProcessAsync(
+            $"""
+             UPDATE "Inventory"."StockReservations"
+             SET "IsReadOnly" = TRUE, "ProviderStatus" = {(int)ReservationStatus.Unknown}, "Version" = "Version" + 1
+             WHERE "Id" = {id.Value}
+             """);
     }
 
     [Fact]
@@ -258,13 +262,23 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
     }
 
     /// <summary>Plays the warehouse webhook that reports the same release while the release call is in flight.</summary>
-    private async Task ReleaseWhileTheProviderIsCalledAsync(StockReservationId id)
+    private Task ReleaseWhileTheProviderIsCalledAsync(StockReservationId id)
+    {
+        return WriteAsAnotherProcessAsync(
+            $"""
+             UPDATE "Inventory"."StockReservations"
+             SET "Status" = {(int)ReservationStatus.Released}, "Version" = "Version" + 1
+             WHERE "Id" = {id.Value}
+             """);
+    }
+
+    /// <summary>What another process writes while an act runs is no part of its scenario. Raw SQL stays out of the record.</summary>
+    private async Task WriteAsAnotherProcessAsync(FormattableString sql)
     {
         await using var scope = Factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
-        var reservation = await db.StockReservations.SingleAsync(r => r.Id == id);
-        reservation.ReceiveProviderStatus(ReservationStatus.Released, null, HostNow);
-        await db.SaveChangesAsync();
+        var context = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();
+
+        Assert.Equal(1, await context.Database.ExecuteSqlAsync(sql));
     }
 
     // The warehouse's answers and the connection's own refusals that leave the reservation as it was.

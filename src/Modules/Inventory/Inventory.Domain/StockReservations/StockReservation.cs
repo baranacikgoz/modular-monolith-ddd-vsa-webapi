@@ -165,6 +165,8 @@ public class StockReservation : AggregateRoot<StockReservationId>
         var @event = new V1StockReservationReleasedDomainEvent(Id, ProductId, Quantity, utcNow);
 
         Status = ReservationStatus.Released;
+        LastReleaseAttemptReference = null;
+        LastReleaseAttemptOn = null;
         RaiseEvent(@event);
         return Result.Success;
     }

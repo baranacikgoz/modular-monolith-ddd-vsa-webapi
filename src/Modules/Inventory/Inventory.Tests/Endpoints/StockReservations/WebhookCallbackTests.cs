@@ -384,6 +384,21 @@ public class WebhookCallbackTests(IntegrationTestWebAppFactory factory) : BaseIn
     }
 
     [Fact]
+    public async Task Webhook_ReleasedStatusWhileAReleaseAttemptIsUnanswered_LeavesNoPendingAttempt()
+    {
+        var scenario = await SeedAsync();
+        await WarehouseConnectionTestData.BeginReleaseAttemptAsync(Factory.Services, scenario.Reservation.Id);
+
+        var response = await DeliverActedAsync(scenario, "released");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, scenario.Reservation.Id);
+        Assert.Equal(ReservationStatus.Released, reloaded.Status);
+        Assert.Null(reloaded.LastReleaseAttemptReference);
+        Assert.Null(reloaded.LastReleaseAttemptOn);
+    }
+
+    [Fact]
     public async Task Webhook_ExpiredStatus_ExpiresTheReservation()
     {
         var scenario = await SeedAsync();

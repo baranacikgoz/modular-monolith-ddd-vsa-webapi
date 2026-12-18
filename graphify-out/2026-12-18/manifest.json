@@ -2694,9 +2694,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Inventory/Inventory.Domain/StockLevels/StockLevel.cs": {
-    "mtime": 1793119243.6174533,
-    "seen": 1793119248.1606798,
-    "ast_hash": "18829e5da312a3d829cb308e890ff954",
+    "mtime": 1797597800.0601192,
+    "seen": 1797597830.477539,
+    "ast_hash": "d2fb5383b63b69b2e7b4555f3a133e5a",
     "semantic_hash": ""
   },
   "src/Modules/Inventory/Inventory.Domain/StockReservations/DomainEvents/v1/V1StockReservationCommitConflictDetectedDomainEvent.cs": {
@@ -3726,9 +3726,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Inventory/Inventory.Domain/StockLevels/Errors/StockLevelErrors.cs": {
-    "mtime": 1793119243.6173372,
-    "seen": 1793119252.802191,
-    "ast_hash": "53c62f017eb1249b7688811f21f4483b",
+    "mtime": 1797597800.0597837,
+    "seen": 1797597830.477538,
+    "ast_hash": "12f88ceb9822884bb2f4c57b8673047e",
     "semantic_hash": ""
   },
   "src/Modules/Inventory/Inventory.Domain/StockLevels/StockMovement.cs": {
@@ -5442,9 +5442,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Conventions.cs": {
-    "mtime": 1797596232.5904202,
-    "seen": 1797596237.234853,
-    "ast_hash": "900acb476f961f8a8c7eee08e1211bfb",
+    "mtime": 1797597179.531911,
+    "seen": 1797597830.477833,
+    "ast_hash": "42b5eeef760ee95e19cd553e66ca56b3",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/EffectPathList.cs": {
@@ -5460,21 +5460,21 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Evaluator.cs": {
-    "mtime": 1797519857.5693066,
-    "seen": 1797519861.857873,
-    "ast_hash": "13b92bf75de4db734cffe742a72a560c",
+    "mtime": 1797597295.758816,
+    "seen": 1797597830.477835,
+    "ast_hash": "112891babf3ab72951f1c20b0d2ad10d",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Frame.cs": {
-    "mtime": 1797519857.5693557,
-    "seen": 1797519861.857874,
-    "ast_hash": "03112739f5ba18b2c502be3fda4b2161",
+    "mtime": 1797597646.4618042,
+    "seen": 1797597830.477835,
+    "ast_hash": "25f94c81dabd8a71c0441257d05de865",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/MethodResolver.cs": {
-    "mtime": 1797519857.569402,
-    "seen": 1797519861.857874,
-    "ast_hash": "7f71d86796ed672f8788f2c7e1f33092",
+    "mtime": 1797597335.210726,
+    "seen": 1797597830.4778361,
+    "ast_hash": "3a4f72096d1fec895150b3393b659986",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/NonEffectList.cs": {
@@ -5496,9 +5496,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/ProgramIndex.cs": {
-    "mtime": 1797596232.5907576,
-    "seen": 1797596237.234859,
-    "ast_hash": "c10477a2be4c1ff8b9b275333c3bfe66",
+    "mtime": 1797597217.8428774,
+    "seen": 1797597830.47784,
+    "ast_hash": "13145140217b8477ce222b2ecc571b99",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/ScheduledJobDiscovery.cs": {
@@ -5508,15 +5508,15 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Tracer.cs": {
-    "mtime": 1797596232.59095,
-    "seen": 1797596237.23486,
-    "ast_hash": "0180911e77d52eb275b7c2c9dc1c7a67",
+    "mtime": 1797597651.585593,
+    "seen": 1797597830.4778419,
+    "ast_hash": "1c5345ef1c57b3eaf6dc8fcc2f4844e0",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Value.cs": {
-    "mtime": 1797519857.5699098,
-    "seen": 1797519861.857878,
-    "ast_hash": "177d0a2c9d7d0542671b812ef7a03e03",
+    "mtime": 1797597190.0254316,
+    "seen": 1797597830.4778419,
+    "ast_hash": "44695f4d984d1b1e8d9e1891e874ab37",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/CardWriter.cs": {
@@ -5784,9 +5784,9 @@
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Audits/EffectAudit.cs": {
-    "mtime": 1797596232.593967,
-    "seen": 1797596237.23488,
-    "ast_hash": "e377199fb0b774da5ea3374f2724ae66",
+    "mtime": 1797597791.7823164,
+    "seen": 1797597830.477866,
+    "ast_hash": "91f759ea92a9b20aabfd5341abe76b8a",
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Audits/EntryPointAudit.cs": {
@@ -5877,6 +5877,18 @@
     "mtime": 1797596334.202184,
     "seen": 1797596387.275532,
     "ast_hash": "441b7c8c11ddf41af880ef651c468a11",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/PersistenceModel.cs": {
+    "mtime": 1797597646.4620671,
+    "seen": 1797597830.477839,
+    "ast_hash": "1aeb3128bd1c3cb9af730ba0abde7a50",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/RowChanges.cs": {
+    "mtime": 1797597646.4627562,
+    "seen": 1797597830.47784,
+    "ast_hash": "2c037926b9729d4eec52d6a417bf740f",
     "semantic_hash": ""
   }
 }
