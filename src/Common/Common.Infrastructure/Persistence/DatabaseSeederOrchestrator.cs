@@ -52,6 +52,12 @@ internal sealed partial class DatabaseSeederOrchestrator(
             LogAllSeedersCompleted(logger, seeders.Count);
             seedingCompletionTracker.MarkComplete();
         }
+        catch (OperationCanceledException ex) when (stoppingToken.IsCancellationRequested)
+        {
+            // The host is stopping: nothing failed, so nothing is logged as an error.
+            seedingCompletionTracker.MarkFaulted(ex);
+            throw;
+        }
         catch (Exception ex)
         {
             LogSeedingError(logger, ex);
