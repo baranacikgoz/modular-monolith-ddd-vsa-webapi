@@ -147,6 +147,7 @@ public class OpenApiResponseValidatorTests
     {
         Assert.Equal("/v1/things/{id:guid}", OpenApiResponseValidator.DocumentPath("/v{version:apiVersion}/things/{id:guid}", "1"));
         Assert.Equal("/health", OpenApiResponseValidator.DocumentPath("/health", null));
+        Assert.Equal("/account/things", OpenApiResponseValidator.DocumentPath("account/things", null));
     }
 
     [Fact]

@@ -34,9 +34,12 @@ internal static class EntryDiscovery
             }
         }
 
-        foreach (var handler in index.AllHandlers.DistinctBy(h => h.MethodKey))
+        foreach (var handler in index.AllHandlers.DistinctBy(h => (h.MethodKey, h.ConcreteType)))
         {
-            entries.Add(new EntryPoint(handler.Kind, UniqueId(MethodName(handler.MethodKey), ids), handler.MethodKey, handler.ConcreteType, null, null));
+            // A consumer is named by its class, also where it inherits the method: the recorder names it that way.
+            var method = MethodName(handler.MethodKey);
+            var id = $"{handler.ConcreteType}{method[method.LastIndexOf('.')..]}";
+            entries.Add(new EntryPoint(handler.Kind, UniqueId(id, ids), handler.MethodKey, handler.ConcreteType, null, null));
         }
 
         foreach (var method in index.HubMethods.DistinctBy(h => (h.MethodKey, h.ConcreteType)))

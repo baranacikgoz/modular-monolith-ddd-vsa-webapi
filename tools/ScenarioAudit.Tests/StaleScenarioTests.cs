@@ -18,6 +18,8 @@ public class StaleScenarioTests
             public void Inherited_Works() { using (Act()) { } }
 
             protected void ActInTheBase() { using (Act()) { } }
+
+            protected virtual void Retry() { using (Act()) { } }
         }
 
         public class ApproveTests : BaseTests
@@ -40,6 +42,11 @@ public class StaleScenarioTests
 
             [Fact]
             public void Approve_ThroughAHelperThatDoesNotAct() { Arrange(1); }
+
+            [Fact]
+            public void Approve_ThroughAnOverrideThatCallsTheBase() { Retry(); }
+
+            protected override void Retry() { base.Retry(); }
 
             private Task ApproveInActAsync() => SendAsync<int>();
 
@@ -78,6 +85,7 @@ public class StaleScenarioTests
     [Theory]
     [InlineData("Approve_ThroughAHelper")]
     [InlineData("Approve_ThroughAHelperOfTheBase")]
+    [InlineData("Approve_ThroughAnOverrideThatCallsTheBase")]
     public void Scenario_OfATestWhoseActIsInAHelper_IsNotStale(string test)
     {
         var stale = Stale(File("Shop.Tests", "POST /v1/stores", Scenario($"Shop.Tests.Endpoints.ApproveTests.{test}")));

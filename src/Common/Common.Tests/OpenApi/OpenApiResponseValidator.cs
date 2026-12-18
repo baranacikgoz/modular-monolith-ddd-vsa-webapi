@@ -93,9 +93,12 @@ public sealed partial class OpenApiResponseValidator
     /// </summary>
     public static string DocumentPath(string routeTemplate, string? apiVersion)
     {
-        return apiVersion is null
+        var path = apiVersion is null
             ? routeTemplate
             : routeTemplate.Replace("{version:apiVersion}", apiVersion, StringComparison.Ordinal);
+
+        // A group mapped without a leading slash serves its routes under one all the same.
+        return path.StartsWith('/') ? path : $"/{path}";
     }
 
     /// <summary>Whether the document describes the response of this operation with this status.</summary>

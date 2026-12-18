@@ -95,22 +95,27 @@ internal sealed class TestCatalog
             return null;
         }
 
-        return new TestMethod(method, MarksAct(types, type, method, []));
+        return new TestMethod(method, MarksAct(types, type, type, method, []));
     }
 
     /// <summary>
     ///     Whether the method marks an act or calls a method of the class or of its base classes that does, however far down:
-    ///     tests share their act in a helper, and the recorder records it there as well.
+    ///     tests share their act in a helper, and the recorder records it there as well. <paramref name="self" /> is the class
+    ///     of the test, where a call on the object is looked up, <paramref name="from" /> the class this call is looked up in,
+    ///     which is a base class after <c>base.</c>.
     /// </summary>
-    private static bool MarksAct(Dictionary<string, TypeEntry> types, TypeEntry type, string method, HashSet<string> visited)
+    private static bool MarksAct(
+        Dictionary<string, TypeEntry> types, TypeEntry self, TypeEntry from, string method, HashSet<(TypeEntry, string)> visited)
     {
-        if (!visited.Add(method) || Declaring(types, type, t => t.Methods.ContainsKey(method), []) is not { } owner)
+        if (Declaring(types, from, t => t.Methods.ContainsKey(method), []) is not { } owner || !visited.Add((owner, method)))
         {
             return false;
         }
 
         var body = owner.Methods[method];
-        return body.Acts || body.Calls.Any(call => MarksAct(types, type, call, visited));
+        return body.Acts
+               || body.Calls.Any(call => MarksAct(types, self, self, call, visited))
+               || body.BaseCalls.Any(call => BasesOf(types, owner).Any(parent => MarksAct(types, self, parent, call, visited)));
     }
 
     /// <summary>The class or the nearest of its base classes that <paramref name="declares" /> holds for.</summary>
@@ -122,24 +127,13 @@ internal sealed class TestCatalog
             return null;
         }
 
-        if (declares(type))
-        {
-            return type;
-        }
-
-        foreach (var baseName in type.BaseNames)
-        {
-            foreach (var candidate in types.Where(t => SimpleName(t.Key) == baseName).Select(t => t.Value))
-            {
-                if (Declaring(types, candidate, declares, visited) is { } found)
-                {
-                    return found;
-                }
-            }
-        }
-
-        return null;
+        return declares(type)
+            ? type
+            : BasesOf(types, type).Select(parent => Declaring(types, parent, declares, visited)).FirstOrDefault(found => found is not null);
     }
+
+    private static IEnumerable<TypeEntry> BasesOf(Dictionary<string, TypeEntry> types, TypeEntry type) =>
+        type.BaseNames.SelectMany(name => types.Where(t => SimpleName(t.Key) == name).Select(t => t.Value));
 
     private static string SimpleName(string fullName) => fullName[(fullName.LastIndexOf('.') + 1)..];
 
@@ -173,18 +167,22 @@ internal sealed class TestCatalog
     {
         public bool Acts { get; private set; }
 
-        /// <summary>Names of the methods called on the object itself (<c>Name()</c>, <c>this.Name()</c>, <c>base.Name()</c>).</summary>
+        /// <summary>Names of the methods called on the object itself (<c>Name()</c>, <c>this.Name()</c>).</summary>
         public HashSet<string> Calls { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Names of the methods called on the base class (<c>base.Name()</c>).</summary>
+        public HashSet<string> BaseCalls { get; } = new(StringComparer.Ordinal);
 
         public void Add(MethodDeclarationSyntax method)
         {
             foreach (var call in method.DescendantNodes().OfType<InvocationExpressionSyntax>())
             {
-                var name = call.Expression switch
+                var (calls, name) = call.Expression switch
                 {
-                    SimpleNameSyntax simple => simple.Identifier.Text,
-                    MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax or BaseExpressionSyntax } member => member.Name.Identifier.Text,
-                    _ => null
+                    SimpleNameSyntax simple => (Calls, simple.Identifier.Text),
+                    MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } member => (Calls, member.Name.Identifier.Text),
+                    MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax } member => (BaseCalls, member.Name.Identifier.Text),
+                    _ => (Calls, null)
                 };
                 if (name == "Act")
                 {
@@ -192,7 +190,7 @@ internal sealed class TestCatalog
                 }
                 else if (name is not null)
                 {
-                    Calls.Add(name);
+                    calls.Add(name);
                 }
             }
         }

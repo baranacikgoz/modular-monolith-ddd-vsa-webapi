@@ -50,6 +50,26 @@ public class EntryPointTests
     }
 
     [Fact]
+    public void Route_OfAnOverloadOnAnotherTemplate_DoesNotCountForTheFirst()
+    {
+        var result = Run(
+            [Route(Approve, "POST", "{id}/approve"), Route(Approve + "#2", "POST", "{id}/approve-all")],
+            [File("Shop.Tests", ApprovePath, Scenario("Shop.Tests.A.B")) with { Handler = Approve }]);
+
+        Assert.Equal([Approve + "#2"], result.Findings.UnrecordedEntryPoints);
+    }
+
+    [Fact]
+    public void Route_OfAGenericHandler_IsRecordedUnderTheNameWithoutItsTypeParameters()
+    {
+        var result = Run(
+            [Route("Shop.Endpoints.Stores.v1.Approve.Endpoint<TStore>.ApproveAsync<TBody>", "POST", "{id}/approve")],
+            [File("Shop.Tests", ApprovePath, Scenario("Shop.Tests.A.B")) with { Handler = Approve }]);
+
+        Assert.Empty(result.Findings.UnrecordedEntryPoints);
+    }
+
+    [Fact]
     public void Route_WithoutAScenarioFile_IsListedByTheIdOfItsCard()
     {
         var result = Run([Route(Approve, "POST", "{id}/approve")], []);

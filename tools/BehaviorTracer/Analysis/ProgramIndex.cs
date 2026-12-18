@@ -213,7 +213,7 @@ internal sealed class ProgramIndex
             }
 
             var list = GetOrAdd(_handlers, Key(parent.TypeArguments[0]));
-            if (!list.Exists(h => h.MethodKey == Key(entry)))
+            if (!list.Exists(h => h.MethodKey == Key(entry) && h.ConcreteType == Key(type)))
             {
                 list.Add(new HandlerEntry(Key(entry), Key(type), kind));
             }

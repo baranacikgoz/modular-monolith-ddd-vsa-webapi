@@ -35,8 +35,29 @@ public sealed class ScenarioHandlerTests : IDisposable
         return TypedResults.Ok();
     }
 
+    private static class Stored<TKind>
+    {
+        public static Ok<string> Reply<TBody>()
+        {
+            return TypedResults.Ok($"{typeof(TKind).Name}:{typeof(TBody).Name}");
+        }
+    }
+
     [Fact]
     public async Task Request_IsRecordedWithTheMethodThatAnsweredIt()
+    {
+        Assert.Equal($"{typeof(ScenarioHandlerTests).FullName}.{nameof(Answer)}", await HandlerRecordedForAsync(Answer));
+    }
+
+    [Fact]
+    public async Task Request_AnsweredByAGenericMethod_IsRecordedWithoutTypeArguments()
+    {
+        Assert.Equal(
+            $"{typeof(ScenarioHandlerTests).FullName}.Stored.Reply", await HandlerRecordedForAsync(Stored<int>.Reply<string>));
+    }
+
+    /// <summary>The handler the scenario file of one request names, on a host that serves <paramref name="handler" />.</summary>
+    private async Task<string?> HandlerRecordedForAsync(Delegate handler)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var log = new ScenarioLog(null, new ScenarioStore(_root, update: true));
@@ -44,7 +65,7 @@ public sealed class ScenarioHandlerTests : IDisposable
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton<IStartupFilter>(new ScenarioStartupFilter(log));
         await using var app = builder.Build();
-        app.MapGroup("/shops").MapGet("{id}", Answer);
+        app.MapGroup("/shops").MapGet("{id}", handler);
         await app.StartAsync(cancellationToken);
         using var client = app.GetTestClient();
 
@@ -57,6 +78,6 @@ public sealed class ScenarioHandlerTests : IDisposable
         using var file = JsonDocument.Parse(await File.ReadAllTextAsync(
             Path.Combine(_root, "Common.Tests", ScenarioStore.FileName(Entry)), cancellationToken));
         Assert.Equal(Entry, file.RootElement.GetProperty("entry").GetString());
-        Assert.Equal($"{typeof(ScenarioHandlerTests).FullName}.{nameof(Answer)}", file.RootElement.GetProperty("handler").GetString());
+        return file.RootElement.GetProperty("handler").GetString();
     }
 }

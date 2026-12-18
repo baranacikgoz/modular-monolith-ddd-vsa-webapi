@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Common.Application.Persistence.Inbox;
 using Common.Domain.Entities;
 using Common.InterModuleRequests.Contracts;
@@ -175,12 +176,20 @@ internal sealed class ScenarioStartupFilter(ScenarioLog log) : IStartupFilter
             $"{context.Request.Method} {path}", status, status >= 400 ? ErrorKeyOf(capture) : null, HandlerOf(endpoint));
     }
 
-    /// <summary>The method the endpoint runs, as a behavior card names it, null for a route mapped without one.</summary>
+    /// <summary>
+    ///     The method the endpoint runs, named as a behavior card names it once the type parameters are dropped, null for a
+    ///     route mapped without one.
+    /// </summary>
     private static string? HandlerOf(Endpoint endpoint)
     {
-        return endpoint.Metadata.GetMetadata<MethodInfo>() is { DeclaringType.FullName: { } type } method
-            ? $"{type.Replace('+', '.')}.{method.Name}"
-            : null;
+        if (endpoint.Metadata.GetMetadata<MethodInfo>() is not { DeclaringType: { } declaring } method)
+        {
+            return null;
+        }
+
+        // The full name of a constructed generic type spells out its arguments, that of its definition only counts them.
+        var type = declaring.IsGenericType ? declaring.GetGenericTypeDefinition() : declaring;
+        return $"{Regex.Replace(type.FullName!, "`[0-9]+", string.Empty).Replace('+', '.')}.{method.Name}";
     }
 
     private static string? ErrorKeyOf(CaptureStream capture)

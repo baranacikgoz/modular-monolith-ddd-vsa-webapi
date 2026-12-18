@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using ScenarioAudit.Input;
 
 namespace ScenarioAudit.Entries;
@@ -12,12 +13,18 @@ internal abstract record EntryPoint(string Id, string Module, Card Card)
 
 /// <summary>
 ///     A request. Its card carries only the template its handler is mapped with, the groups it sits in are known to the host
-///     alone, so a scenario file is its record when the host answered with its handler. A handler that is mapped twice has two
-///     cards, and a scenario of either mapping counts for both: they run the same code.
+///     alone, so a scenario file is its record when the host answered with its handler at a path that ends in the template.
+///     A handler that is mapped with one template in two groups has two cards, and a scenario of either mapping counts for
+///     both: they run the same code.
 /// </summary>
-internal sealed record RouteEntryPoint(string Id, string Module, Card Card, string Handler, string Verb) : EntryPoint(Id, Module, Card)
+internal sealed record RouteEntryPoint(string Id, string Module, Card Card, string Handler, string Verb, string Template)
+    : EntryPoint(Id, Module, Card)
 {
-    public override bool Claims(RecordFile file) => file.Handler == Handler && EntryNames.AsRoute(file.Entry)?.Verb == Verb;
+    public override bool Claims(RecordFile file) =>
+        file.Handler == Handler
+        && EntryNames.AsRoute(file.Entry) is { } route
+        && route.Verb == Verb
+        && route.Path.TrimEnd('/').EndsWith(Template.Trim('/'), StringComparison.Ordinal);
 }
 
 /// <summary>Every other kind: the recorder names it after its type, <see cref="Name" /> is that name.</summary>
@@ -32,7 +39,7 @@ internal sealed record EntryPointSet(
     IReadOnlyDictionary<string, int> NotAudited,
     IReadOnlyList<string> Problems);
 
-internal static class EntryPoints
+internal static partial class EntryPoints
 {
     private const string Route = "route";
     private const string ScheduledJob = "scheduledJob";
@@ -61,7 +68,8 @@ internal static class EntryPoints
             {
                 if (card.Route is { } route)
                 {
-                    entries.Add(new RouteEntryPoint(card.Id, module, card, Plain(card.Id), route.Verb.ToUpperInvariant()));
+                    var handler = TypeParameters().Replace(Plain(card.Id), string.Empty);
+                    entries.Add(new RouteEntryPoint(card.Id, module, card, handler, route.Verb.ToUpperInvariant(), route.Template));
                 }
                 else
                 {
@@ -101,4 +109,7 @@ internal static class EntryPoints
 
     /// <summary>The handler class: a card names the method of the class that runs.</summary>
     private static string Owner(string id) => Plain(id)[..Plain(id).LastIndexOf('.')];
+
+    [GeneratedRegex("<[^<>]*>", RegexOptions.None, 1000)]
+    private static partial Regex TypeParameters();
 }
