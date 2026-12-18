@@ -58,8 +58,7 @@ public class GlobalRateLimiterPartitionTests
         }
     }
 
-    [Fact(Skip = "BUG: RateLimitingMiddleware gives the exempt and the counted requests of a caller the same partition key, "
-                 + "and a key keeps the limiter its first request built. A caller counted first is refused on exempt paths too.")]
+    [Fact]
     public async Task GlobalLimiter_CallerOverItsLimit_IsStillServedOnAnExemptPath()
     {
         await using var factory = await StartAsync(limit: 2);
@@ -71,8 +70,7 @@ public class GlobalRateLimiterPartitionTests
             await AnonymousAsync(factory, "203.0.113.1", "/hubs/anything"));
     }
 
-    [Fact(Skip = "BUG: RateLimitingMiddleware gives the exempt and the counted requests of a caller the same partition key, "
-                 + "and a key keeps the limiter its first request built. A caller exempt first is never limited again.")]
+    [Fact]
     public async Task GlobalLimiter_CallerThatRequestedAnExemptPathFirst_IsStillLimitedElsewhere()
     {
         await using var factory = await StartAsync(limit: 2);

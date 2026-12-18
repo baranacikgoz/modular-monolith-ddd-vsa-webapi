@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "src/Host/Host/Infrastructure/Setup.cs": {
-    "mtime": 1793119243.6108162,
-    "seen": 1793119248.160598,
-    "ast_hash": "b268784b0e2bdd8e7c4670a267fba33b",
+    "mtime": 1797600898.1495774,
+    "seen": 1797600932.128762,
+    "ast_hash": "d9d1be8fbbe2591e7a463025dc9a5832",
     "semantic_hash": ""
   },
   "src/Host/Host/Infrastructure/StringExtensions.cs": {
@@ -5907,6 +5907,12 @@
     "mtime": 1797599422.0552542,
     "seen": 1797600039.8946052,
     "ast_hash": "a6c6a53b1ceba1f0091a9bc94ff6659d",
+    "semantic_hash": ""
+  },
+  "src/Common/Common.Application/JsonConverters/NullListElementRefusal.cs": {
+    "mtime": 1797600869.9296594,
+    "seen": 1797600932.128636,
+    "ast_hash": "e1d5861294c5acc50c324f01f3703940",
     "semantic_hash": ""
   }
 }

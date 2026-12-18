@@ -1,16 +1,16 @@
 # Graph Report - modular-monolith-ddd-vsa-webapi  (2026-12-18)
 
 ## Corpus Check
-- 986 files · ~219,032 words
+- 986 files · ~219,131 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 7712 nodes · 23601 edges · 341 communities (264 shown, 77 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 2081 edges (avg confidence: 0.83)
+- 7712 nodes · 23601 edges · 333 communities (261 shown, 72 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 2084 edges (avg confidence: 0.83)
 - Token cost: 0 input · 196,367 output
 
 ## Graph Freshness
-- Built from commit: `9ccb98d8`
+- Built from commit: `33898d46`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,7 +34,7 @@
 - IOtpService
 - ValueTask
 - system_text
-- FullTextSearchOptions
+- KeyedResiliencePipelines
 - BoundedCaptureStream
 - DeviceRegistration
 - CustomRateLimitingOptions
@@ -165,7 +165,6 @@
 - JsonSerializerOptions
 - Common.Application.Options
 - WarehouseProvider
-- README (Boilerplate Overview)
 - NetGsmSmsGateway
 - Reserve/Request.cs
 - ProductImportJobRunner
@@ -197,7 +196,6 @@
 - RabbitMqOptions
 - StoreAccessReconciliationJob
 - JobRow
-- ChunkEncodingFreeS3Client
 - Infrastructure/Setup.cs
 - Response
 - StockBulkAdjustJobRunner.SaveBatchAsync
@@ -207,7 +205,6 @@
 - ChangeLowStockThreshold/Request.cs
 - ResultToResponseTransformer.cs
 - Response
-- Keycloak realm as code
 - NullListElementRefusal.cs
 - StoreId
 - LogRedaction
@@ -238,13 +235,11 @@
 - Observed
 - BackgroundJobsTelemetry
 - PaginationCursor
-- DisableChunkEncodingHandler
 - FeatureFlags
 - SendForEmail/Request.cs
 - Endpoint.ListSessions
-- Key decisions
+- FullTextSearchOptions
 - ProjectionUpsertOutcome
-- SearchLanguageResolver
 - Approve/Request.cs
 - IInterModuleRequestClient
 - WarehouseAddressRefusedException
@@ -290,11 +285,9 @@
 - Request
 - Request
 - Request
-- Rate limiting and resilience
 - StockLevel.Create
 - Request
 - Request
-- Your first requests
 - Response
 - Imports/WorkbookReader.cs
 - Request
@@ -318,7 +311,6 @@
 - Request
 - Response
 - Request
-- ObjectStorageRetryMode
 - ProvisionUserResponseExtensions.ToResult
 - Request
 - StockLevelErrors.cs
@@ -372,7 +364,7 @@
 ## Hyperedges (group relationships)
 - **Local Infrastructure Stack** — docker_compose_postgres, docker_compose_rabbitmq, docker_compose_redis, docker_compose_aspire_dashboard [EXTRACTED 1.00]
 
-## Communities (341 total, 77 thin omitted)
+## Communities (333 total, 72 thin omitted)
 
 ### Community 0 - "StockLevel"
 Cohesion: 0.08
@@ -445,10 +437,6 @@ Nodes (7): NamespacedConnectionMultiplexer, Setup, IOtpService, OtpCodeGenerator
 ### Community 19 - "system_text"
 Cohesion: 0.09
 Nodes (6): Products.Infrastructure.InterModuleRequestHandlers, Notifications.Infrastructure.Email, Products.Infrastructure.Caching, Notifications.Application.Email, Common.InterModuleRequests.Products, Products.Infrastructure.Exports
-
-### Community 20 - "FullTextSearchOptions"
-Cohesion: 0.20
-Nodes (11): Full-Text Search, Gotchas, Non-goals, The problem, What the options control, and what they do not, FullTextSearchOptions, CultureToConfig, DefaultConfig (+3 more)
 
 ### Community 21 - "BoundedCaptureStream"
 Cohesion: 0.06
@@ -579,8 +567,8 @@ Cohesion: 0.22
 Nodes (3): OpenRedisConnection, Setup, SubjectUserIdProvider
 
 ### Community 54 - "KeyedResiliencePipelines"
-Cohesion: 0.12
-Nodes (6): RedisFixedWindowRateLimiter, FixedWindowLease, IsAcquired, MetadataNames, IdleDuration, KeyedResiliencePipelines
+Cohesion: 0.22
+Nodes (5): RedisFixedWindowRateLimiter, FixedWindowLease, IsAcquired, MetadataNames, IdleDuration
 
 ### Community 55 - "AlertRecipientsReconciliationJob"
 Cohesion: 0.35
@@ -635,8 +623,8 @@ Cohesion: 0.09
 Nodes (10): ValueObject, V1ProductPackageDimensionsChangedDomainEvent, DimensionsSnapshot, V1ProductPackageDimensionsChangedDomainEventExtensions, PackageDimensions, HeightCm, LengthCm, VolumeCm3 (+2 more)
 
 ### Community 69 - "Setup.AddWarehouseGatewayInfrastructure"
-Cohesion: 0.25
-Nodes (4): Setup, IWarehouseHostResolver, SystemWarehouseHostResolver, WarehouseConnectGuard
+Cohesion: 0.15
+Nodes (6): Rate limiting and resilience, WarehouseOutcomeUnknownException, Setup, IWarehouseHostResolver, SystemWarehouseHostResolver, WarehouseConnectGuard
 
 ### Community 70 - "RequestBody"
 Cohesion: 0.05
@@ -651,8 +639,8 @@ Cohesion: 0.10
 Nodes (18): EffectPath, EffectPathList, EffectPathDocument, EffectPathItem, EffectKind, BulkSql, Calls, Deletes (+10 more)
 
 ### Community 73 - "JsonApiWarehouseGateway"
-Cohesion: 0.13
-Nodes (8): FormApiWarehouseGateway, HoldResult, JsonApiWarehouseGateway, ErrorResponseBody, PushStockItem, PushStockRequestBody, ReleaseRequestBody, ReleaseResponseBody
+Cohesion: 0.21
+Nodes (6): JsonApiWarehouseGateway, ErrorResponseBody, PushStockItem, PushStockRequestBody, ReleaseRequestBody, ReleaseResponseBody
 
 ### Community 75 - "InterModuleRequestOptions"
 Cohesion: 0.12
@@ -802,6 +790,10 @@ Nodes (9): OpenApiOptions, ContactEmail, ContactName, Description, EnableSwagger
 Cohesion: 0.19
 Nodes (3): ScannedMethod, IlFacts, IlScanner
 
+### Community 115 - "WarehouseHttpGateway"
+Cohesion: 0.18
+Nodes (4): HttpClientKeyedExtensions, FormApiWarehouseGateway, HoldResult, WarehouseHttpGateway
+
 ### Community 116 - "AuditRun.Run"
 Cohesion: 0.15
 Nodes (5): CsvWriter, AuditInput, AuditResult, AuditRun, Report
@@ -867,8 +859,8 @@ Cohesion: 0.03
 Nodes (46): ObservabilityOptions, AppName, AppVersion, ElasticsearchUrl, EnableMetrics, EnableTracing, LogSink, MinimumLevel (+38 more)
 
 ### Community 132 - "ObjectStorageOptions"
-Cohesion: 0.09
-Nodes (22): ObjectStorageOptions, AccessKey, AdditionalTransientStatusCodes, AttemptTimeoutSeconds, CircuitBreakerBreakDurationSeconds, CircuitBreakerFailureRatio, CircuitBreakerMinimumThroughput, CircuitBreakerSamplingDurationSeconds (+14 more)
+Cohesion: 0.05
+Nodes (28): ObjectStorageOptions, AccessKey, AdditionalTransientStatusCodes, AttemptTimeoutSeconds, CircuitBreakerBreakDurationSeconds, CircuitBreakerFailureRatio, CircuitBreakerMinimumThroughput, CircuitBreakerSamplingDurationSeconds (+20 more)
 
 ### Community 134 - "NonEffectList"
 Cohesion: 0.24
@@ -935,8 +927,8 @@ Cohesion: 0.03
 Nodes (43): Common.Infrastructure.Modules, Notifications.Application.Sms, Notifications.Infrastructure.Devices, Notifications.Application.Push, Inventory.Endpoints, Common.Endpoints.Versioning, Common.Application.BackgroundJobs, Common.Infrastructure.RateLimiting (+35 more)
 
 ### Community 151 - "WarehouseProvider"
-Cohesion: 0.16
-Nodes (10): WarehouseProvider, Dummy, FormApi, JsonApi, Request, ApiCredential, BaseUrl, Provider (+2 more)
+Cohesion: 0.20
+Nodes (9): WarehouseProvider, Dummy, FormApi, JsonApi, Request, ApiCredential, BaseUrl, Provider (+1 more)
 
 ### Community 153 - "NetGsmSmsGateway"
 Cohesion: 0.12
@@ -971,8 +963,8 @@ Cohesion: 0.15
 Nodes (4): KeycloakPermissionPolicyProvider, KeycloakPermissionRequirement, Permission, Setup
 
 ### Community 161 - "ReadOnlySpan"
-Cohesion: 0.26
-Nodes (3): ImageSignature, HmacSignatureVerifier, WarehouseAddressPolicy
+Cohesion: 0.19
+Nodes (6): Connect a store to a warehouse system, Queued work: accept, queue, poll, Your first requests, ImageSignature, HmacSignatureVerifier, WarehouseAddressPolicy
 
 ### Community 163 - "SmsOtpDispatchOutcome"
 Cohesion: 0.33
@@ -1078,10 +1070,6 @@ Nodes (3): Common.Application.EndpointFilters, ProblemResponse, StringLocalizerE
 Cohesion: 0.14
 Nodes (14): Response, FailureKey, FileName, FinishedOn, JobId, ProcessedRows, QueuedOn, Reason (+6 more)
 
-### Community 194 - "Keycloak realm as code"
-Cohesion: 0.20
-Nodes (10): API keys, Editing the realm, Identity audit trail, Keycloak realm as code, Model, Production, Realms that already exist, Secrets (+2 more)
-
 ### Community 195 - "NullListElementRefusal.cs"
 Cohesion: 0.09
 Nodes (10): Common.Domain.DataProtection, NullListElementRefusal, PublicSettingAttribute, Reason, SecretSettingAttribute, BusinessTermAttribute, Name, PiiDataAttribute (+2 more)
@@ -1186,9 +1174,9 @@ Nodes (5): IAM.Endpoints.Otp.VersionNeutral.SendForEmail, Request, CaptchaToken,
 Cohesion: 0.38
 Nodes (4): DeviceSession, GetDeviceSessionsRequest, GetDeviceSessionsResponse, GetDeviceSessionsRequestHandler
 
-### Community 230 - "Key decisions"
-Cohesion: 0.17
-Nodes (11): 1. Per-row authored language, not a fixed column language, 2. Two-layer vector: a universal layer plus a per-language prose layer, 3. Generated column with an `IMMUTABLE` wrapper function (not a trigger), 4. Accent folding via custom `*_unaccent` configs, 5. Language resolved from request culture, never from a query parameter, and stamped by an interceptor, 6. No language filter on read, 7. Cross-module search returns a bounded list of ids, 8. Which entities get which layers (+3 more)
+### Community 230 - "FullTextSearchOptions"
+Cohesion: 0.05
+Nodes (38): Project Instructions (CLAUDE.md), 1. Per-row authored language, not a fixed column language, 2. Two-layer vector: a universal layer plus a per-language prose layer, 3. Generated column with an `IMMUTABLE` wrapper function (not a trigger), 4. Accent folding via custom `*_unaccent` configs, 5. Language resolved from request culture, never from a query parameter, and stamped by an interceptor, 6. No language filter on read, 7. Cross-module search returns a bounded list of ids (+30 more)
 
 ### Community 231 - "ProjectionUpsertOutcome"
 Cohesion: 0.40
@@ -1326,10 +1314,6 @@ Nodes (3): Request, Id, RequestValidator
 Cohesion: 0.50
 Nodes (3): Request, Id, RequestValidator
 
-### Community 282 - "Your first requests"
-Cohesion: 0.40
-Nodes (5): Connect a store to a warehouse system, Getting started, Queued work: accept, queue, poll, Troubleshooting, Your first requests
-
 ### Community 283 - "Response"
 Cohesion: 0.29
 Nodes (6): IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail, Response, AccessToken, AccessTokenExpiresAt, RefreshToken, RefreshTokenExpiresAt
@@ -1414,10 +1398,6 @@ Nodes (3): IAM.Endpoints.Users.VersionNeutral.CheckRegistration, Response, IsReg
 Cohesion: 0.50
 Nodes (3): Request, Id, RequestValidator
 
-### Community 306 - "ObjectStorageRetryMode"
-Cohesion: 0.67
-Nodes (3): ObjectStorageRetryMode, Adaptive, Standard
-
 ### Community 308 - "Request"
 Cohesion: 0.50
 Nodes (3): Request, Id, RequestValidator
@@ -1432,8 +1412,8 @@ Nodes (43): Products.Endpoints.Stores.v1.AuditLog, Products.Endpoints.Stores.v1.
 
 ## Knowledge Gaps
 - **1396 isolated node(s):** `UserId`, `Id`, `IdAsString`, `Roles`, `SessionId` (+1391 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2097 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **77 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2096 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
