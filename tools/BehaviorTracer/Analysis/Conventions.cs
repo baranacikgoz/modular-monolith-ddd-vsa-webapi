@@ -73,11 +73,17 @@ internal static class Conventions
     /// <summary>The call of the mapper that names a property a set-based update writes.</summary>
     public const string SetProperty = "SetProperty";
 
+    /// <summary>The calls that delete rows past the change tracker.</summary>
     public static readonly IReadOnlySet<string> SetBasedDeletes =
         new HashSet<string>(StringComparer.Ordinal) { "ExecuteDelete", "ExecuteDeleteAsync" };
 
-    public static readonly IReadOnlySet<string> SetBasedUpdates =
-        new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdate", "ExecuteUpdateAsync" };
+    /// <summary>The other statements past the change tracker: set-based updates and raw SQL.</summary>
+    public static readonly IReadOnlySet<string> SetBasedWrites = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "ExecuteUpdate", "ExecuteUpdateAsync",
+        "ExecuteSql", "ExecuteSqlAsync", "ExecuteSqlRaw", "ExecuteSqlRawAsync", "ExecuteSqlInterpolated", "ExecuteSqlInterpolatedAsync",
+        "ExecuteNonQuery", "ExecuteNonQueryAsync"
+    };
 
     public const string HasOne = "HasOne";
 
@@ -121,7 +127,4 @@ internal static class Conventions
     public const string HttpNamespace = "System.Net.Http";
 
     public static readonly IReadOnlySet<string> HttpClientTypes = new HashSet<string>(StringComparer.Ordinal) { "HttpClient", "IHttpClientFactory" };
-
-    public static readonly IReadOnlySet<string> BulkSqlMethods =
-        new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdateAsync", "ExecuteDeleteAsync", "ExecuteSqlAsync", "ExecuteSqlRawAsync", "ExecuteSqlInterpolatedAsync", "ExecuteNonQueryAsync" };
 }

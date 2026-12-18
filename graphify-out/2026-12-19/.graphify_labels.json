@@ -1,6 +1,5 @@
 {
   "4": "Hybrid DDD (Writes) / VSA (Reads)",
-  "33": "Response",
   "47": "Outbox Misuse Check",
   "57": "Cross-Module Reference Violation",
   "74": "AsNoTracking Coverage Check",
@@ -15,7 +14,6 @@
   "207": "IAM Module",
   "208": "Notifications Module",
   "209": "Products Module",
-  "215": "Response",
   "253": "Products.Domain/IAssemblyReference.cs",
   "254": "IAM.Application/IAssemblyReference.cs",
   "255": "Products.Infrastructure/IAssemblyReference.cs",

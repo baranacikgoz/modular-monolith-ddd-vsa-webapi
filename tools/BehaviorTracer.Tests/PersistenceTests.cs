@@ -32,6 +32,10 @@ public class PersistenceTests
             {
                 public static System.Linq.IQueryable<T> TagWith<T>(this System.Linq.IQueryable<T> rows, string tag) => rows;
 
+                public static Task<int> ExecuteSqlRawAsync<T>(this System.Linq.IQueryable<T> rows, string sql) => Task.FromResult(0);
+
+                public static int ExecuteDelete<T>(this System.Linq.IQueryable<T> rows) => 0;
+
                 public static Task<int> ExecuteDeleteAsync<T>(this System.Linq.IQueryable<T> rows) => Task.FromResult(0);
 
                 public static Task<int> ExecuteUpdateAsync<T>(
@@ -453,6 +457,64 @@ public class PersistenceTests
         Assert.Equal(["BulkSql ExecuteDeleteAsync", "Deletes Album", "Deletes Heart", "Deletes Photo"], lines);
     }
 
+    [Fact]
+    public void Trace_RawSqlOfThePlatform_IsListed()
+    {
+        const string platform = """
+            using System.Linq;
+            using System.Threading.Tasks;
+            using Microsoft.EntityFrameworkCore;
+
+            namespace Common.Lib
+            {
+                public static class Maintenance
+                {
+                    public static Task<int> VacuumAsync<T>(this IQueryable<T> rows) => rows.ExecuteSqlRawAsync("vacuum");
+                }
+            }
+            """;
+        const string app = """
+            global using System;
+            global using System.Threading.Tasks;
+            global using Platform;
+
+            namespace Fixture
+            {
+                using System.Linq;
+                using Common.Lib;
+
+                public sealed class Album { }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/run", Handle);
+
+                    private static Task Handle(IQueryable<Album> albums) => albums.VacuumAsync();
+                }
+            }
+            """;
+
+        var (cards, _) = Fixture.Trace([("Orm", Orm), ("Common.Lib", platform), ("App", app)]);
+
+        Assert.Equal(["BulkSql ExecuteSqlRawAsync"], Fixture.Lines(Fixture.CardOf(cards, "Endpoint.Handle")));
+    }
+
+    [Fact]
+    public void Trace_SynchronousSetBasedDelete_DeletesTheRowsToo()
+    {
+        const string model = """
+            namespace Fixture.Domain
+            {
+                public sealed class Album { }
+            }
+
+            """;
+
+        var lines = LinesOf(model, "private static int Handle(IQueryable<Album> albums) => albums.ExecuteDelete();");
+
+        Assert.Equal(["BulkSql ExecuteDelete", "Deletes Album"], lines);
+    }
+
     [Theory]
     [InlineData("rows.Where(v => v.Open).ExecuteDeleteAsync()", new[] { "BulkSql ExecuteDeleteAsync", "Deletes Shop" })]
     [InlineData(
@@ -485,6 +547,7 @@ public class PersistenceTests
     [Theory]
     [InlineData("jobs.ClaimAsync()", "BulkSql ExecuteUpdateAsync", "Writes ImportJob.State")]
     [InlineData("housekeeping.RunAsync(jobs)", "BulkSql ExecuteDeleteAsync", "Deletes ImportJob")]
+    [InlineData("Twice(jobs.ClaimAsync)", "BulkSql ExecuteUpdateAsync", "Writes ImportJob.State")]
     public void Trace_SetBasedStatementOfThePlatform_ChangesTheRowsOfTheTypeItIsBoundTo(string call, string sql, string change)
     {
         const string platform = """
@@ -539,6 +602,8 @@ public class PersistenceTests
                     public static void Map(object app) => app.MapPost("/run", Handle);
 
                     private static Task Handle(IQueryable<ImportJob> jobs, ImportHousekeeping housekeeping) => {{call}};
+
+                    private static Task Twice(Func<Task<int>> work) => work();
                 }
             }
             """;
