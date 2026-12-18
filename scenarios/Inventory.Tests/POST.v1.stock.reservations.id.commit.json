@@ -38,11 +38,9 @@
       "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_WebhookConfirmsAnotherReferenceJustBeforeTheSave_AppliesTheCommandToTheFreshCopyAndFlagsTheConflict",
       "status": 204,
       "rows": [
-        "StockReservation Modified: ProviderReference, Status=Committed",
         "StockReservation Modified: Status=RequiresReconciliation"
       ],
       "domainEvents": [
-        "StockReservation:V1StockReservationCommittedDomainEvent",
         "StockReservation:V1StockReservationCommitConflictDetectedDomainEvent"
       ],
       "integrationEvents": [
@@ -53,12 +51,8 @@
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_WebhookConfirmsTheSameReferenceJustBeforeTheSave_ReloadsAndSucceedsWithOneEvent",
       "status": 204,
-      "rows": [
-        "StockReservation Modified: ProviderReference, Status=Committed"
-      ],
-      "domainEvents": [
-        "StockReservation:V1StockReservationCommittedDomainEvent"
-      ],
+      "rows": [],
+      "domainEvents": [],
       "integrationEvents": [
         "StockReservationCommittedIntegrationEvent"
       ],

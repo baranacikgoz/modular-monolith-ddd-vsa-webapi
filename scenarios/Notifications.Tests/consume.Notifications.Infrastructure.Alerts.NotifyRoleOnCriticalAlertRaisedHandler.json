@@ -74,6 +74,34 @@
       "outboundCalls": []
     },
     {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_TheProviderFailsOneEmail_StillSendsToTheOtherRecipientAndDoesNotThrow(failure: \"ProviderUnavailable\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ],
+      "refusals": [
+        "ProviderUnavailable"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_TheProviderFailsOneEmail_StillSendsToTheOtherRecipientAndDoesNotThrow(failure: \"Rejected\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ],
+      "refusals": [
+        "Rejected"
+      ]
+    },
+    {
       "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_TitleAndMessageWithMarkup_AreEncodedInTheHtmlBodyAndFlattenedInTheSubject",
       "rows": [],
       "domainEvents": [],

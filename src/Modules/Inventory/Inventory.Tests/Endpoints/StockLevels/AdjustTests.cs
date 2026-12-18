@@ -54,6 +54,43 @@ public class AdjustTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     }
 
     [Fact]
+    public async Task Adjust_RecoveringToTheThreshold_QueuesTheRecoveredIntegrationEvent()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 3, lowStockThreshold: 5);
+        var client = StockLevelTestData.AuthedClient(Factory);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(RouteOf(stockLevel.Id), new { quantity = 2, reason = "Count correction" });
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Factory.Services);
+        var recovered = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
+        Assert.Equal(5, recovered.QuantityOnHand);
+        Assert.Equal(5, recovered.LowStockThreshold);
+    }
+
+    [Fact]
+    public async Task Adjust_BeyondTheLargestQuantityAStockLevelCanHold_IsRefusedAndNothingChanges()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: int.MaxValue - 1);
+        var client = StockLevelTestData.AuthedClient(Factory);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(RouteOf(stockLevel.Id), new { quantity = 5, reason = "Count correction" });
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("QuantityLimitExceeded", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(int.MaxValue - 1, (await StockLevelTestData.ReloadStockLevelAsync(Factory.Services, stockLevel.Id)).QuantityOnHand);
+        Assert.Empty(await StockLevelTestData.LedgerOfAsync(Factory.Services, stockLevel.Id));
+    }
+
+    [Fact]
     public async Task Adjust_BelowZero_ReturnsInsufficientStockAndWritesNothing()
     {
         var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 3);

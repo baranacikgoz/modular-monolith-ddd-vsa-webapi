@@ -88,6 +88,31 @@ public class MyUpdateTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task MyUpdate_WithALowerQuantityAndPrice_LowersBothAndRecordsTheDecreases()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
+        var (_, product) = await SeedOwnerProductAsync(db);
+
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/my/{product.Id}", UriKind.Relative), new Request.RequestBody { Quantity = 2, Price = 30m });
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var checkScope = Factory.Services.CreateScope();
+        var checkDb = checkScope.ServiceProvider.GetRequiredService<IProductsDbContext>();
+        var updated = await checkDb.Products.FindAsync(product.Id);
+        Assert.NotNull(updated);
+        Assert.Equal((2, 30m), (updated.Quantity, updated.Price));
+    }
+
+    [Fact]
     public async Task MyUpdate_WithAnotherUserProduct_ReturnsNotFound()
     {
         // Arrange

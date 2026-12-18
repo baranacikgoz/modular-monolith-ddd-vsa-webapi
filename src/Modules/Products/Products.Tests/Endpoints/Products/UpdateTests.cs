@@ -114,6 +114,36 @@ public class UpdateTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Update_WithALowerQuantityAndPrice_LowersBothAndRecordsTheDecreases()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()), TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
+        var product = Product.Create(store.Id, template.Id, "Original", "OriginalDesc", 5, 50m);
+        store.AddProduct(product);
+        db.Stores.Add(store);
+        db.ProductTemplates.Add(template);
+        await db.SaveChangesAsync();
+
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri($"/v1/products/{product.Id}", UriKind.Relative), new Request.RequestBody { Quantity = 2, Price = 30m });
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var checkScope = Factory.Services.CreateScope();
+        var checkDb = checkScope.ServiceProvider.GetRequiredService<IProductsDbContext>();
+        var updated = await checkDb.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id);
+        Assert.Equal((2, 30m), (updated.Quantity, updated.Price));
+    }
+
+    [Fact]
     public async Task Update_WithNonExistentId_ReturnsNotFound()
     {
         // Arrange

@@ -12,6 +12,15 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockLevels.AdjustTests.Adjust_BeyondTheLargestQuantityAStockLevelCanHold_IsRefusedAndNothingChanges",
+      "status": 400,
+      "errorKey": "QuantityLimitExceeded",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockLevels.AdjustTests.Adjust_CrossingBelowTheThreshold_QueuesTheCrossedIntegrationEvent",
       "status": 204,
       "rows": [
@@ -24,6 +33,22 @@
       ],
       "integrationEvents": [
         "StockLowThresholdCrossedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.AdjustTests.Adjust_RecoveringToTheThreshold_QueuesTheRecoveredIntegrationEvent",
+      "status": 204,
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=Adjusted"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent",
+        "StockLevel:V1StockLowThresholdRecoveredDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockLowThresholdRecoveredIntegrationEvent"
       ],
       "outboundCalls": []
     },

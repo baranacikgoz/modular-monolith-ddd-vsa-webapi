@@ -1,6 +1,6 @@
 # Architecture Decision Record
 
-This document holds the *why* behind the architectural decisions in this codebase: the problem each decision solves, the trade-off it carries and where it stops. What the code does is in the code and its tests, what each building block is for is in [`platform.md`](platform.md), and what each module owns is in [`modules.md`](modules.md). It is meant for engineers evaluating the design, contributing to the project, or using it as a starting point.
+This document holds the *why* behind the architectural decisions in this codebase: the problem each decision solves, the trade-off it carries and where it stops. What the code does is in the code and its tests. It is meant for engineers evaluating the design, contributing to the project, or using it as a starting point.
 
 ---
 
@@ -149,6 +149,8 @@ This architecture removes "extract later" from the equation entirely, because th
 
 **Tradeoff:** Keycloak is a runtime dependency of sign-in and of permission decisions. A cached decision does not need Keycloak, a new one does. Its health is therefore reported on a separate dependency probe rather than gating readiness. The `trusted-login` client secret is as sensitive as every user's password and must stay on the API's network (see [`../keycloak/README.md`](../keycloak/README.md)). A deployed realm does not re-import, so new scopes, policies and roles are added by hand.
 
+**Known limit:** the members of a realm role that is also held through another role or a group are kept in memory on every node that serves them, with no size cap.
+
 ---
 
 ### 13. Domain events are versioned and frozen
@@ -181,13 +183,17 @@ This architecture removes "extract later" from the equation entirely, because th
 
 **Why:** In a split deployment every module boundary is a network. Resilience that is added per call site later is the work this architecture exists to avoid, so it is part of the platform from the start. A state-changing call is never retried blindly because the partner may already have applied it, so its outcome is reconciled instead. An address typed in by a user and called by the server is a server-side request forgery surface, so one check on what the address says is not enough: the second check looks at what the name resolves to when the connection is made.
 
+The partner is also the authority on what it holds. The local stock level mirrors it, so a reservation is a request that is not checked against the local quantity. The route that opens a store for another user has no per-user rate limit of its own, because an administrator opens stores on behalf of other people.
+
+**Known limits:** the client that calls a caller-supplied address uses no proxy, so a deployment whose only way out is an egress proxy needs another control, such as an allow-listed egress route. An anonymous caller of the store application can use up the attempts of a pending email login token, the same exposure as the email login itself.
+
 ---
 
 ### 17. Heavy work is accepted, queued and polled
 
 **Decision:** Work whose cost grows with the caller's data (a spreadsheet import, an export, a bulk change, a push of many rows to a third party) never runs inside the request. The endpoint stores a job row and one queue message in one transaction and answers 202 with the job to poll. The rules are `.claude/rules/12-heavy-work.md`.
 
-**Why:** A request that loops over a user's data holds a connection, a transaction and memory for as long as the data is large, and a gateway timeout leaves the client not knowing what happened. The row and the message commit together, so a restart loses neither. The atomic claim keeps a redelivered message from running the work twice, and options (file size, row ceiling, batch size, batches per message) bound memory by configuration instead of by the input. The database is not the queue, because RabbitMQ already provides prefetch, concurrency limits and redelivery.
+**Why:** A request that loops over a user's data holds a connection, a transaction and memory for as long as the data is large, and a gateway timeout leaves the client not knowing what happened. The row and the message commit together, so a restart loses neither. The atomic claim keeps a redelivered message from running the work twice, and options (file size, row ceiling, batch size, batches per message) bound memory by configuration instead of by the input. A read over a range of days stays in the request because the range has a configured cap, which bounds its rows without paging. The database is not the queue, because RabbitMQ already provides prefetch, concurrency limits and redelivery.
 
 **Tradeoff:** The client has to poll and the answer is eventually consistent. A consumer that dies mid-message leaves a `Running` row, so a sweep hands it back to the queue, and the sweep's lease has to stay shorter than the housekeeping window that fails stale rows.
 

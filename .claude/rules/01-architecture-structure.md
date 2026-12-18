@@ -22,4 +22,4 @@ These exist. Never build a second one beside them.
 
 An administration read asks `-view-all`, the owner's `my` twin asks `-view-own` and runs the same code over the owner's query. A row outside the caller's set is "not found", never "forbidden". A right held by a realm role needs a token that carries the role: a user who was just approved must refresh it.
 
-Telemetry is a `static {M}Telemetry` class registered through `IModule.ActivitySourceNames` and `MeterNames`. A metric counted outside `.TapAsync` also counts failures.
+Telemetry is a `static {M}Telemetry` class registered through `IModule.ActivitySourceNames` and `MeterNames`. A metric counted outside `.TapAsync` also counts failures. Never start a span that adds no insight.

@@ -33,6 +33,25 @@ public class ChangeLowStockThresholdTests(IntegrationTestWebAppFactory factory) 
     }
 
     [Fact]
+    public async Task ChangeLowStockThreshold_LoweredToTheOnHandQuantity_QueuesTheRecoveredIntegrationEvent()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 10, lowStockThreshold: 12);
+        var client = StockLevelTestData.AuthedClient(Factory);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(RouteOf(stockLevel.Id), new { threshold = 10 });
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Factory.Services);
+        var recovered = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
+        Assert.Equal(10, recovered.QuantityOnHand);
+        Assert.Equal(10, recovered.LowStockThreshold);
+    }
+
+    [Fact]
     public async Task ChangeLowStockThreshold_UnknownStockLevel_ReturnsNotFound()
     {
         var client = StockLevelTestData.AuthedClient(Factory);

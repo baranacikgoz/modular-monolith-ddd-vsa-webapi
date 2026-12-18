@@ -124,6 +124,19 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ReleasedStatusWhileAReleaseAttemptIsUnanswered_LeavesNoPendingAttempt",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, Status=Released",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ReservationOfAnotherStore_ReturnsNotFoundAndChangesNothing",
       "status": 404,
       "errorKey": "NotFound",

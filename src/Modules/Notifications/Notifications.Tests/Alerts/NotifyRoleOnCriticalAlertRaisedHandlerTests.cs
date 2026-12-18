@@ -125,6 +125,23 @@ public sealed class NotifyRoleOnCriticalAlertRaisedHandlerTests(NotificationsTes
         await EmailGateway.Received(1).SendAsync(Arg.Is<EmailMessage>(m => m.To == "good@example.com"), Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(nameof(EmailErrors.ProviderUnavailable))]
+    [InlineData(nameof(EmailErrors.Rejected))]
+    public async Task Consume_TheProviderFailsOneEmail_StillSendsToTheOtherRecipientAndDoesNotThrow(string failure)
+    {
+        await SeedRecipientsAsync("bad@example.com", "good@example.com");
+        var error = failure == EmailErrors.Rejected.Key ? EmailErrors.Rejected : EmailErrors.ProviderUnavailable;
+        EmailGateway.SendAsync(Arg.Is<EmailMessage>(m => m.To == "bad@example.com"), Arg.Any<CancellationToken>()).Returns(error);
+
+        using (Act())
+        {
+            await DeliverAsync(Alert());
+        }
+
+        await EmailGateway.Received(1).SendAsync(Arg.Is<EmailMessage>(m => m.To == "good@example.com"), Arg.Any<CancellationToken>());
+    }
+
     /// <summary>A gateway that throws must not throw out of the consumer either.</summary>
     [Fact]
     public async Task Consume_OneEmailThrows_StillSendsToTheOtherRecipientAndDoesNotThrow()

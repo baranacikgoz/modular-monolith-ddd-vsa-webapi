@@ -24,7 +24,7 @@
       "status": 204,
       "rows": [
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
-        "StockReservation Modified: Status=Released"
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, Status=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
@@ -40,7 +40,7 @@
       "status": 204,
       "rows": [
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
-        "StockReservation Modified: Status=Released"
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, Status=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
@@ -166,7 +166,7 @@
       "status": 204,
       "rows": [
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
-        "StockReservation Modified: Status=Released"
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, Status=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
@@ -241,12 +241,10 @@
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_WebhookAlreadyReleasedTheReservationWhileTheProviderReleases_SucceedsWithoutReleasingTwice",
       "status": 204,
       "rows": [
-        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
-        "StockReservation Modified: Status=Released"
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference"
       ],
       "domainEvents": [
-        "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
-        "StockReservation:V1StockReservationReleasedDomainEvent"
+        "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent"
       ],
       "integrationEvents": [],
       "outboundCalls": [
@@ -257,13 +255,11 @@
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_WebhookTurnsTheReservationReadOnlyWhileTheProviderReleases_MirrorsTheReleaseAndSucceeds",
       "status": 204,
       "rows": [
-        "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, ProviderStatus=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
-        "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent",
         "StockReservation:V1StockReservationReleaseAttemptConfirmedDomainEvent",
         "StockReservation:V1StockReservationProviderStatusMirroredDomainEvent"
       ],
@@ -277,7 +273,7 @@
       "status": 204,
       "rows": [
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
-        "StockReservation Modified: Status=Released"
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, Status=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",

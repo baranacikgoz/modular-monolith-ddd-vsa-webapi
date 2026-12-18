@@ -487,6 +487,25 @@
       ]
     },
     {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowWithALowerQuantityAndPrice_LowersBothOnTheExistingProduct",
+      "rows": [
+        "Product Modified: Price, Quantity",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductQuantityDecreasedDomainEvent",
+        "Product:V1ProductPriceDecreasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
       "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowWithASkuOfOneOfTwoSameNamedProducts_UpdatesThatProduct",
       "rows": [
         "Product Modified: Description, Price, Quantity",

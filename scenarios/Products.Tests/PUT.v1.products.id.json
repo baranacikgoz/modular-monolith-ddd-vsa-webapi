@@ -42,6 +42,19 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Products.UpdateTests.Update_WithALowerQuantityAndPrice_LowersBothAndRecordsTheDecreases",
+      "status": 204,
+      "rows": [
+        "Product Modified: Price, Quantity"
+      ],
+      "domainEvents": [
+        "Product:V1ProductQuantityDecreasedDomainEvent",
+        "Product:V1ProductPriceDecreasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.UpdateTests.Update_WithANewDescription_ChangesOnlyTheDescriptionAndRecordsItsEvent",
       "status": 204,
       "rows": [

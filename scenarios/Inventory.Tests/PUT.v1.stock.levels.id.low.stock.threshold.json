@@ -18,6 +18,21 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockLevels.ChangeLowStockThresholdTests.ChangeLowStockThreshold_LoweredToTheOnHandQuantity_QueuesTheRecoveredIntegrationEvent",
+      "status": 204,
+      "rows": [
+        "StockLevel Modified: LowStockThreshold"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockLowThresholdChangedDomainEvent",
+        "StockLevel:V1StockLowThresholdRecoveredDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockLowThresholdRecoveredIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockLevels.ChangeLowStockThresholdTests.ChangeLowStockThreshold_NegativeThreshold_ReturnsBadRequest",
       "status": 400,
       "rows": [],

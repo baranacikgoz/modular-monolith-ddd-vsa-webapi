@@ -1,10 +1,42 @@
 [
   {
+    "kind": "publishes",
+    "target": "StockLowThresholdCrossedIntegrationEvent",
+    "reason": "A receipt only raises the quantity (StockLevel.Receive refuses a quantity of zero or less), so it never crosses the threshold downwards.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockLevels.v1.Receive.Endpoint.ReceiveStockAsync"
+    ]
+  },
+  {
+    "kind": "publishes",
+    "target": "StockLowThresholdRecoveredIntegrationEvent",
+    "reason": "A committed reservation only lowers the quantity (StockLevel.DeductForReservation moves by minus the reserved quantity).",
+    "entryPoints": [
+      "Inventory.Infrastructure.IntegrationEventHandlers.DeductStockOnReservationCommittedHandler.ProcessAsync"
+    ]
+  },
+  {
     "kind": "raises",
     "target": "V1ProductNameUpdatedDomainEvent",
     "reason": "ProductImportJobRunner.Update (src/Modules/Products/Products.Infrastructure/Imports/ProductImportJobRunner.cs) is the only update path of the import and calls Store.UpdateProduct with name: null, and Product.Update calls UpdateName only for a non-empty name. Product.Create never raises the event.",
     "entryPoints": [
       "Products.Infrastructure.Imports.RunProductImportJobHandler.ProcessAsync"
+    ]
+  },
+  {
+    "kind": "raises",
+    "target": "V1StockLowThresholdCrossedDomainEvent",
+    "reason": "A receipt only raises the quantity (StockLevel.Receive refuses a quantity of zero or less), so it never crosses the threshold downwards.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockLevels.v1.Receive.Endpoint.ReceiveStockAsync"
+    ]
+  },
+  {
+    "kind": "raises",
+    "target": "V1StockLowThresholdRecoveredDomainEvent",
+    "reason": "A committed reservation only lowers the quantity (StockLevel.DeductForReservation moves by minus the reserved quantity).",
+    "entryPoints": [
+      "Inventory.Infrastructure.IntegrationEventHandlers.DeductStockOnReservationCommittedHandler.ProcessAsync"
     ]
   },
   {
@@ -19,14 +51,6 @@
     "kind": "refuses",
     "target": "EmailErrors.Rejected",
     "reason": "SendEmailOtpRequestHandler.HandleAsync answers EmailOtpDispatchOutcome.ProviderUnavailable for every gateway failure other than EmailErrors.Throttled, and EmailOtpDispatchErrors.ToResult (SendEmailOtp.cs) gives the route no Rejected error.",
-    "entryPoints": [
-      "IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Endpoint.SendOtp"
-    ]
-  },
-  {
-    "kind": "refuses",
-    "target": "EmailErrors.Throttled",
-    "reason": "SendEmailOtpRequestHandler.HandleAsync turns EmailErrors.Throttled into EmailOtpDispatchOutcome.Throttled, and EmailOtpDispatchErrors.ToResult (SendEmailOtp.cs) answers it as EmailOtpDispatchErrors.Throttled, whose key is TooManyRequests.",
     "entryPoints": [
       "IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Endpoint.SendOtp"
     ]
@@ -58,17 +82,20 @@
   },
   {
     "kind": "refuses",
-    "target": "SmsErrors.Rejected",
-    "reason": "SendPhoneOtpRequestHandler.HandleAsync answers SmsOtpDispatchOutcome.ProviderUnavailable for every gateway failure other than SmsErrors.Throttled, and OtpDispatchErrors.ToResult (SendPhoneOtp.cs) gives the route no Rejected error.",
+    "target": "PushErrors.ProviderUnavailable",
+    "reason": "SendSecurityAlertRequestHandler ignores the result of the push gateway, so these routes never answer it.",
     "entryPoints": [
-      "IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Endpoint.SendOtp",
-      "IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Endpoint.SendOtp"
+      "IAM.Endpoints.Tokens.VersionNeutral.Create.Endpoint.CreateTokens",
+      "IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail.Endpoint.CreateTokensByEmail",
+      "IAM.Endpoints.Tokens.VersionNeutral.Refresh.Endpoint.RefreshToken",
+      "IAM.Endpoints.Users.VersionNeutral.SelfRegister.Endpoint.RegisterAsync",
+      "IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail.Endpoint.RegisterAsync"
     ]
   },
   {
     "kind": "refuses",
-    "target": "SmsErrors.Throttled",
-    "reason": "SendPhoneOtpRequestHandler.HandleAsync turns SmsErrors.Throttled into SmsOtpDispatchOutcome.Throttled, and OtpDispatchErrors.ToResult (SendPhoneOtp.cs) answers it as OtpDispatchErrors.Throttled, whose key is TooManyRequests.",
+    "target": "SmsErrors.Rejected",
+    "reason": "SendPhoneOtpRequestHandler.HandleAsync answers SmsOtpDispatchOutcome.ProviderUnavailable for every gateway failure other than SmsErrors.Throttled, and OtpDispatchErrors.ToResult (SendPhoneOtp.cs) gives the route no Rejected error.",
     "entryPoints": [
       "IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Endpoint.SendOtp",
       "IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Endpoint.SendOtp"
@@ -92,10 +119,26 @@
   },
   {
     "kind": "refuses",
+    "target": "StockLevelErrors.InsufficientStock",
+    "reason": "StockLevel.Receive refuses a quantity of zero or less, and QuantityOnHand is never below zero: a stock level starts with the quantity of a new product, which every path that creates one bounds at Products.Domain Constants.QuantityGreaterThanOrEqualTo or above (both AddProduct request validators, the import's RowParser.Parse), and StockLevel.ApplyMovement refuses a movement that would go below zero.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockLevels.v1.Receive.Endpoint.ReceiveStockAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
     "target": "StockLevelErrors.LowStockThresholdCannotBeNegative",
     "reason": "ChangeLowStockThreshold/Request.cs, request body validator: InclusiveBetween(0, max) refuses a negative threshold before StockLevel.ChangeLowStockThreshold is called.",
     "entryPoints": [
       "Inventory.Endpoints.StockLevels.v1.ChangeLowStockThreshold.Endpoint.ChangeLowStockThresholdAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockLevelErrors.QuantityLimitExceeded",
+    "reason": "A committed reservation only lowers the quantity (StockLevel.DeductForReservation moves by minus the reserved quantity).",
+    "entryPoints": [
+      "Inventory.Infrastructure.IntegrationEventHandlers.DeductStockOnReservationCommittedHandler.ProcessAsync"
     ]
   },
   {
@@ -169,15 +212,6 @@
     "entryPoints": [
       "Inventory.Endpoints.StockReservations.v1.ReconcileRelease.Endpoint.ReconcileReleaseAsync",
       "Inventory.Endpoints.StockReservations.v1.Release.Endpoint.ReleaseStockReservationAsync",
-      "Inventory.Infrastructure.StockReservations.ReconcileStockReleaseHandler.ProcessAsync"
-    ]
-  },
-  {
-    "kind": "refuses",
-    "target": "WarehouseGatewayErrors.ReferenceNotFound",
-    "reason": "StockReleaseReconciler.AskTheWarehouseAsync returns false (no release there) for an error keyed NotFound, the key Error.NotFound gives WarehouseGatewayErrors.ReferenceNotFound, and never returns it as a failure.",
-    "entryPoints": [
-      "Inventory.Endpoints.StockReservations.v1.ReconcileRelease.Endpoint.ReconcileReleaseAsync",
       "Inventory.Infrastructure.StockReservations.ReconcileStockReleaseHandler.ProcessAsync"
     ]
   }

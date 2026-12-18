@@ -66,6 +66,19 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_ToReleasedWhileAReleaseAttemptIsUnanswered_LeavesNoPendingAttempt",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=False, LastReleaseAttemptOn, LastReleaseAttemptReference, Status=Released"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleasedDomainEvent",
+        "StockReservation:V1StockReservationReadOnlyResolvedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_ToReleased_LiftsTheFlagReleasesTheReservationAndTheOrdinaryCommandsWorkAgain",
       "status": 204,
       "rows": [

@@ -367,6 +367,59 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
     }
 
     [Fact]
+    public async Task Consume_RowTakingAStockLevelBelowItsThreshold_QueuesTheCrossedIntegrationEvent()
+    {
+        var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10, lowStockThreshold: 5);
+        var job = await QueueJobAsync(Workbooks.Build([stocked.ProductId, -6]));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var crossed = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Root));
+        Assert.Equal(stocked.ProductId, crossed.ProductId);
+        Assert.Equal(4, crossed.QuantityOnHand);
+        Assert.Equal(5, crossed.LowStockThreshold);
+    }
+
+    [Fact]
+    public async Task Consume_RowBringingAStockLevelBackToItsThreshold_QueuesTheRecoveredIntegrationEvent()
+    {
+        var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 3, lowStockThreshold: 5);
+        var job = await QueueJobAsync(Workbooks.Build([stocked.ProductId, 2]));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var recovered = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Root));
+        Assert.Equal(stocked.ProductId, recovered.ProductId);
+        Assert.Equal(5, recovered.QuantityOnHand);
+        Assert.Equal(5, recovered.LowStockThreshold);
+    }
+
+    [Fact]
+    public async Task Consume_RowPastTheLargestQuantityAStockLevelCanHold_IsRejectedAndTheOtherRowsAreApplied()
+    {
+        var full = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: int.MaxValue - 1);
+        var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
+        var job = await QueueJobAsync(Workbooks.Build([full.ProductId, 5], [stocked.ProductId, 4]));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal([new StockBulkAdjustRowError(2, StockLevelErrors.QuantityLimitExceeded.Key)], finished.RowErrors);
+        Assert.Equal(int.MaxValue - 1, await QuantityOfAsync(full));
+        Assert.Equal(14, await QuantityOfAsync(stocked));
+    }
+
+    [Fact]
     public async Task Consume_FileBiggerThanOneMessage_QueuesItselfAgainAndKeepsTheUpload()
     {
         // One message takes SaveChunkSize (200) rows times BulkAdjustBatchesPerMessage (10) in the host's options.

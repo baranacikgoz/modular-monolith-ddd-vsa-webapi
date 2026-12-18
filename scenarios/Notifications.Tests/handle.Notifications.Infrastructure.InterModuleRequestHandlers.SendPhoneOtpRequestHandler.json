@@ -22,6 +22,19 @@
       ]
     },
     {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_GatewayRejectsTheMessage_ReturnsProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ],
+      "refusals": [
+        "Rejected"
+      ]
+    },
+    {
       "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_GatewayThrottled_ReturnsThrottled",
       "rows": [],
       "domainEvents": [],

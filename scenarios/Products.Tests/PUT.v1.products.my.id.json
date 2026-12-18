@@ -3,6 +3,19 @@
   "handler": "Products.Endpoints.Products.v1.My.Update.Endpoint.UpdateMyProductAsync",
   "scenarios": [
     {
+      "test": "Products.Tests.Endpoints.Products.MyUpdateTests.MyUpdate_WithALowerQuantityAndPrice_LowersBothAndRecordsTheDecreases",
+      "status": 204,
+      "rows": [
+        "Product Modified: Price, Quantity"
+      ],
+      "domainEvents": [
+        "Product:V1ProductQuantityDecreasedDomainEvent",
+        "Product:V1ProductPriceDecreasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.MyUpdateTests.MyUpdate_WithAnotherUserProduct_ReturnsNotFound",
       "status": 404,
       "errorKey": "NotFound",

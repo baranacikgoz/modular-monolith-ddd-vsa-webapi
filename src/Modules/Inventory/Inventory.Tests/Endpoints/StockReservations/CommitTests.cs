@@ -59,6 +59,7 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         factory.BeforeNextRequestSave = async () =>
         {
+            using var aside = Aside();
             await using var scope = Factory.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
             var competing = await db.StockReservations.SingleAsync(r => r.Id == id);

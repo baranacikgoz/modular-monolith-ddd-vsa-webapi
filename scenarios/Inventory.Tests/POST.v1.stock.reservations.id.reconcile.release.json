@@ -173,7 +173,7 @@
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_WarehouseReleasedTheHold_CompletesTheReleaseLocally",
       "status": 200,
       "rows": [
-        "StockReservation Modified: Status=Released"
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, Status=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleasedDomainEvent"

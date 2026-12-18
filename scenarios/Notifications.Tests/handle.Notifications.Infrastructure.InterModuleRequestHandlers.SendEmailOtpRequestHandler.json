@@ -29,6 +29,19 @@
       ]
     },
     {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_GatewayRejectsTheMessage_ReturnsProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ],
+      "refusals": [
+        "Rejected"
+      ]
+    },
+    {
       "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_GatewayThrottled_ReturnsThrottled",
       "rows": [],
       "domainEvents": [],

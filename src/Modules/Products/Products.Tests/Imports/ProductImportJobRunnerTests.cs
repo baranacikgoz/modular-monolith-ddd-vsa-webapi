@@ -164,6 +164,22 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         Assert.Equal(4, products.Single(p => p.Name == "Table").Quantity);
     }
 
+    [Fact]
+    public async Task Run_RowWithALowerQuantityAndPrice_LowersBothOnTheExistingProduct()
+    {
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(["Lamp", "", 2, 5m]), "Lamp");
+
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(1, finished.ProductsUpdated);
+        var lamp = Assert.Single(await ProductsOfAsync(seeded.Store.Id));
+        Assert.Equal((2, 5m), (lamp.Quantity, lamp.Price));
+    }
+
     [Theory]
     [InlineData("tr", "turkish_unaccent")]
     [InlineData("en", "english_unaccent")]

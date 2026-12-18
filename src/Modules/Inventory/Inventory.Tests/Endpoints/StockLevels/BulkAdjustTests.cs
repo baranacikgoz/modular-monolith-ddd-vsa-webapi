@@ -118,6 +118,7 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
 
     private async Task SetJobStatusAsync(StockBulkAdjustJobId id, JobStatus status)
     {
+        using var aside = Aside();
         using var scope = Factory.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<IInventoryDbContext>().StockBulkAdjustJobs
             .Where(j => j.Id == id)

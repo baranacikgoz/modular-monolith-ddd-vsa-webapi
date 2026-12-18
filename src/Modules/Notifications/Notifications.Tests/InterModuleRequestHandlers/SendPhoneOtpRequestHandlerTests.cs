@@ -136,6 +136,21 @@ public sealed class SendPhoneOtpRequestHandlerTests(NotificationsTestFactory fac
     }
 
     [Fact]
+    public async Task HandleAsync_GatewayRejectsTheMessage_ReturnsProviderUnavailable()
+    {
+        const string phone = "905550000010";
+        SmsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(SmsErrors.Rejected);
+
+        SendPhoneOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendPhoneOtpRequest(phone, Purpose));
+        }
+
+        Assert.Equal(SmsOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
+    }
+
+    [Fact]
     public async Task HandleAsync_GatewayUnavailable_ReturnsProviderUnavailable()
     {
         const string phone = "905550000006";

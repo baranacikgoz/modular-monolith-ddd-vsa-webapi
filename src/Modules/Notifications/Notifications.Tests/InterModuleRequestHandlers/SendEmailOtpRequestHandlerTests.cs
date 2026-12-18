@@ -142,6 +142,21 @@ public sealed class SendEmailOtpRequestHandlerTests(NotificationsTestFactory fac
     }
 
     [Fact]
+    public async Task HandleAsync_GatewayRejectsTheMessage_ReturnsProviderUnavailable()
+    {
+        const string email = "rejected@example.com";
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(EmailErrors.Rejected);
+
+        SendEmailOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendEmailOtpRequest(email, Purpose));
+        }
+
+        Assert.Equal(EmailOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
+    }
+
+    [Fact]
     public async Task HandleAsync_GatewayUnavailable_ReturnsProviderUnavailable()
     {
         const string email = "unavailable@example.com";

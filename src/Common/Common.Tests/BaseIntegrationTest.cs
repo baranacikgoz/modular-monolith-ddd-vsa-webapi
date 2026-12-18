@@ -66,6 +66,12 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         return Factory.Services.GetRequiredService<ScenarioLog>().Begin(GetType().Assembly.GetName().Name!, test);
     }
 
+    /// <summary>What another process does while an act runs, inside a <c>using</c> block: no part of the scenario.</summary>
+    protected IDisposable Aside()
+    {
+        return Factory.Services.GetRequiredService<ScenarioLog>().Aside();
+    }
+
     public virtual async ValueTask InitializeAsync()
     {
         var tracker = Scope.ServiceProvider.GetRequiredService<SeedingCompletionTracker>();
