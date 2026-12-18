@@ -60,8 +60,7 @@ internal static partial class Setup
             .AddValidatorsFromAssemblies(moduleAssemblies)
             .AddCommonDependencies(configuration, moduleAssemblies, env)
             .AddCustomMassTransit(configuration, moduleAssemblies)
-            .AddCustomHealthChecks(configuration)
-            .AddEnrichLogsWithUserInfoMiddleware();
+            .AddCustomHealthChecks(configuration);
     }
 
     public static IApplicationBuilder UseInfrastructure(this IApplicationBuilder app)
@@ -80,8 +79,7 @@ internal static partial class Setup
         var hasAuth = app.ApplicationServices.GetService<IAuthenticationSchemeProvider>() != null;
         if (hasAuth)
         {
-            app.UseAuthentication()
-                .UseMiddleware<EnrichLogsWithUserInfoMiddleware>();
+            app.UseAuthentication();
         }
 
         // After UseAuthentication so the global limiter and policies can partition by the authenticated
@@ -192,10 +190,5 @@ internal static partial class Setup
             .AddCommonObjectStorage()
             .AddCommonSecretProtection()
             .AddCommonAuth();
-    }
-
-    private static IServiceCollection AddEnrichLogsWithUserInfoMiddleware(this IServiceCollection services)
-    {
-        return services.AddScoped<EnrichLogsWithUserInfoMiddleware>();
     }
 }

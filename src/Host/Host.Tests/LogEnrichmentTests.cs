@@ -26,8 +26,7 @@ public class LogEnrichmentTests
         Assert.NotEqual(CallersSpanId, spanId);
     }
 
-    [Fact(Skip = "BUG: the user is pushed by a middleware that runs inside the request log and the exception handler, "
-                 + "so the request log entry and the entry of an unhandled exception are written without it.")]
+    [Fact]
     public async Task RequestLogEntry_OfASignedInUsersRequest_CarriesTheUser()
     {
         var userId = Guid.NewGuid().ToString();
