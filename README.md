@@ -54,7 +54,7 @@ flowchart LR
     split ==> BUS
 ```
 
-The call site that works in-process works across processes without a single changed line, and the trace context travels with every message. A runnable two-process demo lives in [`docs/split-deployment-poc.md`](docs/split-deployment-poc.md).
+The call site that works in-process works across processes without a single changed line, and the trace context travels with every message. `SplitDeploymentTests` in `src/Host/Host.Tests` runs two processes with different modules against one broker.
 
 This is deployment isolation on demand, not full microservices. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains every decision, its trade-offs and where it stops.
 
@@ -248,7 +248,7 @@ Routes, scopes, events, requests, jobs and configuration for each module are in 
 | CI matrix | Build, migration drift check, then one test job per module on separate runners. Release and hotfix branches, or a manual run with a tag, also build and push the Docker image. |
 | Load testing | A k6 suite with buyer, store owner, new store owner and admin scenarios (50 virtual users at peak). `make perf` runs it with the Aspire Dashboard open. |
 | Postman collection | `postman/ModularMonolith-API.postman_collection.json` covers the IAM, Products, Inventory and Notifications endpoints, including the HMAC-signed warehouse webhook. |
-| Compose variants | Full stack, app only, performance run and the two-instance split deployment. |
+| Compose variants | Full stack, app only and performance run. |
 | Localization | Turkish (default) and English through `Aigamo.ResXGenerator`, so every message is a strongly typed `IResxLocalizer` member. |
 | Strict compiler | `TreatWarningsAsErrors`, `AnalysisMode all` and SonarAnalyzer on every project. |
 
@@ -344,7 +344,6 @@ None of it is required: the code is ordinary .NET and works with any editor.
 | [`docs/modules.md`](docs/modules.md) | See every module's routes, scopes, events, requests, jobs and settings |
 | [`docs/platform.md`](docs/platform.md) | See how the shared building blocks work and when to use each |
 | [`docs/full-text-search.md`](docs/full-text-search.md) | Understand why search is multilingual, accent-insensitive and ranked, and what it does not do |
-| [`docs/split-deployment-poc.md`](docs/split-deployment-poc.md) | Watch two processes cooperate with no HTTP between them |
 | [`keycloak/README.md`](keycloak/README.md) | Edit the realm, understand the permission model, rotate secrets |
 | [`src/Host/Host/Configurations/README.md`](src/Host/Host/Configurations/README.md) | Configure an environment and deploy |
 

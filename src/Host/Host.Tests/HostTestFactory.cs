@@ -2,12 +2,14 @@ using System.Globalization;
 using Common.Tests;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Testcontainers.RabbitMq;
 
 namespace Host.Tests;
 
 public class HostTestFactory : IntegrationTestFactory
 {
     private string[]? _moduleOverride;
+    private RabbitMqContainer? _broker;
     private string? _keycloakBaseAddress;
     private (int Limit, int PeriodInMs)? _globalRateLimit;
     private (string RequestName, int Seconds)? _interModuleRequestTimeout;
@@ -15,6 +17,13 @@ public class HostTestFactory : IntegrationTestFactory
     public HostTestFactory WithModules(string modules)
     {
         _moduleOverride = modules.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        return this;
+    }
+
+    /// <summary>Puts one booted host on a real broker instead of the in-memory transport, so that two hosts can meet.</summary>
+    public HostTestFactory WithBroker(RabbitMqContainer broker)
+    {
+        _broker = broker;
         return this;
     }
 
@@ -54,6 +63,20 @@ public class HostTestFactory : IntegrationTestFactory
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
+
+        if (_broker is { } broker)
+        {
+            var credentials = new Uri(broker.GetConnectionString()).UserInfo.Split(':');
+            builder.UseSetting("MassTransitOptions:UseInMemoryTransport", "false");
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    { "RabbitMqOptions:Host", broker.Hostname },
+                    { "RabbitMqOptions:Port", broker.GetMappedPublicPort(5672).ToString(CultureInfo.InvariantCulture) },
+                    { "RabbitMqOptions:Username", credentials[0] },
+                    { "RabbitMqOptions:Password", credentials[1] }
+                }));
+        }
 
         if (_globalRateLimit is { } rateLimit)
         {

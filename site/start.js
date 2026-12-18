@@ -36,14 +36,11 @@
       '  -d \'{"phoneNumber":"901111111111","otp":"123456","deviceId":"00000000-0000-4000-8000-000000000001","clientId":"mobile-app-1"}\''
     ],
     split: [
-      c('the infrastructure from the Run tab must be up. Both setups use port 5001, so stop the single process first', 'Çalıştır sekmesindeki altyapı ayakta olmalı. İki kurulum da 5001 portunu kullanır, bu yüzden önce tek süreci durdur'),
-      'docker compose stop host',
+      c('each process loads its own list of modules, and they meet only on the broker', 'her süreç kendi modül listesini yükler ve yalnızca broker üzerinde buluşurlar'),
+      'ModulesOptions__EnabledModules__0=IAM',
       '',
-      c('the same image twice: IAM on 5001, Products on 5002', 'aynı imaj iki kez: IAM 5001, Products 5002 portunda'),
-      'docker compose -f docker-compose.split.yml up --build',
-      '',
-      c('a call that crosses the process boundary through RabbitMQ, with no HTTP between the two', 'iki süreç arasında HTTP olmadan RabbitMQ üzerinden süreç sınırını geçen bir çağrı'),
-      'curl "http://localhost:5002/v1/probe/cross-module?count=3"'
+      c('the proof: two hosts with different modules answer each other over a real RabbitMQ', 'kanıt: farklı modüllü iki host gerçek bir RabbitMQ üzerinden birbirine cevap verir'),
+      'dotnet test --project src/Host/Host.Tests/Host.Tests.csproj --filter-class "*SplitDeploymentTests"'
     ],
     test: [
       c('one module', 'tek modül'),
@@ -63,7 +60,6 @@
     { f: 'docs/modules.md', t: { en: 'Modules', tr: 'Modüller' }, d: { en: 'Every module\'s routes, scopes, events, requests, jobs and settings.', tr: 'Her modülün rotaları, scope\'ları, olayları, istekleri, işleri ve ayarları.' } },
     { f: 'docs/platform.md', t: { en: 'Platform', tr: 'Platform' }, d: { en: 'How the shared building blocks work and when to use each.', tr: 'Ortak yapı taşlarının nasıl çalıştığı ve hangisinin ne zaman kullanılacağı.' } },
     { f: 'docs/full-text-search.md', t: { en: 'Full-text search', tr: 'Tam metin arama' }, d: { en: 'Why search is multilingual, accent-insensitive and ranked, and what it does not do.', tr: 'Aramanın neden çok dilli, aksan duyarsız ve sıralı olduğu ve neyi yapmadığı.' } },
-    { f: 'docs/split-deployment-poc.md', t: { en: 'Split deployment', tr: 'Bölünmüş dağıtım' }, d: { en: 'Watch two processes cooperate with no HTTP between them.', tr: 'İki sürecin aralarında HTTP olmadan işbirliği yapışını izle.' } },
     { f: 'keycloak/README.md', t: { en: 'Keycloak realm', tr: 'Keycloak realm\'i' }, d: { en: 'Edit the realm, understand the permission model, rotate secrets.', tr: 'Realm\'i düzenle, izin modelini anla, sırları yenile.' } }
   ];
 

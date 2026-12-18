@@ -219,4 +219,4 @@ Running a module as an isolated process requires:
 
 A **data split** is not part of this: every module shares one database server and one connection string (goal 4), and giving a module its own database takes a code change in the persistence setup.
 
-[`split-deployment-poc.md`](split-deployment-poc.md) is a live walkthrough.
+`SplitDeploymentTests` (`src/Host/Host.Tests`) proves it with two hosts and one broker.

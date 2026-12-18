@@ -19,6 +19,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing"/>
     <PackageReference Include="Testcontainers.Keycloak"/>
+    <PackageReference Include="Testcontainers.RabbitMq"/>
   </ItemGroup>
 
   <ItemGroup>
