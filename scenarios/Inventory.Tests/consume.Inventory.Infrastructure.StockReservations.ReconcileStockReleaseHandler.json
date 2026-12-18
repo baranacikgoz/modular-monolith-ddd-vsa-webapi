@@ -2,6 +2,61 @@
   "entry": "consume Inventory.Infrastructure.StockReservations.ReconcileStockReleaseHandler",
   "scenarios": [
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_AnswerTheReservationCannotTake_KeepsTheMarker(warehouseReleasedACommittedHold: False)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_AnswerTheReservationCannotTake_KeepsTheMarker(warehouseReleasedACommittedHold: True)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_CredentialSealedUnderAnUnknownKey_KeepsTheMarkerWithoutACall",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_DummyConnectionOnAProductionHost_KeepsTheMarker",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_OpenCircuitOfTheConnection_SendsNothingAndKeepsTheMarker",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_ReadOnlyReservationTheWarehouseReleased_ConfirmsTheAttemptAndOnlyMirrorsTheRelease",
+      "rows": [
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, ProviderStatus=Released"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleaseAttemptConfirmedDomainEvent",
+        "StockReservation:V1StockReservationProviderStatusMirroredDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_ReconcileMessage_ReconcilesTheReservation",
       "rows": [
         "StockReservation Modified: Status=Released"
@@ -15,9 +70,81 @@
       ]
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_ReservationThatIsGone_DoesNotThrowAndAsksTheWarehouseNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_ReservationWithoutAReleaseAttempt_AsksTheWarehouseNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseAddressRefusedAtConnect_KeepsTheMarker",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseAnswerThatCannotBeUsed_KeepsTheMarker(answer: InternalServerError)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseAnswerThatCannotBeUsed_KeepsTheMarker(answer: NotFound)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseAnswerThatCannotBeUsed_KeepsTheMarker(answer: OK)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseAnswerThatCannotBeUsed_KeepsTheMarker(answer: TooManyRequests)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseDoesNotAnswer_DoesNotThrowAndKeepsTheMarker",
       "rows": [],
       "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseHasNoSuchRelease_AbandonsTheMarker",
+      "rows": [
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
+      ],
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"

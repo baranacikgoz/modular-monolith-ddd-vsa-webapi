@@ -226,6 +226,61 @@ public class ReadOnlyReservationTests(IntegrationTestWebAppFactory factory) : Ba
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task ResolveReadOnly_ToExpired_LiftsTheFlagAndExpiresTheReservation()
+    {
+        var reservation = await SeedReadOnlyReservationAsync();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ResolveAsync(reservation.Id, new { targetStatus = "Expired" });
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Expired, reloaded.Status);
+        Assert.False(reloaded.IsReadOnly);
+    }
+
+    [Fact]
+    public async Task ResolveReadOnly_ToCommittedPastTheDeadline_IsRefusedAndStaysReadOnly()
+    {
+        var reservation = await SeedReadOnlyReservationAsync(HostNow.AddMinutes(-5));
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ResolveAsync(reservation.Id, new { targetStatus = "Committed", providerReference = "WH-7" });
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("DeadlinePassed", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
+        Assert.True(reloaded.IsReadOnly);
+    }
+
+    [Fact]
+    public async Task ResolveReadOnly_CommittedReservationToReleased_IsRefusedAsNotAllowedAndStaysReadOnly()
+    {
+        var seeded = await SeedReadOnlyReservationAsync();
+        var reservation = await WarehouseConnectionTestData.SeedReservationAsync(
+            Factory.Services, seeded.ProductId, committed: true, readOnly: true);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await ResolveAsync(reservation.Id, new { targetStatus = "Released" });
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("ResolutionNotAllowed", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Committed, reloaded.Status);
+        Assert.True(reloaded.IsReadOnly);
+    }
+
     private async Task<List<T>> RecordedEventsAsync<T>(StockReservationId id) where T : class
     {
         await using var scope = Factory.Services.CreateAsyncScope();

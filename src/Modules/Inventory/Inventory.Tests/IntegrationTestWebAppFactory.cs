@@ -1,5 +1,6 @@
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
+using Common.Application.Options;
 using Common.Application.Storage;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using NSubstitute;
 
 namespace Inventory.Tests;
@@ -53,6 +55,12 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
     /// </summary>
     public Func<Task>? BeforeNextRequestSave { get; set; }
 
+    /// <summary>
+    ///     The environment the host's services read answers Production while this is set, for what only a production host
+    ///     refuses. A test sets it around its own act and clears it again.
+    /// </summary>
+    public bool ActsAsProduction { get; set; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
@@ -63,6 +71,12 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
 
         builder.ConfigureTestServices(services =>
         {
+            var environment = (IHostEnvironment)services.Last(d => d.ServiceType == typeof(IHostEnvironment)).ImplementationInstance!;
+            services.AddSingleton<IHostEnvironment>(new SwitchableHostEnvironment(environment, () => ActsAsProduction));
+
+            // The host opens what a key in use before the last rotation sealed, so the rewrite runs through it.
+            services.PostConfigure<SecretProtectionOptions>(options => options.PreviousEncryptionKeys = [WarehouseSecretKeys.OldKey]);
+
             services.AddSingleton(ProductSearchClient);
             services.AddSingleton(UsersClient);
 

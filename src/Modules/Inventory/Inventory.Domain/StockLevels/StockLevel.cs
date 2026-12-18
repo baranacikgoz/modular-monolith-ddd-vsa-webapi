@@ -159,11 +159,18 @@ public class StockLevel : AggregateRoot<StockLevelId>
     private Result ApplyMovement(StockMovementType type, int signedQuantity, string? reason, DefaultIdType? reservationId)
     {
         var before = QuantityOnHand;
-        var after = before + signedQuantity;
-        if (after < 0)
+        var sum = (long)before + signedQuantity;
+        if (sum < 0)
         {
             return StockLevelErrors.InsufficientStock;
         }
+
+        if (sum > int.MaxValue)
+        {
+            return StockLevelErrors.QuantityLimitExceeded;
+        }
+
+        var after = (int)sum;
 
         var movement = StockMovement.Create(Id, LastMovementSequence + 1, type, signedQuantity, after, reason, reservationId);
         var @event = new V1StockQuantityChangedDomainEvent(

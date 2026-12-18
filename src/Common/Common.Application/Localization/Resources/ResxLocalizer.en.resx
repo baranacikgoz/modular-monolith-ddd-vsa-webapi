@@ -1113,6 +1113,9 @@
   <data name="InsufficientStock" xml:space="preserve">
     <value>There is not enough stock on hand for this operation.</value>
   </data>
+  <data name="QuantityLimitExceeded" xml:space="preserve">
+    <value>The stock level cannot hold a quantity that large.</value>
+  </data>
   <data name="ReservationAlreadyDeducted" xml:space="preserve">
     <value>The stock of this reservation was already deducted.</value>
   </data>

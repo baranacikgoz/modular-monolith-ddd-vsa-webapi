@@ -99,4 +99,53 @@ public class ReceiveTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Receive_StoreWithAWarehouseConnection_QueuesAPushOfItsStock()
+    {
+        var store = await StockPushTestData.SeedStoreAsync(Factory.Services);
+        var client = StockLevelTestData.AuthedClient(Factory);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(RouteOf(store.StockLevels.Single().Id), new { quantity = 5 });
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Factory.Services));
+        Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
+    }
+
+    [Fact]
+    public async Task Receive_BeyondTheLargestQuantityAStockLevelCanHold_IsRefusedAndNothingChanges()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: int.MaxValue - 1);
+        var client = StockLevelTestData.AuthedClient(Factory);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(RouteOf(stockLevel.Id), new { quantity = 5 });
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(int.MaxValue - 1, (await StockLevelTestData.ReloadStockLevelAsync(Factory.Services, stockLevel.Id)).QuantityOnHand);
+        Assert.Empty(await StockLevelTestData.LedgerOfAsync(Factory.Services, stockLevel.Id));
+    }
+
+    [Fact]
+    public async Task Receive_BeyondTheLargestQuantityAStockLevelCanHold_DoesNotBlameMissingStock()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: int.MaxValue - 1);
+        var client = StockLevelTestData.AuthedClient(Factory);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(RouteOf(stockLevel.Id), new { quantity = 5 });
+        }
+
+        Assert.Contains("QuantityLimitExceeded", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
 }

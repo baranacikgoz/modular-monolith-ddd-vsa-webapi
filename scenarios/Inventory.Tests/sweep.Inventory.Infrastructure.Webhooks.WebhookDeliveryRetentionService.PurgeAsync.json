@@ -1,0 +1,12 @@
+{
+  "entry": "sweep Inventory.Infrastructure.Webhooks.WebhookDeliveryRetentionService.PurgeAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Webhooks.WebhookDeliveryRetentionTests.PurgeAsync_DeletesDeliveriesOlderThanTheRetentionAndKeepsTheRest",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

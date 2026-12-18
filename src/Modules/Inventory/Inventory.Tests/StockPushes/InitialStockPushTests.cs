@@ -55,6 +55,11 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         await handler.Consume(context);
     }
 
+    private Task ConsumeAsync(StockPushInitialMarkRequestedIntegrationEvent @event)
+    {
+        return ConsumerHarness.DeliverAsync<MarkStoreStockForPushHandler, StockPushInitialMarkRequestedIntegrationEvent>(Root, @event);
+    }
+
     [Fact]
     public async Task CreatingAConnection_ForAStoreWithStock_QueuesTheRequestForAFirstFullPush()
     {
@@ -74,7 +79,10 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         var other = await StockPushTestData.SeedStoreAsync(Root, stockLevels: 2, withConnection: false);
         var (connection, _) = await WarehouseConnectionTestData.SeedAsync(Root, store.StoreId);
 
-        await DeliverAsync(new StockPushInitialMarkRequestedIntegrationEvent(connection.Id.Value));
+        using (Act())
+        {
+            await ConsumeAsync(new StockPushInitialMarkRequestedIntegrationEvent(connection.Id.Value));
+        }
 
         var marks = await StockPushTestData.DirtyItemsAsync(Root);
         Assert.Equal(store.StockLevels.Select(s => s.Id.Value).Order(), marks.Select(m => m.StockLevelId.Value).Order());
@@ -128,7 +136,10 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         var store = await SeedStoreWithoutConnectionAsync(stockLevels: 2);
         var (connection, _) = await WarehouseConnectionTestData.SeedAsync(Root, store.StoreId, deactivated: true);
 
-        await DeliverAsync(new StockPushInitialMarkRequestedIntegrationEvent(connection.Id.Value));
+        using (Act())
+        {
+            await ConsumeAsync(new StockPushInitialMarkRequestedIntegrationEvent(connection.Id.Value));
+        }
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
         Assert.Empty(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
@@ -150,7 +161,10 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         var store = await SeedStoreWithoutConnectionAsync(stockLevels: 0);
         var (connection, _) = await WarehouseConnectionTestData.SeedAsync(Root, store.StoreId);
 
-        await DeliverAsync(new StockPushInitialMarkRequestedIntegrationEvent(connection.Id.Value));
+        using (Act())
+        {
+            await ConsumeAsync(new StockPushInitialMarkRequestedIntegrationEvent(connection.Id.Value));
+        }
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
         Assert.Empty(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));

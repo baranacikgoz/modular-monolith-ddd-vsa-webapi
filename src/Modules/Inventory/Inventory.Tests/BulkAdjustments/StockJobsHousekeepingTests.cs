@@ -2,7 +2,9 @@ using System.Linq.Expressions;
 using Common.Application.BackgroundJobs;
 using Common.Application.Jobs;
 using Common.Application.Storage;
+using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
 using Inventory.Infrastructure.BulkAdjustments;
@@ -46,8 +48,10 @@ public class StockJobsHousekeepingTests(IntegrationTestWebAppFactory factory) : 
         await PutAsync("inventory/bulk-adjustments/expired.xlsx");
         await PutAsync("inventory/bulk-adjustments/recent.xlsx");
 
-        using var scope = Factory.Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<StockJobsHousekeeping>().RunAsync();
+        using (Act())
+        {
+            await ScenarioActs.SweepAsync<StockJobsHousekeeping>(Factory.Services, h => h.RunAsync(CancellationToken.None));
+        }
 
         Assert.Equal(["inventory/bulk-adjustments/recent.xlsx"], PrivateStore.Keys);
         using var checkScope = Factory.Services.CreateScope();
@@ -64,8 +68,10 @@ public class StockJobsHousekeepingTests(IntegrationTestWebAppFactory factory) : 
         await Db.SaveChangesAsync();
         await PutAsync("inventory/bulk-adjustments/stale.xlsx");
 
-        using var scope = Factory.Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<StockJobsHousekeeping>().RunAsync();
+        using (Act())
+        {
+            await ScenarioActs.SweepAsync<StockJobsHousekeeping>(Factory.Services, h => h.RunAsync(CancellationToken.None));
+        }
 
         using var checkScope = Factory.Services.CreateScope();
         var job = await checkScope.ServiceProvider.GetRequiredService<IInventoryDbContext>().StockBulkAdjustJobs

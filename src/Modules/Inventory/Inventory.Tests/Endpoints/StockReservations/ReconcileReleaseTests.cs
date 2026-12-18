@@ -8,6 +8,7 @@ using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.StockReservations.Errors;
 using Inventory.Domain.WarehouseConnections;
+using Inventory.Infrastructure.Gateway;
 using Inventory.Infrastructure.StockReservations;
 using Inventory.Tests.Support;
 using MassTransit;
@@ -350,15 +351,333 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
     }
 
     [Fact]
-    public async Task Consume_ReservationThatIsGoneOrHasNothingToReconcile_DoesNotThrow()
+    public async Task Consume_ReservationThatIsGone_DoesNotThrowAndAsksTheWarehouseNothing()
     {
-        var withoutMarker = await SeedConnectedReservationAsync();
+        var gone = TestIds.Next();
 
-        await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
-            Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(withoutMarker.Id.Value));
-        await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
-            Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(TestIds.Next()));
+        using (Act())
+        {
+            await ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
+                Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(gone));
+        }
 
         Assert.Empty(factory.Warehouse.Requests);
+    }
+
+    // The warehouse's answers and the connection's own refusals that keep the marker for a later run.
+
+    private async Task<(WarehouseConnection Connection, StockReservation Reservation)> SeedMarkedReservationAsync(
+        WarehouseProvider provider = WarehouseProvider.JsonApi)
+    {
+        var (connection, reservation) = await WarehouseConnectionTestData.SeedConnectedReservationAsync(Factory.Services, provider);
+        await WarehouseConnectionTestData.BeginReleaseAttemptAsync(Factory.Services, reservation.Id);
+        return (connection, reservation);
+    }
+
+    private async Task<HttpResponseMessage> ReconcileActedAsync(StockReservation reservation)
+    {
+        using (Act())
+        {
+            return await ReconcileAsync(reservation);
+        }
+    }
+
+    private async Task AssertRefusedWithTheMarkerKeptAsync(
+        HttpResponseMessage response, HttpStatusCode status, string errorKey, StockReservation reservation)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Contains(errorKey, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.NotNull(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests, HttpStatusCode.TooManyRequests, "WarehouseGatewayThrottled")]
+    [InlineData(HttpStatusCode.OK, HttpStatusCode.BadGateway, "WarehouseGatewayMalformedResponse")] // without a reference
+    public async Task Reconcile_AnswerThatCannotBeUsed_IsRefusedAndKeepsTheMarker(
+        HttpStatusCode answer, HttpStatusCode status, string errorKey)
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        factory.Warehouse.Responder = _ => new HttpResponseMessage(answer);
+
+        var response = await ReconcileActedAsync(reservation);
+
+        await AssertRefusedWithTheMarkerKeptAsync(response, status, errorKey, reservation);
+    }
+
+    [Fact]
+    public async Task Reconcile_WarehouseAddressRefusedAtConnect_ReturnsBadGatewayAndKeepsTheMarker()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        factory.Warehouse.Responder = _ => throw new HttpRequestException(
+            "Refused.", WarehouseAddressRefusedException.ForHost("warehouse.internal"));
+
+        var response = await ReconcileActedAsync(reservation);
+
+        await AssertRefusedWithTheMarkerKeptAsync(response, HttpStatusCode.BadGateway, "WarehouseGatewayAddressNotAllowed", reservation);
+    }
+
+    [Fact]
+    public async Task Reconcile_OpenCircuitOfTheConnection_ReturnsServiceUnavailableWithoutACallAndKeepsTheMarker()
+    {
+        var (connection, reservation) = await SeedMarkedReservationAsync();
+        factory.Warehouse.Responder = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
+        await WarehouseConnectionTestData.TripCircuitAsync(Factory.Services, connection);
+        factory.Warehouse.Reset();
+
+        var response = await ReconcileActedAsync(reservation);
+
+        await AssertRefusedWithTheMarkerKeptAsync(response, HttpStatusCode.ServiceUnavailable, "WarehouseGatewayCircuitOpen", reservation);
+        Assert.Empty(factory.Warehouse.Requests);
+    }
+
+    [Fact]
+    public async Task Reconcile_CredentialSealedUnderAnUnknownKey_ReturnsConflictWithoutACallAndKeepsTheMarker()
+    {
+        var (connection, reservation) = await SeedMarkedReservationAsync();
+        await WarehouseConnectionTestData.SealCredentialUnderAsync(Factory.Services, connection.Id, WarehouseSecretKeys.Stranger);
+
+        var response = await ReconcileActedAsync(reservation);
+
+        await AssertRefusedWithTheMarkerKeptAsync(response, HttpStatusCode.Conflict, "WarehouseCredentialUnreadable", reservation);
+        Assert.Empty(factory.Warehouse.Requests);
+    }
+
+    [Fact]
+    public async Task Reconcile_DummyConnectionOnAProductionHost_ReturnsConflictAndKeepsTheMarker()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync(WarehouseProvider.Dummy);
+        factory.ActsAsProduction = true;
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await ReconcileActedAsync(reservation);
+        }
+        finally
+        {
+            factory.ActsAsProduction = false;
+        }
+
+        await AssertRefusedWithTheMarkerKeptAsync(
+            response, HttpStatusCode.Conflict, "WarehouseDummyProviderNotAllowedInProduction", reservation);
+    }
+
+    [Fact]
+    public async Task Reconcile_ReservationCommittedSinceTheAttemptAndReleasedByTheWarehouse_IsRefusedAsCannotRelease()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        await CommitAsync(reservation.Id);
+        factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
+
+        var response = await ReconcileActedAsync(reservation);
+
+        await AssertRefusedWithTheMarkerKeptAsync(response, HttpStatusCode.BadRequest, "CannotRelease", reservation);
+    }
+
+    [Fact]
+    public async Task Reconcile_ReadOnlyReservationTheWarehouseNeverReleased_IsRefusedAsReadOnlyAndKeepsTheMarker()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        await TurnReadOnlyAsync(reservation.Id);
+        factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.NotFound, new { error = "release_not_found" });
+
+        var response = await ReconcileActedAsync(reservation);
+
+        await AssertRefusedWithTheMarkerKeptAsync(response, HttpStatusCode.Conflict, "ReservationReadOnly", reservation);
+    }
+
+    // The same outcomes from the queue consumer, which only logs a refusal and leaves the marker for the next sweep.
+
+    private Task ConsumeAsync(StockReservation reservation)
+    {
+        return ConsumerHarness.DeliverAsync<ReconcileStockReleaseHandler, StockReleaseReconcileRequestedIntegrationEvent>(
+            Factory.Services, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
+    }
+
+    private async Task CommitAsync(StockReservationId id)
+    {
+        await ChangeAsync(id, r => Assert.False(r.Commit("committed-meanwhile", HostNow).IsFailure));
+    }
+
+    private async Task TurnReadOnlyAsync(StockReservationId id)
+    {
+        await ChangeAsync(id, r => r.RecordUnrecognizedProviderStatus("partially_picked", HostNow));
+    }
+
+    private async Task ChangeAsync(StockReservationId id, Action<StockReservation> change)
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+        change(await db.StockReservations.SingleAsync(r => r.Id == id));
+        await db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Consume_WarehouseHasNoSuchRelease_AbandonsTheMarker()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.NotFound, new { error = "release_not_found" });
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
+        Assert.Null(reloaded.LastReleaseAttemptReference);
+        Assert.Null(reloaded.LastReleaseAttemptOn);
+    }
+
+    [Fact]
+    public async Task Consume_ReadOnlyReservationTheWarehouseReleased_ConfirmsTheAttemptAndOnlyMirrorsTheRelease()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        await TurnReadOnlyAsync(reservation.Id);
+        factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
+        Assert.Equal(ReservationStatus.Released, reloaded.ProviderStatus);
+        Assert.Null(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Consume_AnswerTheReservationCannotTake_KeepsTheMarker(bool warehouseReleasedACommittedHold)
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        if (warehouseReleasedACommittedHold)
+        {
+            await CommitAsync(reservation.Id);
+            factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-ref-1" });
+        }
+        else
+        {
+            await TurnReadOnlyAsync(reservation.Id);
+            factory.Warehouse.Responder = _ => FakeWarehouseHandler.Json(HttpStatusCode.NotFound, new { error = "release_not_found" });
+        }
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.NotNull(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Fact]
+    public async Task Consume_CredentialSealedUnderAnUnknownKey_KeepsTheMarkerWithoutACall()
+    {
+        var (connection, reservation) = await SeedMarkedReservationAsync();
+        await WarehouseConnectionTestData.SealCredentialUnderAsync(Factory.Services, connection.Id, WarehouseSecretKeys.Stranger);
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        Assert.Empty(factory.Warehouse.Requests);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.NotNull(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.NotFound)] // a bare one, not the warehouse saying it knows no such release
+    [InlineData(HttpStatusCode.OK)] // without a reference
+    public async Task Consume_WarehouseAnswerThatCannotBeUsed_KeepsTheMarker(HttpStatusCode answer)
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        factory.Warehouse.Responder = _ => new HttpResponseMessage(answer);
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
+        Assert.NotNull(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Fact]
+    public async Task Consume_WarehouseAddressRefusedAtConnect_KeepsTheMarker()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync();
+        factory.Warehouse.Responder = _ => throw new HttpRequestException(
+            "Refused.", WarehouseAddressRefusedException.ForHost("warehouse.internal"));
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.NotNull(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Fact]
+    public async Task Consume_OpenCircuitOfTheConnection_SendsNothingAndKeepsTheMarker()
+    {
+        var (connection, reservation) = await SeedMarkedReservationAsync();
+        factory.Warehouse.Responder = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
+        await WarehouseConnectionTestData.TripCircuitAsync(Factory.Services, connection);
+        factory.Warehouse.Reset();
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        Assert.Empty(factory.Warehouse.Requests);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.NotNull(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Fact]
+    public async Task Consume_DummyConnectionOnAProductionHost_KeepsTheMarker()
+    {
+        var (_, reservation) = await SeedMarkedReservationAsync(WarehouseProvider.Dummy);
+        factory.ActsAsProduction = true;
+        try
+        {
+            using (Act())
+            {
+                await ConsumeAsync(reservation);
+            }
+        }
+        finally
+        {
+            factory.ActsAsProduction = false;
+        }
+
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
+        Assert.NotNull(reloaded.LastReleaseAttemptReference);
+    }
+
+    [Fact]
+    public async Task Consume_ReservationWithoutAReleaseAttempt_AsksTheWarehouseNothing()
+    {
+        var reservation = await SeedConnectedReservationAsync();
+
+        using (Act())
+        {
+            await ConsumeAsync(reservation);
+        }
+
+        Assert.Empty(factory.Warehouse.Requests);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
     }
 }

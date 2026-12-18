@@ -329,4 +329,216 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
         Assert.Equal(JobStatus.Queued, (await ReadJobAsync(job.Id)).Status);
         Assert.Single((await OutboxEventsAsync()).OfType<StockBulkAdjustRequestedIntegrationEvent>(), e => e.JobId == job.Id.Value);
     }
+
+    // Through the queue consumer, as the host builds it.
+
+    private Task ConsumeAsync(StockBulkAdjustJobId jobId)
+    {
+        return ConsumerHarness.DeliverAsync<RunStockBulkAdjustJobHandler, StockBulkAdjustRequestedIntegrationEvent>(
+            Root, new StockBulkAdjustRequestedIntegrationEvent(jobId.Value));
+    }
+
+    private async Task<int> ContinuationsOfAsync(StockBulkAdjustJobId jobId)
+    {
+        return (await OutboxEventsAsync()).OfType<StockBulkAdjustRequestedIntegrationEvent>().Count(e => e.JobId == jobId.Value);
+    }
+
+    private static byte[] WorkbookOfUnreadableRows(int count)
+    {
+        return Workbooks.Build([.. Enumerable.Range(0, count).Select(_ => new object[] { "not-a-guid", 1 })]);
+    }
+
+    [Fact]
+    public async Task Consume_RowsOfAStoreWithAConnection_AdjustsTheStockQueuesOnePushAndDeletesTheUpload()
+    {
+        var store = await StockPushTestData.SeedStoreAsync(Root);
+        var job = await QueueJobAsync(Workbooks.Build([store.StockLevels[0].ProductId, 5]));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        Assert.Equal(JobStatus.Succeeded, (await ReadJobAsync(job.Id)).Status);
+        Assert.Equal(15, await QuantityOfAsync(store.StockLevels[0]));
+        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
+        Assert.Empty(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Consume_FileBiggerThanOneMessage_QueuesItselfAgainAndKeepsTheUpload()
+    {
+        // One message takes SaveChunkSize (200) rows times BulkAdjustBatchesPerMessage (10) in the host's options.
+        var job = await QueueJobAsync(WorkbookOfUnreadableRows(2001));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var handedBack = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Queued, handedBack.Status);
+        Assert.Equal(2000, handedBack.Progress);
+        Assert.Equal(1, await ContinuationsOfAsync(job.Id));
+        Assert.Single(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Consume_CancelledWhileReadingTheFile_HandsTheJobBackWithAMessageOfItsOwnAndRethrows()
+    {
+        var job = await QueueJobAsync(Workbooks.Build([TestIds.Next(), 1]));
+        PrivateStore.BeforeNextDownload = () => throw new OperationCanceledException();
+
+        using (Act())
+        {
+            await Assert.ThrowsAsync<OperationCanceledException>(() => ConsumeAsync(job.Id));
+        }
+
+        Assert.Equal(JobStatus.Queued, (await ReadJobAsync(job.Id)).Status);
+        Assert.Equal(1, await ContinuationsOfAsync(job.Id));
+        Assert.Single(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Consume_FileOverTheHostsRowCap_FailsWithTooManyRowsAndAdjustsNothing()
+    {
+        var job = await QueueJobAsync(WorkbookOfUnreadableRows(50_001));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Failed, finished.Status);
+        Assert.Equal(StockBulkAdjustErrors.TooManyRows.Key, finished.FailureKey);
+        Assert.Equal(0, finished.Progress);
+        Assert.Empty(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Consume_FileThatIsNotAWorkbook_FailsAsUnreadableAndDeletesTheUpload()
+    {
+        var job = await QueueJobAsync([1, 2, 3, 4]);
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Failed, finished.Status);
+        Assert.Equal(StockBulkAdjustErrors.FileUnreadable.Key, finished.FailureKey);
+        Assert.Empty(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Consume_StorageFailingOnTheDownload_FailsTheJobAsUnexpectedAndDeletesTheUpload()
+    {
+        var job = await QueueJobAsync(Workbooks.Build([TestIds.Next(), 1]));
+        PrivateStore.BeforeNextDownload = () => throw new InvalidOperationException("The object store is down.");
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Failed, finished.Status);
+        Assert.Equal(StockBulkAdjustErrors.UnexpectedError, finished.FailureKey);
+        Assert.Empty(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Consume_RowsThatCannotBeApplied_ReportsThemAndChangesNoStock()
+    {
+        var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
+        var job = await QueueJobAsync(Workbooks.Build(
+            [TestIds.Next(), 1],
+            ["not-a-guid", 1],
+            [stocked.ProductId, 0],
+            [stocked.ProductId, -50],
+            ["", 1]));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal(
+            [
+                new StockBulkAdjustRowError(2, StockBulkAdjustRowErrors.UnknownProduct.Key),
+                new StockBulkAdjustRowError(3, StockBulkAdjustRowErrors.InvalidProductId.Key),
+                new StockBulkAdjustRowError(4, StockBulkAdjustRowErrors.InvalidQuantity.Key),
+                new StockBulkAdjustRowError(5, StockLevelErrors.InsufficientStock.Key),
+                new StockBulkAdjustRowError(6, StockBulkAdjustRowErrors.MissingProductId.Key)
+            ],
+            finished.RowErrors);
+        Assert.Equal(10, await QuantityOfAsync(stocked));
+        Assert.Empty(await StockLevelTestData.LedgerOfAsync(Root, stocked.Id));
+    }
+
+    // The upload refuses a blank reason, so only a row written around it can reach the runner without one.
+    [Fact]
+    public async Task Consume_JobStoredWithoutAReason_RejectsTheRowAsReasonRequiredAndChangesNoStock()
+    {
+        var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
+        var job = await QueueJobAsync(Workbooks.Build([stocked.ProductId, 4]));
+        await Db.StockBulkAdjustJobs.Where(j => j.Id == job.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.Reason, " "));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal([new StockBulkAdjustRowError(2, StockLevelErrors.ReasonRequired.Key)], finished.RowErrors);
+        Assert.Equal(10, await QuantityOfAsync(stocked));
+        Assert.Empty(await StockLevelTestData.LedgerOfAsync(Root, stocked.Id));
+    }
+
+    [Fact]
+    public async Task Consume_ConcurrentWriterDuringTheBatch_RejectsItsRowsAsConcurrentUpdateAndFinishesTheJob()
+    {
+        var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
+        var job = await QueueJobAsync(Workbooks.Build([stocked.ProductId, 1]));
+        ((IntegrationTestWebAppFactory)Factory).BeforeNextRequestSave = async () =>
+        {
+            using var other = Root.CreateScope();
+            await other.ServiceProvider.GetRequiredService<IInventoryDbContext>().StockLevels
+                .Where(s => s.Id == stocked.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Version, x => x.Version + 1));
+        };
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal([new StockBulkAdjustRowError(2, StockBulkAdjustErrors.ConcurrentUpdate.Key)], finished.RowErrors);
+        Assert.Equal(10, await QuantityOfAsync(stocked));
+        Assert.Empty(await StockLevelTestData.LedgerOfAsync(Root, stocked.Id));
+    }
+
+    [Fact]
+    public async Task Consume_JobThatIsNotQueued_AdjustsNothingAndQueuesNothing()
+    {
+        var stocked = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
+        var job = await QueueJobAsync(Workbooks.Build([stocked.ProductId, 4]));
+        await Db.StockBulkAdjustJobs.Where(j => j.Id == job.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.Status, JobStatus.Running));
+
+        using (Act())
+        {
+            await ConsumeAsync(job.Id);
+        }
+
+        Assert.Equal(10, await QuantityOfAsync(stocked));
+        Assert.Equal(0, await ContinuationsOfAsync(job.Id));
+        Assert.Single(PrivateStore.Keys);
+    }
 }

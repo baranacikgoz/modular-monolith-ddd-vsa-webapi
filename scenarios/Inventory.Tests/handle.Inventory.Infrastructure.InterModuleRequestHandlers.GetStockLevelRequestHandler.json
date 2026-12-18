@@ -1,0 +1,19 @@
+{
+  "entry": "handle Inventory.Infrastructure.InterModuleRequestHandlers.GetStockLevelRequestHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.InterModuleRequestHandlers.GetStockLevelRequestHandlerTests.HandleAsync_ProductWithActiveAndCommittedReservations_SubtractsOnlyTheActiveOnesFromAvailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.InterModuleRequestHandlers.GetStockLevelRequestHandlerTests.HandleAsync_ProductWithoutAStockLevel_AnswersZeroInsteadOfFailing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

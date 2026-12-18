@@ -3,6 +3,7 @@ using Common.Application.BackgroundJobs;
 using Common.Application.Options;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
@@ -23,14 +24,6 @@ public class WebhookDeliveryRetentionTests(IntegrationTestWebAppFactory factory)
 {
     private readonly IRecurringBackgroundJobs _recurringJobs = Substitute.For<IRecurringBackgroundJobs>();
 
-    private WebhookDeliveryRetentionService CreateService(int retentionDays)
-    {
-        var options = Options.Create(TestInventoryOptions.Create(webhookDeliveryRetentionDays: retentionDays));
-        return new WebhookDeliveryRetentionService(
-            Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>(), HostClock, options,
-            NullLogger<WebhookDeliveryRetentionService>.Instance);
-    }
-
     private async Task SeedDeliveryAsync(WarehouseConnectionId connectionId, string deliveryId, DateTimeOffset receivedOn)
     {
         var db = Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
@@ -45,7 +38,11 @@ public class WebhookDeliveryRetentionTests(IntegrationTestWebAppFactory factory)
         await SeedDeliveryAsync(connectionId, "old", HostNow.AddDays(-31));
         await SeedDeliveryAsync(connectionId, "recent", HostNow.AddDays(-29));
 
-        await CreateService(retentionDays: 30).PurgeAsync();
+        using (Act())
+        {
+            await ScenarioActs.SweepAsync<WebhookDeliveryRetentionService>(
+                Factory.Services, r => r.PurgeAsync(CancellationToken.None));
+        }
 
         var db = Scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
         var kept = await db.WebhookDeliveries.AsNoTracking().Where(d => d.ConnectionId == connectionId).Select(d => d.DeliveryId).ToListAsync();

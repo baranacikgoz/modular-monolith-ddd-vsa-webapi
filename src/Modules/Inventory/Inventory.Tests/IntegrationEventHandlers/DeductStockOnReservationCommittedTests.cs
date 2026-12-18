@@ -167,4 +167,34 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
         var crossed = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
         Assert.Equal(4, crossed.QuantityOnHand);
     }
+
+    [Fact]
+    public async Task Deduct_StoreWithAWarehouseConnection_QueuesAPushOfItsStock()
+    {
+        var store = await StockPushTestData.SeedStoreAsync(Root);
+
+        using (Act())
+        {
+            await DeliverAsync(Committed(store.StockLevels.Single().ProductId, 4));
+        }
+
+        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
+    }
+
+    [Fact]
+    public async Task Deduct_EventCarryingNoQuantity_IsAcknowledgedWithoutEffect()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 10);
+        var @event = Committed(stockLevel.ProductId, 0);
+
+        using (Act())
+        {
+            await DeliverAsync(@event);
+        }
+
+        Assert.Equal(10, (await StockLevelTestData.ReloadStockLevelAsync(Root, stockLevel.Id)).QuantityOnHand);
+        Assert.Empty(await StockLevelTestData.LedgerOfAsync(Root, stockLevel.Id));
+        Assert.True(await InboxRowExistsAsync(@event));
+    }
 }

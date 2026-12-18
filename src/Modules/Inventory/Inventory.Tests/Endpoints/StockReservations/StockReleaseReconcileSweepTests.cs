@@ -3,6 +3,7 @@ using Common.Application.Options;
 using Common.IntegrationEvents;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Infrastructure.StockReservations;
@@ -68,6 +69,11 @@ public class StockReleaseReconcileSweepTests(IntegrationTestWebAppFactory factor
         await sweep.SweepAsync();
     }
 
+    private Task SweepThroughHostAsync()
+    {
+        return ScenarioActs.SweepAsync<StockReleaseReconcileSweepService>(Factory.Services, s => s.SweepAsync(CancellationToken.None));
+    }
+
     private async Task<List<DefaultIdType>> QueuedReservationIdsAsync()
     {
         var queued = await StockLevelTestData.QueuedEventsAsync<StockReleaseReconcileRequestedIntegrationEvent>(Factory.Services);
@@ -84,7 +90,10 @@ public class StockReleaseReconcileSweepTests(IntegrationTestWebAppFactory factor
         await SeedWithMarkerAsync(TimeSpan.FromHours(1), released: true);
         await SeedWithoutMarkerAsync();
 
-        await SweepAsync();
+        using (Act())
+        {
+            await SweepThroughHostAsync();
+        }
 
         var queued = await QueuedReservationIdsAsync();
         Assert.Equal(2, queued.Count);
@@ -111,7 +120,10 @@ public class StockReleaseReconcileSweepTests(IntegrationTestWebAppFactory factor
     {
         await SeedWithoutMarkerAsync();
 
-        await SweepAsync();
+        using (Act())
+        {
+            await SweepThroughHostAsync();
+        }
 
         Assert.Empty(await QueuedReservationIdsAsync());
     }

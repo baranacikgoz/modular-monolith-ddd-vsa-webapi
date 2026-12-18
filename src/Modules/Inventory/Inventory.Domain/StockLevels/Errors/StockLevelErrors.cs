@@ -11,6 +11,9 @@ public static class StockLevelErrors
     /// <summary>The movement would take the on-hand quantity below zero.</summary>
     public static readonly Error InsufficientStock = new() { Key = nameof(InsufficientStock) };
 
+    /// <summary>The movement would take the on-hand quantity past the largest number it can hold.</summary>
+    public static readonly Error QuantityLimitExceeded = new() { Key = nameof(QuantityLimitExceeded) };
+
     /// <summary>The ledger already holds the deduction of this reservation.</summary>
     public static readonly Error ReservationAlreadyDeducted = new() { Key = nameof(ReservationAlreadyDeducted) };
 

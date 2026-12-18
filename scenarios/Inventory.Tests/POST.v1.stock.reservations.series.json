@@ -97,6 +97,18 @@
       ]
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_ProductOfADeactivatedStore_RefusesAndReservesNothing",
+      "status": 400,
+      "errorKey": "ProductStoreInactive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetProductRequest"
+      ]
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_WarehouseQuantitySumMismatch_ReturnsBadRequest",
       "status": 400,
       "rows": [],

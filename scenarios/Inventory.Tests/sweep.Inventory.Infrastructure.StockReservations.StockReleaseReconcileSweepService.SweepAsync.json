@@ -1,0 +1,22 @@
+{
+  "entry": "sweep Inventory.Infrastructure.StockReservations.StockReleaseReconcileSweepService.SweepAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReleaseReconcileSweepTests.Sweep_NothingStuck_QueuesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReleaseReconcileSweepTests.Sweep_OnlyActiveWritableReservationsWithAnOldMarker_AreQueued",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockReleaseReconcileRequestedIntegrationEvent",
+        "StockReleaseReconcileRequestedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    }
+  ]
+}

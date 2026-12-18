@@ -1,0 +1,23 @@
+{
+  "entry": "consume Inventory.Application.IntegrationEventHandlers.CreateStockLevelOnProductCreatedHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.CreateStockLevelOnProductCreatedTests.Consume_ProductThatAlreadyHasAStockLevel_CreatesNoSecondOneAndKeepsTheQuantity",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.CreateStockLevelOnProductCreatedTests.Consume_ProductWithoutAStockLevel_CreatesOneHoldingTheQuantityOfTheEvent",
+      "rows": [
+        "StockLevel Added"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockLevelCreatedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

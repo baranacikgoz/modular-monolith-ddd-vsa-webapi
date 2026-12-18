@@ -3,6 +3,33 @@
   "handler": "Inventory.Endpoints.StockLevels.v1.BulkAdjust.Endpoint.BulkAdjustAsync",
   "scenarios": [
     {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_AnotherJobQueuedWhileTheFileWasStored_DeletesTheUploadAndAnswersWithThatJob",
+      "status": 202,
+      "rows": [
+        "StockBulkAdjustJob Added: Status=Queued"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_CompetingJobFinishedBeforeItCouldBeRead_DeletesTheUploadAndRefusesAsAlreadyQueued",
+      "status": 409,
+      "errorKey": "AlreadyQueued",
+      "rows": [
+        "StockBulkAdjustJob Added: Status=Queued"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_FileOverTheSizeLimit_Returns413AndStoresNothing",
       "status": 413,
       "errorKey": "FileTooLarge",

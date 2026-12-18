@@ -1,0 +1,21 @@
+{
+  "entry": "sweep Inventory.Infrastructure.BulkAdjustments.StockJobsHousekeeping.RunAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockJobsHousekeepingTests.RunAsync_ExpiredFinishedJobs_DeletesTheirFilesAndRowsAndKeepsRecentOnes",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteManyAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockJobsHousekeepingTests.RunAsync_JobWhoseWorkerDied_IsFailedAsStaleAndItsUploadIsKeptForTheRetentionWindow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

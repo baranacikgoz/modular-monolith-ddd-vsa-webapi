@@ -1,0 +1,12 @@
+{
+  "entry": "consume Inventory.Application.IntegrationEventHandlers.LogProductCatalogChangeHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.LogProductCatalogChangeTests.Consume_ProductCreated_OnlyLogsItAndWritesNoInventoryRow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -4,9 +4,11 @@ using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Application.StoreAccesses;
 using Inventory.Infrastructure.StoreAccesses;
+using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -17,8 +19,8 @@ using Xunit;
 namespace Inventory.Tests.StoreAccesses;
 
 /// <summary>
-///     Nightly heal of the store access copy from Products, run directly with a substituted Products pager: the job body is
-///     what matters, Hangfire only fires it.
+///     Nightly heal of the store access copy from Products; Hangfire only fires it. The paging and versioning cases run the
+///     job with a substituted Products pager, the runs through the host page the real Products module.
 /// </summary>
 [Collection("IntegrationTestCollection")]
 public class StoreAccessReconciliationJobTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
@@ -127,5 +129,54 @@ public class StoreAccessReconciliationJobTests(IntegrationTestWebAppFactory fact
             Arg.Is<GetStoresPageRequest>(r => r.AfterStoreId == second.StoreId), Arg.Any<CancellationToken>());
         Assert.False((await RowAsync(third.StoreId)).IsActive);
         Assert.True((await RowAsync(first.StoreId)).IsActive);
+    }
+
+    // As the host builds it, paging the real Products module.
+
+    private async Task<SeededProductsStore> SeedStoreInProductsAsync()
+    {
+        return await ProductsModuleData.CreateStoreAsync(StockLevelTestData.AuthedClient(Factory), JsonSerializerOptions);
+    }
+
+    private Task RunInHostAsync()
+    {
+        return ScenarioActs.SweepAsync<StoreAccessReconciliationJob>(Factory.Services, j => j.RunAsync(CancellationToken.None));
+    }
+
+    private async Task<StoreAccess> RowOfAsync(DefaultIdType storeId)
+    {
+        return await Db.StoreAccess.AsNoTracking().SingleAsync(a => a.StoreId == storeId);
+    }
+
+    [Fact]
+    public async Task RunAsync_StoreInventoryNeverHeardOf_AsksProductsAndGivesItsOwnerAccess()
+    {
+        var store = await SeedStoreInProductsAsync();
+
+        using (Act())
+        {
+            await RunInHostAsync();
+        }
+
+        var row = await RowOfAsync(store.Id);
+        Assert.Equal(new ApplicationUserId(TestAuthHandler.DefaultUserId), row.OwnerId);
+        Assert.True(row.IsActive);
+    }
+
+    [Fact]
+    public async Task RunAsync_AccessAlreadyUpToDate_AsksProductsAndWritesNothing()
+    {
+        var store = await SeedStoreInProductsAsync();
+        await RunInHostAsync();
+        var before = await RowOfAsync(store.Id);
+
+        using (Act())
+        {
+            await RunInHostAsync();
+        }
+
+        var row = await RowOfAsync(store.Id);
+        Assert.Equal(before.SourceVersion, row.SourceVersion);
+        Assert.Equal(before.IsActive, row.IsActive);
     }
 }

@@ -1,0 +1,27 @@
+{
+  "entry": "sweep Inventory.Infrastructure.StoreAccesses.StoreAccessReconciliationJob.RunAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.StoreAccesses.StoreAccessReconciliationJobTests.RunAsync_AccessAlreadyUpToDate_AsksProductsAndWritesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetStoresPageRequest"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StoreAccesses.StoreAccessReconciliationJobTests.RunAsync_StoreInventoryNeverHeardOf_AsksProductsAndGivesItsOwnerAccess",
+      "rows": [
+        "StoreAccess Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetStoresPageRequest"
+      ]
+    }
+  ]
+}

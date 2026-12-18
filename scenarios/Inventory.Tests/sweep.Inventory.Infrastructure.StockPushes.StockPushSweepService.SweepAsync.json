@@ -1,0 +1,21 @@
+{
+  "entry": "sweep Inventory.Infrastructure.StockPushes.StockPushSweepService.SweepAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.StockPushes.StockPushSweepServiceTests.Sweep_MarkYoungerThanTheAge_IsLeftToThePushItsOwnChangeQueued",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.StockPushSweepServiceTests.Sweep_MarksOlderThanTheAge_QueuesOneDueEventForTheirConnectionAndPushesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockPushDueIntegrationEvent"
+      ],
+      "outboundCalls": []
+    }
+  ]
+}

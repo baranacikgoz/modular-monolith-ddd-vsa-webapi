@@ -3,9 +3,11 @@ using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Application.ProductSummaries;
 using Inventory.Infrastructure.ProductSummaries;
+using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -16,8 +18,8 @@ using Xunit;
 namespace Inventory.Tests.ProductSummaries;
 
 /// <summary>
-///     Nightly heal of the product copy from Products, run directly with a substituted Products client: the job body
-///     is what matters, Hangfire only fires it.
+///     Nightly heal of the product copy from Products; Hangfire only fires it. The paging and versioning cases run the job
+///     with a substituted Products client, the runs through the host page the real Products module.
 /// </summary>
 [Collection("IntegrationTestCollection")]
 public class ProductSummariesReconciliationJobTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
@@ -124,5 +126,51 @@ public class ProductSummariesReconciliationJobTests(IntegrationTestWebAppFactory
             Arg.Is<GetProductsPageRequest>(r => r.AfterProductId == second.ProductId), Arg.Any<CancellationToken>());
         Assert.Equal("Three", (await RowAsync(third.ProductId)).Name);
         Assert.Equal("One", (await RowAsync(first.ProductId)).Name);
+    }
+
+    // As the host builds it, paging the real Products module.
+
+    private async Task<SeededProduct> SeedProductInProductsAsync()
+    {
+        var client = StockLevelTestData.AuthedClient(Factory);
+        var store = await ProductsModuleData.CreateStoreAsync(client, JsonSerializerOptions);
+        return await ProductsModuleData.AddProductAsync(client, JsonSerializerOptions, store.Id);
+    }
+
+    private Task RunInHostAsync()
+    {
+        return ScenarioActs.SweepAsync<ProductSummariesReconciliationJob>(Factory.Services, j => j.RunAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task RunAsync_ProductInventoryNeverHeardOf_AsksProductsAndCreatesItsSummary()
+    {
+        var product = await SeedProductInProductsAsync();
+
+        using (Act())
+        {
+            await RunInHostAsync();
+        }
+
+        var row = await RowAsync(product.Id);
+        Assert.Equal(product.StoreId, row.StoreId);
+        Assert.Equal(product.Name, row.Name);
+    }
+
+    [Fact]
+    public async Task RunAsync_SummaryAlreadyUpToDate_AsksProductsAndWritesNothing()
+    {
+        var product = await SeedProductInProductsAsync();
+        await RunInHostAsync();
+        var before = await RowAsync(product.Id);
+
+        using (Act())
+        {
+            await RunInHostAsync();
+        }
+
+        var row = await RowAsync(product.Id);
+        Assert.Equal(before.SourceVersion, row.SourceVersion);
+        Assert.Equal(before.Name, row.Name);
     }
 }

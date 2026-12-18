@@ -1,0 +1,30 @@
+{
+  "entry": "sweep Inventory.Infrastructure.StockReservations.StockReservationExpirySweepService.SweepAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Sweep_AlreadyCommittedPastDeadline_IsNoOp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Sweep_NotPastDeadline_LeavesUntouched",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Sweep_PastDeadlineActiveReservation_TransitionsToExpired",
+      "rows": [
+        "StockReservation Modified: Status=Expired"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationExpiredDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

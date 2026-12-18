@@ -52,6 +52,15 @@
       ]
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_AgainWhileTheFirstAttemptIsUnanswered_IsRefusedAsAmbiguousWithoutASecondCall",
+      "status": 400,
+      "errorKey": "AmbiguousPriorAttempt",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_AlreadyReleased_IsAnIdempotentNoOpWithoutASecondWarehouseCall",
       "status": 204,
       "rows": [],
@@ -60,9 +69,61 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_AnswerThatCannotBeUsed_ReturnsBadGatewayAndAbandonsTheMarker(answer: NotFound, errorKey: \"WarehouseGatewayEndpointNotFound\")",
+      "status": 502,
+      "errorKey": "WarehouseGatewayEndpointNotFound",
+      "rows": [
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
+        "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_AnswerThatCannotBeUsed_ReturnsBadGatewayAndAbandonsTheMarker(answer: OK, errorKey: \"WarehouseGatewayMalformedResponse\")",
+      "status": 502,
+      "errorKey": "WarehouseGatewayMalformedResponse",
+      "rows": [
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
+        "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_CommittedReservation_ReturnsBadRequestWithoutAWarehouseCall",
       "status": 400,
       "errorKey": "CannotRelease",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_CredentialSealedUnderAnUnknownKey_ReturnsConflictAndLeavesNoMarker",
+      "status": 409,
+      "errorKey": "WarehouseCredentialUnreadable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_DummyConnectionOnAProductionHost_ReturnsConflictAndLeavesNoMarker",
+      "status": 409,
+      "errorKey": "WarehouseDummyProviderNotAllowedInProduction",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
@@ -77,6 +138,23 @@
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_OpenCircuitOfTheConnection_ReturnsServiceUnavailableWithoutACallAndAbandonsTheMarker",
+      "status": 503,
+      "errorKey": "WarehouseGatewayCircuitOpen",
+      "rows": [
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
+        "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
       ],
       "integrationEvents": [],
       "outboundCalls": [
@@ -107,6 +185,23 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_WarehouseAddressRefusedAtConnect_ReturnsBadGatewayAndAbandonsTheMarker",
+      "status": 502,
+      "errorKey": "WarehouseGatewayAddressNotAllowed",
+      "rows": [
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
+        "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_WarehouseRefuses_ReturnsBadGatewayAndAbandonsTheMarkerSoARetryCanProceed",

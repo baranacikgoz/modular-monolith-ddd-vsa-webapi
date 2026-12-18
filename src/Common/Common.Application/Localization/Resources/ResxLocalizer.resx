@@ -1172,6 +1172,9 @@
   <data name="InsufficientStock" xml:space="preserve">
     <value>Eldeki stok bu işlem için yetersiz.</value>
   </data>
+  <data name="QuantityLimitExceeded" xml:space="preserve">
+    <value>Stok miktarı bu kadar büyük bir sayıyı tutamaz.</value>
+  </data>
   <data name="ReservationAlreadyDeducted" xml:space="preserve">
     <value>Bu rezervasyonun stoku daha önce düşülmüş.</value>
   </data>

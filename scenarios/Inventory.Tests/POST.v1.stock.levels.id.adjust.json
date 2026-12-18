@@ -28,6 +28,21 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockLevels.AdjustTests.Adjust_StoreWithAWarehouseConnection_QueuesAPushOfItsStock",
+      "status": 204,
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=Adjusted"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockPushDueIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockLevels.AdjustTests.Adjust_UnknownStockLevel_ReturnsNotFound",
       "status": 404,
       "errorKey": "NotFound",

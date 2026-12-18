@@ -1,0 +1,27 @@
+{
+  "entry": "sweep Inventory.Infrastructure.ProductSummaries.ProductSummariesReconciliationJob.RunAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.ProductSummaries.ProductSummariesReconciliationJobTests.RunAsync_ProductInventoryNeverHeardOf_AsksProductsAndCreatesItsSummary",
+      "rows": [
+        "ProductSummary Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetProductsPageRequest"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.ProductSummaries.ProductSummariesReconciliationJobTests.RunAsync_SummaryAlreadyUpToDate_AsksProductsAndWritesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetProductsPageRequest"
+      ]
+    }
+  ]
+}

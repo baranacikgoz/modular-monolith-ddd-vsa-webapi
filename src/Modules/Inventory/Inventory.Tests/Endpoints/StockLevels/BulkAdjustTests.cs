@@ -5,8 +5,10 @@ using Common.Application.Jobs;
 using Common.IntegrationEvents;
 using Common.Tests.Helpers;
 using Inventory.Application.BulkAdjustments;
+using Inventory.Application.Persistence;
 using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using BulkAdjustResponse = Inventory.Endpoints.StockLevels.v1.BulkAdjust.Response;
 
@@ -96,6 +98,68 @@ public class BulkAdjustTests(IntegrationTestWebAppFactory factory) : BulkAdjustI
 
         Assert.Equal((await ReadJobAsync(first)).JobId, (await ReadJobAsync(doubleClick)).JobId);
         Assert.Equal(1, await Db.StockBulkAdjustJobs.CountAsync());
+    }
+
+    // The next two play a second writer of the same user while the file of this request is being stored: the save then
+    // loses on the one active job per user. The other job is there already, finished, and turns active by a bulk update,
+    // so the record of the request holds nothing that the endpoint did not write.
+    private async Task<StockBulkAdjustJobId> SeedFinishedCompetingJobAsync()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+        var job = StockBulkAdjustJob.Queue(
+            new StockBulkAdjustJobId(TestIds.Named("competing-bulk-adjust-job")), DefaultUser, TestClock.HostNow(Factory.Services),
+            "competing-request", "other.xlsx", "inventory/bulk-adjustments/other.xlsx", "Cycle count");
+        db.StockBulkAdjustJobs.Add(job);
+        await db.SaveChangesAsync();
+        await SetJobStatusAsync(job.Id, JobStatus.Succeeded);
+        return job.Id;
+    }
+
+    private async Task SetJobStatusAsync(StockBulkAdjustJobId id, JobStatus status)
+    {
+        using var scope = Factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IInventoryDbContext>().StockBulkAdjustJobs
+            .Where(j => j.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(j => j.Status, status));
+    }
+
+    [Fact]
+    public async Task BulkAdjust_AnotherJobQueuedWhileTheFileWasStored_DeletesTheUploadAndAnswersWithThatJob()
+    {
+        var competing = await SeedFinishedCompetingJobAsync();
+        PrivateStore.AfterNextUpload = () => SetJobStatusAsync(competing, JobStatus.Queued);
+        var client = AuthorizedClient();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(client, SmallWorkbook, "request-1");
+        }
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal(competing, (await ReadJobAsync(response)).JobId);
+        Assert.Empty(PrivateStore.Keys);
+        Assert.Equal([competing], await Db.StockBulkAdjustJobs.AsNoTracking().Select(j => j.Id).ToListAsync());
+    }
+
+    [Fact]
+    public async Task BulkAdjust_CompetingJobFinishedBeforeItCouldBeRead_DeletesTheUploadAndRefusesAsAlreadyQueued()
+    {
+        var competing = await SeedFinishedCompetingJobAsync();
+        PrivateStore.AfterNextUpload = () => SetJobStatusAsync(competing, JobStatus.Queued);
+        PrivateStore.BeforeNextDelete = () => SetJobStatusAsync(competing, JobStatus.Succeeded);
+        var client = AuthorizedClient();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(client, SmallWorkbook, "request-1");
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains("AlreadyQueued", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Empty(PrivateStore.Keys);
     }
 
     [Fact]

@@ -1,0 +1,14 @@
+{
+  "entry": "GET /v1/stock-levels/bulk-adjustments",
+  "handler": "Inventory.Endpoints.StockLevels.v1.ListBulkAdjustments.Endpoint.ListBulkAdjustmentsAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustmentPollingTests.ListBulkAdjustments_WalkingTheCursor_ReturnsMyJobsNewestFirstAndNeverAnotherUsers",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

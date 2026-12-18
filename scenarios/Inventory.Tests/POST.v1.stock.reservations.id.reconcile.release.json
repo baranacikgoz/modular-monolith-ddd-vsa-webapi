@@ -11,9 +11,82 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_AnswerThatCannotBeUsed_IsRefusedAndKeepsTheMarker(answer: OK, status: BadGateway, errorKey: \"WarehouseGatewayMalformedResponse\")",
+      "status": 502,
+      "errorKey": "WarehouseGatewayMalformedResponse",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_AnswerThatCannotBeUsed_IsRefusedAndKeepsTheMarker(answer: TooManyRequests, status: TooManyRequests, errorKey: \"WarehouseGatewayThrottled\")",
+      "status": 429,
+      "errorKey": "WarehouseGatewayThrottled",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_BareNotFound_ReturnsBadGatewayAndKeepsTheMarker",
       "status": 502,
       "errorKey": "WarehouseGatewayEndpointNotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_CredentialSealedUnderAnUnknownKey_ReturnsConflictWithoutACallAndKeepsTheMarker",
+      "status": 409,
+      "errorKey": "WarehouseCredentialUnreadable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_DummyConnectionOnAProductionHost_ReturnsConflictAndKeepsTheMarker",
+      "status": 409,
+      "errorKey": "WarehouseDummyProviderNotAllowedInProduction",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_OpenCircuitOfTheConnection_ReturnsServiceUnavailableWithoutACallAndKeepsTheMarker",
+      "status": 503,
+      "errorKey": "WarehouseGatewayCircuitOpen",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_ReadOnlyReservationTheWarehouseNeverReleased_IsRefusedAsReadOnlyAndKeepsTheMarker",
+      "status": 409,
+      "errorKey": "ReservationReadOnly",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_ReservationCommittedSinceTheAttemptAndReleasedByTheWarehouse_IsRefusedAsCannotRelease",
+      "status": 400,
+      "errorKey": "CannotRelease",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
@@ -53,6 +126,17 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_WarehouseAddressRefusedAtConnect_ReturnsBadGatewayAndKeepsTheMarker",
+      "status": 502,
+      "errorKey": "WarehouseGatewayAddressNotAllowed",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_WarehouseAnswersWithAnError_ReturnsBadGatewayAndKeepsTheMarker",

@@ -6,6 +6,7 @@ using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.WarehouseConnections;
+using Inventory.Infrastructure.Gateway;
 using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -264,5 +265,117 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         var reservation = await db.StockReservations.SingleAsync(r => r.Id == id);
         reservation.ReceiveProviderStatus(ReservationStatus.Released, null, HostNow);
         await db.SaveChangesAsync();
+    }
+
+    // The warehouse's answers and the connection's own refusals that leave the reservation as it was.
+
+    private async Task<HttpResponseMessage> ReleaseActedAsync(StockReservation reservation)
+    {
+        using (Act())
+        {
+            return await ReleaseAsync(reservation);
+        }
+    }
+
+    private async Task AssertStillActiveWithoutAMarkerAsync(StockReservation reservation)
+    {
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
+        Assert.Null(reloaded.LastReleaseAttemptReference);
+    }
+
+    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string errorKey)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Contains(errorKey, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Release_AgainWhileTheFirstAttemptIsUnanswered_IsRefusedAsAmbiguousWithoutASecondCall()
+    {
+        var reservation = await SeedConnectedReservationAsync();
+        factory.Warehouse.Responder = _ => throw new HttpRequestException("Connection reset by peer.");
+        await ReleaseAsync(reservation);
+        factory.Warehouse.Reset();
+
+        var response = await ReleaseActedAsync(reservation);
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "AmbiguousPriorAttempt");
+        Assert.Empty(factory.Warehouse.Requests);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "WarehouseGatewayEndpointNotFound")]
+    [InlineData(HttpStatusCode.OK, "WarehouseGatewayMalformedResponse")] // an answer without a reference
+    public async Task Release_AnswerThatCannotBeUsed_ReturnsBadGatewayAndAbandonsTheMarker(HttpStatusCode answer, string errorKey)
+    {
+        var reservation = await SeedConnectedReservationAsync();
+        factory.Warehouse.Responder = _ => new HttpResponseMessage(answer);
+
+        var response = await ReleaseActedAsync(reservation);
+
+        await AssertProblemAsync(response, HttpStatusCode.BadGateway, errorKey);
+        await AssertStillActiveWithoutAMarkerAsync(reservation);
+    }
+
+    [Fact]
+    public async Task Release_WarehouseAddressRefusedAtConnect_ReturnsBadGatewayAndAbandonsTheMarker()
+    {
+        var reservation = await SeedConnectedReservationAsync();
+        factory.Warehouse.Responder = _ => throw new HttpRequestException(
+            "Refused.", WarehouseAddressRefusedException.ForHost("warehouse.internal"));
+
+        var response = await ReleaseActedAsync(reservation);
+
+        await AssertProblemAsync(response, HttpStatusCode.BadGateway, "WarehouseGatewayAddressNotAllowed");
+        await AssertStillActiveWithoutAMarkerAsync(reservation);
+    }
+
+    [Fact]
+    public async Task Release_OpenCircuitOfTheConnection_ReturnsServiceUnavailableWithoutACallAndAbandonsTheMarker()
+    {
+        var (connection, reservation) = await WarehouseConnectionTestData.SeedConnectedReservationAsync(Factory.Services);
+        factory.Warehouse.Responder = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
+        await WarehouseConnectionTestData.TripCircuitAsync(Factory.Services, connection);
+        factory.Warehouse.Reset();
+
+        var response = await ReleaseActedAsync(reservation);
+
+        await AssertProblemAsync(response, HttpStatusCode.ServiceUnavailable, "WarehouseGatewayCircuitOpen");
+        Assert.Empty(factory.Warehouse.Requests);
+        await AssertStillActiveWithoutAMarkerAsync(reservation);
+    }
+
+    [Fact]
+    public async Task Release_CredentialSealedUnderAnUnknownKey_ReturnsConflictAndLeavesNoMarker()
+    {
+        var (connection, reservation) = await WarehouseConnectionTestData.SeedConnectedReservationAsync(Factory.Services);
+        await WarehouseConnectionTestData.SealCredentialUnderAsync(Factory.Services, connection.Id, WarehouseSecretKeys.Stranger);
+
+        var response = await ReleaseActedAsync(reservation);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "WarehouseCredentialUnreadable");
+        Assert.Empty(factory.Warehouse.Requests);
+        await AssertStillActiveWithoutAMarkerAsync(reservation);
+    }
+
+    [Fact]
+    public async Task Release_DummyConnectionOnAProductionHost_ReturnsConflictAndLeavesNoMarker()
+    {
+        var reservation = await SeedConnectedReservationAsync(WarehouseProvider.Dummy);
+        factory.ActsAsProduction = true;
+
+        HttpResponseMessage response;
+        try
+        {
+            response = await ReleaseActedAsync(reservation);
+        }
+        finally
+        {
+            factory.ActsAsProduction = false;
+        }
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "WarehouseDummyProviderNotAllowedInProduction");
+        await AssertStillActiveWithoutAMarkerAsync(reservation);
     }
 }

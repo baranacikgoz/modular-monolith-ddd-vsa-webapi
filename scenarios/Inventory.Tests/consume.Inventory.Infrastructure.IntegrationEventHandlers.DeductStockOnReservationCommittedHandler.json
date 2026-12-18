@@ -29,6 +29,13 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_EventCarryingNoQuantity_IsAcknowledgedWithoutEffect",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_MoreThanOnHand_IsAcknowledgedWithoutEffect",
       "rows": [],
       "domainEvents": [],
@@ -54,6 +61,20 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_StoreWithAWarehouseConnection_QueuesAPushOfItsStock",
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=ReservationCommitted"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockPushDueIntegrationEvent"
+      ],
       "outboundCalls": []
     }
   ]

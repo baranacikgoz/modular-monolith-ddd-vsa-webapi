@@ -108,4 +108,48 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         Assert.Equal(ReservationStatus.RequiresReconciliation, reloaded.Status);
         Assert.Equal("WH-FROM-WEBHOOK", reloaded.ProviderReference);
     }
+
+    private async Task<(HttpResponseMessage Response, StockReservation Reloaded)> CommitSeededAsync(StockReservation reservation)
+    {
+        await using (var scope = Factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+            db.StockReservations.Add(reservation);
+            await db.SaveChangesAsync();
+        }
+
+        var client = StockLevelTestData.AuthedClient(Factory);
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(
+                new Uri($"/v1/stock-reservations/{reservation.Id}/commit", UriKind.Relative), new { providerReference = "WH-1" });
+        }
+
+        return (response, await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id));
+    }
+
+    [Fact]
+    public async Task Commit_ActiveReservationPastItsDeadline_IsRefusedAndStaysActive()
+    {
+        var (response, reloaded) = await CommitSeededAsync(StockReservation.Reserve(TestIds.Next(), 4, HostNow.AddHours(-1)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("DeadlinePassed", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(ReservationStatus.Active, reloaded.Status);
+        Assert.Null(reloaded.ProviderReference);
+    }
+
+    [Fact]
+    public async Task Commit_ReleasedReservation_IsRefusedAsNotReservedAndStaysReleased()
+    {
+        var reservation = StockReservation.Reserve(TestIds.Next(), 4, HostNow.AddDays(1));
+        Assert.False(reservation.Release(HostNow).IsFailure);
+
+        var (response, reloaded) = await CommitSeededAsync(reservation);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("NotReserved", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(ReservationStatus.Released, reloaded.Status);
+    }
 }

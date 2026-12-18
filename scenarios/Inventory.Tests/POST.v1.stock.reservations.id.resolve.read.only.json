@@ -3,8 +3,26 @@
   "handler": "Inventory.Endpoints.StockReservations.v1.ResolveReadOnly.Endpoint.ResolveReadOnlyStockReservationAsync",
   "scenarios": [
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_CommittedReservationToReleased_IsRefusedAsNotAllowedAndStaysReadOnly",
+      "status": 400,
+      "errorKey": "ResolutionNotAllowed",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_TargetThatIsNotAResolution_ReturnsBadRequestFromTheValidator",
       "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_ToCommittedPastTheDeadline_IsRefusedAndStaysReadOnly",
+      "status": 400,
+      "errorKey": "DeadlinePassed",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
@@ -32,6 +50,19 @@
       "integrationEvents": [
         "StockReservationCommittedIntegrationEvent"
       ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_ToExpired_LiftsTheFlagAndExpiresTheReservation",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: IsReadOnly=False, ProviderStatus=, Status=Expired"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationExpiredDomainEvent",
+        "StockReservation:V1StockReservationReadOnlyResolvedDomainEvent"
+      ],
+      "integrationEvents": [],
       "outboundCalls": []
     },
     {

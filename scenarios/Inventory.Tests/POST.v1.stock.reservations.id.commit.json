@@ -3,6 +3,15 @@
   "handler": "Inventory.Endpoints.StockReservations.v1.Commit.Endpoint.CommitStockReservationAsync",
   "scenarios": [
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_ActiveReservationPastItsDeadline_IsRefusedAndStaysActive",
+      "status": 400,
+      "errorKey": "DeadlinePassed",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_ActiveReservation_ReturnsNoContentAndQueuesTheCommittedIntegrationEvent",
       "status": 204,
       "rows": [
@@ -14,6 +23,15 @@
       "integrationEvents": [
         "StockReservationCommittedIntegrationEvent"
       ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_ReleasedReservation_IsRefusedAsNotReservedAndStaysReleased",
+      "status": 400,
+      "errorKey": "NotReserved",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
       "outboundCalls": []
     },
     {

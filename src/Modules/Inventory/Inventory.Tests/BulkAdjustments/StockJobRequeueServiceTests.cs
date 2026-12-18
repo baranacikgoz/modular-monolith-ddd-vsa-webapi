@@ -5,7 +5,9 @@ using Common.Application.Jobs;
 using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
+using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
 using Inventory.Infrastructure.BulkAdjustments;
@@ -37,6 +39,11 @@ public class StockJobRequeueServiceTests(IntegrationTestWebAppFactory factory) :
             NullLogger<StockJobRequeueService>.Instance);
 
         await sweep.SweepAsync();
+    }
+
+    private Task SweepThroughHostAsync()
+    {
+        return ScenarioActs.SweepAsync<StockJobRequeueService>(Factory.Services, s => s.SweepAsync(CancellationToken.None));
     }
 
     /// <summary>One user per job: a user may have only one active job.</summary>
@@ -74,7 +81,10 @@ public class StockJobRequeueServiceTests(IntegrationTestWebAppFactory factory) :
     {
         var stuck = await AddRunningJobAsync(PastTheLease);
 
-        await SweepAsync();
+        using (Act())
+        {
+            await SweepThroughHostAsync();
+        }
 
         var job = await ReloadAsync(stuck.Id);
         Assert.Equal(JobStatus.Queued, job.Status);
@@ -88,7 +98,10 @@ public class StockJobRequeueServiceTests(IntegrationTestWebAppFactory factory) :
     {
         var fresh = await AddRunningJobAsync(TimeSpan.FromMinutes(1));
 
-        await SweepAsync();
+        using (Act())
+        {
+            await SweepThroughHostAsync();
+        }
 
         var job = await ReloadAsync(fresh.Id);
         Assert.Equal(JobStatus.Running, job.Status);
@@ -136,7 +149,10 @@ public class StockJobRequeueServiceTests(IntegrationTestWebAppFactory factory) :
     {
         var poisoned = await AddRunningJobAsync(PastTheLease, requeueCount: 3);
 
-        await SweepAsync(o => o.StockJobMaxRequeues = 3);
+        using (Act())
+        {
+            await SweepThroughHostAsync();
+        }
 
         var job = await ReloadAsync(poisoned.Id);
         Assert.Equal(JobStatus.Failed, job.Status);

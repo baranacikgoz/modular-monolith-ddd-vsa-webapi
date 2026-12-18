@@ -4,6 +4,7 @@ using Common.Application.BackgroundJobs;
 using Common.Application.Options;
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Infrastructure.StockPushes;
 using Inventory.Tests.Support;
@@ -43,6 +44,11 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
         await sweep.SweepAsync();
     }
 
+    private Task SweepThroughHostAsync()
+    {
+        return ScenarioActs.SweepAsync<StockPushSweepService>(Root, s => s.SweepAsync(CancellationToken.None));
+    }
+
     /// <summary>A store with one marked stock level whose mark was made <paramref name="age" /> ago.</summary>
     private async Task<SeededStore> SeedMarkedStoreAsync(TimeSpan age, bool withConnection = true)
     {
@@ -61,7 +67,10 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
     {
         var old = await SeedMarkedStoreAsync(TimeSpan.FromMinutes(10));
 
-        await SweepAsync();
+        using (Act())
+        {
+            await SweepThroughHostAsync();
+        }
 
         var due = Assert.Single(await DueEventsAsync());
         Assert.Equal(old.Connection!.Id.Value, due.ConnectionId);
@@ -88,7 +97,10 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
     {
         await SeedMarkedStoreAsync(TimeSpan.FromSeconds(5));
 
-        await SweepAsync();
+        using (Act())
+        {
+            await SweepThroughHostAsync();
+        }
 
         Assert.Empty(await DueEventsAsync());
     }

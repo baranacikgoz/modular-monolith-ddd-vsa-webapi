@@ -174,118 +174,118 @@
     "semantic_hash": "8b9f16d960eda2f1844d66b718121dc7"
   },
   "src/Common/Common.Application/Options/AuditLogOptions.cs": {
-    "mtime": 1790342344.23611,
-    "seen": 1790342376.083276,
-    "ast_hash": "3de7ee49bb09f7f8445ac6ad6a903f2c",
+    "mtime": 1797597028.9884045,
+    "seen": 1797597051.5847301,
+    "ast_hash": "0dbc5ff14485b24853faf0238dcb91df",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/BackgroundJobsOptions.cs": {
-    "mtime": 1781640455.9144802,
-    "seen": 1788521409.36381,
-    "ast_hash": "9e1625c250d9efb6b980b9ba29d55ae2",
-    "semantic_hash": "9e1625c250d9efb6b980b9ba29d55ae2"
+    "mtime": 1797597028.9893086,
+    "seen": 1797597051.5847309,
+    "ast_hash": "85c4858ec66daad31437a9cf21c7200a",
+    "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/CachingOptions.cs": {
-    "mtime": 1797596232.5529616,
-    "seen": 1797596237.234345,
-    "ast_hash": "e6c63c2ec13f8e4a59900b2e9ce103df",
+    "mtime": 1797597028.9896472,
+    "seen": 1797597051.5847318,
+    "ast_hash": "cc80de1b941b0b346ddf87f2e3c81a8e",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/CaptchaOptions.cs": {
-    "mtime": 1797596232.5534253,
-    "seen": 1797596237.234345,
-    "ast_hash": "388bb7b52d8be104edfdd12226445c52",
+    "mtime": 1797597028.9899466,
+    "seen": 1797597051.584733,
+    "ast_hash": "38757112a89d0585617794f0495477af",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/CorsOptions.cs": {
-    "mtime": 1790339039.1443489,
-    "seen": 1790339366.3682728,
-    "ast_hash": "25c264ae9b012b1c0e3cffb5b45cf1e7",
+    "mtime": 1797597028.9901972,
+    "seen": 1797597051.584733,
+    "ast_hash": "b460f37c4a362f6519a4d0ce10647876",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/CustomRateLimitingOptions.cs": {
-    "mtime": 1793119243.5977218,
-    "seen": 1793119248.160502,
-    "ast_hash": "02861c7178cbe245de31f5900ef49f2d",
+    "mtime": 1797597028.990472,
+    "seen": 1797597051.584734,
+    "ast_hash": "49dbfd59921e66fd47095ef9740ea2db",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/DatabaseOptions.cs": {
-    "mtime": 1797596232.5536263,
-    "seen": 1797596237.234347,
-    "ast_hash": "e6ee17893a561b55e62baa4917e95136",
+    "mtime": 1797597028.9905589,
+    "seen": 1797597051.584734,
+    "ast_hash": "f09505ea988666319b38c755323948df",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/FullTextSearchOptions.cs": {
-    "mtime": 1793119243.5980089,
-    "seen": 1793119248.160505,
-    "ast_hash": "53a424608f3263c32b6a9290a7d875ba",
+    "mtime": 1797597028.9908333,
+    "seen": 1797597051.584736,
+    "ast_hash": "7db74179e2d2006ee8f8071d35ff2e2a",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/HealthCheckOptions.cs": {
-    "mtime": 1790339039.1482232,
-    "seen": 1790339366.368277,
-    "ast_hash": "2cc1a21f95a7bb5b7666c5ac7dfaca72",
+    "mtime": 1797597028.9909093,
+    "seen": 1797597051.584737,
+    "ast_hash": "c58b505fb384eb95708a3d4f4d7509b8",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/ModulesOptions.cs": {
-    "mtime": 1779899541.6715453,
-    "seen": 1788521409.3638148,
-    "ast_hash": "60746b4a76c4d37fb9f42c4df2519300",
-    "semantic_hash": "60746b4a76c4d37fb9f42c4df2519300"
+    "mtime": 1797597028.9921236,
+    "seen": 1797597051.584741,
+    "ast_hash": "38637038afc3bf948dd138929a194361",
+    "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/ObservabilityOptions.cs": {
-    "mtime": 1790339039.149549,
-    "seen": 1790339366.3682811,
-    "ast_hash": "5d1e242086a7a1a1a1e2108889271996",
+    "mtime": 1797597028.9923022,
+    "seen": 1797597051.5847418,
+    "ast_hash": "e31e481d10ef9835cebba75f8806dd54",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/OpenApiOptions.cs": {
-    "mtime": 1790339039.1484373,
-    "seen": 1790339366.368282,
-    "ast_hash": "45254eb71b31f68fd113e8ed230c5359",
+    "mtime": 1797597028.9923887,
+    "seen": 1797597051.584743,
+    "ast_hash": "7df12f89855e908035bb00b991a04efc",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/OtpOptions.cs": {
-    "mtime": 1789485766.8443177,
-    "seen": 1789485770.86799,
-    "ast_hash": "48e56ba4d480c6382caa25c814ada5b9",
+    "mtime": 1797597028.9925988,
+    "seen": 1797597051.584743,
+    "ast_hash": "72f451f055110feeaaf98f7a82e64887",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/OutboxOptions.cs": {
-    "mtime": 1796497922.5092196,
-    "seen": 1796497926.3623319,
-    "ast_hash": "86276654046ee13ec0fae67568308399",
+    "mtime": 1797597028.9929173,
+    "seen": 1797597051.584744,
+    "ast_hash": "d8508046b7e0d98735d22e12731f893c",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/RabbitMqOptions.cs": {
-    "mtime": 1797596232.5545392,
-    "seen": 1797596237.234358,
-    "ast_hash": "1e844de50c5b4599ec790397c909fa66",
+    "mtime": 1797597028.993477,
+    "seen": 1797597051.584746,
+    "ast_hash": "8105bd009c78b1549d3e5328918a8eb1",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/RequestLoggingOptions.cs": {
-    "mtime": 1797519857.5360832,
-    "seen": 1797519861.8573802,
-    "ast_hash": "a16e2161b2cc696717659cb9c99dd476",
+    "mtime": 1797597028.993741,
+    "seen": 1797597051.584748,
+    "ast_hash": "710bd45e5769bd522ec12eee1e8ba113",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/ResxLocalizationOptions.cs": {
-    "mtime": 1779899541.6718957,
-    "seen": 1788521409.3638191,
-    "ast_hash": "9ef6d72193323a1b2349446e15a6f39b",
-    "semantic_hash": "9ef6d72193323a1b2349446e15a6f39b"
+    "mtime": 1797597028.9940932,
+    "seen": 1797597051.584749,
+    "ast_hash": "5ec3ca5486b4cbb23386d1741861bebf",
+    "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/ReverseProxyOptions.cs": {
-    "mtime": 1790339039.1505013,
-    "seen": 1790339366.368286,
-    "ast_hash": "3d7c0ceaede13d4035998efaea7c27b7",
+    "mtime": 1797597028.9941983,
+    "seen": 1797597051.584749,
+    "ast_hash": "2ef34b6d011343e19b0213713878916a",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/SecurityHeadersOptions.cs": {
-    "mtime": 1779899541.6720145,
-    "seen": 1788521409.36382,
-    "ast_hash": "f6b274d46f56a97854878bf9f6e4f8be",
-    "semantic_hash": "f6b274d46f56a97854878bf9f6e4f8be"
+    "mtime": 1797597028.9943848,
+    "seen": 1797597051.5847511,
+    "ast_hash": "0cb8c82862499a36a14334b1ea77769c",
+    "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/Setup.cs": {
     "mtime": 1784672453.725705,
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/SignalROptions.cs": {
-    "mtime": 1797596232.554922,
-    "seen": 1797596237.234366,
-    "ast_hash": "05d5db89237568e254c89b85f7790371",
+    "mtime": 1797597028.9945576,
+    "seen": 1797597051.5847528,
+    "ast_hash": "e6af53e49c970f29fcb2128766e53c16",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Pagination/PaginationRequest.cs": {
@@ -2100,9 +2100,9 @@
     "semantic_hash": ""
   },
   "src/Host/Host/Configurations/README.md": {
-    "mtime": 1797596232.561748,
-    "seen": 1797596237.234894,
-    "ast_hash": "97ff3c18fddbddc37b82aeb69fce8090",
+    "mtime": 1797597041.6524196,
+    "seen": 1797597051.585325,
+    "ast_hash": "0ac06a4a0decb9f9606d6036e8bd8288",
     "semantic_hash": ""
   },
   "docs/full-text-search.md": {
@@ -2160,9 +2160,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/InterModuleRequestOptions.cs": {
-    "mtime": 1790247653.4732788,
-    "seen": 1790247657.741539,
-    "ast_hash": "f4a2c9201f866ef531772d595995e57d",
+    "mtime": 1797597028.991514,
+    "seen": 1797597051.584738,
+    "ast_hash": "e5b3d078ca2292f608a7a7fe466b3df3",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Otp/RedisOtpService.cs": {
@@ -2172,9 +2172,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/SmsOptions.cs": {
-    "mtime": 1797596232.555109,
-    "seen": 1797596237.234366,
-    "ast_hash": "253bcbc8ee27b2b003bbe2b4aff05fed",
+    "mtime": 1797597028.9948123,
+    "seen": 1797597051.584754,
+    "ast_hash": "73e489fa9533b6fc071bf4cc77c1727a",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Validation/ValidationContextExtensions.cs": {
@@ -2232,9 +2232,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/PushOptions.cs": {
-    "mtime": 1797596232.5544531,
-    "seen": 1797596237.234358,
-    "ast_hash": "3989f82135e94bbbb38d13f074e49788",
+    "mtime": 1797597028.9933815,
+    "seen": 1797597051.584746,
+    "ast_hash": "81defd622cc0a58e7f6ebb879725e538",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Application/Push/IPushGateway.cs": {
@@ -2280,9 +2280,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/ResiliencyOptions.cs": {
-    "mtime": 1790341896.1879194,
-    "seen": 1790342006.681849,
-    "ast_hash": "4458a6577a8e40ef188f4c9f2e890937",
+    "mtime": 1797597028.9939723,
+    "seen": 1797597051.584748,
+    "ast_hash": "fae45997d8c90d57161bf747bf7c0800",
     "semantic_hash": ""
   },
   "src/Common/Common.Domain/Events/UnknownDomainEvent.cs": {
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/InventoryOptions.cs": {
-    "mtime": 1793119243.5983746,
-    "seen": 1793119248.160508,
-    "ast_hash": "8368ca72993c682211d78d96178c211a",
+    "mtime": 1797597028.9918091,
+    "seen": 1797597051.584739,
+    "ast_hash": "fe0c81c814e371ecea77b5f77e854a32",
     "semantic_hash": ""
   },
   "src/Common/Common.InterModuleRequests/Inventory/GetStockLevel.cs": {
@@ -2976,9 +2976,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/EmailOptions.cs": {
-    "mtime": 1797596232.5539188,
-    "seen": 1797596237.234348,
-    "ast_hash": "8f02ed83b14f51ee6fd6b8da50b2c820",
+    "mtime": 1797597028.9907265,
+    "seen": 1797597051.584736,
+    "ast_hash": "726af4f65924e7c0a9eefa2db7f2ab57",
     "semantic_hash": ""
   },
   "src/Common/Common.InterModuleRequests/Notifications/IssueVerificationToken.cs": {
@@ -3114,9 +3114,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/IdentitySchemeOptions.cs": {
-    "mtime": 1789486933.0481787,
-    "seen": 1789487826.290617,
-    "ast_hash": "0402aa39edf21700bb0f261e86842ae4",
+    "mtime": 1797597028.991249,
+    "seen": 1797597051.584738,
+    "ast_hash": "8064a40fc270b739f2bf612b86a1f4aa",
     "semantic_hash": ""
   },
   "src/Modules/IAM/IAM.Endpoints/Users/VersionNeutral/SelfRegisterByEmail/Endpoint.cs": {
@@ -3444,9 +3444,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/ProductsOptions.cs": {
-    "mtime": 1793119243.6056592,
-    "seen": 1793119252.801986,
-    "ast_hash": "b728fdf53cc5b85fb5a8a09c0c4fd981",
+    "mtime": 1797597028.9931395,
+    "seen": 1797597051.584744,
+    "ast_hash": "3cd538b3fc544b626c6d59c684d30d68",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/SecretProtectionOptions.cs": {
@@ -5190,9 +5190,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/RegistrationOptions.cs": {
-    "mtime": 1797519857.535869,
-    "seen": 1797519861.857379,
-    "ast_hash": "4a37bbdb3942869e5f637ffe7fd6a459",
+    "mtime": 1797597028.9936693,
+    "seen": 1797597051.584747,
+    "ast_hash": "86e316a81c134b78cefc8a6d16e4bc9b",
     "semantic_hash": ""
   },
   "src/Common/Common.Domain/DataProtection/PersonalDataAttributes.cs": {

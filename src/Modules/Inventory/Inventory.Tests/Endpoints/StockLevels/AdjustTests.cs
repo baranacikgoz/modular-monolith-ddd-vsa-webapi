@@ -101,4 +101,21 @@ public class AdjustTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Empty(await StockLevelTestData.LedgerOfAsync(Factory.Services, stockLevel.Id));
     }
+
+    [Fact]
+    public async Task Adjust_StoreWithAWarehouseConnection_QueuesAPushOfItsStock()
+    {
+        var store = await StockPushTestData.SeedStoreAsync(Factory.Services);
+        var client = StockLevelTestData.AuthedClient(Factory);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(RouteOf(store.StockLevels.Single().Id), new { quantity = -2, reason = "Damaged" });
+        }
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Factory.Services));
+        Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
+    }
 }

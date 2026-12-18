@@ -11,6 +11,24 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ConfirmationAfterTheDeadline_IsRefusedAndTheReservationStaysActive",
+      "status": 400,
+      "errorKey": "DeadlinePassed",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ConfirmationOfAnExpiredReservation_IsRefusedAsNotReserved",
+      "status": 400,
+      "errorKey": "NotReserved",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ConflictingProviderReference_TransitionsToRequiresReconciliation",
       "status": 204,
       "rows": [
@@ -36,6 +54,19 @@
       "status": 204,
       "rows": [],
       "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ExpiredStatus_ExpiresTheReservation",
+      "status": 204,
+      "rows": [
+        "StockReservation Modified: Status=Expired",
+        "WebhookDelivery Added"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationExpiredDomainEvent"
+      ],
       "integrationEvents": [],
       "outboundCalls": []
     },
@@ -78,6 +109,15 @@
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_RedeliveryAfterTheReservationMovedOn_IsStillAcknowledged",
       "status": 204,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_ReleasedStatusForACommittedReservation_IsRefusedAsCannotReleaseAndNothingIsRecorded",
+      "status": 400,
+      "errorKey": "CannotRelease",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],

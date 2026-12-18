@@ -2,7 +2,30 @@
   "entry": "consume Inventory.Infrastructure.StockPushes.MarkStoreStockForPushHandler",
   "scenarios": [
     {
+      "test": "Inventory.Tests.StockPushes.InitialStockPushTests.Consume_ConnectionDeactivatedBeforeTheRequestRan_MarksNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.StockPushes.InitialStockPushTests.Consume_RequestDeliveredTwice_LeavesOneMarkPerStockLevel",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.InitialStockPushTests.Consume_RequestOfAnActiveConnection_MarksEveryStockLevelOfItsStoreAndQueuesOnePush",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockPushDueIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.InitialStockPushTests.Consume_StoreWithoutStockLevels_QueuesNoPush",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],

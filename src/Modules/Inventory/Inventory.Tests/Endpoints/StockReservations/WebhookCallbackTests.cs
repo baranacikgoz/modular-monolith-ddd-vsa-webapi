@@ -352,4 +352,84 @@ public class WebhookCallbackTests(IntegrationTestWebAppFactory factory) : BaseIn
         Assert.NotNull(policy);
         Assert.Equal(RateLimitingConstants.WarehouseWebhook, policy.PolicyName);
     }
+
+    // Status words the reservation cannot take in the state it is in.
+
+    private async Task<HttpResponseMessage> DeliverActedAsync(Scenario scenario, string status, string? providerReference = null)
+    {
+        using (Act())
+        {
+            return await WarehouseWebhookSender.PostAsync(
+                Anonymous(Factory), scenario.Connection.Id, scenario.Secret, scenario.Reservation.Id, "delivery-1", providerReference,
+                status: status);
+        }
+    }
+
+    private async Task AssertRefusedAndNothingRecordedAsync(HttpResponseMessage response, string errorKey, Scenario scenario, ReservationStatus status)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(errorKey, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, scenario.Reservation.Id);
+        Assert.Equal(status, reloaded.Status);
+        Assert.Equal(0, await CountDeliveriesAsync(scenario.Connection.Id));
+    }
+
+    private async Task<Scenario> SeedWithReservationAsync(DateTimeOffset? deadline = null)
+    {
+        var storeId = TestIds.Next();
+        var (connection, secret) = await WarehouseConnectionTestData.SeedAsync(Factory.Services, storeId);
+        var productId = await WarehouseConnectionTestData.SeedProductOfStoreAsync(Factory.Services, storeId);
+        var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, productId, deadline: deadline);
+        return new Scenario(connection, secret, reservation);
+    }
+
+    [Fact]
+    public async Task Webhook_ExpiredStatus_ExpiresTheReservation()
+    {
+        var scenario = await SeedAsync();
+
+        var response = await DeliverActedAsync(scenario, "expired");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, scenario.Reservation.Id);
+        Assert.Equal(ReservationStatus.Expired, reloaded.Status);
+        Assert.Equal(1, await CountDeliveriesAsync(scenario.Connection.Id));
+    }
+
+    [Fact]
+    public async Task Webhook_ReleasedStatusForACommittedReservation_IsRefusedAsCannotReleaseAndNothingIsRecorded()
+    {
+        var scenario = await SeedAsync(committed: true);
+
+        var response = await DeliverActedAsync(scenario, "released");
+
+        await AssertRefusedAndNothingRecordedAsync(response, "CannotRelease", scenario, ReservationStatus.Committed);
+    }
+
+    [Fact]
+    public async Task Webhook_ConfirmationAfterTheDeadline_IsRefusedAndTheReservationStaysActive()
+    {
+        var scenario = await SeedWithReservationAsync(HostNow.AddMinutes(-5));
+
+        var response = await DeliverActedAsync(scenario, "confirmed", "provider-ref-1");
+
+        await AssertRefusedAndNothingRecordedAsync(response, "DeadlinePassed", scenario, ReservationStatus.Active);
+    }
+
+    [Fact]
+    public async Task Webhook_ConfirmationOfAnExpiredReservation_IsRefusedAsNotReserved()
+    {
+        var scenario = await SeedAsync();
+        await using (var scope = Factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+            var reservation = await db.StockReservations.SingleAsync(r => r.Id == scenario.Reservation.Id);
+            Assert.False(reservation.Expire(HostNow).IsFailure);
+            await db.SaveChangesAsync();
+        }
+
+        var response = await DeliverActedAsync(scenario, "confirmed", "provider-ref-1");
+
+        await AssertRefusedAndNothingRecordedAsync(response, "NotReserved", scenario, ReservationStatus.Expired);
+    }
 }

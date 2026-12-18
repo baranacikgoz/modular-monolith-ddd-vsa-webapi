@@ -1,16 +1,16 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json;
 using Common.Application.Options;
 using Common.Infrastructure.Persistence.Outbox;
 using Common.IntegrationEvents;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Infrastructure.StockReservations;
+using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -36,45 +36,12 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
     {
     }
 
-    // ── Seed helpers (real Products HTTP endpoints - Inventory.Tests has no reference to Products.Domain) ──
+    // ── Seed helpers ──
 
-    private async Task<DefaultIdType> SeedProductAsync(HttpClient client, int quantity = 100, decimal price = 9.99m)
+    private async Task<DefaultIdType> SeedProductAsync(HttpClient client, int quantity = 100)
     {
-        var storeResponse = await client.PostAsJsonAsync(
-            new Uri("/v1/stores/my", UriKind.Relative),
-            new Products.Endpoints.Stores.v1.My.Create.Request(
-                TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress()));
-        Assert.True(storeResponse.IsSuccessStatusCode, await storeResponse.Content.ReadAsStringAsync());
-        var store = await storeResponse.Content.ReadFromJsonAsync<Products.Endpoints.Stores.v1.My.Create.Response>(JsonSerializerOptions);
-
-        var templateResponse = await client.PostAsJsonAsync(
-            new Uri("/v1/product-templates", UriKind.Relative),
-            new Products.Endpoints.ProductTemplates.v1.Create.Request
-            {
-                Brand = TestData.CompanyName(), Model = TestData.ProductName(), Color = TestData.Color()
-            });
-        Assert.True(templateResponse.IsSuccessStatusCode, await templateResponse.Content.ReadAsStringAsync());
-        var template = await templateResponse.Content.ReadFromJsonAsync<Products.Endpoints.ProductTemplates.v1.Create.Response>(JsonSerializerOptions);
-
-        // Built as a plain anonymous object (raw Guid, not the typed ProductTemplateId) because
-        // StronglyTypedIdReadOnlyJsonConverter.Write throws NotImplementedException - it only supports
-        // reading a strongly-typed id back out of a response, never serializing one into a request. Same
-        // workaround MyAddProductTests uses for this exact property.
-        var addProductJson = JsonSerializer.Serialize(new
-        {
-            productTemplateId = template!.Id.Value,
-            name = TestData.ProductName(),
-            description = TestData.Sentence(),
-            quantity,
-            price
-        });
-        using var addProductContent = new StringContent(addProductJson, Encoding.UTF8, "application/json");
-        var productResponse = await client.PostAsync(
-            new Uri($"/v1/stores/{store!.Id}/products", UriKind.Relative), addProductContent);
-        Assert.True(productResponse.IsSuccessStatusCode, await productResponse.Content.ReadAsStringAsync());
-        var product = await productResponse.Content.ReadFromJsonAsync<Products.Endpoints.Stores.v1.AddProduct.Response>(JsonSerializerOptions);
-
-        return product!.Id.Value;
+        var store = await ProductsModuleData.CreateStoreAsync(client, JsonSerializerOptions);
+        return (await ProductsModuleData.AddProductAsync(client, JsonSerializerOptions, store.Id, quantity)).Id;
     }
 
     private async Task<StockReservation> SeedReservationAsync(DefaultIdType productId, int quantity, DateTimeOffset deadline)
@@ -335,6 +302,28 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
 
     // The warehouse webhook is covered by WebhookCallbackTests and WebhookDeliveryRaceTests.
 
+    [Fact]
+    public async Task ReserveSeries_ProductOfADeactivatedStore_RefusesAndReservesNothing()
+    {
+        var client = AuthedClient(Factory);
+        var store = await ProductsModuleData.CreateStoreAsync(client, JsonSerializerOptions);
+        var product = await ProductsModuleData.AddProductAsync(client, JsonSerializerOptions, store.Id);
+        await ProductsModuleData.DeactivateStoreAsync(client, store.Id);
+        var body = BuildBody(product.Id);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("ProductStoreInactive", await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+        Assert.False(await db.StockReservations.AnyAsync(r => r.ProductId == product.Id));
+    }
+
     // ── Commit ──
 
     [Fact]
@@ -388,9 +377,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var productId = await SeedProductAsync(client);
         var reservation = await SeedReservationAsync(productId, 10, HostNow.AddDays(-1));
 
-        using var scope = Factory.Services.CreateScope();
-        var sweep = scope.ServiceProvider.GetRequiredService<StockReservationExpirySweepService>();
-        await sweep.SweepAsync();
+        using (Act())
+        {
+            await ScenarioActs.SweepAsync<StockReservationExpirySweepService>(
+                Factory.Services, s => s.SweepAsync(CancellationToken.None));
+        }
 
         var reloaded = await FindReservationAsync(reservation.Id);
         Assert.Equal(ReservationStatus.Expired, reloaded!.Status);
@@ -403,9 +394,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var productId = await SeedProductAsync(client);
         var reservation = await SeedReservationAsync(productId, 10, HostNow.AddDays(5));
 
-        using var scope = Factory.Services.CreateScope();
-        var sweep = scope.ServiceProvider.GetRequiredService<StockReservationExpirySweepService>();
-        await sweep.SweepAsync();
+        using (Act())
+        {
+            await ScenarioActs.SweepAsync<StockReservationExpirySweepService>(
+                Factory.Services, s => s.SweepAsync(CancellationToken.None));
+        }
 
         var reloaded = await FindReservationAsync(reservation.Id);
         Assert.Equal(ReservationStatus.Active, reloaded!.Status);
@@ -419,9 +412,11 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         var reservation = await SeedCommittedReservationAsync(
             productId, 10, HostNow.AddDays(-1), "committed-before-deadline");
 
-        using var scope = Factory.Services.CreateScope();
-        var sweep = scope.ServiceProvider.GetRequiredService<StockReservationExpirySweepService>();
-        await sweep.SweepAsync();
+        using (Act())
+        {
+            await ScenarioActs.SweepAsync<StockReservationExpirySweepService>(
+                Factory.Services, s => s.SweepAsync(CancellationToken.None));
+        }
 
         var reloaded = await FindReservationAsync(reservation.Id);
         Assert.Equal(ReservationStatus.Committed, reloaded!.Status);

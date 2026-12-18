@@ -1,0 +1,105 @@
+{
+  "entry": "consume Inventory.Infrastructure.BulkAdjustments.RunStockBulkAdjustJobHandler",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_CancelledWhileReadingTheFile_HandsTheJobBackWithAMessageOfItsOwnAndRethrows",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockBulkAdjustRequestedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_ConcurrentWriterDuringTheBatch_RejectsItsRowsAsConcurrentUpdateAndFinishesTheJob",
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=Adjusted"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_FileBiggerThanOneMessage_QueuesItselfAgainAndKeepsTheUpload",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockBulkAdjustRequestedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_FileOverTheHostsRowCap_FailsWithTooManyRowsAndAdjustsNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_FileThatIsNotAWorkbook_FailsAsUnreadableAndDeletesTheUpload",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_JobStoredWithoutAReason_RejectsTheRowAsReasonRequiredAndChangesNoStock",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_JobThatIsNotQueued_AdjustsNothingAndQueuesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_RowsOfAStoreWithAConnection_AdjustsTheStockQueuesOnePushAndDeletesTheUpload",
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=Adjusted"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockPushDueIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_RowsThatCannotBeApplied_ReportsThemAndChangesNoStock",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_StorageFailingOnTheDownload_FailsTheJobAsUnexpectedAndDeletesTheUpload",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "entry": "sweep Inventory.Infrastructure.BulkAdjustments.StockJobRequeueService.SweepAsync",
+  "scenarios": [
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockJobRequeueServiceTests.Sweep_JobAlreadyRequeuedAsOftenAsAllowed_IsFailedAsAbandonedInsteadOfQueuedAgain",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockJobRequeueServiceTests.Sweep_JobRunningPastTheLease_GoesBackToQueuedWithAFreshMessage",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockBulkAdjustRequestedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.BulkAdjustments.StockJobRequeueServiceTests.Sweep_JobRunningWithinTheLease_IsLeftAlone",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

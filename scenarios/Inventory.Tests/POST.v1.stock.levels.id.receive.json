@@ -3,6 +3,24 @@
   "handler": "Inventory.Endpoints.StockLevels.v1.Receive.Endpoint.ReceiveStockAsync",
   "scenarios": [
     {
+      "test": "Inventory.Tests.Endpoints.StockLevels.ReceiveTests.Receive_BeyondTheLargestQuantityAStockLevelCanHold_DoesNotBlameMissingStock",
+      "status": 400,
+      "errorKey": "QuantityLimitExceeded",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.ReceiveTests.Receive_BeyondTheLargestQuantityAStockLevelCanHold_IsRefusedAndNothingChanges",
+      "status": 400,
+      "errorKey": "QuantityLimitExceeded",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockLevels.ReceiveTests.Receive_NonPositiveQuantity_ReturnsBadRequest(quantity: -5)",
       "status": 400,
       "rows": [],
@@ -31,6 +49,21 @@
       ],
       "integrationEvents": [
         "StockLowThresholdRecoveredIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.ReceiveTests.Receive_StoreWithAWarehouseConnection_QueuesAPushOfItsStock",
+      "status": 204,
+      "rows": [
+        "StockLevel Modified: LastMovementSequence, QuantityOnHand",
+        "StockMovement Added: Type=Received"
+      ],
+      "domainEvents": [
+        "StockLevel:V1StockQuantityChangedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StockPushDueIntegrationEvent"
       ],
       "outboundCalls": []
     },

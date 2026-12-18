@@ -2,7 +2,127 @@
   "entry": "consume Inventory.Infrastructure.StockPushes.PushStockToWarehouseHandler",
   "scenarios": [
     {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_CredentialSealedUnderAnUnknownKey_CountsTheAttemptWithoutCallingTheWarehouse",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_DeactivatedConnection_SendsNothingAndKeepsTheMarkUncounted",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_DueEvent_PushesTheStoresMarksOnceEvenWhenDeliveredAgain",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_DummyConnectionOnAProductionHost_CountsTheAttemptAndPushesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_MarkedStock_PushesItsQuantityToTheWarehouseAndClearsTheMark",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_OpenCircuitOfTheConnection_SendsNothingAndKeepsTheMark",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_StockMarkedAgainWhileItWasPushed_KeepsTheMarkAndQueuesAnotherPush",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "StockPushDueIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WarehouseAddressRefusedAtConnect_KeepsTheMarkUncountedAndQueuesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WarehouseNotAnswering_KeepsTheMarkUncountedAndQueuesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WarehouseRejectingTheItem_CountsTheAttemptAgainstItAndQueuesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WarehouseThatCannotTakeThePush_KeepsTheMarkUncountedAndQueuesNothing(answer: InternalServerError)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WarehouseThatCannotTakeThePush_KeepsTheMarkUncountedAndQueuesNothing(answer: NotFound)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WarehouseThatCannotTakeThePush_KeepsTheMarkUncountedAndQueuesNothing(answer: OK)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WarehouseThatCannotTakeThePush_KeepsTheMarkUncountedAndQueuesNothing(answer: TooManyRequests)",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.PushStockAsync"
+      ]
+    },
+    {
+      "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_WhileAnotherRunHoldsTheConnection_SendsNothingAndKeepsTheMark",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],

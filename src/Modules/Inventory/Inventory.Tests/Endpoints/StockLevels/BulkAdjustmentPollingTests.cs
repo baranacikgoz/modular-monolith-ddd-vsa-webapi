@@ -66,8 +66,14 @@ public class BulkAdjustmentPollingTests(IntegrationTestWebAppFactory factory) : 
         await AddJobAsync(new ApplicationUserId(TestIds.Next()), Now.AddHours(3), "request-4");
         var client = AuthorizedClient();
 
-        var first = await client.GetFromJsonAsync<PaginationResponse<BulkAdjustResponse>>(
-            new Uri("/v1/stock-levels/bulk-adjustments?PageNumber=1&PageSize=2&IncludeTotal=false", UriKind.Relative), JsonSerializerOptions);
+        PaginationResponse<BulkAdjustResponse>? first;
+        using (Act())
+        {
+            first = await client.GetFromJsonAsync<PaginationResponse<BulkAdjustResponse>>(
+                new Uri("/v1/stock-levels/bulk-adjustments?PageNumber=1&PageSize=2&IncludeTotal=false", UriKind.Relative),
+                JsonSerializerOptions);
+        }
+
         Assert.NotNull(first);
         Assert.NotNull(first.NextCursor);
 

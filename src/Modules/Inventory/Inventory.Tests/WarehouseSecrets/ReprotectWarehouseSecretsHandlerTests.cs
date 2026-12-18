@@ -57,6 +57,13 @@ public class ReprotectWarehouseSecretsHandlerTests(IntegrationTestWebAppFactory 
         await ConsumerHarness.DeliverAsync(handler, new WarehouseSecretsReprotectRequestedIntegrationEvent(connectionIds));
     }
 
+    // As the host builds it: its keys are the ones after the rotation, see IntegrationTestWebAppFactory.
+    private Task DeliverThroughHostAsync(WarehouseConnection connection)
+    {
+        return ConsumerHarness.DeliverAsync<ReprotectWarehouseSecretsHandler, WarehouseSecretsReprotectRequestedIntegrationEvent>(
+            Root, new WarehouseSecretsReprotectRequestedIntegrationEvent([connection.Id.Value]));
+    }
+
     private Task<WarehouseConnection> SeedAsync(SecretProtector apiCredentialKey, SecretProtector webhookSecretKey, bool deactivated = false)
     {
         return Keys.SeedConnectionAsync(
@@ -81,7 +88,10 @@ public class ReprotectWarehouseSecretsHandlerTests(IntegrationTestWebAppFactory 
     {
         var connection = await SeedAsync(Keys.Before, Keys.Before);
 
-        await DeliverAsync(null, connection);
+        using (Act())
+        {
+            await DeliverThroughHostAsync(connection);
+        }
 
         var stored = await ReloadAsync(connection);
         Assert.False(Keys.Rotating.NeedsReprotect(stored.EncryptedApiCredential));
@@ -99,7 +109,10 @@ public class ReprotectWarehouseSecretsHandlerTests(IntegrationTestWebAppFactory 
         var connection = await SeedAsync(Keys.Rotating, Keys.Rotating);
         var before = await ReloadAsync(connection);
 
-        await DeliverAsync(null, connection);
+        using (Act())
+        {
+            await DeliverThroughHostAsync(connection);
+        }
 
         var after = await ReloadAsync(connection);
         Assert.Equal(before.EncryptedApiCredential, after.EncryptedApiCredential);

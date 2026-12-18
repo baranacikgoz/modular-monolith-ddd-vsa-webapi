@@ -13,7 +13,22 @@ public sealed class InMemoryObjectStore : IPublicObjectStore, IPrivateObjectStor
 
     public IReadOnlyCollection<string> Keys => _objects.Keys.ToList();
 
-    public void Clear() => _objects.Clear();
+    /// <summary>Runs once, right after the next upload is stored: whoever acts while a file is being stored.</summary>
+    public Func<Task>? AfterNextUpload { get; set; }
+
+    /// <summary>Runs once, before the next single object delete.</summary>
+    public Func<Task>? BeforeNextDelete { get; set; }
+
+    /// <summary>Runs once, before the next download. A test throws from it to make that download fail.</summary>
+    public Func<Task>? BeforeNextDownload { get; set; }
+
+    public void Clear()
+    {
+        _objects.Clear();
+        AfterNextUpload = null;
+        BeforeNextDelete = null;
+        BeforeNextDownload = null;
+    }
 
     public byte[] Read(string key) => _objects[key].Content;
 
@@ -22,11 +37,23 @@ public sealed class InMemoryObjectStore : IPublicObjectStore, IPrivateObjectStor
         using var buffer = new MemoryStream();
         await request.Content.CopyToAsync(buffer, cancellationToken);
         _objects[request.Key] = new StoredObject(buffer.ToArray(), request.ContentType);
+
+        if (AfterNextUpload is { } afterUpload)
+        {
+            AfterNextUpload = null;
+            await afterUpload();
+        }
     }
 
-    public Task<Stream> DownloadAsync(string key, CancellationToken cancellationToken)
+    public async Task<Stream> DownloadAsync(string key, CancellationToken cancellationToken)
     {
-        return Task.FromResult<Stream>(new MemoryStream(_objects[key].Content, writable: false));
+        if (BeforeNextDownload is { } beforeDownload)
+        {
+            BeforeNextDownload = null;
+            await beforeDownload();
+        }
+
+        return new MemoryStream(_objects[key].Content, writable: false);
     }
 
     public Uri GetPublicUrl(string key) => new($"https://objects.test/{key}");
@@ -40,10 +67,15 @@ public sealed class InMemoryObjectStore : IPublicObjectStore, IPrivateObjectStor
             : null);
     }
 
-    public Task DeleteAsync(string key, CancellationToken cancellationToken)
+    public async Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
+        if (BeforeNextDelete is { } beforeDelete)
+        {
+            BeforeNextDelete = null;
+            await beforeDelete();
+        }
+
         _objects.TryRemove(key, out _);
-        return Task.CompletedTask;
     }
 
     public Task DeleteManyAsync(IReadOnlyCollection<string> keys, CancellationToken cancellationToken)
