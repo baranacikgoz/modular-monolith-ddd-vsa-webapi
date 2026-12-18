@@ -62,6 +62,25 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
     }
 
     [Fact]
+    public async Task FusionCache_AWrite_ReturnsOnlyAfterTheOtherInstancesWereTold()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var instance = BuildInstance();
+        var cache = instance.GetRequiredService<IFusionCache>();
+        var key = $"told:{Guid.NewGuid():N}";
+        await cache.SetAsync(key, "one", token: ct);
+
+        await redis.PauseWritesAsync(TimeSpan.FromSeconds(2));
+        // Options built at the call site, without the distributed cache: the notification is all that reaches Redis.
+        var options = new FusionCacheEntryOptions(TimeSpan.FromMinutes(1)) { SkipDistributedCacheWrite = true };
+        var write = cache.SetAsync(key, "two", options, token: ct).AsTask();
+        await Task.Delay(TimeSpan.FromMilliseconds(200), ct);
+
+        Assert.False(write.IsCompleted);
+        await write;
+    }
+
+    [Fact]
     public async Task RedisFixedWindowRateLimiter_OverPermitLimit_RefusesWithRetryAfter()
     {
         var ct = TestContext.Current.CancellationToken;

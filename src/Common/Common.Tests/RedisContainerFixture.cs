@@ -25,6 +25,18 @@ public sealed class RedisContainerFixture : IAsyncLifetime
         await _container.DisposeAsync();
     }
 
+    /// <summary>Makes the server hold, for the given time, every command that changes something, a publish included.</summary>
+    public async Task PauseWritesAsync(TimeSpan duration)
+    {
+        // Sent from inside the server: the application's connections are not allowed to send admin commands.
+        var result = await _container.ExecAsync(
+        [
+            "redis-cli", "-a", Password, "CLIENT", "PAUSE",
+            ((long)duration.TotalMilliseconds).ToString(CultureInfo.InvariantCulture), "WRITE"
+        ]);
+        Assert.True(result.ExitCode == 0 && result.Stdout.Trim() == "OK", $"{result.Stdout}{result.Stderr}");
+    }
+
     public Dictionary<string, string?> CachingConfiguration()
     {
         return new Dictionary<string, string?>

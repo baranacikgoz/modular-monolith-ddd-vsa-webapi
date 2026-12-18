@@ -35,6 +35,9 @@ public sealed class RedisShutdownTests(RedisContainerFixture redis) : IClassFixt
         var services = new ServiceCollection();
         services.AddLogging(logging => logging.Services.AddSingleton<ILoggerProvider>(problems));
         CachingSetup.AddCommonCaching(services, configuration);
+        // A running application subscribed long ago. This one is closed at once, so it waits for its subscription:
+        // otherwise the close can cut the subscription off, which says nothing about the order of closing.
+        services.ConfigureAll<FusionCacheOptions>(o => o.WaitForInitialBackplaneSubscribe = true);
         HubsSetup.AddNotificationsSignalR(services, configuration);
         var provider = services.BuildServiceProvider();
 

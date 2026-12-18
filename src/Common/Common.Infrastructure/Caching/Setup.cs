@@ -29,6 +29,9 @@ public static class Setup
         // need no Size, and a memory cache with a size limit does not reject an entry that lacks one. Set before the
         // first FusionCacheEntryOptions below is created.
         FusionCacheGlobalDefaults.EntryOptionsSize = 1;
+        // A write or a removal returns once the other instances were told, so a shutdown cuts no notification off.
+        // Global for the same reason as the size.
+        FusionCacheGlobalDefaults.EntryOptionsAllowBackgroundBackplaneOperations = false;
         services.AddKeyedSingleton<IMemoryCache>(
             L1MemoryCacheServiceKey,
             (_, _) => new MemoryCache(new MemoryCacheOptions { SizeLimit = cachingOptions.MemoryCacheSizeLimit }));
