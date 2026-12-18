@@ -59,9 +59,18 @@ public class PersistenceTests
 
                 public EntityTypeBuilder<T> ComplexProperty<TComplex>(Func<T, TComplex?> property) => this;
 
+                public PropertyBuilder<TProperty> Property<TProperty>(Func<T, TProperty> property) => new();
+
                 public CollectionNavigationBuilder<T, TRelated> HasMany<TRelated>(Func<T, IEnumerable<TRelated>?> property) => new();
 
                 public ReferenceNavigationBuilder<T, TRelated> HasOne<TRelated>(Func<T, TRelated?>? property = null) => new();
+            }
+
+            public sealed class PropertyBuilder<TProperty>
+            {
+                public PropertyBuilder<TProperty> HasColumnType(string type) => this;
+
+                public PropertyBuilder<TProperty> HasConversion<TProvider>(Func<TProperty, TProvider> to, Func<TProvider, TProperty> from) => this;
             }
 
             public sealed class OwnedNavigationBuilder<TOwner, TDependent>
@@ -274,11 +283,11 @@ public class PersistenceTests
     }
 
     [Theory]
-    [InlineData("var store = new Store(); store.Hang();", "Writes Store.Sign", "Inserts Sign")]
-    [InlineData("var store = new Store(); store.TakeDown();", "Writes Store.Sign = null", null)]
-    [InlineData("new Store().TakeDown();", "Writes Store.Sign = null", null)]
-    [InlineData("var store = new Store(); store.Shut();", "Writes Store.Sign = null", null)]
-    public void Trace_ChangeOfAnObjectJustCreated_DeletesNothing(string statements, string write, string? insert)
+    [InlineData("var store = new Store(); store.Hang();", "Inserts Sign")]
+    [InlineData("var store = new Store(); store.TakeDown();", null)]
+    [InlineData("new Store().TakeDown();", null)]
+    [InlineData("var store = new Store(); store.Shut();", null)]
+    public void Trace_ChangeOfAnObjectJustCreated_DeletesNothing(string statements, string? insert)
     {
         var model = Shop.Replace(
             "public void TakeDown() => Sign = null;",
@@ -287,7 +296,7 @@ public class PersistenceTests
 
         var lines = LinesOf(model, $"private static void Handle() {{ {statements} }}");
 
-        Assert.Equal(insert is null ? [write] : [write, insert], lines);
+        Assert.Equal(insert is null ? [] : [insert], lines);
     }
 
     [Fact]
@@ -820,7 +829,46 @@ public class PersistenceTests
 
         var lines = LinesOf(model, "private static void Handle(Booking booking) => booking.Forget();");
 
-        Assert.Equal(["Writes Booking.Note = null", "Deletes Note"], lines);
+        Assert.Equal(["Deletes Note"], lines);
+    }
+
+    [Fact]
+    public void Trace_ChangeOfAValueTheMappingConvertsIntoOneColumn_IsAWriteOfTheMemberThatHoldsIt()
+    {
+        const string model = """
+            namespace Fixture.Domain
+            {
+                using System.Linq;
+
+                public sealed record Line(int Left);
+
+                public sealed class Wallet
+                {
+                    private List<Line> _lines = [];
+
+                    public IReadOnlyList<Line> Lines => _lines;
+
+                    public void Spend() => _lines = _lines.Select(l => l with { Left = l.Left - 1 }).ToList();
+                }
+            }
+
+            namespace Fixture.Persistence
+            {
+                using Fixture.Domain;
+                using Microsoft.EntityFrameworkCore;
+                using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+                public sealed class WalletConfiguration : IEntityTypeConfiguration<Wallet>
+                {
+                    public void Configure(EntityTypeBuilder<Wallet> builder) =>
+                        builder.Property(w => w.Lines).HasColumnType("jsonb").HasConversion(lines => string.Join(',', lines), json => new List<Line>());
+                }
+            }
+            """;
+
+        var lines = LinesOf(model, "private static void Handle(Wallet wallet) => wallet.Spend();");
+
+        Assert.Equal(["Writes Wallet.Lines"], lines);
     }
 
     [Fact]

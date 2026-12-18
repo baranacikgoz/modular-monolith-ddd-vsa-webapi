@@ -111,6 +111,36 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
         Assert.Equal(["Shop Deleted"], rows);
     }
 
+    [Theory]
+    [InlineData(false, false, new[] { "Shop Deleted" })]
+    [InlineData(true, false, new[] { "Shelf Deleted", "Shop Deleted" })]
+    [InlineData(true, true, new[] { "Crate Deleted", "Shelf Deleted", "Shop Deleted" })]
+    public async Task BulkDelete_AlsoRecordsTheRowsTheDatabaseDeletesWithIt_WhereThereAreSome(bool shelf, bool crate, string[] expected)
+    {
+        var id = await StockShopAsync(shelf, crate);
+
+        var rows = await RowsOfAsync(context => context.Shops.Where(s => s.Id == id).ExecuteDeleteAsync());
+
+        Assert.Equal(expected, rows.OrderBy(r => r, StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(false, false, new[] { "Shop Deleted: Front.IsLit=False, Status=Open" })]
+    [InlineData(true, false, new[] { "Shelf Deleted", "Shop Deleted: Front.IsLit=False, Status=Open" })]
+    [InlineData(true, true, new[] { "Crate Deleted", "Shelf Deleted", "Shop Deleted: Front.IsLit=False, Status=Open" })]
+    public async Task Save_OfARemovedRow_AlsoRecordsTheRowsTheDatabaseDeletesWithIt_WhereThereAreSome(bool shelf, bool crate, string[] expected)
+    {
+        var id = await StockShopAsync(shelf, crate);
+
+        var rows = await RowsOfAsync(async context =>
+        {
+            context.Remove(await context.Shops.SingleAsync(s => s.Id == id));
+            await context.SaveChangesAsync();
+        });
+
+        Assert.Equal(expected, rows.OrderBy(r => r, StringComparer.Ordinal));
+    }
+
     [Fact]
     public async Task BulkStatement_ThatMatchesNoRow_IsNotRecorded()
     {
@@ -271,6 +301,28 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
         Tags = { new Tag { Label = "first" } }
     };
 
+    // A shop with a shelf, and a crate on it: what the database deletes when the shop goes.
+    private async Task<Guid> StockShopAsync(bool shelf, bool crate)
+    {
+        await using var context = Context(null);
+        var shop = NewShop(Guid.NewGuid());
+        context.Add(shop);
+        var shelfId = Guid.NewGuid();
+        if (shelf)
+        {
+            context.Add(new Shelf { Id = shelfId, ShopId = shop.Id });
+        }
+
+        if (crate)
+        {
+            await context.SaveChangesAsync();
+            context.Add(new Crate { Id = Guid.NewGuid(), ShelfId = shelfId });
+        }
+
+        await context.SaveChangesAsync();
+        return shop.Id;
+    }
+
     private async Task<Guid> OpenShopAsync()
     {
         await using var context = Context(null);
@@ -354,6 +406,18 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
         public int Amount { get; set; }
     }
 
+    internal sealed class Shelf
+    {
+        public Guid Id { get; set; }
+        public Guid ShopId { get; set; }
+    }
+
+    internal sealed class Crate
+    {
+        public Guid Id { get; set; }
+        public Guid ShelfId { get; set; }
+    }
+
     internal sealed class Tag
     {
         public string Label { get; set; } = "";
@@ -363,8 +427,14 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
     {
         public DbSet<Shop> Shops => Set<Shop>();
 
+        public DbSet<Shelf> Shelves => Set<Shelf>();
+
+        public DbSet<Crate> Crates => Set<Crate>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Shelf>().HasOne<Shop>().WithMany().HasForeignKey(s => s.ShopId).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Crate>().HasOne<Shelf>().WithMany().HasForeignKey(c => c.ShelfId).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Shop>(shop =>
             {
                 shop.OwnsOne(s => s.Front);

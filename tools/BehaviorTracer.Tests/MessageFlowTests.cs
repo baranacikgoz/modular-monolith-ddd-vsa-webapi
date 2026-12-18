@@ -163,50 +163,104 @@ public class MessageFlowTests
         { "effectPaths": [ { "type": "IInterModuleRequestClient", "kind": "requests", "methods": [ "SendAsync" ] } ] }
         """;
 
+    private const string LookupEndpoint = """
+        public static class Endpoint
+        {
+            public static void Map(object app) => app.MapGet("/lookup", Handle);
+
+            private static Task<LookupResponse> Handle(IInterModuleRequestClient client, string key, CancellationToken ct) =>
+                client.SendAsync<LookupRequest, LookupResponse>(new LookupRequest(key), ct);
+        }
+        """;
+
     [Fact]
     public void Trace_InterModuleRequest_WalksTheHandlerOfThatRequest()
     {
-        var source = """
+        var source = $$"""
             namespace Fixture
             {
-                public sealed record LookupRequest(string Key);
+                public sealed record LookupRequest(string Key) : IInterModuleRequest<LookupResponse>;
 
                 public sealed record LookupResponse(string Value);
 
-                public static class LookupErrors
+                public sealed record Looked;
+
+                public sealed class Lookups : Aggregate
                 {
-                    public static readonly Error Missing = new("missing");
+                    public void Look() => RaiseEvent(new Looked());
                 }
 
                 public sealed class LookupHandler : InterModuleRequestHandler<LookupRequest, LookupResponse>
                 {
                     public override Task<LookupResponse> HandleAsync(LookupRequest request, CancellationToken cancellationToken)
                     {
-                        if (request.Key.Length == 0)
-                        {
-                            throw new InvalidOperationException(LookupErrors.Missing.Code);
-                        }
-
+                        new Lookups().Look();
                         return Task.FromResult(new LookupResponse("v"));
                     }
                 }
 
-                public static class Endpoint
-                {
-                    public static void Map(object app) => app.MapGet("/lookup", Handle);
-
-                    private static Task<LookupResponse> Handle(IInterModuleRequestClient client, string key, CancellationToken ct) =>
-                        client.SendAsync<LookupRequest, LookupResponse>(new LookupRequest(key), ct);
-                }
+                {{LookupEndpoint}}
             }
             """;
+
+        var card = Fixture.CardOf(Fixture.Trace(source, RequestClientList), "Endpoint.Handle");
+
+        Assert.Equal(["Requests LookupRequest", "Raises Looked"], Fixture.Lines(card));
+        Assert.Contains("requests LookupRequest", card.Effects[1].Via, StringComparer.Ordinal);
+    }
+
+    private static string LookupWithRefusal(string response) => $$"""
+        namespace Fixture
+        {
+            public sealed record LookupRequest(string Key) : IInterModuleRequest<LookupResponse>;
+
+            {{response}}
+
+            public static class LookupErrors
+            {
+                public static readonly Error Missing = new("missing");
+            }
+
+            public sealed class LookupHandler : InterModuleRequestHandler<LookupRequest, LookupResponse>
+            {
+                public override Task<LookupResponse> HandleAsync(LookupRequest request, CancellationToken cancellationToken)
+                {
+                    if (request.Key.Length == 0)
+                    {
+                        throw new InvalidOperationException(LookupErrors.Missing.Code);
+                    }
+
+                    return Task.FromResult(new LookupResponse("v"));
+                }
+            }
+
+            {{LookupEndpoint}}
+        }
+        """;
+
+    [Fact]
+    public void Trace_RefusalInARequestHandlerWhoseResponseCannotCarryIt_IsTheHandlersOwnAndNotTheSenders()
+    {
+        var source = LookupWithRefusal("public sealed record LookupResponse(string Value);");
+
+        var cards = Fixture.Trace(source, RequestClientList);
+
+        Assert.Equal(["Requests LookupRequest"], Fixture.Lines(Fixture.CardOf(cards, "Endpoint.Handle")));
+        Assert.Equal(
+            ["Refuses LookupErrors.Missing when request.Key.Length == 0"],
+            Fixture.Lines(Fixture.CardOf(cards, "LookupHandler.HandleAsync")));
+    }
+
+    [Fact]
+    public void Trace_RefusalInARequestHandlerWhoseResponseCarriesAnError_ReachesTheSender()
+    {
+        var source = LookupWithRefusal("public sealed record LookupResponse(string Value, Error? Failure = null);");
 
         var card = Fixture.CardOf(Fixture.Trace(source, RequestClientList), "Endpoint.Handle");
 
         Assert.Equal(
             ["Requests LookupRequest", "Refuses LookupErrors.Missing when request.Key.Length == 0"],
             Fixture.Lines(card));
-        Assert.Contains("requests LookupRequest", card.Effects[1].Via, StringComparer.Ordinal);
     }
 
     [Fact]

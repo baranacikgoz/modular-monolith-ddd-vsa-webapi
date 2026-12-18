@@ -177,9 +177,10 @@ internal sealed class Tracer
         var declaredByValue = _index.Persistence.IsValue(property.ContainingType);
 
         // A value that is only being built is stored nowhere yet: the write of the owner that takes it lists it. A change
-        // of a stored value is a change of the member it lives under.
+        // of a stored value is a change of the member it lives under. A member that leads to dependents keeps no column of
+        // its owner, because the key is the dependent's: assigning it inserts or deletes their rows, which are listed below.
         List<Condition>? when;
-        if (declaredByValue && building)
+        if ((declaredByValue && building) || _index.Persistence.DependentOf(property.ContainingType, PersistenceModel.Held(property.Type)) is not null)
         {
             when = TryOpen(scope, at, out var open, out _) ? open : null;
         }
@@ -494,11 +495,28 @@ internal sealed class Tracer
                 continue;
             }
 
+            var hop = $"{verb} {type.Name}";
+            if (kind == EffectKind.Requests && !ResponseCanCarryError(type))
+            {
+                scope.Run.Absorbing.Add(hop);
+            }
+
             foreach (var handler in _index.HandlersOf(ProgramIndex.Key(type)))
             {
-                Walk(scope.Run, handler.MethodKey, [message, Value.Unknown], handler.ConcreteType, default, Hop(scope, $"{verb} {type.Name}"), when, depth + 1);
+                Walk(scope.Run, handler.MethodKey, [message, Value.Unknown], handler.ConcreteType, default, Hop(scope, hop), when, depth + 1);
             }
         }
+    }
+
+    // A request handler answers with a response and a failure it meets inside is its own: what reaches the sender is what the
+    // response says. Only a response with a member of the error type can hand a refusal on.
+    private static bool ResponseCanCarryError(ITypeSymbol request)
+    {
+        var response = request.AllInterfaces
+            .FirstOrDefault(i => i.Name == Conventions.RequestInterface && i.TypeArguments.Length == 1)?.TypeArguments[0];
+
+        return response is null
+               || response.GetMembers().Any(m => m is IPropertySymbol { Type.Name: Conventions.ErrorTypeName } or IFieldSymbol { Type.Name: Conventions.ErrorTypeName });
     }
 
     // A message declared only as a base type (a parameter, a local that takes one of two) is each of the types the code
@@ -807,6 +825,11 @@ internal sealed class Tracer
     // Lists the effect when every condition on its way is open or satisfied. Returns its full condition, or null when it is closed.
     private List<Condition>? Emit(Scope scope, SyntaxNode at, EffectKind kind, string target, string? value, string? errorKey = null)
     {
+        if (kind == EffectKind.Refuses && scope.Via.Any(scope.Run.Absorbing.Contains))
+        {
+            return null;
+        }
+
         if (TryOpen(scope, at, out var when, out var because))
         {
             scope.Run.Effects.Add(new Effect(kind, target, value, when, scope.Via) { ErrorKey = errorKey });
@@ -852,6 +875,9 @@ internal sealed class Tracer
         public List<SuppressedEffect> Suppressed { get; } = [];
 
         public HashSet<string> Stack { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The hops into a request handler whose response cannot carry a refusal back to the sender.</summary>
+        public HashSet<string> Absorbing { get; } = new(StringComparer.Ordinal);
 
         public int Visits { get; set; }
     }

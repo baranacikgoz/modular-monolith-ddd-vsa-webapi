@@ -40,6 +40,10 @@ internal static class Fixture
                 public abstract Task<TResponse> HandleAsync(TRequest request, CancellationToken cancellationToken);
             }
 
+            public interface IInterModuleRequest<TResponse>
+            {
+            }
+
             public interface IInterModuleRequestClient
             {
                 Task<TResponse> SendAsync<TRequest, TResponse>(TRequest request, CancellationToken cancellationToken);

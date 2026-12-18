@@ -37,6 +37,8 @@ internal static class Conventions
 
     public const string ErrorTypeName = "Error";
 
+    public const string RequestInterface = "IInterModuleRequest";
+
     /// <summary>The property of an error that names the refusal to the caller.</summary>
     public const string ErrorKeyProperty = "Key";
 
@@ -62,6 +64,11 @@ internal static class Conventions
 
     public const string OwnsMany = "OwnsMany";
     public const string ComplexProperty = "ComplexProperty";
+
+    /// <summary>The call that names a property of an entity, and the one that stores a value of it as another type (a column of json, for one).</summary>
+    public const string PropertyMethod = "Property";
+
+    public const string ConversionMethod = "HasConversion";
 
     /// <summary>The call of the mapper that names a property a set-based update writes.</summary>
     public const string SetProperty = "SetProperty";

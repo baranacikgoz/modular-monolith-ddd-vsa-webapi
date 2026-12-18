@@ -164,6 +164,9 @@ internal sealed class PersistenceModel
 
         switch (method.Name)
         {
+            case Conventions.PropertyMethod when Then(Conventions.ConversionMethod):
+                AddConvertedValue(configured, related, MemberName(call, model));
+                break;
             case Conventions.OwnsOne or Conventions.OwnsMany or Conventions.ComplexProperty:
                 AddValue(configured, related, MemberName(call, model));
                 break;
@@ -194,6 +197,25 @@ internal sealed class PersistenceModel
         {
             holders.Add((ProgramIndex.Key(owner), new Holder(owner.Name, member)));
         }
+    }
+
+    // A value the mapping converts into one column (json, for one) is part of the row of its entity, like an owned value:
+    // a change of it is a change of the member that holds it. A primitive or an enum is no value with state of its own.
+    private void AddConvertedValue(ITypeSymbol owner, ITypeSymbol value, string? member)
+    {
+        if (member is null || value.SpecialType != SpecialType.None || value.TypeKind is not (TypeKind.Class or TypeKind.Struct))
+        {
+            return;
+        }
+
+        AddRow(owner);
+        var key = ProgramIndex.Key(value);
+        if (!_values.TryGetValue(key, out var holders))
+        {
+            _values[key] = holders = [];
+        }
+
+        holders.Add((ProgramIndex.Key(owner), new Holder(owner.Name, member)));
     }
 
     // The member a mapping call names, by a lambda (x => x.Profile) or by its name.

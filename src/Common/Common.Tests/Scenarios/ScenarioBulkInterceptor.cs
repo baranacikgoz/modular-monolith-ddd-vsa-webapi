@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -14,6 +15,22 @@ namespace Common.Tests.Scenarios;
 /// </summary>
 internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioPending pending) : DbCommandInterceptor
 {
+    // What the database will delete along with the rows of a delete, asked before the statement runs.
+    private readonly ConditionalWeakTable<DbCommand, IReadOnlyList<string>> _cascades = [];
+
+    public override InterceptionResult<int> NonQueryExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<int> result)
+    {
+        AskCascades(command, eventData);
+        return base.NonQueryExecuting(command, eventData, result);
+    }
+
+    public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+        DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    {
+        AskCascades(command, eventData);
+        return base.NonQueryExecutingAsync(command, eventData, result, cancellationToken);
+    }
+
     public override int NonQueryExecuted(DbCommand command, CommandExecutedEventData eventData, int result)
     {
         Record(command, eventData, result);
@@ -25,6 +42,21 @@ internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioP
     {
         Record(command, eventData, result);
         return base.NonQueryExecutedAsync(command, eventData, result, cancellationToken);
+    }
+
+    private void AskCascades(DbCommand command, CommandEventData eventData)
+    {
+        if (eventData.CommandSource != CommandSource.ExecuteDelete || eventData.Context is not { } context || log.Current is null)
+        {
+            return;
+        }
+
+        var statement = DeleteStatement().Match(command.CommandText);
+        if (statement.Success && EntityOf(context.Model, command.CommandText) is { } entity)
+        {
+            _cascades.AddOrUpdate(
+                command, ScenarioCascades.OfStatement(context, command, entity, statement.Groups["target"].Value, statement.Groups["rest"].Value));
+        }
     }
 
     private void Record(DbCommand command, CommandExecutedEventData eventData, int affected)
@@ -39,28 +71,21 @@ internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioP
 
         if (WrittenBy(command, context.Model, eventData.CommandSource) is { } written)
         {
-            pending.Write(context, () => act.Keep(written));
+            var cascaded = _cascades.TryGetValue(command, out var lines) ? lines : [];
+            var all = written with { Rows = [.. written.Rows, .. cascaded.Except(written.Rows)] };
+            pending.Write(context, () => act.Keep(all));
         }
     }
 
     private static Written? WrittenBy(DbCommand command, IModel model, CommandSource source)
     {
-        var target = TargetTable().Match(command.CommandText);
-        if (!target.Success)
+        if (EntityOf(model, command.CommandText) is not { } entity)
         {
             return null;
         }
 
-        var table = target.Groups["table"].Value;
-        var schema = target.Groups["schema"].Success ? target.Groups["schema"].Value : null;
-        var entity = model.GetEntityTypes()
-            .Where(t => !t.IsOwned() && t.GetTableName() == table && t.GetSchema() == schema)
-            .OrderBy(t => t.BaseType is null ? 0 : 1)
-            .FirstOrDefault();
-        if (entity is null)
-        {
-            return null;
-        }
+        var table = entity.GetTableName()!;
+        var schema = entity.GetSchema();
 
         if (source == CommandSource.ExecuteDelete)
         {
@@ -86,6 +111,23 @@ internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioP
         return properties.Count == 0
             ? null
             : new Written([ScenarioRows.Line(entity.ClrType.Name, EntityState.Modified, properties)], [], refusals);
+    }
+
+    // The entity whose table a statement targets.
+    private static IEntityType? EntityOf(IModel model, string statement)
+    {
+        var target = TargetTable().Match(statement);
+        if (!target.Success)
+        {
+            return null;
+        }
+
+        var table = target.Groups["table"].Value;
+        var schema = target.Groups["schema"].Success ? target.Groups["schema"].Value : null;
+        return model.GetEntityTypes()
+            .Where(t => !t.IsOwned() && t.GetTableName() == table && t.GetSchema() == schema)
+            .OrderBy(t => t.BaseType is null ? 0 : 1)
+            .FirstOrDefault();
     }
 
     // The member of the entity that a column belongs to, with the value where one shows. Null for an audit column.
@@ -151,6 +193,10 @@ internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioP
     /// <summary>The parameters and the text literals of an assigned value.</summary>
     [GeneratedRegex(@"@\w+|'(?:[^']|'')*'", RegexOptions.None, 1000)]
     private static partial Regex Operand();
+
+    /// <summary>What a set-based delete deletes from, and the rest of the statement after its first line.</summary>
+    [GeneratedRegex(@"^DELETE FROM (?<target>[^\r\n]+)\r?\n(?<rest>.*)\z", RegexOptions.Singleline, 1000)]
+    private static partial Regex DeleteStatement();
 
     [GeneratedRegex("""^(?:DELETE FROM|UPDATE) (?:"?(?<schema>\w+)"?\.)?"?(?<table>\w+)"?""", RegexOptions.Multiline, 1000)]
     private static partial Regex TargetTable();

@@ -100,7 +100,8 @@ internal sealed class ScenarioSaveInterceptor(ScenarioLog log, ScenarioPending p
             return;
         }
 
-        var written = ScenarioRows.Read(context.ChangeTracker);
+        var read = ScenarioRows.Read(context.ChangeTracker);
+        var written = read with { Rows = [.. read.Rows, .. ScenarioCascades.OfSave(context).Except(read.Rows)] };
         _saving.AddOrUpdate(context, () => act.Keep(written));
     }
 
