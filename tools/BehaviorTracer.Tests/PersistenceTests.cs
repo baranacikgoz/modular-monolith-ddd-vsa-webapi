@@ -458,7 +458,7 @@ public class PersistenceTests
     }
 
     [Fact]
-    public void Trace_RawSqlOfThePlatform_IsListed()
+    public void Trace_RawSqlOfThePlatform_IsItsPlumbingAndListsNothing()
     {
         const string platform = """
             using System.Linq;
@@ -496,7 +496,7 @@ public class PersistenceTests
 
         var (cards, _) = Fixture.Trace([("Orm", Orm), ("Common.Lib", platform), ("App", app)]);
 
-        Assert.Equal(["BulkSql ExecuteSqlRawAsync"], Fixture.Lines(Fixture.CardOf(cards, "Endpoint.Handle")));
+        Assert.Empty(Fixture.Lines(Fixture.CardOf(cards, "Endpoint.Handle")));
     }
 
     [Fact]

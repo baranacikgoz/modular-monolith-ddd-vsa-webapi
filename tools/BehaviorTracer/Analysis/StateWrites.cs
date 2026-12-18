@@ -186,17 +186,22 @@ internal sealed class StateWrites(ProgramIndex index, Evaluator evaluator, Subje
         {
             EmitRows(scope, call, _rows.OfDeletion(scope.Frame.Subject.Bound(shown.ContainingType.TypeArguments[0])));
         }
+        else if (Conventions.RawSql.Contains(shown.Name))
+        {
+            log.Emit(scope, call, EffectKind.BulkSql, shown.Name, null);
+        }
         else
         {
             SetBased(scope, call, shown);
         }
     }
 
-    // A statement past the change tracker: a set-based delete or update, raw SQL, or a property an update sets.
+    // A statement past the change tracker that names its rows by type: a set-based delete or update, or a property such an
+    // update sets.
     public void SetBased(TraceScope scope, InvocationExpressionSyntax call, IMethodSymbol shown)
     {
         var deletes = Conventions.SetBasedDeletes.Contains(shown.Name);
-        if (!deletes && !Conventions.SetBasedWrites.Contains(shown.Name))
+        if (!deletes && !Conventions.SetBasedUpdates.Contains(shown.Name))
         {
             SetBasedWrite(scope, call, shown);
             return;

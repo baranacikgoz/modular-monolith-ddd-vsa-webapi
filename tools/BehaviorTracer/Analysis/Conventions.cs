@@ -77,10 +77,16 @@ internal static class Conventions
     public static readonly IReadOnlySet<string> SetBasedDeletes =
         new HashSet<string>(StringComparer.Ordinal) { "ExecuteDelete", "ExecuteDeleteAsync" };
 
-    /// <summary>The other statements past the change tracker: set-based updates and raw SQL.</summary>
-    public static readonly IReadOnlySet<string> SetBasedWrites = new HashSet<string>(StringComparer.Ordinal)
+    /// <summary>The calls that update rows past the change tracker.</summary>
+    public static readonly IReadOnlySet<string> SetBasedUpdates =
+        new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdate", "ExecuteUpdateAsync" };
+
+    /// <summary>
+    ///     SQL written by hand. In module code it is a statement of the module. The platform's own is its plumbing, as the
+    ///     insert of the outbox messages is, and is not listed.
+    /// </summary>
+    public static readonly IReadOnlySet<string> RawSql = new HashSet<string>(StringComparer.Ordinal)
     {
-        "ExecuteUpdate", "ExecuteUpdateAsync",
         "ExecuteSql", "ExecuteSqlAsync", "ExecuteSqlRaw", "ExecuteSqlRawAsync", "ExecuteSqlInterpolated", "ExecuteSqlInterpolatedAsync",
         "ExecuteNonQuery", "ExecuteNonQueryAsync"
     };

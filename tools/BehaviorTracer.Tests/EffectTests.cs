@@ -331,6 +331,7 @@ public class EffectTests
     [Theory]
     [InlineData("ExecuteSqlInterpolatedAsync")]
     [InlineData("ExecuteNonQueryAsync")]
+    [InlineData("ExecuteSqlRaw")]
     public void Trace_SqlWrittenByHand_IsABulkSqlEffectNamedAfterTheCall(string method)
     {
         var source = $$"""
