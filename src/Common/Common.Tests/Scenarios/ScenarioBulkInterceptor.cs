@@ -194,8 +194,8 @@ internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioP
     [GeneratedRegex(@"@\w+|'(?:[^']|'')*'", RegexOptions.None, 1000)]
     private static partial Regex Operand();
 
-    /// <summary>What a set-based delete deletes from, and the rest of the statement after its first line.</summary>
-    [GeneratedRegex(@"^DELETE FROM (?<target>[^\r\n]+)\r?\n(?<rest>.*)\z", RegexOptions.Singleline, 1000)]
+    /// <summary>What a set-based delete deletes from, and the rest of the statement after that line. A tag comes before it.</summary>
+    [GeneratedRegex(@"^DELETE FROM (?<target>[^\r\n]+)\r?\n(?<rest>.*)\z", RegexOptions.Singleline | RegexOptions.Multiline, 1000)]
     private static partial Regex DeleteStatement();
 
     [GeneratedRegex("""^(?:DELETE FROM|UPDATE) (?:"?(?<schema>\w+)"?\.)?"?(?<table>\w+)"?""", RegexOptions.Multiline, 1000)]

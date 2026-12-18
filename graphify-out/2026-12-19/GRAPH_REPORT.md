@@ -1,7 +1,7 @@
-# Graph Report - modular-monolith-ddd-vsa-webapi  (2026-12-18)
+# Graph Report - modular-monolith-ddd-vsa-webapi  (2026-12-19)
 
 ## Corpus Check
-- 984 files · ~202,890 words
+- 984 files · ~202,914 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 196,367 output
 
 ## Graph Freshness
-- Built from commit: `ed9cd0d9`
+- Built from commit: `2db25b84`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1372,17 +1372,17 @@ Nodes (39): Products.Endpoints.Stores.v1.AuditLog, Products.Endpoints.Stores.v1.
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Common.Application.Options` connect `Common.Application.Options` to `Inventory.Application.Persistence`, `PushOptions`, `system_diagnostics`, `Common.Domain.ResultMonad`, `Host.Swagger`, `ReverseProxyOptions`, `Products.Domain.Stores`, `Common.Infrastructure.Extensions`, `ResiliencyOptions`, `Baseline`, `FixedWindow`, `CustomValidator`, `microsoft_entityframeworkcore`, `Setup.ForwardedHeaders.cs`, `SmsOptions`, `IdentityScheme`, `OutboxOptions.cs`, `EmailOptions`, `ValidationContextExtensions.IsProduction`, `ProjectionReconciliationOptions`, `fluentvalidation`, `Attribute`, `ModulesOptions.cs`, `CorsOptions`, `AuditLogOptions`, `system_net`, `SecurityHeadersOptions.cs`, `IResxLocalizer`, `DatabaseOptions.cs`, `Common.InterModuleRequests.Contracts`, `DevicesOptions`, `Setup.Logger.cs`, `GeneratedRegex`?**
+- **Why does `Common.Application.Options` connect `Common.Application.Options` to `Inventory.Application.Persistence`, `system_diagnostics`, `Common.Domain.ResultMonad`, `Products.Domain.Stores`, `ResiliencyOptions`, `Baseline`, `microsoft_entityframeworkcore`, `SmsOptions`, `EmailOptions`, `ValidationContextExtensions.IsProduction`, `system_net`, `Common.InterModuleRequests.Contracts`, `Setup.Logger.cs`, `GeneratedRegex`, `PushOptions`, `Host.Swagger`, `Common.Infrastructure.Extensions`, `FixedWindow`, `CustomValidator`, `IdentityScheme`, `OutboxOptions.cs`, `ProjectionReconciliationOptions`, `Attribute`, `ModulesOptions.cs`, `CorsOptions`, `AuditLogOptions`, `SecurityHeadersOptions.cs`, `IResxLocalizer`, `DatabaseOptions.cs`, `DevicesOptions`, `ReverseProxyOptions`, `Setup.ForwardedHeaders.cs`, `fluentvalidation`?**
   _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **What connects `UserId`, `Id`, `IdAsString` to the rest of the system?**
   _1398 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `StockLevel` be split into smaller, more focused modules?**
   _Cohesion score 0.07575757575757576 - nodes in this community are weakly interconnected._
-- **Why does `Result` connect `Result` to `ReservationStatus`, `IPrivateObjectStore`, `ProductImage`, `KeycloakTokenClient`, `IResult`, `Endpoint.SearchAsync`, `WarehouseConnectionId`, `VerifyPhoneOtpResponse`, `DomainEvent`, `NetGsmSmsGateway`, `ConstraintViolationExtensions.SaveChangesDetectingConflictAsync`, `RowParser.Parse`, `Expression`, `SmsOtpDispatchOutcome`, `DateTimeOffset`, `Task`, `StockBulkAdjustJobRunner`, `DefaultIdType`, `StoreId`, `Endpoint.ApplyAsync`, `Task`, `BrevoEmailGateway`, `ApplicationUserId`, `IamModule.MapEndpoints`, `OtpOptions`, `StockBulkAdjustJobRunner.SaveBatchAsync`, `List`, `RowResult`, `IIntegrationEventOutbox.Collect`, `Persistence conventions`, `EmailOtpDispatchOutcome`, `ReCaptchaService`, `ProductId`, `ProductImportJobRunner`, `NotificationPayload`, `ProductTemplateId`, `Endpoint.ReserveSeriesAsync`, `Refusals.Note`, `Store.RemoveProduct`, `SecretProtector`, `Endpoint.ListSessions`, `IKeycloakAdminClient`, `IInterModuleRequest`, `Error`?**
+- **Why does `Result` connect `Result` to `ReservationStatus`, `IPrivateObjectStore`, `ProductImage`, `KeycloakTokenClient`, `Endpoint.SearchAsync`, `DomainEvent`, `Expression`, `StockBulkAdjustJobRunner`, `DefaultIdType`, `Endpoint.ApplyAsync`, `Task`, `BrevoEmailGateway`, `ApplicationUserId`, `IamModule.MapEndpoints`, `OtpOptions`, `RowResult`, `List`, `IIntegrationEventOutbox.Collect`, `Persistence conventions`, `ProductId`, `NotificationPayload`, `Store.RemoveProduct`, `IInterModuleRequest`, `WarehouseConnectionId`, `VerifyPhoneOtpResponse`, `NetGsmSmsGateway`, `SmsOtpDispatchOutcome`, `DateTimeOffset`, `Task`, `StoreId`, `StockBulkAdjustJobRunner.SaveBatchAsync`, `EmailOtpDispatchOutcome`, `ReCaptchaService`, `ProductImportJobRunner`, `ProductTemplateId`, `Endpoint.ReserveSeriesAsync`, `Refusals.Note`, `SecretProtector`, `Endpoint.ListSessions`, `IKeycloakAdminClient`, `Error`, `IResult`, `ConstraintViolationExtensions.SaveChangesDetectingConflictAsync`, `RowParser.Parse`?**
   _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `ReservationStatus` be split into smaller, more focused modules?**
   _Cohesion score 0.050170068027210885 - nodes in this community are weakly interconnected._
-- **Why does `ApplicationUserId` connect `ApplicationUserId` to `StockLevel`, `AuditableEntityResponse`, `IPrivateObjectStore`, `KeycloakTokenClient`, `AuditableEntity`, `Response`, `ICollection`, `JsonSerializerOptions`, `DeviceRegistration`, `ProductsOptions`, `Response`, `microsoft_entityframeworkcore`, `Task`, `ApiKeyResponse`, `Endpoint.ApplyAsync`, `StoreId`, `Task`, `ProductImportJob`, `KeycloakAdminClient.GetUserSessionsAsync`, `Request`, `List`, `IIntegrationEventOutbox.Collect`, `StoreAccess`, `Response`, `DefaultIdType`, `PaginationRequest`, `EntityTypeBuilder`, `Response`, `ILogger`, `AlertRecipientsReconciliationJob.FetchPageAsync`, `NotificationPayload`, `Response`, `JobRow`, `Endpoint.ListSessions`, `Response`, `IKeycloakAdminClient`, `Response`, `InterModuleRequestHandler`, `INotificationsDbContext`?**
+- **Why does `ApplicationUserId` connect `ApplicationUserId` to `StockLevel`, `IPrivateObjectStore`, `KeycloakTokenClient`, `AuditableEntity`, `ICollection`, `DeviceRegistration`, `ProductsOptions`, `Response`, `microsoft_entityframeworkcore`, `ApiKeyResponse`, `Endpoint.ApplyAsync`, `Task`, `KeycloakAdminClient.GetUserSessionsAsync`, `Request`, `List`, `IIntegrationEventOutbox.Collect`, `StoreAccess`, `DefaultIdType`, `PaginationRequest`, `EntityTypeBuilder`, `ILogger`, `AlertRecipientsReconciliationJob.FetchPageAsync`, `NotificationPayload`, `Response`, `JobRow`, `InterModuleRequestHandler`, `JsonSerializerOptions`, `Task`, `StoreId`, `ProductImportJob`, `Response`, `Response`, `Endpoint.ListSessions`, `Response`, `IKeycloakAdminClient`, `Response`, `INotificationsDbContext`, `AuditableEntityResponse`, `Response`?**
   _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `Inventory.Application.Persistence` be split into smaller, more focused modules?**
   _Cohesion score 0.041023166023166024 - nodes in this community are weakly interconnected._

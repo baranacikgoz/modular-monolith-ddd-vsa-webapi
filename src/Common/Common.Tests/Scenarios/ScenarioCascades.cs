@@ -101,13 +101,10 @@ internal static class ScenarioCascades
         command.CommandText = sql;
 #pragma warning restore CA2100
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction() ?? parametersFrom?.Transaction;
-        foreach (var parameter in parametersFrom?.Parameters.Cast<DbParameter>() ?? [])
+        // A copy of the driver's own parameter keeps its type, which a list of ids would otherwise lose.
+        foreach (var parameter in parametersFrom?.Parameters.OfType<ICloneable>() ?? [])
         {
-            var copy = command.CreateParameter();
-            copy.ParameterName = parameter.ParameterName;
-            copy.Value = parameter.Value;
-            copy.DbType = parameter.DbType;
-            command.Parameters.Add(copy);
+            command.Parameters.Add(parameter.Clone());
         }
 
         return command.ExecuteScalar() is not null;

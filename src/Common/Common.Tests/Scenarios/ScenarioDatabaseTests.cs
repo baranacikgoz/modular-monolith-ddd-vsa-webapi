@@ -124,6 +124,17 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
         Assert.Equal(expected, rows.OrderBy(r => r, StringComparer.Ordinal));
     }
 
+    // A tag puts a comment in front of the statement, and a list of ids is one parameter that holds them all.
+    [Fact]
+    public async Task BulkDelete_TaggedAndOverAListOfIds_AlsoRecordsTheRowsTheDatabaseDeletesWithIt()
+    {
+        var ids = new List<Guid> { await StockShopAsync(shelf: true, crate: false), Guid.NewGuid() };
+
+        var rows = await RowsOfAsync(context => context.Shops.TagWith("close").Where(s => ids.Contains(s.Id)).ExecuteDeleteAsync());
+
+        Assert.Equal(["Shelf Deleted", "Shop Deleted"], rows.OrderBy(r => r, StringComparer.Ordinal));
+    }
+
     [Theory]
     [InlineData(false, false, new[] { "Shop Deleted: Front.IsLit=False, Status=Open" })]
     [InlineData(true, false, new[] { "Shelf Deleted", "Shop Deleted: Front.IsLit=False, Status=Open" })]
