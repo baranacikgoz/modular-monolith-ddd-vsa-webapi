@@ -3,6 +3,7 @@ using Common.Application.Validation;
 using Common.Tests;
 using FluentValidation;
 using IAM.Application.Captcha.Services;
+using IAM.Domain.Captcha;
 using IAM.Infrastructure.Captcha;
 using IAM.Infrastructure.Captcha.Services;
 using Microsoft.Extensions.Configuration;
@@ -89,5 +90,34 @@ public class CaptchaSetupTests
 
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ICaptchaService));
         Assert.DoesNotContain(services, descriptor => descriptor.ImplementationType == typeof(DummyCaptchaService));
+    }
+
+    [Fact]
+    public async Task AddCaptchaInfrastructure_NoProvider_RefusesEveryToken()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddCaptchaInfrastructure(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                { $"{nameof(CaptchaOptions)}:Provider", "None" },
+            })
+            .Build());
+        await using var provider = services.BuildServiceProvider();
+
+        var result = await provider.GetRequiredService<ICaptchaService>()
+            .ValidateAsync("dummyToken", TestContext.Current.CancellationToken);
+
+        Assert.Equal(CaptchaErrors.CaptchaServiceUnavailable, result.Error);
+    }
+
+    [Fact]
+    public void Validate_NoProviderInProduction_Valid()
+    {
+        var options = BuildOptions(Enum.Parse<CaptchaProvider>("None"));
+
+        var result = new CaptchaOptionsValidator().Validate(BuildContext(options, Environments.Production));
+
+        Assert.True(result.IsValid);
     }
 }

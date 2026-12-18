@@ -7,12 +7,15 @@ public enum EmailProvider
 {
     /// <summary>No-op, logs instead of sending. Non-production only.</summary>
     Dummy,
-    Brevo
+    Brevo,
+
+    /// <summary>The deployment offers no e-mail: every send is refused.</summary>
+    None
 }
 
 public class EmailOptions
 {
-    /// <summary>"Dummy" (non-production only, no-op) or "Brevo".</summary>
+    /// <summary>"Dummy" (non-production only, no-op), "Brevo" or "None" (no e-mail at all).</summary>
     public required EmailProvider Provider { get; set; }
 
     /// <summary>Brevo transactional API base URL, e.g. https://api.brevo.com. Required when Provider is Brevo.</summary>
@@ -88,13 +91,14 @@ public class EmailOptionsValidator : CustomValidator<EmailOptions>
 
         // DummyEmailGateway is a no-op: verification codes are generated but never reach the user.
         // In Production that silently bricks every email flow, so fail fast until Provider is switched
-        // to Brevo (with real credentials) below.
+        // to Brevo (with real credentials) or None.
         RuleFor(o => o.Provider)
             .Must((_, provider, context) => !context.IsProduction() || provider != EmailProvider.Dummy)
             .WithMessage(
                 $"{nameof(EmailOptions)}.{nameof(EmailOptions.Provider)} is 'Dummy' in Production. Dummy email gateway is a " +
                 "no-op, verification codes would never reach users. " +
-                $"Set {nameof(EmailOptions.Provider)} to 'Brevo' (with real credentials) before deploying.");
+                $"Set {nameof(EmailOptions.Provider)} to 'Brevo' (with real credentials), or to 'None' " +
+                "if this deployment offers no e-mail, before deploying.");
 
         When(o => o.Provider == EmailProvider.Brevo, () =>
         {

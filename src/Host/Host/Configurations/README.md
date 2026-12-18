@@ -146,7 +146,8 @@ init-container / secret volume. Checklist:
 
 In `Production` the host refuses to start with `Dummy` SMS, email, push or captcha providers, a fixed
 OTP `DummyCode`, an in-memory-only cache (unless `AllowInMemoryOnlyInProduction` is set) or SignalR
-without a Redis backplane (unless `RequireRedisBackplaneInProduction` is off). In every environment
+without a Redis backplane (unless `RequireRedisBackplaneInProduction` is off). A deployment without SMS, email,
+push or captcha sets that `Provider` to `None` instead of inventing credentials. In every environment
 other than `Development` it also refuses the checked-in `secretProtection.json` key.
 
 ## Fields added to classes that are already deployed

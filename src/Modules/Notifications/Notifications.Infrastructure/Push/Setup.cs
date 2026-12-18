@@ -16,6 +16,7 @@ internal static class Setup
         return pushOptions.Provider switch
         {
             PushProvider.Dummy => services.AddSingleton<IPushGateway, DummyPushGateway>(),
+            PushProvider.None => services.AddSingleton<IPushGateway, NoPushGateway>(),
             PushProvider.Firebase => services.AddSingleton<IPushGateway, FirebasePushGateway>(),
             _ => throw new ArgumentOutOfRangeException(nameof(configuration), pushOptions.Provider, "Unknown PushProvider.")
         };

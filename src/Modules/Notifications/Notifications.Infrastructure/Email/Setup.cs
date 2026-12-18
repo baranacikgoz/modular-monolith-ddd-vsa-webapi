@@ -24,6 +24,7 @@ internal static class Setup
         return emailOptions.Provider switch
         {
             EmailProvider.Dummy => services.AddSingleton<IEmailGateway, DummyEmailGateway>(),
+            EmailProvider.None => services.AddSingleton<IEmailGateway, NoEmailGateway>(),
             EmailProvider.Brevo => services.AddBrevo(emailOptions),
             _ => throw new ArgumentOutOfRangeException(nameof(configuration), emailOptions.Provider, "Unknown EmailProvider.")
         };

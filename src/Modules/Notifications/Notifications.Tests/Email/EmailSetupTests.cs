@@ -181,4 +181,47 @@ public sealed class EmailSetupTests
 
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IEmailGateway));
     }
+
+    [Fact]
+    public async Task AddEmailServices_NoProvider_RefusesEveryMessage()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddEmailServices(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                [$"{nameof(EmailOptions)}:{nameof(EmailOptions.Provider)}"] = "None",
+            })
+            .Build());
+        await using var provider = services.BuildServiceProvider();
+
+        var result = await provider.GetRequiredService<IEmailGateway>().SendAsync(
+            new EmailMessage("someone@example.com", "subject", "<p>body</p>", "body"),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(EmailErrors.ProviderUnavailable, result.Error);
+    }
+
+    [Fact]
+    public void Validate_NoProviderInProductionWithoutCredentials_Valid()
+    {
+        var options = new EmailOptions
+        {
+            Provider = Enum.Parse<EmailProvider>("None"),
+            AttemptTimeoutSeconds = 0,
+            TotalRequestTimeoutSeconds = 0,
+            MaxRetryAttempts = 0,
+            MaxPerAddressPerDay = 0,
+            MaxPerDay = 0,
+            ThrottleCounterTtlHours = 25,
+            Templates = new EmailTemplatesOptions
+            {
+                Otp = { ["en"] = new EmailTemplate { Subject = "code {0}", HtmlBody = "<p>{0}</p>" } },
+            },
+        };
+
+        var result = new EmailOptionsValidator().Validate(BuildContext(options, Environments.Production));
+
+        Assert.True(result.IsValid);
+    }
 }

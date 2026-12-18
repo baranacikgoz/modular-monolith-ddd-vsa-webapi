@@ -105,4 +105,44 @@ public sealed class SmsSetupTests
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(ISmsGateway));
         Assert.DoesNotContain(services, descriptor => descriptor.ImplementationType == typeof(DummySmsGateway));
     }
+
+    [Fact]
+    public async Task AddNotificationServices_NoProvider_RefusesEveryMessage()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddNotificationServices(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                [$"{nameof(SmsOptions)}:{nameof(SmsOptions.Provider)}"] = "None",
+            })
+            .Build());
+        await using var provider = services.BuildServiceProvider();
+
+        var result = await provider.GetRequiredService<ISmsGateway>().SendAsync(
+            new SmsMessage("+905550000000", "code 123456", SmsCategory.Transactional),
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(SmsErrors.ProviderUnavailable, result.Error);
+    }
+
+    [Fact]
+    public void Validate_NoProviderInProductionWithoutCredentials_Valid()
+    {
+        var options = new SmsOptions
+        {
+            Provider = Enum.Parse<SmsProvider>("None"),
+            AttemptTimeoutSeconds = 0,
+            TotalRequestTimeoutSeconds = 0,
+            MaxRetryAttempts = 0,
+            MaxPerPhoneNumberPerDay = 0,
+            MaxPerDay = 0,
+            ThrottleCounterTtlHours = 25,
+            Templates = new SmsTemplatesOptions { Otp = { ["en"] = "code {0}" } },
+        };
+
+        var result = new SmsOptionsValidator().Validate(BuildContext(options, Environments.Production));
+
+        Assert.True(result.IsValid);
+    }
 }

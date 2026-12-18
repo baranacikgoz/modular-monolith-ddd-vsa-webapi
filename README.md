@@ -226,7 +226,7 @@ Routes, scopes, events, requests, jobs and configuration for each module are in 
 
 | Capability | What you get |
 | :-- | :-- |
-| SMS, email, push | NetGSM, Brevo and Firebase Cloud Messaging adapters. Each has a `Dummy` provider that logs instead of sending, which startup validation rejects in Production. |
+| SMS, email, push | NetGSM, Brevo and Firebase Cloud Messaging adapters. Each has a `Dummy` provider that logs instead of sending, which startup validation rejects in Production, and a `None` provider for a deployment without that channel. |
 | OTP with quotas | Configurable code length, expiry, resend interval and per-recipient and daily send caps. Templates are localized. |
 | SignalR hub | `/hubs/notifications` for authenticated users, with an optional Redis backplane that production configuration requires by default. |
 | Device registry | Device sessions per user, push token updates and a scheduled reconciliation job. |

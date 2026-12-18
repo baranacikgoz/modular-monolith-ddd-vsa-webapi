@@ -7,12 +7,15 @@ public enum PushProvider
 {
     /// <summary>No-op, logs instead of sending. Non-production only.</summary>
     Dummy,
-    Firebase
+    Firebase,
+
+    /// <summary>The deployment offers no push: every send is refused.</summary>
+    None
 }
 
 public class PushOptions
 {
-    /// <summary>"Dummy" (non-production only, no-op) or "Firebase".</summary>
+    /// <summary>"Dummy" (non-production only, no-op), "Firebase" or "None" (no push at all).</summary>
     public required PushProvider Provider { get; set; }
 
     /// <summary>Google service-account credentials for FCM. Required when Provider is Firebase.</summary>
@@ -64,13 +67,14 @@ public class PushOptionsValidator : CustomValidator<PushOptions>
 
         // DummyPushGateway is a no-op: pushes are generated but never reach the device. In
         // Production that silently bricks every push flow, so fail fast until Provider is switched
-        // to Firebase (with real credentials) below.
+        // to Firebase (with real credentials) or None.
         RuleFor(o => o.Provider)
             .Must((_, provider, context) => !context.IsProduction() || provider != PushProvider.Dummy)
             .WithMessage(
                 $"{nameof(PushOptions)}.{nameof(PushOptions.Provider)} is 'Dummy' in Production. Dummy push gateway is a " +
                 "no-op: notifications would never reach devices. " +
-                $"Set {nameof(PushOptions.Provider)} to 'Firebase' (with real credentials) before deploying.");
+                $"Set {nameof(PushOptions.Provider)} to 'Firebase' (with real credentials), or to 'None' " +
+                "if this deployment offers no push, before deploying.");
 
         When(o => o.Provider == PushProvider.Firebase, () =>
         {

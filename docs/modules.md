@@ -318,13 +318,13 @@ The warehouse profiles `WarehouseJsonApi` and `WarehouseFormApi` under `Resilien
 
 ## Notifications
 
-Everything that reaches a person, plus the device registry. Each channel sits behind a provider switch with a `Dummy` provider for development.
+Everything that reaches a person, plus the device registry. Each channel sits behind a provider switch with a `Dummy` provider for development, which logs instead of sending and which Production refuses. A deployment that does not offer a channel sets its provider to `None`: it needs no credentials, and every send is refused and logged. `captcha.json` takes `None` the same way and then refuses every token, so a route guarded by the `IAM.Captcha` feature flag stays closed.
 
 | Capability | Provider | Settings |
 | :-- | :-- | :-- |
-| SMS | `Dummy` or NetGSM | `sms.json`: timeouts, retries, per-number and daily caps, localized templates |
-| Email | `Dummy` or Brevo | `email.json`: sender, timeouts, retries, per-address and daily caps, localized templates |
-| Push | `Dummy` or Firebase Cloud Messaging | `push.json`: service account, send timeout, localized templates (including the security alert) |
+| SMS | `Dummy`, NetGSM or `None` | `sms.json`: timeouts, retries, per-number and daily caps, localized templates |
+| Email | `Dummy`, Brevo or `None` | `email.json`: sender, timeouts, retries, per-address and daily caps, localized templates |
+| Push | `Dummy`, Firebase Cloud Messaging or `None` | `push.json`: service account, send timeout, localized templates (including the security alert) |
 | One-time codes | the SMS and email channels | `otp.json`: code length, expiry, resend interval, per-recipient quotas, verification token lifetime, development `DummyCode` |
 | Realtime | SignalR | `signalR.json`: optional Redis backplane, required in Production by default |
 | Critical alerts | SignalR and the email channel | `alertRecipients.json`: the role whose members are emailed, the schedule of the recipient list heal, the alert email templates |

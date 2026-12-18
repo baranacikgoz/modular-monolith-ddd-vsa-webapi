@@ -18,6 +18,7 @@ public static class Setup
         return captchaOptions.Provider switch
         {
             CaptchaProvider.Dummy => services.AddSingleton<ICaptchaService, DummyCaptchaService>(),
+            CaptchaProvider.None => services.AddSingleton<ICaptchaService, NoCaptchaService>(),
             CaptchaProvider.ReCaptcha => services.AddReCaptcha(captchaOptions),
             _ => throw new ArgumentOutOfRangeException(nameof(configuration), captchaOptions.Provider, "Unknown CaptchaProvider.")
         };

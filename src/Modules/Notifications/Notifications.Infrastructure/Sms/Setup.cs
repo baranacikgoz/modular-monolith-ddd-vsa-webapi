@@ -25,6 +25,7 @@ internal static class Setup
         return smsOptions.Provider switch
         {
             SmsProvider.Dummy => services.AddSingleton<ISmsGateway, DummySmsGateway>(),
+            SmsProvider.None => services.AddSingleton<ISmsGateway, NoSmsGateway>(),
             SmsProvider.NetGsm => services.AddNetGsm(smsOptions),
             _ => throw new ArgumentOutOfRangeException(nameof(configuration), smsOptions.Provider, "Unknown SmsProvider.")
         };

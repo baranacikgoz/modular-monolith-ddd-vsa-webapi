@@ -7,7 +7,10 @@ public enum CaptchaProvider
 {
     /// <summary>No-op, always passes. Non-production only.</summary>
     Dummy,
-    ReCaptcha
+    ReCaptcha,
+
+    /// <summary>The deployment has no captcha provider: every token is refused.</summary>
+    None
 }
 
 public class CaptchaOptions
@@ -61,11 +64,12 @@ public class CaptchaOptionsValidator : CustomValidator<CaptchaOptions>
             .NotEmpty()
             .WithMessage("SecretKey must not be empty.");
 
-        // Dummy captcha always passes; set Provider to 'ReCaptcha' (with real keys) before deploying.
+        // Dummy captcha always passes; set Provider to 'ReCaptcha' (with real keys) or 'None' before deploying.
         RuleFor(o => o.Provider)
             .Must((_, provider, context) => !context.IsProduction() || provider != CaptchaProvider.Dummy)
             .WithMessage("CaptchaOptions.Provider is 'Dummy' in Production. Dummy captcha always passes; " +
-                         "set Provider to 'ReCaptcha' (with real keys) before deploying.");
+                         "set Provider to 'ReCaptcha' (with real keys), or to 'None' if this deployment has " +
+                         "no captcha provider, before deploying.");
 
         RuleFor(o => o.ScoreThreshold)
             .NotNull()
