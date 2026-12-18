@@ -19,6 +19,9 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
 {
     private static readonly TimeSpan PropagationTimeout = TimeSpan.FromSeconds(10);
 
+    // One per test, so that a subscription an earlier test is still closing is not taken for this one's.
+    private readonly string _channel = $"tests-{Guid.NewGuid():N}";
+
     private ServiceProvider BuildInstance()
     {
         var configuration = new ConfigurationBuilder()
@@ -28,6 +31,7 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
         var services = new ServiceCollection();
         services.AddLogging();
         CachingSetup.AddCommonCaching(services, configuration);
+        services.ConfigureAll<FusionCacheOptions>(o => o.BackplaneChannelPrefix = _channel);
         services.AddHealthChecks()
             .AddRedis(sp => sp.GetRequiredService<IConnectionMultiplexer>(), "redis");
         return services.BuildServiceProvider();
@@ -62,22 +66,47 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
     }
 
     [Fact]
-    public async Task FusionCache_AWrite_ReturnsOnlyAfterTheOtherInstancesWereTold()
+    public Task FusionCache_AWrite_ReturnsOnlyAfterTheOtherInstancesWereTold()
+    {
+        // Options built at the call site, as the application does it: after the caching was registered.
+        return AssertWaitsForTheNotificationAsync((cache, key, ct) => cache.SetAsync(
+            key, "two", new FusionCacheEntryOptions(TimeSpan.FromMinutes(1)) { SkipDistributedCacheWrite = true },
+            token: ct));
+    }
+
+    [Fact]
+    public Task FusionCache_ARemovalWithTheDefaultOptions_ReturnsOnlyAfterTheOtherInstancesWereTold()
+    {
+        return AssertWaitsForTheNotificationAsync(
+            (cache, key, ct) => cache.RemoveAsync(key, options => options.SkipDistributedCacheWrite = true, ct));
+    }
+
+    // The change skips the distributed cache, so its notification is all that reaches Redis.
+    private async Task AssertWaitsForTheNotificationAsync(Func<IFusionCache, string, CancellationToken, ValueTask> change)
     {
         var ct = TestContext.Current.CancellationToken;
         await using var instance = BuildInstance();
         var cache = instance.GetRequiredService<IFusionCache>();
+        await redis.WaitForSubscriberAsync($"{_channel}*", ct);
         var key = $"told:{Guid.NewGuid():N}";
         await cache.SetAsync(key, "one", token: ct);
 
-        await redis.PauseWritesAsync(TimeSpan.FromSeconds(2));
-        // Options built at the call site, without the distributed cache: the notification is all that reaches Redis.
-        var options = new FusionCacheEntryOptions(TimeSpan.FromMinutes(1)) { SkipDistributedCacheWrite = true };
-        var write = cache.SetAsync(key, "two", options, token: ct).AsTask();
-        await Task.Delay(TimeSpan.FromMilliseconds(200), ct);
+        await redis.PauseWritesAsync();
+        Task pending;
+        bool returnedWhileHeld;
+        try
+        {
+            pending = change(cache, key, ct).AsTask();
+            await Task.Delay(TimeSpan.FromMilliseconds(200), ct);
+            returnedWhileHeld = pending.IsCompleted;
+        }
+        finally
+        {
+            await redis.ResumeAsync();
+        }
 
-        Assert.False(write.IsCompleted);
-        await write;
+        Assert.False(returnedWhileHeld);
+        await pending;
     }
 
     [Fact]
