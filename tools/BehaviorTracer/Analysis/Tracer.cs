@@ -534,6 +534,10 @@ internal sealed class Tracer
         };
     }
 
+    // A list of values that nothing stores (in a request, in a local dictionary) is no write of anything.
+    private Holder? StoredHolder(Scope scope, IPropertySymbol property, ExpressionSyntax collection) =>
+        StateOwner(scope, property, collection) is { } owner ? new Holder(owner, property.Name) : null;
+
     // A change of a collection the domain type owns (_photos.Remove) is a change of that aggregate. A change of a
     // collection of dependents inserts or deletes their rows once it is saved, a change of a collection of values is a
     // change of the member that holds it.
@@ -563,7 +567,7 @@ internal sealed class Tracer
         {
             var holder = _index.Persistence.IsValue(member.ContainingType)
                 ? HolderOf(scope, MethodResolver.ReceiverOf(collection), member.ContainingType)
-                : new Holder(member.ContainingType.Name, property.Name);
+                : StoredHolder(scope, property, collection);
             if (holder is { } held)
             {
                 Emit(scope, call, EffectKind.Writes, $"{held.Entity}.{held.Member}", null);

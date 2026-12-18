@@ -927,6 +927,54 @@ public class PersistenceTests
     }
 
     [Fact]
+    public void Trace_AddToAListOfValuesThatNothingStores_IsNoWrite()
+    {
+        const string model = """
+            namespace Fixture.Messaging
+            {
+                public sealed record LineId(int Number);
+
+                public sealed class Request
+                {
+                    public List<LineId> Lines { get; } = [];
+                }
+            }
+
+            namespace Fixture.Domain
+            {
+                using Fixture.Messaging;
+
+                public sealed class Order
+                {
+                    public LineId? First { get; private set; }
+
+                    public List<LineId> Lines { get; } = [];
+                }
+            }
+
+            namespace Fixture.Persistence
+            {
+                using Fixture.Domain;
+                using Fixture.Messaging;
+                using Microsoft.EntityFrameworkCore;
+                using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+                public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
+                {
+                    public void Configure(EntityTypeBuilder<Order> builder) =>
+                        builder.Property(o => o.First).HasConversion(id => 0, number => (LineId?)null);
+                }
+            }
+            """;
+
+        var lines = LinesOf(
+            model,
+            """private static void Handle(Order order, Fixture.Messaging.Request request, Dictionary<int, List<Fixture.Messaging.LineId>> perOrder) { order.Lines.Add(new(1)); request.Lines.Add(new(2)); perOrder[0].Add(new(3)); }""");
+
+        Assert.Equal(["Writes Order.Lines"], lines);
+    }
+
+    [Fact]
     public void Trace_ConstructorOfARow_IsWalked()
     {
         const string model = """
