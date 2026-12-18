@@ -117,6 +117,8 @@ docker compose up --build host
 
 The API refuses to boot while a module has pending migrations (see [Database changes](#database-changes)), which is why step 3 comes first.
 
+To run the API from the command line instead of Docker, keep the infrastructure of step 2 running, apply the migrations of step 3 and run `dotnet run --project src/Host/Host --launch-profile http`: it listens on http://localhost:6000, and the committed configuration already points at `localhost` and the ports Docker Compose publishes. In Visual Studio set the `docker-compose` project as the startup project, and Rider picks up the run configuration in `.run/`: both start the same `host` service as step 4.
+
 | What | Where |
 | :-- | :-- |
 | Swagger UI (Development only) | http://localhost:5001/swagger |
@@ -138,7 +140,7 @@ curl -s -X POST http://localhost:5001/tokens \
   -d '{"phoneNumber":"901111111111","otp":"123456","deviceId":"00000000-0000-4000-8000-000000000001","clientId":"mobile-app-1"}'
 ```
 
-The second call returns `accessToken`, `refreshToken` and their expiry times. Paste the access token into Swagger's **Authorize** button, or send it as `Authorization: Bearer <token>`. More seeded users, the email and password login and the whole Keycloak model are in [`keycloak/README.md`](keycloak/README.md). A fuller walkthrough with an IDE, a split deployment and the load test is in [`docs/getting-started.md`](docs/getting-started.md).
+The second call returns `accessToken`, `refreshToken` and their expiry times. Paste the access token into Swagger's **Authorize** button, or send it as `Authorization: Bearer <token>`. More seeded users, the email and password login and the whole Keycloak model are in [`keycloak/README.md`](keycloak/README.md). Three requests worth watching (two modules cooperating, queued work, a warehouse connection) and a table of the usual start-up problems are in [`docs/getting-started.md`](docs/getting-started.md).
 
 ## Modules
 
@@ -166,7 +168,7 @@ Routes, scopes, events, requests, jobs and configuration for each module are in 
 | Railway-oriented code | A `Result<T>` monad with `BindAsync`, `TapAsync`, `MapAsync` and `CombineAsync`. Errors carry a key, a parameter, a value and an HTTP status, and become localized `ProblemDetails`. |
 | Strongly typed ids | Ids are value types with EF converters, route binding and a Swagger schema filter. A test forbids reaching into `.Value` inside a query. |
 | Versioned, frozen domain events | A shipped `V1` event never changes. New shapes ship as `V2`. A contract test enforces which payload types an event may carry. |
-| Database per module | Each module owns a `DbContext` and a PostgreSQL schema. Point its connection string at another server to split the data. |
+| Schema per module | Each module owns a `DbContext` and a PostgreSQL schema, and no module reads another module's tables. All contexts share one connection string today, so giving a module its own database is a code change in the persistence setup (see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), decision 6). |
 
 ### Reliable messaging
 
@@ -337,11 +339,11 @@ None of it is required: the code is ordinary .NET and works with any editor.
 
 | Document | Read it to |
 | :-- | :-- |
-| [`docs/getting-started.md`](docs/getting-started.md) | Run the system, try the API, run the tests, split the deployment, run the load test |
+| [`docs/getting-started.md`](docs/getting-started.md) | Try the API after the Quick start and fix the usual start-up problems |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Understand why the architecture looks the way it does |
 | [`docs/modules.md`](docs/modules.md) | See every module's routes, scopes, events, requests, jobs and settings |
 | [`docs/platform.md`](docs/platform.md) | See how the shared building blocks work and when to use each |
-| [`docs/full-text-search.md`](docs/full-text-search.md) | Add or tune multilingual search |
+| [`docs/full-text-search.md`](docs/full-text-search.md) | Understand why search is multilingual, accent-insensitive and ranked, and what it does not do |
 | [`docs/split-deployment-poc.md`](docs/split-deployment-poc.md) | Watch two processes cooperate with no HTTP between them |
 | [`keycloak/README.md`](keycloak/README.md) | Edit the realm, understand the permission model, rotate secrets |
 | [`src/Host/Host/Configurations/README.md`](src/Host/Host/Configurations/README.md) | Configure an environment and deploy |

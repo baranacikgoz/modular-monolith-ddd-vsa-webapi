@@ -5,7 +5,7 @@ Thank you for helping improve this template. The fastest way to a merged change 
 ## Before you start
 
 1. Read [`CLAUDE.md`](CLAUDE.md). It and [`.claude/rules/`](.claude/rules) hold the limits: module boundaries, the platform services you must not re-implement, persistence, endpoints, events, testing and options. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains the reasoning behind them.
-2. Get the system running with [`docs/getting-started.md`](docs/getting-started.md).
+2. Get the system running with the Quick start in the [README](README.md#quick-start).
 3. Open an issue first for anything larger than a small fix, so the approach can be agreed before you invest time.
 
 ## Making a change
