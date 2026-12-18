@@ -47,6 +47,18 @@
       ]
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_ExpectedFailure_IsLoggedWithItsReasonAndAcknowledged",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayOutcomeUnknown"
+      ]
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_OpenCircuitOfTheConnection_SendsNothingAndKeepsTheMarker",
       "rows": [],
       "domainEvents": [],

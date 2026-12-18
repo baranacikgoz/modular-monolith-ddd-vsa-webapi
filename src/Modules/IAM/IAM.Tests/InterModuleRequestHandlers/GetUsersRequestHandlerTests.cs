@@ -6,10 +6,13 @@ using Common.InterModuleRequests.IAM;
 using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.InterModuleRequestHandlers;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Serialization.SystemTextJson;
 
 namespace IAM.Tests.InterModuleRequestHandlers;
 
@@ -148,7 +151,33 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
         Assert.Equal([id], response.Users.Select(u => u.Id));
     }
 
-    private GetUsersRequestHandler CreateHandler(int concurrency, int cacheDurationSeconds = 300)
+    [Fact]
+    public async Task HandleAsync_UserLookedUpByOneInstance_IsServedToAnotherFromTheDistributedCache()
+    {
+        var id = new ApplicationUserId(TestIds.Next());
+        _adminClient.GetUserAsync(id, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Result<KeycloakUser>>(NewUser(id)));
+        // Stands in for Redis, the distributed tier two instances share; each instance has a memory of its own.
+        var distributed = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+        using var first = CacheOver(distributed);
+        using var second = CacheOver(distributed);
+
+        await CreateHandler(concurrency: 8, cache: first).HandleAsync(new GetUsersRequest([id]), CancellationToken.None);
+        var response = await CreateHandler(concurrency: 8, cache: second)
+            .HandleAsync(new GetUsersRequest([id]), CancellationToken.None);
+
+        await _adminClient.Received(1).GetUserAsync(id, Arg.Any<CancellationToken>());
+        Assert.Equal(PhoneNumber, Assert.Single(response.Users).PhoneNumber);
+    }
+
+    private static FusionCache CacheOver(IDistributedCache distributed)
+    {
+        var cache = new FusionCache(new FusionCacheOptions());
+        cache.SetupDistributedCache(distributed, new FusionCacheSystemTextJsonSerializer());
+        return cache;
+    }
+
+    private GetUsersRequestHandler CreateHandler(int concurrency, int cacheDurationSeconds = 300, IFusionCache? cache = null)
     {
         var options = Options.Create(new KeycloakOptions
         {
@@ -173,7 +202,7 @@ public sealed class GetUsersRequestHandlerTests : IDisposable
             ApiKeyFailedAttemptsPerMinute = 10
         });
 
-        return new GetUsersRequestHandler(_adminClient, _cache, options);
+        return new GetUsersRequestHandler(_adminClient, cache ?? _cache, options);
     }
 
     private static List<ApplicationUserId> NewIds(int count)

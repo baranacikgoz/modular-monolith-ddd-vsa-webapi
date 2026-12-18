@@ -1,12 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Domain.StronglyTypedIds;
+using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
 using Common.Tests;
 using Common.Tests.Helpers;
 using Inventory.Domain.StockLevels;
 using Inventory.Endpoints.StockLevels.v1.Search;
 using Inventory.Tests.Support;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Xunit;
 
@@ -185,5 +187,47 @@ public class MyStockLevelsSearchTests(IntegrationTestWebAppFactory factory) : Ba
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MyRoutes_FindTheCallersStoresInInventorysOwnCopy_AndAskProductsNothing()
+    {
+        var owner = NewOwner();
+        var storeId = TestIds.Next();
+        await StockLevelTestData.GrantStoreAccessAsync(Factory.Services, storeId, owner);
+        var stockLevel = await StockLevelTestData.SeedStockLevelOfStoreAsync(Factory.Services, storeId);
+        var reservation = await WarehouseConnectionTestData.SeedReservationAsync(Factory.Services, stockLevel.ProductId);
+        var client = StockLevelTestData.AuthedClientOf(Factory, owner);
+        string[] routes =
+        [
+            "stock-levels/my?pageNumber=1&pageSize=10",
+            $"stock-levels/my/{stockLevel.Id}/movements?pageNumber=1&pageSize=10",
+            $"stock-levels/my/daily-totals?storeId={storeId}&from=2026-01-01&to=2026-01-02",
+            "stock-reservations/my?pageNumber=1&pageSize=10",
+            $"stock-reservations/my/{reservation.Id}",
+            "warehouse-connections/my?pageNumber=1&pageSize=10"
+        ];
+        using var requests = ModuleRequestWatch.On(Factory.Services);
+
+        foreach (var route in routes)
+        {
+            HttpResponseMessage response;
+            using (Act())
+            {
+                response = await client.GetAsync(new Uri($"/v1/{route}", UriKind.Relative));
+            }
+
+            Assert.True(response.IsSuccessStatusCode, $"{route}: {await response.Content.ReadAsStringAsync()}");
+        }
+
+        Assert.Empty(requests.Seen);
+        await factory.ProductSearchClient.DidNotReceive()
+            .SendAsync(Arg.Any<SearchProductsByTermRequest>(), Arg.Any<CancellationToken>());
+
+        // The watch does see a request that is sent, so its silence above means something.
+        await Scope.ServiceProvider
+            .GetRequiredService<IInterModuleRequestClient<GetStoresPageRequest, GetStoresPageResponse>>()
+            .SendAsync(new GetStoresPageRequest(null, 1), CancellationToken.None);
+        Assert.Equal([typeof(GetStoresPageRequest)], requests.Seen);
     }
 }

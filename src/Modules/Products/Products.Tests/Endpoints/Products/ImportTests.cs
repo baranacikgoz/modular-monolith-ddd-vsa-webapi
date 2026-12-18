@@ -104,7 +104,7 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
     {
         var (template, _) = await SeedStoreAndTemplateAsync();
         var client = AuthorizedClient();
-        client.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue("tr"));
+        client.DefaultRequestHeaders.AcceptLanguage.Add(new StringWithQualityHeaderValue("en"));
 
         HttpResponseMessage response;
         using (Act())
@@ -114,7 +114,7 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
 
         var job = await ReadJobAsync(response);
         var row = await Db.ImportJobs.AsNoTracking().SingleAsync(j => j.Id == job.JobId);
-        Assert.Equal("tr", row.UiCulture);
+        Assert.Equal("en", row.UiCulture);
     }
 
     [Fact]

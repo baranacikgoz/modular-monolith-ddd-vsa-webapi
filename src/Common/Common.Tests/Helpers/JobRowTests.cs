@@ -1,9 +1,14 @@
 using Common.Application.Jobs;
 using Common.Application.Options;
+using Common.Domain.StronglyTypedIds;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using NSubstitute;
+using Outbox.Persistence;
+using Products.Application.Exports;
+using Products.Infrastructure.Persistence;
 using Xunit;
 
 namespace Common.Tests.Helpers;
@@ -150,6 +155,25 @@ public class JobRowTests(IntegrationTestFactory factory) : BaseIntegrationTest(f
         Assert.NotNull(await db.Jobs.AsNoTracking().SingleOrDefaultAsync(j => j.Id == recentFinished.Id));
         var expiredIds = expired.Select(j => j.Id).ToList();
         Assert.Equal(0, await db.Jobs.AsNoTracking().CountAsync(j => expiredIds.Contains(j.Id)));
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_AModulesJobRowThroughItsProgress_WritesNoAuditRowAndNoOutboxRow()
+    {
+        var db = Scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
+        var outbox = Scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
+        var job = ProductExportJob.Queue(new ApplicationUserId(Guid.NewGuid()), Now, storeId: null);
+
+        db.ExportJobs.Add(job);
+        await db.SaveChangesAsync();
+        job.MarkRunning(Now);
+        await db.SaveChangesAsync();
+        job.MarkFailed(Now, "SomethingWentWrong");
+        await db.SaveChangesAsync();
+
+        Assert.Equal(1, await db.ExportJobs.AsNoTracking().CountAsync(j => j.Id == job.Id));
+        Assert.Equal(0, await db.AuditLog.CountAsync(entry => entry.AggregateId == job.Id.Value));
+        Assert.Equal(0, await outbox.OutboxMessages.CountAsync());
     }
 
     [Fact]

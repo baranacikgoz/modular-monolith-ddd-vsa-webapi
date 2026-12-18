@@ -3,6 +3,7 @@ using Common.Application.Localization.Resources;
 using Common.Domain.ResultMonad;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Localization;
 using NSubstitute;
 using Xunit;
@@ -95,6 +96,34 @@ public sealed class ResultToResponseTransformerTests
 
         var statusCodeResult = Assert.IsAssignableFrom<IStatusCodeHttpResult>(result);
         Assert.Equal(StatusCodes.Status400BadRequest, statusCodeResult.StatusCode);
+    }
+
+    [Fact]
+    public async Task ResultToResponseTransformerOfT_FailureResult_ReturnsALocalizedProblemThatNamesTheRequestTheTraceAndTheEnvironment()
+    {
+        var localizer = Substitute.For<IStringLocalizer<ResxLocalizer>>();
+        localizer["Product"].Returns(new LocalizedString("Product", "Ürün"));
+        localizer["NotFound"].Returns(new LocalizedString("NotFound", "bulunamadı."));
+        var serviceProvider = Substitute.For<IServiceProvider>();
+        serviceProvider.GetService(typeof(IStringLocalizer<ResxLocalizer>)).Returns(localizer);
+        var environment = Substitute.For<IWebHostEnvironment>();
+        environment.EnvironmentName.Returns("Staging");
+        var filter = new ResultToResponseTransformer<string>(serviceProvider, environment);
+        var context = CreateContext();
+        context.HttpContext.TraceIdentifier = "trace-42";
+        EndpointFilterDelegate next = _ => ValueTask.FromResult<object?>(Result<string>.Failure(Error.NotFound("Product")));
+
+        var result = await filter.InvokeAsync(context, next);
+
+        var problem = Assert.IsType<ProblemHttpResult>(result).ProblemDetails;
+        Assert.Equal(StatusCodes.Status404NotFound, problem.Status);
+        Assert.Equal("Ürün bulunamadı.", problem.Title);
+        Assert.Equal("GET /test/resource", problem.Instance);
+        Assert.Equal("NotFound", problem.Extensions["errorKey"]);
+        Assert.Equal("trace-42", problem.Extensions["traceId"]);
+        Assert.Equal("Staging", problem.Extensions["environment"]);
+        var errors = Assert.IsType<Dictionary<string, string[]>>(problem.Extensions["errors"]);
+        Assert.Equal(["Product"], errors.Keys);
     }
 
     private static TestEndpointFilterInvocationContext CreateContext()

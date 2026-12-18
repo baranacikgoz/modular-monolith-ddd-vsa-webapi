@@ -95,6 +95,34 @@ public class StoreAccessReconciliationJobTests(IntegrationTestWebAppFactory fact
         Assert.Equal(5, row.SourceVersion);
     }
 
+    [Fact]
+    public async Task RunAsync_SourceNewerThanRow_CorrectsTheOwner()
+    {
+        var source = Source(isActive: true, version: 5);
+        await SeedRowAsync(source with { OwnerId = new ApplicationUserId(TestIds.Next()) }, isActive: true, version: 3);
+        var pager = PagerReturning(new GetStoresPageResponse([source], null));
+
+        await Job(pager).RunAsync();
+
+        var row = await RowAsync(source.StoreId);
+        Assert.Equal(Owner, row.OwnerId);
+        Assert.Equal(5, row.SourceVersion);
+    }
+
+    // The second entry finds the row the first one added and has not saved yet.
+    [Fact]
+    public async Task RunAsync_SameStoreTwiceInOnePage_UpdatesTheRowTheFirstEntryAdded()
+    {
+        var first = Source(isActive: true, version: 1);
+        var pager = PagerReturning(new GetStoresPageResponse([first, first with { IsActive = false, Version = 2 }], null));
+
+        await Job(pager).RunAsync();
+
+        var row = await RowAsync(first.StoreId);
+        Assert.False(row.IsActive);
+        Assert.Equal(2, row.SourceVersion);
+    }
+
     /// <summary>
     ///     The run reads Products over several requests; an event that landed in between is newer than the page it read, and
     ///     must survive the run.

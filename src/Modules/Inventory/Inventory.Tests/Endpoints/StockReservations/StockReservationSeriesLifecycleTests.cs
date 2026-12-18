@@ -102,6 +102,69 @@ public class StockReservationSeriesLifecycleTests : BaseIntegrationTest
         Assert.Equal(deadline, reservation.ReservationDeadline, TimeSpan.FromSeconds(1));
     }
 
+    // Reserving holds nothing against the local stock level: the warehouse decides when the reservation is committed.
+    [Fact]
+    public async Task Reserve_MoreThanTheStockLevelHolds_IsAccepted()
+    {
+        var client = AuthedClient(Factory);
+        var productId = await SeedProductAsync(client);
+        await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 1, productId: productId);
+        var body = new ReserveRequest.RequestBody { ProductId = productId, Quantity = 5, ReservationDeadline = HostNow.AddDays(1) };
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations", UriKind.Relative), body);
+        }
+
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        var result = await response.Content.ReadFromJsonAsync<ReserveResponse>(JsonSerializerOptions);
+        Assert.Equal(5, (await FindReservationAsync(result!.Id))!.Quantity);
+    }
+
+    [Fact]
+    public async Task ReserveSeries_WarehouseAllocation_IsValidatedButStoredNowhere()
+    {
+        var client = AuthedClient(Factory);
+        var productId = await SeedProductAsync(client);
+        DefaultIdType[] warehouses = [TestIds.Next(), TestIds.Next()];
+        var body = BuildBody(productId, quantityPerOccurrence: 10, warehouses:
+        [
+            new ReserveSeriesRequest.RequestBody.WarehouseAllocation { WarehouseId = warehouses[0], Quantity = 6 },
+            new ReserveSeriesRequest.RequestBody.WarehouseAllocation { WarehouseId = warehouses[1], Quantity = 4 }
+        ]);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PostAsJsonAsync(new Uri("/v1/stock-reservations/series", UriKind.Relative), body);
+        }
+
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        Assert.Contains("Inventory.StockReservations", await TablesHoldingAsync(productId));
+        Assert.Empty(await TablesHoldingAsync(warehouses[0]));
+        Assert.Empty(await TablesHoldingAsync(warehouses[1]));
+    }
+
+    /// <summary>Every table of the database that has the id anywhere in one of its rows.</summary>
+    private async Task<List<string>> TablesHoldingAsync(DefaultIdType id)
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+        var pattern = $"%{id}%";
+        return await db.Database
+            .SqlQuery<string>($"""
+                SELECT table_schema || '.' || table_name AS "Value"
+                FROM information_schema.tables
+                WHERE table_type = 'BASE TABLE'
+                  AND table_schema NOT IN ('pg_catalog', 'information_schema')
+                  AND (xpath('/row/found/text()', query_to_xml(
+                        format('SELECT count(*) AS found FROM %I.%I AS t WHERE t::text LIKE %L', table_schema, table_name, {pattern}),
+                        false, true, '')))[1]::text::int > 0
+                """)
+            .ToListAsync();
+    }
+
     // ── Happy path / recurrence generation (technique 8) + sequence-dependent field (technique 9) ──
 
     [Fact]

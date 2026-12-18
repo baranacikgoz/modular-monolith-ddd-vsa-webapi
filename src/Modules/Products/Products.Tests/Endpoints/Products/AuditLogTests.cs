@@ -63,6 +63,32 @@ public class AuditLogTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task AuditLog_OfAChangeMadeByAUser_CarriesThatUserAsCreatedBy()
+    {
+        var productId = await SeedProductAsync(new ApplicationUserId(TestIds.Next()));
+        var actor = TestIds.Next();
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
+        using var rename = new HttpRequestMessage(HttpMethod.Put, new Uri($"/v1/products/{productId}", UriKind.Relative));
+        rename.Content = JsonContent.Create(new { name = "Renamed" });
+        rename.Headers.Add("X-Test-User-Id", actor.ToString());
+        (await client.SendAsync(rename)).EnsureSuccessStatusCode();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/{productId}/audit-log?PageNumber=1&PageSize=10", UriKind.Relative));
+        }
+
+        response.EnsureSuccessStatusCode();
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var renamed = Assert.Single(
+            json.RootElement.GetProperty("data").EnumerateArray().ToList(),
+            item => item.GetProperty("eventType").GetString()!.Contains(nameof(V1ProductNameUpdatedDomainEvent), StringComparison.Ordinal));
+        Assert.Equal(actor.ToString(), renamed.GetProperty("createdBy").GetString());
+    }
+
+    [Fact]
     public async Task AuditLog_WhenEventWasWrittenWithoutUser_ReturnsNullCreatedBy()
     {
         // Arrange: written outside an HTTP request, so there is no current user and the row's CreatedBy is null.

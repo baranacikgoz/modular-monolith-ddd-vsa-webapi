@@ -5,8 +5,10 @@ using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Notifications.Application.Email;
 using Notifications.Infrastructure.Email;
+using Notifications.Tests.Support;
 using Xunit;
 
 namespace Notifications.Tests.Email;
@@ -183,10 +185,11 @@ public sealed class EmailSetupTests
     }
 
     [Fact]
-    public async Task AddEmailServices_NoProvider_RefusesEveryMessage()
+    public async Task AddEmailServices_NoProvider_RefusesEveryMessageAndLogsAWarning()
     {
         var services = new ServiceCollection();
-        services.AddLogging();
+        using var log = new LogCapture();
+        services.AddLogging(logging => logging.AddProvider(log));
         services.AddEmailServices(new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -200,6 +203,7 @@ public sealed class EmailSetupTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(EmailErrors.ProviderUnavailable, result.Error);
+        Assert.Contains("EmailOptions:Provider is None", Assert.Single(log.Warnings), StringComparison.Ordinal);
     }
 
     [Fact]

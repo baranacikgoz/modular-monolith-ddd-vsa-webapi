@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Common.Tests;
+using Testcontainers.RabbitMq;
 
 namespace Host.Tests;
 
@@ -50,5 +52,67 @@ public class HealthCheckTests(HostTestFactory factory)
         Assert.False(ready.RootElement.GetProperty("entries").TryGetProperty("keycloak", out _));
         Assert.True(dependencies.RootElement.GetProperty("entries").TryGetProperty("keycloak", out var keycloak));
         Assert.Equal("Healthy", keycloak.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task HealthCheck_Keycloak_IsNotProbedByAHostWithoutIam()
+    {
+        await using var withoutIam = new HostTestFactory().WithModules("Products");
+        await withoutIam.InitializeAsync();
+        using var client = withoutIam.CreateClient();
+
+        using var dependencies = JsonDocument.Parse(await client.GetStringAsync(new Uri("/health/dependencies", UriKind.Relative)));
+
+        Assert.False(dependencies.RootElement.GetProperty("entries").TryGetProperty("keycloak", out _));
+    }
+
+    [Fact]
+    public async Task HealthCheck_ReadyEndpoint_IsUnhealthyWhileRedisIsDown()
+    {
+        await using var redis = new RedisContainerFixture();
+        await redis.InitializeAsync();
+        await using var onRedis = new HostTestFactory().WithModules("Products").WithSettings(redis.CachingConfiguration());
+        await onRedis.InitializeAsync();
+        using var client = onRedis.CreateClient();
+
+        await redis.StopAsync();
+
+        await AssertReadinessIsLostToAsync(client, "redis");
+    }
+
+    [Fact]
+    public async Task HealthCheck_ReadyEndpoint_IsUnhealthyWhileRabbitMqIsDown()
+    {
+        await using var broker = new RabbitMqBuilder("rabbitmq:3.13-management-alpine").Build();
+        await broker.StartAsync(TestContext.Current.CancellationToken);
+        await using var onBroker = new HostTestFactory().WithModules("Products").WithBroker(broker);
+        await onBroker.InitializeAsync();
+        using var client = onBroker.CreateClient();
+
+        await broker.StopAsync(TestContext.Current.CancellationToken);
+
+        await AssertReadinessIsLostToAsync(client, "masstransit-bus");
+    }
+
+    /// <summary>The probe turns to 503 once the host has noticed that the server is gone, and names the check.</summary>
+    private static async Task AssertReadinessIsLostToAsync(HttpClient client, string check)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var ready = new Uri("/health/ready", UriKind.Relative);
+        var response = await client.GetAsync(ready, timeout.Token);
+        while (response.StatusCode == HttpStatusCode.OK)
+        {
+            response.Dispose();
+            await Task.Delay(TimeSpan.FromMilliseconds(200), timeout.Token);
+            response = await client.GetAsync(ready, timeout.Token);
+        }
+
+        using (response)
+        {
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token));
+            var entry = body.RootElement.GetProperty("entries").GetProperty(check);
+            Assert.Equal("Unhealthy", entry.GetProperty("status").GetString());
+        }
     }
 }

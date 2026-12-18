@@ -109,6 +109,19 @@ public sealed class ActorNamesTests
     }
 
     [Fact]
+    public async Task ResolveAsync_FailedLookup_LogsTheNumberOfIdsItCouldNotResolve()
+    {
+        var first = NewId();
+        var second = NewId();
+        _client.Failure = new RequestTimeoutException("get-users");
+
+        await ActorNames.ResolveAsync(_client, [first, null, second, first], _logger, CancellationToken.None);
+
+        var entry = Assert.Single(_logger.Entries);
+        Assert.Equal(2, Assert.Single(entry.Values, value => value.Key == "UserCount").Value);
+    }
+
+    [Fact]
     public async Task ResolveAsync_IamHandlerFaulted_ReturnsNoNamesAndLogsAWarning()
     {
         _client.Failure = new RequestFaultException(nameof(GetUsersRequest), Substitute.For<Fault>());
@@ -177,7 +190,7 @@ public sealed class ActorNamesTests
 
     private sealed class CapturingLogger : ILogger
     {
-        public List<(LogLevel Level, Exception? Exception)> Entries { get; } = [];
+        public List<(LogLevel Level, Exception? Exception, IReadOnlyList<KeyValuePair<string, object?>> Values)> Entries { get; } = [];
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull
         {
@@ -192,7 +205,8 @@ public sealed class ActorNamesTests
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
-            Entries.Add((logLevel, exception));
+            // Copied here: a generated log method hands out a state object that it empties and uses again.
+            Entries.Add((logLevel, exception, state is IEnumerable<KeyValuePair<string, object?>> values ? [.. values] : []));
         }
     }
 

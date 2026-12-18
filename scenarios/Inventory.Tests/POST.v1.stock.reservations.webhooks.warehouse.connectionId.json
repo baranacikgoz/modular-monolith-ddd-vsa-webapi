@@ -71,6 +71,15 @@
       "outboundCalls": []
     },
     {
+      "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_InvalidSignatureOnAMalformedBody_ReturnsUnauthorizedBeforeTheBodyIsParsed",
+      "status": 401,
+      "errorKey": "InvalidWebhookSignature",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_InvalidSignature_ReturnsUnauthorizedAndChangesNothing",
       "status": 401,
       "errorKey": "InvalidWebhookSignature",

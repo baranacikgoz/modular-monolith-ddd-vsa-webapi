@@ -50,7 +50,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
     /// </param>
     private async Task RunAsync(
         WarehouseConnectionId connectionId, Action<InventoryOptions>? configure = null, string? hostEnvironment = null,
-        SecretProtector? protector = null)
+        SecretProtector? protector = null, Func<EventBus.IIntegrationEventOutbox, EventBus.IIntegrationEventOutbox>? outboxOf = null)
     {
         using var scope = Root.CreateScope();
         var services = scope.ServiceProvider;
@@ -60,10 +60,11 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
             : new WarehouseGatewayFactory(
                 http, protector ?? services.GetRequiredService<SecretProtector>(), TestWarehouseResilience.Pipelines(), new DummyWarehouseState(),
                 new FakeHostEnvironment(hostEnvironment ?? "Development"));
+        var outbox = services.GetRequiredService<EventBus.IIntegrationEventOutbox>();
         var runner = new StockPushRunner(
             services.GetRequiredService<IInventoryDbContext>(),
             gatewayFactory,
-            services.GetRequiredService<EventBus.IIntegrationEventOutbox>(),
+            outboxOf?.Invoke(outbox) ?? outbox,
             TestInventoryOptions.Wrapped(configure),
             HostClock,
             NullLogger<StockPushRunner>.Instance);
@@ -177,6 +178,59 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
         var continuation = Assert.Single(
             await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root), e => !before.Contains(e.Id));
         Assert.Equal(store.Connection.Id.Value, continuation.ConnectionId);
+    }
+
+    // A continuation queued under the lease could be consumed while it is still held, find it taken and send nothing.
+    [Fact]
+    public async Task Run_LeavingAContinuation_QueuesItOnlyAfterTheLeaseIsReleased()
+    {
+        var store = await SeedDirtyStoreAsync(stockLevels: 2);
+        var connectionId = store.Connection!.Id;
+        var freeDuringTheCall = true;
+        Warehouse.Responder = _ =>
+        {
+            freeDuringTheCall = LeaseIsFree(connectionId);
+            return FakeWarehouseHandler.Json(HttpStatusCode.OK, new { confirmationReference = "wh-batch" });
+        };
+        var freeWhenQueued = new List<bool>();
+
+        await RunAsync(connectionId, o =>
+        {
+            o.StockPushBatchSize = 1;
+            o.StockPushBatchesPerMessage = 1;
+        }, outboxOf: outbox => new ObservedOutbox(outbox, () => freeWhenQueued.Add(LeaseIsFree(connectionId))));
+
+        Assert.False(freeDuringTheCall);
+        Assert.True(Assert.Single(freeWhenQueued));
+    }
+
+    /// <summary>Whether another database session can take the connection's lease now. It is given back at once.</summary>
+    private bool LeaseIsFree(WarehouseConnectionId connectionId)
+    {
+        return Task.Run(() => LeaseIsFreeAsync(connectionId)).GetAwaiter().GetResult();
+    }
+
+    private async Task<bool> LeaseIsFreeAsync(WarehouseConnectionId connectionId)
+    {
+        await using var scope = Root.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+        await db.Database.OpenConnectionAsync();
+        var free = await StockPushLease.TryAcquireAsync(db, connectionId, CancellationToken.None);
+        if (free)
+        {
+            await StockPushLease.ReleaseAsync(db, connectionId);
+        }
+
+        return free;
+    }
+
+    private sealed class ObservedOutbox(EventBus.IIntegrationEventOutbox inner, Action onCollect) : EventBus.IIntegrationEventOutbox
+    {
+        public void Collect<TEvent>(TEvent @event) where TEvent : IntegrationEvent
+        {
+            onCollect();
+            inner.Collect(@event);
+        }
     }
 
     [Fact]

@@ -1,9 +1,17 @@
+using System.Globalization;
 using System.Net;
+using System.Security.Claims;
+using System.Text.Json;
 using Common.Application.Auth;
 using Common.Application.Caching;
+using Common.Application.Options;
 using Common.Tests;
+using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
+using IAM.Infrastructure.Auth;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using NSubstitute;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -46,6 +54,32 @@ public class PermissionDecisionTests(IntegrationTestWebAppFactory factory) : Bas
             CancellationToken.None);
 
         Assert.Equal(expected, granted);
+    }
+
+    [Theory]
+    [InlineData(3600, 60)]
+    [InlineData(45, 45)]
+    public async Task ReadCachedAsync_ADecision_IsCachedUnderTheTokenIdUntilTheTokenExpiresButNoLongerThanDecisionCacheMaxDurationSeconds(
+        int tokenLifetimeSeconds, int cachedSeconds)
+    {
+        var cache = Substitute.For<IFusionCache>();
+        var configured = Scope.ServiceProvider.GetRequiredService<IOptions<KeycloakOptions>>().Value;
+        var capped = JsonSerializer.Deserialize<KeycloakOptions>(JsonSerializer.Serialize(configured))!;
+        capped.DecisionCacheMaxDurationSeconds = 60;
+        var reader = new GrantedPermissionReader(
+            Substitute.For<IKeycloakPermissionClient>(), cache, Options.Create(capped), new TestClock());
+        var expiresAt = TestClock.Start.AddSeconds(tokenLifetimeSeconds).ToUnixTimeSeconds();
+        var token = new ClaimsPrincipal(new ClaimsIdentity(
+        [
+            new Claim(JwtClaimNames.Jti, "token-1"),
+            new Claim(JwtClaimNames.Expiration, expiresAt.ToString(CultureInfo.InvariantCulture))
+        ]));
+
+        await reader.ReadCachedAsync(token, "access-token", CancellationToken.None);
+
+        var cached = Assert.Single(cache.ReceivedCalls()).GetArguments();
+        Assert.Equal(CacheKeys.For.AuthorizationPermissions("token-1"), cached[0]);
+        Assert.Equal(TimeSpan.FromSeconds(cachedSeconds), Assert.Single(cached.OfType<FusionCacheEntryOptions>()).Duration);
     }
 
     [Fact]

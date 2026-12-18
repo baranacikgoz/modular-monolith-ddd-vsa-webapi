@@ -92,6 +92,20 @@ public class ProductSummariesReconciliationJobTests(IntegrationTestWebAppFactory
         Assert.Equal(5, row.SourceVersion);
     }
 
+    // The second entry finds the row the first one added and has not saved yet.
+    [Fact]
+    public async Task RunAsync_SameProductTwiceInOnePage_UpdatesTheRowTheFirstEntryAdded()
+    {
+        var first = Source("Widget", 1);
+        var client = ClientReturning(new GetProductsPageResponse([first, first with { Name = "Gadget", Version = 2 }], null));
+
+        await Job(client).RunAsync();
+
+        var row = await RowAsync(first.ProductId);
+        Assert.Equal("Gadget", row.Name);
+        Assert.Equal(2, row.SourceVersion);
+    }
+
     /// <summary>
     ///     The run reads Products over several requests; an event that landed in between is newer than the page it
     ///     read, and must survive the run.

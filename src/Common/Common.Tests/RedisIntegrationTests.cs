@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Threading.RateLimiting;
+using Common.Application.Caching;
 using Common.Infrastructure.Caching;
 using Common.Infrastructure.RateLimiting;
 using Microsoft.Extensions.Configuration;
@@ -145,6 +146,68 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
         Assert.False(third.IsAcquired);
         Assert.True(third.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter));
         Assert.InRange(retryAfter, TimeSpan.FromTicks(1), window);
+    }
+
+    [Fact]
+    public async Task TwoInstances_OfOneApplication_ShareOneRateLimitCounter()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var first = BuildInstance();
+        await using var second = BuildInstance();
+        var key = $"limit:{Guid.NewGuid():N}";
+        await using var firstLimiter = OnePermit(first, key);
+        await using var secondLimiter = OnePermit(second, key);
+
+        using var spentByTheFirst = await firstLimiter.AcquireAsync(1, ct);
+        using var askedByTheSecond = await secondLimiter.AcquireAsync(1, ct);
+
+        Assert.True(spentByTheFirst.IsAcquired);
+        Assert.False(askedByTheSecond.IsAcquired);
+    }
+
+    [Fact]
+    public async Task CacheEntriesAndOneTimeCodes_AreStoredUnderKeysThatStartWithTheApplicationsName()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var application = BuildApplication("named-app:");
+        var id = Guid.NewGuid().ToString("N");
+
+        var code = CacheKeys.For.Otp("905000000000", id);
+
+        await application.GetRequiredService<IFusionCache>().SetAsync($"cached:{id}", 1, token: ct);
+        // As the one-time code store writes: a script with its key, through the connection the application hands out.
+        await application.GetRequiredService<IConnectionMultiplexer>().GetDatabase().ScriptEvaluateAsync(
+            "return redis.call('SET', KEYS[1], ARGV[1])", [(RedisKey)code], ["123456"]);
+
+        var keys = await redis.KeysAsync($"*{id}*");
+        Assert.Equal(2, keys.Count);
+        Assert.Contains($"named-app:{code}", keys);
+        Assert.All(keys, key => Assert.StartsWith("named-app:", key, StringComparison.Ordinal));
+    }
+
+    [Theory(Skip = "BUG: RedisFixedWindowRateLimiter catches RedisException only. A connected server that does not answer throws "
+                   + "RedisTimeoutException, which is a TimeoutException, so the acquire throws whatever FailOpen says.")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RedisFixedWindowRateLimiter_ServerThatDoesNotAnswerInTime_FollowsFailOpen(bool failOpen)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var settings = redis.CachingConfiguration();
+        await using var connection = await ConnectionMultiplexer.ConnectAsync(
+            $"{settings["CachingOptions:Redis:Host"]}:{settings["CachingOptions:Redis:Port"]},password={settings["CachingOptions:Redis:Password"]},asyncTimeout=300");
+        await using var limiter = new RedisFixedWindowRateLimiter(
+            connection, $"limit:{Guid.NewGuid():N}", permitLimit: 1, TimeSpan.FromMinutes(1), failOpen, NullLogger.Instance);
+
+        await redis.PauseWritesAsync();
+        try
+        {
+            using var lease = await limiter.AcquireAsync(1, ct);
+            Assert.Equal(failOpen, lease.IsAcquired);
+        }
+        finally
+        {
+            await redis.ResumeAsync();
+        }
     }
 
     [Fact]

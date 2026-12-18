@@ -13,6 +13,18 @@
       ],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Reserve_MoreThanTheStockLevelHolds_IsAccepted",
+      "status": 200,
+      "rows": [
+        "StockReservation Added: IsReadOnly=False, ProviderStatus=, Status=Active"
+      ],
+      "domainEvents": [
+        "StockReservation:V1StockReservationReservedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
     }
   ]
 }

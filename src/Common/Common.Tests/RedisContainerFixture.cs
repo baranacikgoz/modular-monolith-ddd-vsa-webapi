@@ -25,6 +25,12 @@ public sealed class RedisContainerFixture : IAsyncLifetime
         await _container.DisposeAsync();
     }
 
+    /// <summary>The server goes away for good.</summary>
+    public async Task StopAsync()
+    {
+        await _container.StopAsync();
+    }
+
     /// <summary>Makes the server hold every command that changes something, a publish included, until
     /// <see cref="ResumeAsync" />.</summary>
     public async Task PauseWritesAsync()
@@ -47,6 +53,13 @@ public sealed class RedisContainerFixture : IAsyncLifetime
         {
             await Task.Delay(TimeSpan.FromMilliseconds(10), deadline.Token);
         }
+    }
+
+    /// <summary>The names of the keys that match the pattern, as the server holds them.</summary>
+    public async Task<List<string>> KeysAsync(string pattern)
+    {
+        var keys = await CliAsync("--scan", "--pattern", pattern);
+        return [.. keys.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     }
 
     // Run inside the server: the application's connections are not allowed to send admin commands.

@@ -2,6 +2,7 @@
 
 using System.Net.WebSockets;
 using System.Text;
+using Common.Application.Caching;
 using Common.Application.Options;
 using Common.Tests;
 using Common.Tests.Helpers;
@@ -86,6 +87,19 @@ public sealed class RedisBackedNotificationsTests(RedisContainerFixture redis) :
 
         Assert.Equal(OtpVerificationOutcome.TooManyAttempts, third);
         Assert.Equal(OtpVerificationOutcome.InvalidOtp, afterwards);
+    }
+
+    [Fact]
+    public async Task RedisOtpService_StoredCode_IsKeptUnderAKeyThatStartsWithTheApplicationsName()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var app = await StartInstanceAsync();
+        var phone = TestIds.Token();
+
+        await OtpService(app).StoreAsync(phone, "123456", "login", TimeSpan.FromMinutes(1), contextId: null, ct);
+
+        var key = CacheKeys.For.Otp(phone, "login");
+        Assert.Equal(["redis-tests:" + key], await redis.KeysAsync("*" + key));
     }
 
     [Fact]

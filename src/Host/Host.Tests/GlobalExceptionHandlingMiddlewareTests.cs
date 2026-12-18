@@ -1,19 +1,82 @@
+using System.Net;
+using System.Text.Json;
 using Common.Application.Localization.Resources;
 using Common.Application.Options;
 using EntityFramework.Exceptions.Common;
 using Host.Middlewares;
 using MassTransit;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 
 namespace Host.Tests;
 
-// Pure unit tests for GlobalExceptionHandlingMiddleware: no host, no DB. A capturing logger records
-// the level of every entry, so a client mistake (4xx) can be told apart from a server fault (5xx).
+// Most tests are pure unit tests for GlobalExceptionHandlingMiddleware: no host, no DB. A capturing logger records
+// the level of every entry, so a client mistake (4xx) can be told apart from a server fault (5xx). The shape of the
+// body comes from the host's problem details setup, so that test boots a host and the class is in the "Host" collection.
+[Collection("Host")]
 public class GlobalExceptionHandlingMiddlewareTests
 {
+    private const string ThrowingPath = "/unhandled-exception-probe";
+    private const string ExceptionMessage = "A detail no client may see.";
+
+    /// <summary>Adds, behind the application's own pipeline, a path that throws.</summary>
+    private sealed class ThrowingPathStartupFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next)
+        {
+            return app =>
+            {
+                next(app);
+                app.Use((context, rest) => context.Request.Path == ThrowingPath
+                    ? throw new InvalidOperationException(ExceptionMessage)
+                    : rest(context));
+            };
+        }
+    }
+
+    private sealed class ThrowingHostFactory : HostTestFactory
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            base.ConfigureWebHost(builder);
+            builder.ConfigureTestServices(services => services.AddSingleton<IStartupFilter, ThrowingPathStartupFilter>());
+        }
+    }
+
+    [Fact]
+    public async Task Request_ThatEndsInAnUnhandledException_IsAnsweredWithTheEnvelopeOfAFailedResult()
+    {
+        await using var factory = new ThrowingHostFactory();
+        factory.WithModules("Products");
+        await factory.InitializeAsync();
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(new Uri(ThrowingPath, UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var content = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(ExceptionMessage, content, StringComparison.Ordinal);
+        using var document = JsonDocument.Parse(content);
+        var problem = document.RootElement;
+        var traceId = problem.GetProperty("traceId").GetString();
+        Assert.False(string.IsNullOrEmpty(traceId));
+        Assert.Equal(500, problem.GetProperty("status").GetInt32());
+        Assert.StartsWith("Beklenmeyen bir hata oluştu.", problem.GetProperty("title").GetString(), StringComparison.Ordinal);
+        Assert.Equal("InternalServerError", problem.GetProperty("errorKey").GetString());
+        Assert.Equal(JsonValueKind.Object, problem.GetProperty("errors").ValueKind);
+        Assert.Equal(factory.Services.GetRequiredService<IHostEnvironment>().EnvironmentName,
+            problem.GetProperty("environment").GetString());
+        Assert.Equal($"GET {ThrowingPath}", problem.GetProperty("instance").GetString());
+    }
+
     private sealed class CapturingLogger : ILogger<GlobalExceptionHandlingMiddleware>
     {
         public List<LogLevel> Levels { get; } = [];

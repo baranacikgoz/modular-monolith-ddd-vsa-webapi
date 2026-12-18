@@ -22,6 +22,20 @@
       ]
     },
     {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_EveryChannelFails_LogsAWarningForEachAndDoesNotThrow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ],
+      "refusals": [
+        "Throttled"
+      ]
+    },
+    {
       "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_NoRecipients_StillPushesAndSendsNoEmail",
       "rows": [],
       "domainEvents": [],

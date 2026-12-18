@@ -3,6 +3,14 @@
   "handler": "Inventory.Endpoints.WarehouseConnections.v1.My.Search.Endpoint.SearchMyWarehouseConnectionsAsync",
   "scenarios": [
     {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.MyRoutes_FindTheCallersStoresInInventorysOwnCopy_AndAskProductsNothing",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.Endpoints.WarehouseConnections.MySearchTests.GetMine_CallerWithAnActiveStore_ListsOnlyTheConnectionsOfThatStore",
       "status": 200,
       "rows": [],

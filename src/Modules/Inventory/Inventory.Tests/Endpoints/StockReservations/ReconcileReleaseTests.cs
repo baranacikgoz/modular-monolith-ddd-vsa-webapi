@@ -4,6 +4,7 @@ using System.Web;
 using Common.IntegrationEvents;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
 using Inventory.Domain.StockReservations.Errors;
@@ -14,6 +15,7 @@ using Inventory.Tests.Support;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Xunit;
 using ReconcileResponse = Inventory.Endpoints.StockReservations.v1.ReconcileRelease.Response;
 
@@ -362,6 +364,27 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         }
 
         Assert.Empty(factory.Warehouse.Requests);
+    }
+
+    [Fact]
+    public async Task Consume_ExpectedFailure_IsLoggedWithItsReasonAndAcknowledged()
+    {
+        var reservation = await SeedUnansweredReleaseAsync();
+        factory.Warehouse.Responder = _ => throw new HttpRequestException("Connection reset by peer.");
+        var logger = new CapturingLogger<ReconcileStockReleaseHandler>();
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var handler = ActivatorUtilities.CreateInstance<ReconcileStockReleaseHandler>(scope.ServiceProvider, logger);
+
+        using (Act())
+        {
+            ScenarioActs.Consumer(Factory.Services, typeof(ReconcileStockReleaseHandler));
+            await ConsumerHarness.DeliverAsync(handler, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
+        }
+
+        var entry = Assert.Single(logger.Entries, e => e.Message.Contains("was not reconciled", StringComparison.Ordinal));
+        Assert.Equal(LogLevel.Information, entry.Level);
+        Assert.Contains(reservation.Id.Value.ToString(), entry.Message, StringComparison.Ordinal);
+        Assert.Contains("WarehouseGateway", entry.Message, StringComparison.Ordinal);
     }
 
     // The warehouse's answers and the connection's own refusals that keep the marker for a later run.

@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using Common.Infrastructure.Security;
 using Xunit;
 
@@ -17,6 +18,14 @@ public sealed class SecretGeneratorTests
 
         Assert.Equal(expectedLength, secret.Length);
         Assert.All(secret, c => Assert.True(char.IsAsciiLetterOrDigit(c) || c is '-' or '_'));
+    }
+
+    [Fact]
+    public void GenerateSecret_WithoutALength_Is32Bytes()
+    {
+        var secret = SecretGenerator.GenerateSecret();
+
+        Assert.Equal(32, Base64Url.DecodeFromChars(secret).Length);
     }
 
     [Fact]

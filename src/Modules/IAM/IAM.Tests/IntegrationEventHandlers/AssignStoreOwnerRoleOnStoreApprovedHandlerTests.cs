@@ -11,6 +11,7 @@ using IAM.Infrastructure.IntegrationEventHandlers;
 using IAM.Tests.InterModuleRequestHandlers;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
 
@@ -86,6 +87,22 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
         Assert.DoesNotContain(unknownOwnerId, await StoreOwnerIdsAsync());
     }
 
+    /// <summary>The skipped event leaves a trace: who has no account and which store waits for its role.</summary>
+    [Fact]
+    public async Task Consume_OwnerUnknownToKeycloak_LogsAWarningThatNamesTheOwnerAndTheStore()
+    {
+        var unknownOwnerId = new ApplicationUserId(TestIds.Next());
+        var storeId = TestIds.Next();
+        var logger = new CapturingLogger();
+        var handler = ActivatorUtilities.CreateInstance<AssignStoreOwnerRoleOnStoreApprovedHandler>(Scope.ServiceProvider, logger);
+
+        await handler.Consume(ContextFor(new StoreApprovedIntegrationEvent(storeId, unknownOwnerId)));
+
+        var warning = Assert.Single(logger.Warnings);
+        Assert.Equal(unknownOwnerId.ToString(), warning["UserId"]?.ToString());
+        Assert.Equal(storeId.ToString(), warning["StoreId"]?.ToString());
+    }
+
     /// <summary>An identity-provider failure must surface as an exception so the bus retries instead of acking the message.</summary>
     [Fact]
     public async Task Consume_IdentityProviderUnavailable_ThrowsSoTheBusRetries()
@@ -133,6 +150,31 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
     {
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
         return await adminClient.GetUserIdsInRoleAsync(KeycloakRoles.StoreOwner, 1000, CancellationToken.None);
+    }
+
+    private sealed class CapturingLogger : ILogger<AssignStoreOwnerRoleOnStoreApprovedHandler>
+    {
+        public List<Dictionary<string, object?>> Warnings { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull
+        {
+            return null;
+        }
+
+        public bool IsEnabled(LogLevel logLevel)
+        {
+            return true;
+        }
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            // Copied here: a generated log method hands out a state object that it empties and uses again.
+            if (logLevel == LogLevel.Warning && state is IEnumerable<KeyValuePair<string, object?>> values)
+            {
+                Warnings.Add(values.ToDictionary(value => value.Key, value => value.Value));
+            }
+        }
     }
 }
 

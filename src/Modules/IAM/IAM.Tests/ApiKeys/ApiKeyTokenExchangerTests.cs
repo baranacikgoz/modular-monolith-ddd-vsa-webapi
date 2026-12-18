@@ -113,6 +113,20 @@ public sealed class ApiKeyTokenExchangerTests : IDisposable
     }
 
     [Fact]
+    public async Task ExchangeAsync_TooManyRefusedKeysFromOneAddress_LeaveAnotherAddressUnthrottled()
+    {
+        KeycloakIssues(Token());
+        await ExchangeAsync("ak_x");
+        await ExchangeAsync("ak_y");
+
+        var sameAddress = await ExchangeAsync(Key);
+        var otherAddress = await _exchanger.ExchangeAsync(Key, "198.51.100.4", _services, CancellationToken.None);
+
+        Assert.Equal(ApiKeyExchangeStatus.Throttled, sameAddress.Status);
+        Assert.Equal(ApiKeyExchangeStatus.Exchanged, otherAddress.Status);
+    }
+
+    [Fact]
     public async Task ExchangeAsync_KeycloakUnreachable_IsUnavailableNotRejected()
     {
         _tokenClient.ClientCredentialsAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())

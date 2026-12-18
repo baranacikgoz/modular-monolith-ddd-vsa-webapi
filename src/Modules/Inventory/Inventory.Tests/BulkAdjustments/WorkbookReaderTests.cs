@@ -1,3 +1,4 @@
+using ClosedXML.Excel;
 using Inventory.Infrastructure.BulkAdjustments;
 using Inventory.Tests.Support;
 using Xunit;
@@ -43,5 +44,27 @@ public class WorkbookReaderTests
         using var notAWorkbook = new MemoryStream("plain text"u8.ToArray());
 
         Assert.ThrowsAny<Exception>(() => WorkbookReader.ReadRows(notAWorkbook).ToList());
+    }
+
+    [Fact]
+    public void ReadRows_WorkbookWithASecondWorksheet_ReadsOnlyTheFirst()
+    {
+        using var source = new XLWorkbook();
+        foreach (var (sheetName, quantity) in new[] { ("First", 5), ("Second", 7) })
+        {
+            var sheet = source.Worksheets.Add(sheetName);
+            sheet.Cell(1, 1).Value = "ProductId";
+            sheet.Cell(1, 2).Value = "Quantity";
+            sheet.Cell(2, 1).Value = FirstProduct.ToString();
+            sheet.Cell(2, 2).Value = quantity;
+        }
+
+        using var workbook = new MemoryStream();
+        source.SaveAs(workbook);
+        workbook.Position = 0;
+
+        var row = Assert.Single(WorkbookReader.ReadRows(workbook));
+
+        Assert.Equal([FirstProduct.ToString(), "5"], row.Cells);
     }
 }

@@ -10,11 +10,13 @@ using Serilog;
 
 namespace Host.Tests;
 
-// Pure unit tests for RequestResponseBodyLoggingMiddleware: no host, no DB, no Serilog static.
+// Unit tests for RequestResponseBodyLoggingMiddleware: no host, no DB, no Serilog static, except where a test says that
+// it reads the request log of a booted host, which is why the class is in the "Host" collection.
 // A fake IDiagnosticContext captures exactly what the middleware would attach to the Serilog log
 // event, so we can assert the logged value (not just that the round-trip survives). Covers the
 // edge cases the integration tests can't observe: UTF-8 truncation, excluded-path skip, and
 // empty-body redaction suppression.
+[Collection("Host")]
 public class RequestResponseBodyLoggingMiddlewareTests
 {
     // "abé" → bytes 61 62 C3 A9. A 3-byte limit slices the 2-byte 'é' (C3 A9) in half, leaving a
@@ -189,6 +191,31 @@ public class RequestResponseBodyLoggingMiddlewareTests
         await CreateMiddleware(diag, DefaultOptions()).InvokeAsync(context, _ => Task.CompletedTask);
 
         Assert.Equal(RequestResponseBodyLoggingMiddleware.RedactedMarker, diag.Props["RequestBody"]);
+    }
+
+    // The query string is logged by the request log of the host, not by the middleware: this one boots a host.
+    [Fact]
+    public async Task UnmatchedRequest_IsLoggedWithItsBodyAndQueryStringWithheld()
+    {
+        const string secret = "s3cret-that-must-not-be-logged";
+        await using var factory = new LogCapturingHostFactory();
+        factory.WithModules("Products");
+        await factory.InitializeAsync();
+        using var client = factory.CreateClient();
+        using var body = new StringContent($$"""{"token":"{{secret}}"}""", Encoding.UTF8, "application/json");
+
+        using var response = await client.PostAsync(
+            new Uri($"/nowhere?token={secret}", UriKind.Relative), body, TestContext.Current.CancellationToken);
+
+        var entry = Assert.Single(factory.Entries,
+            e => LogCapturingHostFactory.Property(e, "RequestPath") == "/nowhere"
+                 && e.Properties.ContainsKey("StatusCode"));
+        Assert.Equal(RequestResponseBodyLoggingMiddleware.RedactedMarker,
+            LogCapturingHostFactory.Property(entry, "QueryString"));
+        Assert.Equal(RequestResponseBodyLoggingMiddleware.RedactedMarker,
+            LogCapturingHostFactory.Property(entry, "RequestBody"));
+        Assert.DoesNotContain(factory.Entries,
+            e => e.Properties.Values.Any(value => value.ToString().Contains(secret, StringComparison.Ordinal)));
     }
 
     [Fact]

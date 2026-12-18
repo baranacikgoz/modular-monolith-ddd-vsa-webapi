@@ -41,6 +41,14 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.MyRoutes_FindTheCallersStoresInInventorysOwnCopy_AndAskProductsNothing",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
     }
   ]
 }

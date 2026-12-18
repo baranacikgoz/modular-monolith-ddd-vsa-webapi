@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using System.Net;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
 using IAM.Infrastructure.InterModuleRequestHandlers;
+using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.RabbitMq;
 
@@ -45,5 +47,50 @@ public class SplitDeploymentTests
         var answer = await client.SendAsync(new GetSeedUserIdsRequest(1), cancellationToken);
 
         Assert.NotNull(answer.UserIds);
+    }
+
+    [Fact]
+    public async Task RequestHandledByTheSameProcess_IsStillDeliveredOverTheBroker()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var broker = new RabbitMqBuilder("rabbitmq:3.13-management-alpine").Build();
+        await broker.StartAsync(cancellationToken);
+        await using var identity = new HostTestFactory().WithModules("IAM").WithBroker(broker);
+        await identity.InitializeAsync();
+        await using var scope = identity.Services.CreateAsyncScope();
+        var deliveries = new DeliveryObserver();
+        using var observing = scope.ServiceProvider.GetRequiredService<IBus>().ConnectConsumeObserver(deliveries);
+        var client = scope.ServiceProvider
+            .GetRequiredService<IInterModuleRequestClient<GetSeedUserIdsRequest, GetSeedUserIdsResponse>>();
+
+        await client.SendAsync(new GetSeedUserIdsRequest(1), cancellationToken);
+
+        var delivery = Assert.Single(deliveries.Consumed, c => c.Message == typeof(GetSeedUserIdsRequest));
+        Assert.Equal("rabbitmq", delivery.ReceivedAt.Scheme);
+    }
+
+    /// <summary>Where the consumers of this process took their messages from.</summary>
+    private sealed class DeliveryObserver : IConsumeObserver
+    {
+        public ConcurrentQueue<(Type Message, Uri ReceivedAt)> Consumed { get; } = new();
+
+        public Task PreConsume<T>(ConsumeContext<T> context)
+            where T : class
+        {
+            Consumed.Enqueue((typeof(T), context.ReceiveContext.InputAddress));
+            return Task.CompletedTask;
+        }
+
+        public Task PostConsume<T>(ConsumeContext<T> context)
+            where T : class
+        {
+            return Task.CompletedTask;
+        }
+
+        public Task ConsumeFault<T>(ConsumeContext<T> context, Exception exception)
+            where T : class
+        {
+            return Task.CompletedTask;
+        }
     }
 }

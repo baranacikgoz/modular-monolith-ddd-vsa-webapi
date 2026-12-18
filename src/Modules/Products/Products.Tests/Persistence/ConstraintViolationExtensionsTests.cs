@@ -2,6 +2,7 @@ using Common.Domain.ResultMonad;
 using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Products.Application.Persistence;
 using Products.Domain.Products;
 using Products.Domain.Products.Errors;
@@ -70,5 +71,17 @@ public class ConstraintViolationExtensionsTests(IntegrationTestWebAppFactory fac
         var result = await SaveNewProductAsync(new StoreId(TestIds.Next()), seeded.Template.Id, "SKU-1", Task.CompletedTask);
 
         Assert.Same(ProductErrors.ParentNoLongerExists, result.Error);
+    }
+
+    [Fact]
+    public async Task SaveChangesDetectingConflict_AnyOtherDatabaseFailure_StillThrows()
+    {
+        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);
+        var longerThanTheColumn = new string('x', global::Products.Domain.Products.Constants.SkuMaxLength + 1);
+
+        var exception = await Assert.ThrowsAnyAsync<DbUpdateException>(
+            () => SaveNewProductAsync(seeded.Store.Id, seeded.Template.Id, longerThanTheColumn, Task.CompletedTask));
+
+        Assert.Equal(PostgresErrorCodes.StringDataRightTruncation, Assert.IsType<PostgresException>(exception.InnerException).SqlState);
     }
 }

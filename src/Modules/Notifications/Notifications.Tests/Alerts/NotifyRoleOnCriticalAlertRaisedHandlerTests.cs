@@ -3,7 +3,10 @@ using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
+using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Notifications.Application.Email;
 using Notifications.Application.Hubs;
 using Notifications.Application.Persistence;
@@ -199,6 +202,37 @@ public sealed class NotifyRoleOnCriticalAlertRaisedHandlerTests(NotificationsTes
         }
 
         await EmailGateway.Received(1).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Consume_EveryChannelFails_LogsAWarningForEachAndDoesNotThrow()
+    {
+        await SeedRecipientsAsync("refused@example.com", "throwing@example.com");
+        Dispatcher.SendToGroupAsync(Arg.Any<string>(), Arg.Any<NotificationPayload>(), Arg.Any<CancellationToken>())
+            .Throws(new InvalidOperationException("hub down"));
+        EmailGateway.SendAsync(Arg.Is<EmailMessage>(m => m.To == "refused@example.com"), Arg.Any<CancellationToken>())
+            .Returns(EmailErrors.Throttled);
+        EmailGateway.SendAsync(Arg.Is<EmailMessage>(m => m.To == "throwing@example.com"), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new HttpRequestException("provider down"));
+        using var log = new LogCapture();
+        using var loggers = LoggerFactory.Create(builder => builder.AddProvider(log));
+        await using var scope = Root.CreateAsyncScope();
+        var handler = ActivatorUtilities.CreateInstance<NotifyRoleOnCriticalAlertRaisedHandler>(
+            scope.ServiceProvider, loggers.CreateLogger<NotifyRoleOnCriticalAlertRaisedHandler>());
+        var context = Substitute.For<ConsumeContext<CriticalAlertRaisedIntegrationEvent>>();
+        context.Message.Returns(Alert());
+        context.CancellationToken.Returns(CancellationToken.None);
+
+        using (Act())
+        {
+            ScenarioActs.Consumer(Root, typeof(NotifyRoleOnCriticalAlertRaisedHandler));
+            await handler.Consume(context);
+        }
+
+        Assert.Equal(3, log.Warnings.Count);
+        Assert.Contains(log.Warnings, w => w.StartsWith("Pushing the critical alert", StringComparison.Ordinal));
+        Assert.Contains(log.Warnings, w => w.Contains($"email was not sent: {EmailErrors.Throttled.Key}", StringComparison.Ordinal));
+        Assert.Contains(log.Warnings, w => w.EndsWith("email threw.", StringComparison.Ordinal));
     }
 }
 

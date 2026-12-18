@@ -2,12 +2,15 @@ using Common.Application.Persistence.Inbox;
 using Common.IntegrationEvents;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
+using Inventory.Domain.StockLevels.Errors;
 using Inventory.Infrastructure.IntegrationEventHandlers;
 using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace Inventory.Tests.IntegrationEventHandlers;
@@ -195,6 +198,28 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
 
         Assert.Equal(10, (await StockLevelTestData.ReloadStockLevelAsync(Root, stockLevel.Id)).QuantityOnHand);
         Assert.Empty(await StockLevelTestData.LedgerOfAsync(Root, stockLevel.Id));
+        Assert.True(await InboxRowExistsAsync(@event));
+    }
+
+    [Fact]
+    public async Task Deduct_ReservationThatCannotBeDeducted_IsLoggedWithItsReasonAndAcknowledged()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Root, quantityOnHand: 3);
+        var @event = Committed(stockLevel.ProductId, 4);
+        var logger = new CapturingLogger<DeductStockOnReservationCommittedHandler>();
+        await using var scope = Root.CreateAsyncScope();
+        var handler = ActivatorUtilities.CreateInstance<DeductStockOnReservationCommittedHandler>(scope.ServiceProvider, logger);
+
+        using (Act())
+        {
+            ScenarioActs.Consumer(Root, typeof(DeductStockOnReservationCommittedHandler));
+            await ConsumerHarness.DeliverAsync(handler, @event);
+        }
+
+        var warning = Assert.Single(logger.Entries, e => e.Level == LogLevel.Warning);
+        Assert.Contains("was not deducted", warning.Message, StringComparison.Ordinal);
+        Assert.Contains(@event.ReservationId.ToString(), warning.Message, StringComparison.Ordinal);
+        Assert.Contains(StockLevelErrors.InsufficientStock.Key, warning.Message, StringComparison.Ordinal);
         Assert.True(await InboxRowExistsAsync(@event));
     }
 }

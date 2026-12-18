@@ -112,6 +112,30 @@
       ]
     },
     {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_NameWithALetterOutsideTheTurkishAlphabet_Returns400ForThatName(firstName: \"Alex\", lastName: \"Yılmaz\", refused: \"FirstName\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_NameWithALetterOutsideTheTurkishAlphabet_Returns400ForThatName(firstName: \"Ayşe\", lastName: \"Wilson\", refused: \"LastName\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_NameWithALetterOutsideTheTurkishAlphabet_Returns400ForThatName(firstName: \"Qadir\", lastName: \"Yılmaz\", refused: \"FirstName\")",
+      "status": 400,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_NewUserCannotBeSignedIn_Returns401AndKeepsTheUser",
       "status": 401,
       "errorKey": "InvalidCredentials",

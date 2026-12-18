@@ -5,8 +5,10 @@ using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Sms;
+using Notifications.Tests.Support;
 using Xunit;
 
 namespace Notifications.Tests.Sms;
@@ -107,10 +109,11 @@ public sealed class SmsSetupTests
     }
 
     [Fact]
-    public async Task AddNotificationServices_NoProvider_RefusesEveryMessage()
+    public async Task AddNotificationServices_NoProvider_RefusesEveryMessageAndLogsAWarning()
     {
         var services = new ServiceCollection();
-        services.AddLogging();
+        using var log = new LogCapture();
+        services.AddLogging(logging => logging.AddProvider(log));
         services.AddNotificationServices(new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -124,6 +127,7 @@ public sealed class SmsSetupTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(SmsErrors.ProviderUnavailable, result.Error);
+        Assert.Contains("SmsOptions:Provider is None", Assert.Single(log.Warnings), StringComparison.Ordinal);
     }
 
     [Fact]

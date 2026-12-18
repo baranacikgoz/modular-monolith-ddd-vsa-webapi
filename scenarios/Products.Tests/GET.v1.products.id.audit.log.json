@@ -11,6 +11,14 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Products.AuditLogTests.AuditLog_OfAChangeMadeByAUser_CarriesThatUserAsCreatedBy",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.AuditLogTests.AuditLog_WhenEventWasWrittenWithoutUser_ReturnsNullCreatedBy",
       "status": 200,
       "rows": [],

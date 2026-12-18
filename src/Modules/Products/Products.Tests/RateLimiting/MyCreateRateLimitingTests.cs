@@ -30,4 +30,18 @@ public class MyCreateRateLimitingTests : BaseIntegrationTest
         Assert.NotNull(policy);
         Assert.Equal(RateLimitingConstants.CreateStore, policy.PolicyName);
     }
+
+    [Fact]
+    public void Create_AdministrationEndpoint_IsNotLimitedByTheCreateStorePolicy()
+    {
+        var endpoint = Factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Single(e => e.RoutePattern.RawText is { } text
+                         && text.TrimEnd('/').EndsWith("/stores", StringComparison.Ordinal)
+                         && e.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Contains("POST"));
+
+        var policy = endpoint.Metadata.GetMetadata<EnableRateLimitingAttribute>();
+
+        Assert.NotEqual(RateLimitingConstants.CreateStore, policy?.PolicyName);
+    }
 }

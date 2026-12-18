@@ -1,5 +1,7 @@
 using System.Net;
 using Common.Application.Auth;
+using Common.Application.Persistence.Inbox;
+using Common.IntegrationEvents;
 using Common.Application.Caching;
 using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
@@ -7,10 +9,15 @@ using Common.InterModuleRequests.IAM;
 using Common.Tests;
 using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
+using IAM.Infrastructure.Auth.ApiKeys;
+using IAM.Infrastructure.IntegrationEventHandlers;
 using IAM.Infrastructure.InterModuleRequestHandlers;
 using IAM.Infrastructure.Keycloak;
+using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using NSubstitute;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
 
@@ -171,6 +178,37 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
         var assigned = await adminClient.AssignRealmRoleAsync(created.Value, KeycloakRoles.Staff, CancellationToken.None);
         Assert.False(assigned.IsFailure);
         return (created.Value, email);
+    }
+
+    /// <summary>
+    ///     The role is part of the realm's deployment, so a realm that lacks it is a fault to retry and to alert on, never a
+    ///     missing user to skip. The realm here is a stand-in that knows no role: the shared one cannot lose its own.
+    /// </summary>
+    [Fact]
+    public async Task StoreApprovedConsumer_RealmWithoutTheStoreOwnerRole_Throws()
+    {
+        using var keycloak = new RealmWithoutRoles();
+        using var http = new HttpClient(keycloak) { BaseAddress = new Uri("http://keycloak.test/") };
+        var services = Scope.ServiceProvider;
+        var cache = services.GetRequiredService<IFusionCache>();
+        var adminClient = new KeycloakAdminClient(
+            http,
+            services.GetRequiredService<IServiceAccountTokenProvider>(),
+            services.GetRequiredService<IOptions<KeycloakOptions>>(),
+            services.GetRequiredService<IOptions<IdentitySchemeOptions>>(),
+            cache,
+            new ApiKeyTokenCache(),
+            services.GetRequiredService<TimeProvider>(),
+            NullLogger<KeycloakAdminClient>.Instance);
+        var consumer = new AssignStoreOwnerRoleOnStoreApprovedHandler(
+            adminClient, cache, services.GetRequiredService<IOptions<CachingOptions>>(), StatelessInboxStore.Instance,
+            NullLogger<AssignStoreOwnerRoleOnStoreApprovedHandler>.Instance);
+        var context = Substitute.For<ConsumeContext<StoreApprovedIntegrationEvent>>();
+        context.Message.Returns(new StoreApprovedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next())));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => consumer.Consume(context));
+
+        Assert.EndsWith("/roles/store-owner", Assert.Single(keycloak.Paths), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -349,6 +387,17 @@ public class KeycloakAdminClientTests(IntegrationTestWebAppFactory factory) : Ba
         Assert.True(firstPage.HasMore);
         Assert.False(everyone.HasMore);
         Assert.Contains(everyone.Users, u => u.Id == user.Id && u.Email == user.Email);
+    }
+
+    private sealed class RealmWithoutRoles : HttpMessageHandler
+    {
+        public List<string> Paths { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Paths.Add(request.RequestUri!.AbsolutePath);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        }
     }
 }
 

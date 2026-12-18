@@ -1,3 +1,4 @@
+using Common.Domain.StronglyTypedIds;
 using Common.Tests.Helpers;
 using Products.Domain.Products;
 using Products.Domain.Products.DomainEvents.v1;
@@ -37,5 +38,22 @@ public class ProductSkuTests
                 Assert.Equal("SKU-1", assigned.Sku);
                 Assert.Equal(2, assigned.Version);
             });
+    }
+
+    [Fact]
+    public void EveryChangeToAProduct_KeepsTheSkuItWasCreatedWith()
+    {
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()), "Store", "Description", "Address");
+        var product = Product.Create(store.Id, _templateId, "Name", "Description", 1, 10m, "SKU-1");
+        store.AddProduct(product);
+
+        Assert.False(store.UpdateProduct(product, "New name", "New description", 7, 25m).IsFailure);
+        Assert.False(store.SetProductAttributes(product, [new ProductAttribute("Color", "Red")], 5).IsFailure);
+        Assert.False(store.SetProductPackageDimensions(product, PackageDimensions.Create(1, 2, 3, 4).Value!).IsFailure);
+        var image = store.AddProductImage(product, "key", "image/png", 10, 5).Value!;
+        Assert.False(store.RemoveProductImage(product, image).IsFailure);
+
+        Assert.Equal("SKU-1", product.Sku);
+        Assert.Single(product.Events.OfType<V1ProductSkuAssignedDomainEvent>());
     }
 }

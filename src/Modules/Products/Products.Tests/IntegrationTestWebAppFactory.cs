@@ -32,6 +32,8 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
     /// <summary>Plays the request that commits between another one's read and its save.</summary>
     public ConcurrentWriter ConcurrentWriter { get; } = new();
 
+    public CommandLog CommandLog { get; } = new();
+
     /// <summary>Stands in for IAM's account provisioning, which the store application calls. IAM's own tests cover the
     /// handler; a test sets what the substitute answers after <see cref="ResetIamClients" />.</summary>
     public IInterModuleRequestClient<ProvisionUserRequest, ProvisionUserResponse> ProvisionUserClient { get; } =
@@ -86,7 +88,7 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
         // The S3 stores are replaced by in-memory ones: no storage engine runs in the tests.
         builder.ConfigureTestServices(services =>
         {
-            services.ConfigureDbContext<ProductsDbContext>(options => options.AddInterceptors(ConcurrentWriter));
+            services.ConfigureDbContext<ProductsDbContext>(options => options.AddInterceptors(ConcurrentWriter, CommandLog));
             services.RemoveAll<IPublicObjectStore>();
             services.RemoveAll<IPrivateObjectStore>();
             services.AddSingleton<IPublicObjectStore>(new InMemoryObjectStore());

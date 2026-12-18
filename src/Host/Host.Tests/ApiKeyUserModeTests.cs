@@ -80,6 +80,38 @@ public class ApiKeyUserModeTests(ApiKeyHostTestFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.OK, ownersOwn.StatusCode);
     }
 
+    [Fact]
+    public async Task ModulesPerUserLimit_IsSharedByTheUserAndTheKeysThatActForThem()
+    {
+        await using var throttled = new ApiKeyHostTestFactory();
+        // One store creation per user in the window.
+        throttled.WithSettings(new Dictionary<string, string?>
+        {
+            ["CustomRateLimitingOptions:CreateStore:Limit"] = "1",
+            ["CustomRateLimitingOptions:CreateStore:QueueLimit"] = "0"
+        });
+        await throttled.InitializeAsync();
+        var owner = await TokenAsync(throttled, Staff, StaffPassword);
+        var ownerId = new JsonWebToken(owner).Subject;
+        var adminToken = await TokenAsync(throttled, Admin, AdminPassword);
+        var admin = ClientWith(throttled, adminToken);
+        var firstKey = await CreateKeyAsync(admin, KeycloakScopes.Stores.CreateOwn, ownerId);
+        var secondKey = await CreateKeyAsync(admin, KeycloakScopes.Stores.CreateOwn, ownerId);
+        var anotherUsersKey =
+            await CreateKeyAsync(admin, KeycloakScopes.Stores.CreateOwn, new JsonWebToken(adminToken).Subject);
+        var store = new { name = "Key Limit Store", description = "Store of a throttled user", address = "Antalya, Konyaalti" };
+
+        using var byFirstKey = await ClientWith(throttled, firstKey).PostAsJsonAsync(MyStore, store);
+        using var bySecondKey = await ClientWith(throttled, secondKey).PostAsJsonAsync(MyStore, store);
+        using var byTheUser = await ClientWith(throttled, owner).PostAsJsonAsync(MyStore, store);
+        using var byAnotherUsersKey = await ClientWith(throttled, anotherUsersKey).PostAsJsonAsync(MyStore, store);
+
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, byFirstKey.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, bySecondKey.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, byTheUser.StatusCode);
+        Assert.NotEqual(HttpStatusCode.TooManyRequests, byAnotherUsersKey.StatusCode);
+    }
+
     private static HttpClient ClientWith(HostTestFactory host, string bearer)
     {
         var client = host.CreateClient();

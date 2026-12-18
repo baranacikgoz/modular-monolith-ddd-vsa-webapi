@@ -152,6 +152,21 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         Assert.Equal(seeded.Products.Select(p => p.Id.ToString()).Order(), ids.Order());
     }
 
+    // The one count is the row limit's, taken before the first page.
+    [Fact]
+    public async Task Run_ReadingItsKeysetPages_CountsOnceForTheRowLimitAndNeverPerPage()
+    {
+        await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "P1", "P2", "P3", "P4", "P5");
+        var queued = await QueueJobAsync();
+        CommandLog.Clear();
+
+        await RunMessageAsync(queued.Id, TestOptions.Products(o => o.ExportPageSize = 2));
+
+        var reads = CommandLog.Queries.Where(sql => sql.Contains("BuildAsync", StringComparison.Ordinal)).ToList();
+        Assert.Equal(1, reads.Count(sql => sql.Contains("count(*)", StringComparison.OrdinalIgnoreCase)));
+        Assert.Equal(3, reads.Count(sql => !sql.Contains("count(*)", StringComparison.OrdinalIgnoreCase)));
+    }
+
     [Fact]
     public async Task Run_ProductsAddedAfterTheJobWasQueued_AreNotInTheFile()
     {

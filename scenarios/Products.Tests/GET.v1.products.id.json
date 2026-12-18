@@ -3,6 +3,17 @@
   "handler": "Products.Endpoints.Products.v1.Get.Endpoint.GetProductAsync",
   "scenarios": [
     {
+      "test": "Products.Tests.Endpoints.Products.GetTests.Get_WhenInventoryDoesNotAnswer_ReturnsTheProductWithNothingAvailable",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetStockLevelRequest"
+      ]
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.GetTests.Get_WhenInventoryFails_ReturnsTheProductWithNothingAvailable",
       "status": 200,
       "rows": [],

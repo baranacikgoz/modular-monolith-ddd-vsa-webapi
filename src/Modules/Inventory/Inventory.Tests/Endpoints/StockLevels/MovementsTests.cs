@@ -159,6 +159,24 @@ public class MovementsTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    // The ledger is keyed by a number. A well-formed cursor of a date keyed list is user input too.
+    [Fact]
+    public async Task GetMovements_CursorOfAnotherSortKeyType_IsRefusedAsAValidationFailure()
+    {
+        var stockLevel = await StockLevelTestData.SeedStockLevelAsync(Factory.Services);
+        var client = StockLevelTestData.AuthedClient(Factory);
+        var cursor = PaginationCursor.Encode(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), TestIds.Next());
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(MovementsRouteOf(stockLevel.Id, $"pageNumber=1&pageSize=10&after={cursor}"));
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(PaginationCursor.ParameterName, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task GetMovements_KnownActingUser_CarriesTheDisplayNameFromOneLookupForThePage()
     {

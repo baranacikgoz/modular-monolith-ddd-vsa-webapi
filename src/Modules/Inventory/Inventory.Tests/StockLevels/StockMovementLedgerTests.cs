@@ -6,6 +6,7 @@ using Inventory.Infrastructure.Migrations;
 using Inventory.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Xunit;
 
 namespace Inventory.Tests.StockLevels;
@@ -33,6 +34,43 @@ public class StockMovementLedgerTests(IntegrationTestWebAppFactory factory) : Ba
         var movement = Assert.Single(await StockLevelTestData.LedgerOfAsync(Factory.Services, id));
         Assert.Equal(15, movement.QuantityOnHandAfter);
         Assert.NotEqual(default, movement.CreatedOn);
+    }
+
+    // The aggregate's collection is not a view of the ledger: an append must never load the history first.
+    [Fact]
+    public async Task Load_StockLevelWithAPersistedMovement_HoldsOnlyTheRowsOfTheCurrentUnitOfWork()
+    {
+        var id = await SeedStockLevelWithOneMovementAsync();
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+
+        var tracked = await db.StockLevels.SingleAsync(s => s.Id == id);
+
+        Assert.Empty(tracked.Movements);
+        tracked.Receive(1, "Delivery");
+        Assert.Single(tracked.Movements);
+    }
+
+    // Two stock levels, so neither the row lock nor the concurrency check of one stock level is in the way.
+    [Fact]
+    public async Task SaveChanges_SecondDeductionOfOneReservation_IsRefusedByTheUniqueIndex()
+    {
+        var reservationId = TestIds.Next();
+        var first = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 10);
+        var second = await StockLevelTestData.SeedStockLevelAsync(Factory.Services, quantityOnHand: 10);
+        async Task DeductAsync(StockLevelId id)
+        {
+            await using var scope = Factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<IInventoryDbContext>();
+            var tracked = await db.StockLevels.SingleAsync(s => s.Id == id);
+            Assert.False(tracked.DeductForReservation(reservationId, 1, alreadyDeducted: false).IsFailure);
+            await db.SaveChangesAsync();
+        }
+
+        await DeductAsync(first.Id);
+        var exception = await Assert.ThrowsAnyAsync<DbUpdateException>(() => DeductAsync(second.Id));
+
+        Assert.Equal(PostgresErrorCodes.UniqueViolation, Assert.IsType<PostgresException>(exception.InnerException).SqlState);
     }
 
     // Movement ids are version 7 and random inside a millisecond and the rows of one save share a timestamp, so only the

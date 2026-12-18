@@ -93,6 +93,23 @@ public class WebhookCallbackTests(IntegrationTestWebAppFactory factory) : BaseIn
         Assert.Equal(0, await CountDeliveriesAsync(scenario.Connection.Id));
     }
 
+    // A body that does not parse answers 401 like any other while its signature is wrong: nothing reads it first.
+    [Fact]
+    public async Task Webhook_InvalidSignatureOnAMalformedBody_ReturnsUnauthorizedBeforeTheBodyIsParsed()
+    {
+        var scenario = await SeedAsync();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await WarehouseWebhookSender.PostRawAsync(
+                Anonymous(Factory), scenario.Connection.Id, scenario.Secret, "{not valid json", signatureOverride: "00");
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(0, await CountDeliveriesAsync(scenario.Connection.Id));
+    }
+
     [Fact]
     public async Task Webhook_MissingSignatureHeader_ReturnsUnauthorized()
     {

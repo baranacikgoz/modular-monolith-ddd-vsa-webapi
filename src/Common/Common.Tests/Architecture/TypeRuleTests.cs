@@ -38,6 +38,29 @@ public sealed class TypeRuleTests
     }
 
     [Fact]
+    public void Consumers_ShareNeitherAClassNameNorAQueueName()
+    {
+        var consumers = Classes.Where(type => Implements(type, typeof(IConsumer<>))).ToList();
+
+        // The queue is named after the class (a "Consumer" suffix dropped), and so is the idempotency cache key.
+        Assert.NotEmpty(consumers);
+        Assert.Empty(SharedBy(consumers, type => type.Name));
+        Assert.Empty(SharedBy(consumers, QueueName));
+    }
+
+    [Fact]
+    public void ModuleDbContexts_UseTheModulesNameAsTheirDefaultSchema()
+    {
+        var contexts = Classes
+            .Where(type => type.IsAssignableTo(typeof(DbContext))
+                           && SolutionAssemblies.ModuleNames.Contains(ModuleOf(type)))
+            .ToList();
+
+        Assert.NotEmpty(contexts);
+        Assert.All(contexts, type => Assert.Equal(ModuleOf(type), DefaultSchemaOf(type)));
+    }
+
+    [Fact]
     public void EveryEndpointRequest_HasItsValidatorBesideIt()
     {
         var requests = Classes
@@ -88,6 +111,39 @@ public sealed class TypeRuleTests
                 .Select(i => i.GetGenericArguments()[0]);
 
         return sets.Concat(mapped);
+    }
+
+    private static string ModuleOf(Type type)
+    {
+        return type.Assembly.GetName().Name!.Split('.')[0];
+    }
+
+    /// <summary>The schema of the context's model. Building a model needs the options alone and connects nowhere.</summary>
+    private static string? DefaultSchemaOf(Type context)
+    {
+        var builder = (DbContextOptionsBuilder)Activator.CreateInstance(typeof(DbContextOptionsBuilder<>).MakeGenericType(context))!;
+        var options = builder.UseNpgsql("Host=unused").Options;
+        var constructor = context.GetConstructors().Single();
+        var arguments = constructor.GetParameters()
+            .Select(parameter => parameter.ParameterType.IsInstanceOfType(options) ? (object)options : null)
+            .ToArray();
+
+        using var instance = (DbContext)constructor.Invoke(arguments);
+        return instance.Model.GetDefaultSchema();
+    }
+
+    private static string QueueName(Type consumer)
+    {
+        var name = typeof(IEndpointNameFormatter).GetMethod(nameof(IEndpointNameFormatter.Consumer))!.MakeGenericMethod(consumer);
+        return (string)name.Invoke(DefaultEndpointNameFormatter.Instance, null)!;
+    }
+
+    private static IEnumerable<string> SharedBy(IEnumerable<Type> types, Func<Type, string> name)
+    {
+        return types
+            .GroupBy(name, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1)
+            .Select(group => $"{group.Key}: {string.Join(", ", group.Select(type => type.FullName))}");
     }
 
     private static bool Implements(Type type, Type openInterface)

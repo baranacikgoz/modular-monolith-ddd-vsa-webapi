@@ -1,14 +1,22 @@
+using System.Diagnostics;
+using Common.Application.Auth;
 using Common.Application.Options;
 using Common.Application.Persistence.Outbox;
 using Common.Domain.StronglyTypedIds;
+using Common.Infrastructure.EventBus;
+using Common.Infrastructure.Persistence;
 using Common.IntegrationEvents;
 using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Npgsql;
+using NSubstitute;
 using Outbox.Persistence;
+using Outbox.Telemetry;
 using Respawn;
 using Respawn.Graph;
 using Xunit;
@@ -288,5 +296,218 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
         var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
         var processedCount = await db.OutboxMessages.AsNoTracking().CountAsync(m => ids.Contains(m.Id) && m.IsProcessed);
         Assert.Equal(20, processedCount);
+    }
+
+    [Fact]
+    public async Task ProcessBatch_MoreMessagesThanBatchSize_ClaimsTheOldestBatchSizeAndLeavesTheRestUnclaimed()
+    {
+        var now = HostNow;
+        var ids = new List<long>();
+        for (var i = 0; i < 5; i++)
+        {
+            ids.Add(await SeedMessageAsync(now.AddMilliseconds(i)));
+        }
+
+        using var processor = CreateProcessor(BuildOptions(batchSize: 3));
+        var processed = await processor.ProcessBatchAsync(CancellationToken.None);
+
+        Assert.Equal(3, processed);
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.True((await GetMessageAsync(ids[i])).IsProcessed);
+        }
+
+        for (var i = 3; i < 5; i++)
+        {
+            var left = await GetMessageAsync(ids[i]);
+            Assert.False(left.IsProcessed);
+            Assert.Null(left.NextRetryAt);
+        }
+    }
+
+    [Fact]
+    public async Task ProcessBatch_WhilePublishing_HoldsNoLockOnTheRowAndHasLeasedItForClaimLeaseSeconds()
+    {
+        var messageId = await SeedMessageAsync(HostNow);
+        var leaseSecondsLeft = 0d;
+        _fakePublishEndpoint.OnPublish = async _ =>
+        {
+            await using var connection = new NpgsqlConnection(_factory.ConnectionString);
+            await connection.OpenAsync(CancellationToken.None);
+            // NOWAIT fails at once, and with it the publish, if anybody holds a lock on the row.
+            await using var command = new NpgsqlCommand(
+                """
+                SELECT EXTRACT(EPOCH FROM ("NextRetryAt" - NOW()))::float8
+                FROM "Outbox"."OutboxMessages" WHERE "Id" = $1 FOR UPDATE NOWAIT
+                """, connection) { Parameters = { new NpgsqlParameter { Value = messageId } } };
+            leaseSecondsLeft = (double)(await command.ExecuteScalarAsync(CancellationToken.None))!;
+        };
+        var options = BuildOptions();
+
+        using var processor = CreateProcessor(options);
+        await processor.ProcessBatchAsync(CancellationToken.None);
+
+        Assert.True((await GetMessageAsync(messageId)).IsProcessed);
+        Assert.InRange(leaseSecondsLeft, options.ClaimLeaseSeconds - 30, options.ClaimLeaseSeconds);
+    }
+
+    [Fact]
+    public async Task ProcessBatch_ARowLeftLeasedByAStoppedInstance_IsPickedUpOnlyAfterTheLeaseExpires()
+    {
+        var messageId = await SeedMessageAsync(HostNow);
+        using var stopping = new CancellationTokenSource();
+        _fakePublishEndpoint.OnPublish = async _ =>
+        {
+            await stopping.CancelAsync();
+            stopping.Token.ThrowIfCancellationRequested();
+        };
+        using var processor = CreateProcessor(BuildOptions());
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => processor.ProcessBatchAsync(stopping.Token));
+        _fakePublishEndpoint.OnPublish = _ => Task.CompletedTask;
+
+        var whileLeased = await processor.ProcessBatchAsync(CancellationToken.None);
+        await ExpireLeaseAsync(messageId);
+        var afterTheLease = await processor.ProcessBatchAsync(CancellationToken.None);
+
+        Assert.Equal(0, whileLeased);
+        Assert.Equal(1, afterTheLease);
+        Assert.True((await GetMessageAsync(messageId)).IsProcessed);
+    }
+
+    [Theory]
+    [InlineData(0, 4)]
+    [InlineData(3, 32)]
+    [InlineData(20, 60)]
+    public async Task ProcessBatch_PublishFails_RetriesWithinAWindowThatDoublesWithEachRetryUpToMaxBackoffSeconds(
+        int earlierRetries, int windowSeconds)
+    {
+        // Enough messages that the jitter cannot leave all of them in the lower half of the window.
+        const int messageCount = 40;
+        _fakePublishEndpoint.OnPublish = _ => throw new InvalidOperationException("simulated broker failure");
+        var clock = new TestClock();
+        var ids = new List<long>();
+        for (var i = 0; i < messageCount; i++)
+        {
+            ids.Add(await SeedMessageAsync(TestClock.Start.AddMilliseconds(i), message =>
+            {
+                for (var retry = 0; retry < earlierRetries; retry++)
+                {
+                    message.IncrementRetryCount(TestClock.Start, TimeSpan.Zero);
+                }
+
+                message.ReleaseClaim();
+            }));
+        }
+
+        var options = BuildOptions(batchSize: messageCount, maxRetryCount: 100);
+        options.BaseBackoffSeconds = 4;
+        options.MaxBackoffSeconds = 60;
+        options.MaxConsecutiveFailures = messageCount + 1;
+
+        using var processor = new OutboxProcessor(
+            _factory.Services.GetRequiredService<IServiceScopeFactory>(), Options.Create(options), clock,
+            NullLogger<OutboxProcessor>.Instance);
+        await processor.ProcessBatchAsync(CancellationToken.None);
+
+        var delays = new List<double>();
+        foreach (var id in ids)
+        {
+            delays.Add(((await GetMessageAsync(id)).NextRetryAt!.Value - TestClock.Start).TotalSeconds);
+        }
+
+        Assert.All(delays, delay => Assert.InRange(delay, 0, windowSeconds));
+        Assert.True(delays.Max() > windowSeconds / 2.0, $"the longest of the delays was {delays.Max()} seconds");
+    }
+
+    [Fact]
+    public async Task ProcessBatch_AMessageWrittenDuringATracedRequest_IsPublishedInThatRequestsTrace()
+    {
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == OutboxTelemetry.ActivitySourceName,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded
+        };
+        ActivitySource.AddActivityListener(listener);
+        ActivityTraceId requestTrace;
+        ActivitySpanId requestSpan;
+        using (var request = new Activity("request"))
+        {
+            request.SetIdFormat(ActivityIdFormat.W3C);
+            request.Start();
+            requestTrace = request.TraceId;
+            requestSpan = request.SpanId;
+            await WriteThroughTheSaveAsync();
+        }
+
+        Activity? publishing = null;
+        _fakePublishEndpoint.OnPublish = _ =>
+        {
+            publishing = Activity.Current;
+            return Task.CompletedTask;
+        };
+
+        using var processor = CreateProcessor(BuildOptions());
+        await processor.ProcessBatchAsync(CancellationToken.None);
+
+        Assert.NotNull(publishing);
+        Assert.Equal(requestTrace, publishing.TraceId);
+        Assert.Equal(requestSpan, publishing.ParentSpanId);
+    }
+
+    [Fact]
+    public async Task IsProcessorFalse_TheInstanceWritesOutboxRowsAndPublishesNone()
+    {
+        var publishCount = 0;
+        _fakePublishEndpoint.OnPublish = _ =>
+        {
+            Interlocked.Increment(ref publishCount);
+            return Task.CompletedTask;
+        };
+        await WriteThroughTheSaveAsync();
+        var options = BuildOptions();
+        Assert.False(options.IsProcessor);
+
+        using var processor = CreateProcessor(options);
+        await processor.StartAsync(CancellationToken.None);
+        // A processor that polled would sit in its poll delay here and never finish.
+        await processor.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
+        var written = Assert.Single(await db.OutboxMessages.AsNoTracking().ToListAsync());
+        Assert.False(written.IsProcessed);
+        Assert.Equal(0, publishCount);
+        // Nor does the host, which is configured the same way, keep a processor polling.
+        Assert.All(
+            _factory.Services.GetServices<IHostedService>().OfType<OutboxProcessor>(),
+            hosted => Assert.True(hosted.ExecuteTask!.IsCompleted));
+    }
+
+    /// <summary>Writes one integration event the way a module's save does, in the trace of the caller.</summary>
+    private async Task WriteThroughTheSaveAsync()
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
+        var collected = new IntegrationEventOutbox();
+        collected.Collect(new StoreCreatedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next())));
+
+        await OutboxSaveHelper.SaveWithOutboxAsync(
+            db,
+            _factory.Services.GetRequiredService<TimeProvider>(),
+            Substitute.For<ICurrentUser>(),
+            NullLogger.Instance,
+            scope.ServiceProvider.GetRequiredService<EventDispatcher>(),
+            collected,
+            token => db.SaveChangesAsync(token),
+            CancellationToken.None);
+    }
+
+    /// <summary>Lets the lease of a row run out without waiting for it.</summary>
+    private async Task ExpireLeaseAsync(long id)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
+        await db.Database.ExecuteSqlAsync(
+            $"""UPDATE "Outbox"."OutboxMessages" SET "NextRetryAt" = NOW() - interval '1 second' WHERE "Id" = {id}""");
     }
 }

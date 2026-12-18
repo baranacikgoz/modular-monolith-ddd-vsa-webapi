@@ -291,4 +291,25 @@ public class EmailSchemeTests(EmailSchemeWebAppFactory factory) : BaseIntegratio
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    /// <summary>q, w and x are Latin letters that the Turkish alphabet does not have.</summary>
+    [Theory]
+    [InlineData("Qadir", "Yılmaz", "FirstName")]
+    [InlineData("Ayşe", "Wilson", "LastName")]
+    [InlineData("Alex", "Yılmaz", "FirstName")]
+    public async Task RegisterByEmail_NameWithALetterOutsideTheTurkishAlphabet_Returns400ForThatName(
+        string firstName, string lastName, string refused)
+    {
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.RegisterByEmailRawAsync(
+                Factory, IamTestClient.NewEmail(), firstName: firstName, lastName: lastName);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var fields = problem.GetProperty("errors").EnumerateObject().Select(error => error.Name);
+        Assert.Equal(refused, Assert.Single(fields), ignoreCase: true);
+    }
 }

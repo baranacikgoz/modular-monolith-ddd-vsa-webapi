@@ -5,6 +5,7 @@ using Common.Tests.Helpers;
 using Common.Tests.Scenarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Products.Domain.Products;
 using Products.Infrastructure.InterModuleRequestHandlers;
 using Products.Tests.Support;
 using Xunit;
@@ -43,6 +44,20 @@ public class SearchProductsByTermRequestHandlerTests(IntegrationTestWebAppFactor
 
         Assert.Equal([seeded.Products[0].Id.Value], response.ProductIds);
         Assert.False(response.IsTruncated);
+    }
+
+    [Fact]
+    public async Task HandleAsync_TermOnlyInTheDescription_ReturnsTheProduct()
+    {
+        var word = UniqueWord();
+        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "Office chair");
+        var product = Product.Create(seeded.Store.Id, seeded.Template.Id, "Desk lamp", $"Shines on the {word}", 5, 10m);
+        seeded.Store.AddProduct(product);
+        await Db.SaveChangesAsync();
+
+        var response = await Handler().HandleAsync(new SearchProductsByTermRequest(word), CancellationToken.None);
+
+        Assert.Equal([product.Id.Value], response.ProductIds);
     }
 
     [Fact]

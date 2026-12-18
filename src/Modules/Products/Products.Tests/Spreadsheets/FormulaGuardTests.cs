@@ -43,6 +43,14 @@ public class FormulaGuardTests
     }
 
     [Theory]
+    [InlineData("\tindented", "'\tindented")]
+    [InlineData("\rreturn", "'\rreturn")]
+    public void Apply_TextThatStartsWithATabOrACarriageReturn_GetsOneLeadingApostrophe(string text, string expected)
+    {
+        Assert.Equal(expected, FormulaGuard.Apply(text));
+    }
+
+    [Theory]
     [InlineData("Lamp")]
     [InlineData("'Tis the season")]
     [InlineData("'")]

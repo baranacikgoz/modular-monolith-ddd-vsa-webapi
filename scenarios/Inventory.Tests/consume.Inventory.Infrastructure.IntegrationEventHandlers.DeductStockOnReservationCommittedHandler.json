@@ -59,6 +59,16 @@
       ]
     },
     {
+      "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_ReservationThatCannotBeDeducted_IsLoggedWithItsReasonAndAcknowledged",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "refusals": [
+        "InsufficientStock"
+      ]
+    },
+    {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_SameEventTwiceWithCacheEvicted_DeductsOnce",
       "rows": [],
       "domainEvents": [],

@@ -1,13 +1,22 @@
 #pragma warning disable CA1707 // Remove the underscores from member name
 
+using Common.Application.EventBus;
 using Common.Application.Options;
+using Common.Application.Persistence.Inbox;
 using Common.Application.Validation;
+using Common.Domain.StronglyTypedIds;
+using Common.IntegrationEvents;
 using CachingSetup = Common.Infrastructure.Caching.Setup;
 using FluentValidation;
+using MassTransit;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using NSubstitute;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
 using ZiggyCreatures.Caching.Fusion.Serialization.SystemTextJson;
@@ -63,6 +72,28 @@ public sealed class CachingSetupTests
         var context = new ValidationContext<CachingOptions>(options);
         context.RootContextData[ValidationContextExtensions.HostEnvironmentKey] = new FakeHostEnvironment(environmentName);
         return context;
+    }
+
+    [Fact]
+    public async Task IdempotencyKey_OfAConsumedEvent_LivesIdempotencyL1DurationInMemoryAndIdempotencyKeyDurationInRedis()
+    {
+        var cache = Substitute.For<IFusionCache>();
+        var options = BuildOptions(useRedis: true, allowInMemoryOnlyInProduction: false);
+        var context = Substitute.For<ConsumeContext<StoreCreatedIntegrationEvent>>();
+        context.Message.Returns(new StoreCreatedIntegrationEvent(Guid.NewGuid(), new ApplicationUserId(Guid.NewGuid())));
+        var consumer = new ProbeConsumer(cache, Options.Create(options), NullLogger.Instance);
+
+        await consumer.Consume(context);
+
+        // The memory of the instance is bounded by the short duration; the distributed cache, which is Redis, holds
+        // the key for the whole idempotency window.
+        await cache.Received(1).SetAsync(
+            Arg.Any<string>(),
+            true,
+            Arg.Is<FusionCacheEntryOptions>(entry => entry.Duration == options.IdempotencyL1Duration
+                                                     && entry.DistributedCacheDuration == options.IdempotencyKeyDuration),
+            Arg.Any<IEnumerable<string>?>(),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -160,6 +191,15 @@ public sealed class CachingSetupTests
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => e.PropertyName == nameof(CachingOptions.MemoryCacheSizeLimit));
+    }
+
+    private sealed class ProbeConsumer(IFusionCache cache, IOptions<CachingOptions> options, ILogger logger)
+        : IntegrationEventHandlerBase<StoreCreatedIntegrationEvent>(cache, options, StatelessInboxStore.Instance, logger)
+    {
+        protected override Task ProcessAsync(StoreCreatedIntegrationEvent @event, CancellationToken cancellationToken)
+        {
+            return Task.CompletedTask;
+        }
     }
 }
 

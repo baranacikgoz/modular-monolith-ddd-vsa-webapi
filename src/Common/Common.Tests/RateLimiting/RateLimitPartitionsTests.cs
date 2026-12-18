@@ -3,7 +3,9 @@ using Common.Application.Options;
 using Common.Infrastructure.RateLimiting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 using Xunit;
 
 namespace Common.Tests.RateLimiting;
@@ -58,6 +60,49 @@ public class RateLimitPartitionsTests
         using var second = limiter.AttemptAcquire();
         Assert.True(first.IsAcquired);
         Assert.False(second.IsAcquired);
+    }
+
+    [Theory]
+    [InlineData("Sms")]
+    [InlineData("Register")]
+    [InlineData("WarehouseWebhook")]
+    [InlineData("StoreApplication")]
+    public async Task FixedWindow_CommittedSmsRegistrationWebhookAndStoreApplicationPolicies_FailOpenWithoutRedis(string policy)
+    {
+        Assert.True(await AdmitsWithoutRedisAsync(policy));
+    }
+
+    [Theory]
+    [InlineData("Email")]
+    [InlineData("OtpVerify")]
+    public async Task FixedWindow_CommittedEmailAndOtpVerificationPolicies_FailClosedWithoutRedis(string policy)
+    {
+        Assert.False(await AdmitsWithoutRedisAsync(policy));
+    }
+
+    /// <summary>One request under the committed settings of a policy, with a Redis that no one serves.</summary>
+    private static async Task<bool> AdmitsWithoutRedisAsync(string policy)
+    {
+        var committed = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(TestPaths.RepositoryRoot, "src", "Host", "Host", "Configurations", "rateLimiting.json"))
+            .Build()
+            .GetSection($"{nameof(CustomRateLimitingOptions)}:{policy}")
+            .Get<FixedWindow>()!;
+        await using var redis = await ConnectionMultiplexer.ConnectAsync(
+            "127.0.0.1:1,abortConnect=false,connectTimeout=100,syncTimeout=200,asyncTimeout=200");
+        var httpContext = new DefaultHttpContext
+        {
+            RequestServices = new ServiceCollection()
+                .AddLogging()
+                .AddSingleton<IConnectionMultiplexer>(redis)
+                .BuildServiceProvider()
+        };
+        var partition = RateLimitPartitions.FixedWindow(httpContext, policy, "203.0.113.9", committed);
+        await using var limiter = partition.Factory(partition.PartitionKey);
+
+        using var lease = await limiter.AcquireAsync(1, TestContext.Current.CancellationToken);
+
+        return lease.IsAcquired;
     }
 
     /// <summary>No IConnectionMultiplexer registered: the in-process limiter path (Redis off, as in dev/test).</summary>

@@ -13,6 +13,7 @@ public class HostTestFactory : IntegrationTestFactory
     private string? _keycloakBaseAddress;
     private (int Limit, int PeriodInMs)? _globalRateLimit;
     private (string RequestName, int Seconds)? _interModuleRequestTimeout;
+    private readonly Dictionary<string, string?> _settings = [];
 
     public HostTestFactory WithModules(string modules)
     {
@@ -42,6 +43,18 @@ public class HostTestFactory : IntegrationTestFactory
     public HostTestFactory WithInterModuleRequestTimeout(string requestName, int seconds)
     {
         _interModuleRequestTimeout = (requestName, seconds);
+        return this;
+    }
+
+    /// <summary>Configures one booted host. The values are visible while services are registered and win over the
+    /// defaults of IntegrationTestFactory.</summary>
+    public HostTestFactory WithSettings(IReadOnlyDictionary<string, string?> settings)
+    {
+        foreach (var (key, value) in settings)
+        {
+            _settings[key] = value;
+        }
+
         return this;
     }
 
@@ -97,6 +110,14 @@ public class HostTestFactory : IntegrationTestFactory
                     { $"InterModuleRequestOptions:Timeouts:{timeout.RequestName}", timeout.Seconds.ToString(CultureInfo.InvariantCulture) }
                 }));
         }
+
+        foreach (var (key, value) in _settings)
+        {
+            // What is read while services are registered sees only UseSetting.
+            builder.UseSetting(key, value);
+        }
+
+        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(_settings));
 
         if (_keycloakBaseAddress is not null)
         {
