@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Common.Application.JsonConverters;
 using Common.Application.Options;
 using Common.Endpoints.Versioning;
@@ -37,6 +38,8 @@ internal static partial class Setup
                 x.SerializerOptions.Converters.Add(new StrictDateTimeOffsetJsonConverter());
                 x.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
                 x.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+                x.SerializerOptions.TypeInfoResolver = (x.SerializerOptions.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver())
+                    .WithAddedModifier(NullListElementRefusal.Apply);
             })
             .Configure<HostOptions>(x =>
             {

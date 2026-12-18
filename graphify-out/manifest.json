@@ -2754,9 +2754,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Inventory/Inventory.Domain/StockReservations/StockReservation.cs": {
-    "mtime": 1793119243.6185734,
-    "seen": 1793119248.1606872,
-    "ast_hash": "e0f1141483971c5aa859332ecab177f6",
+    "mtime": 1797600548.198612,
+    "seen": 1797600789.187347,
+    "ast_hash": "fc700d0ac287e7a291483c6b713ed0cc",
     "semantic_hash": ""
   },
   "src/Modules/Inventory/Inventory.Endpoints/InventoryModule.cs": {

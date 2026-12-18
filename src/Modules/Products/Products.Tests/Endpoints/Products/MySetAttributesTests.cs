@@ -71,6 +71,22 @@ public class MySetAttributesTests(IntegrationTestWebAppFactory factory) : Produc
     }
 
     [Fact]
+    public async Task MySetAttributes_WithANullInTheList_ReturnsBadRequestAndKeepsTheList()
+    {
+        var product = await SeedProductAsync();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), new { attributes = new object?[] { null } });
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var stored = await Db.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id);
+        Assert.Empty(stored.Attributes);
+    }
+
+    [Fact]
     public async Task MySetAttributes_BeyondTheConfiguredMaximum_ReturnsBadRequest()
     {
         var product = await SeedProductAsync();

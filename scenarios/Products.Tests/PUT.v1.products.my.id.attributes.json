@@ -41,6 +41,15 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_WithANullInTheList_ReturnsBadRequestAndKeepsTheList",
+      "status": 400,
+      "errorKey": "BadHttpRequestException",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_WithTheSameNameTwice_ReturnsBadRequest",
       "status": 400,
       "errorKey": "DuplicateAttributeName",

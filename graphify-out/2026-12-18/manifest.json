@@ -420,10 +420,10 @@
     "semantic_hash": "b21db0cf3866aa4db2ad97a7d96d1069"
   },
   "src/Common/Common.Domain/ResultMonad/Result.cs": {
-    "mtime": 1779899541.673583,
-    "seen": 1788521409.363831,
-    "ast_hash": "e302f6d746d09f0bc50d6c2eca8eb4b7",
-    "semantic_hash": "e302f6d746d09f0bc50d6c2eca8eb4b7"
+    "mtime": 1797598279.3481424,
+    "seen": 1797600039.894124,
+    "ast_hash": "d6a4026f4e7136bfdef2d52084755b0b",
+    "semantic_hash": ""
   },
   "src/Common/Common.Domain/ResultMonad/ResultExtensions.cs": {
     "mtime": 1797519857.5364718,
@@ -1674,9 +1674,9 @@
     "semantic_hash": "2b760f9091e7550d0e9dc183c9616250"
   },
   "src/Modules/Products/Products.Endpoints/Products/v1/Get/Endpoint.cs": {
-    "mtime": 1797519857.5642047,
-    "seen": 1797519861.857789,
-    "ast_hash": "4420ecd9aa76c2cb8873398d47572763",
+    "mtime": 1797599936.176836,
+    "seen": 1797600039.894521,
+    "ast_hash": "e0f9393a9d25811146c0a7295bab8453",
     "semantic_hash": ""
   },
   "src/Modules/Products/Products.Endpoints/Products/v1/Get/Request.cs": {
@@ -2094,9 +2094,9 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1797596836.7159388,
-    "seen": 1797596883.546347,
-    "ast_hash": "b8705947e030d5bc066bbb93e7403137",
+    "mtime": 1797599512.847362,
+    "seen": 1797600039.8946471,
+    "ast_hash": "b24acfec25ccc08eb571d9672287325e",
     "semantic_hash": ""
   },
   "src/Host/Host/Configurations/README.md": {
@@ -5442,9 +5442,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Conventions.cs": {
-    "mtime": 1797597179.531911,
-    "seen": 1797597830.477833,
-    "ast_hash": "42b5eeef760ee95e19cd553e66ca56b3",
+    "mtime": 1797599140.436559,
+    "seen": 1797600039.8946,
+    "ast_hash": "c91084ce9bc1bd6b74c17d02197d47a4",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/EffectPathList.cs": {
@@ -5466,9 +5466,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Frame.cs": {
-    "mtime": 1797597646.4618042,
-    "seen": 1797597830.477835,
-    "ast_hash": "25f94c81dabd8a71c0441257d05de865",
+    "mtime": 1797599422.069914,
+    "seen": 1797600039.894603,
+    "ast_hash": "2e2df63b6084cbaa33235585587251d2",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/MethodResolver.cs": {
@@ -5490,15 +5490,15 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/PathConditions.cs": {
-    "mtime": 1797519857.5695608,
-    "seen": 1797519861.857876,
-    "ast_hash": "9c644f15f52f99fb438c3e5a90b8e760",
+    "mtime": 1797599422.0712574,
+    "seen": 1797600039.894607,
+    "ast_hash": "1add4a0825bbd305d3018d232d3aefde",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/ProgramIndex.cs": {
-    "mtime": 1797597217.8428774,
-    "seen": 1797597830.47784,
-    "ast_hash": "13145140217b8477ce222b2ecc571b99",
+    "mtime": 1797598482.4858289,
+    "seen": 1797600039.8946078,
+    "ast_hash": "2215dcca2c16820f4a3dd545e1ac0f56",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/ScheduledJobDiscovery.cs": {
@@ -5508,9 +5508,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Tracer.cs": {
-    "mtime": 1797597651.585593,
-    "seen": 1797597830.4778419,
-    "ast_hash": "1c5345ef1c57b3eaf6dc8fcc2f4844e0",
+    "mtime": 1797599425.1154795,
+    "seen": 1797600039.89461,
+    "ast_hash": "e49a030167709aa47c7bc9996eac65fb",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Value.cs": {
@@ -5526,9 +5526,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Model/BehaviorCards.cs": {
-    "mtime": 1797596232.5910344,
-    "seen": 1797596237.234862,
-    "ast_hash": "7dd1984572ee4b4db5c87a9792bbc6d5",
+    "mtime": 1797598917.030252,
+    "seen": 1797600039.894612,
+    "ast_hash": "f664e651b955d1c7a7a03cd4ac6dcdb7",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Options.cs": {
@@ -5784,9 +5784,9 @@
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Audits/EffectAudit.cs": {
-    "mtime": 1797597791.7823164,
-    "seen": 1797597830.477866,
-    "ast_hash": "91f759ea92a9b20aabfd5341abe76b8a",
+    "mtime": 1797597880.4218085,
+    "seen": 1797600039.894634,
+    "ast_hash": "0994d956e62f1acad00a873b9ae75c29",
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Audits/EntryPointAudit.cs": {
@@ -5802,9 +5802,9 @@
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Audits/Observed.cs": {
-    "mtime": 1797596232.5941312,
-    "seen": 1797596237.234882,
-    "ast_hash": "08240b20d84034a424c4405af7e75cd8",
+    "mtime": 1797598482.484141,
+    "seen": 1797600039.894636,
+    "ast_hash": "061f43ce784dfc4a0951e4d629708a2e",
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Audits/StaleScenarioAudit.cs": {
@@ -5838,15 +5838,15 @@
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Input/Cards.cs": {
-    "mtime": 1797596232.5944996,
-    "seen": 1797596237.2348852,
-    "ast_hash": "05b6230e6a47e3762a102e7800e6269d",
+    "mtime": 1797597880.4217267,
+    "seen": 1797600039.8946402,
+    "ast_hash": "9a5be19ba28251d645127eb550ae1fdc",
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Input/Records.cs": {
-    "mtime": 1797596232.5945442,
-    "seen": 1797596237.2348852,
-    "ast_hash": "89f2be6921de02ff04b01a6d77305c22",
+    "mtime": 1797598482.48391,
+    "seen": 1797600039.8946402,
+    "ast_hash": "34e894b7fd2ecb7d3e95e8e75bfcb366",
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Input/TestCatalog.cs": {
@@ -5880,15 +5880,33 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/PersistenceModel.cs": {
-    "mtime": 1797597646.4620671,
-    "seen": 1797597830.477839,
-    "ast_hash": "1aeb3128bd1c3cb9af730ba0abde7a50",
+    "mtime": 1797598482.4848962,
+    "seen": 1797600039.8946078,
+    "ast_hash": "f29476df2a9228b4ff31ac420c549dca",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/RowChanges.cs": {
-    "mtime": 1797597646.4627562,
-    "seen": 1797597830.47784,
-    "ast_hash": "2c037926b9729d4eec52d6a417bf740f",
+    "mtime": 1797599422.0705595,
+    "seen": 1797600039.894609,
+    "ast_hash": "8f2a6060ca395b57c7982aaef2c4bbc0",
+    "semantic_hash": ""
+  },
+  "src/Common/Common.Domain/ResultMonad/Refusals.cs": {
+    "mtime": 1797598279.3323433,
+    "seen": 1797600039.894123,
+    "ast_hash": "012164cf8b7847aae13cededbdb634b3",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/ErrorKeys.cs": {
+    "mtime": 1797597880.4082007,
+    "seen": 1797600039.894602,
+    "ast_hash": "eae5e92e1050ca7ec5417dbd06ab933e",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/Newness.cs": {
+    "mtime": 1797599422.0552542,
+    "seen": 1797600039.8946052,
+    "ast_hash": "a6c6a53b1ceba1f0091a9bc94ff6659d",
     "semantic_hash": ""
   }
 }
