@@ -608,14 +608,14 @@ internal sealed class Tracer
         }
     }
 
-    // A set-based delete names its rows by the type of the query it runs on.
+    // A set-based delete names its rows by the type of the query it runs on. The database takes their dependents with them.
     private void SetBasedDelete(Scope scope, InvocationExpressionSyntax call, IMethodSymbol shown)
     {
         if (Conventions.SetBasedDeletes.Contains(shown.Name)
             && MethodResolver.ReceiverOf(call.Expression) is { } query
             && scope.Body.Model.GetTypeInfo(query).Type is { } type)
         {
-            Emit(scope, call, EffectKind.Deletes, scope.Frame.Subject.Bound(PersistenceModel.Held(type)).Name, null);
+            EmitRows(scope, call, _rows.OfSetBasedDeletion(scope.Frame.Subject.Bound(PersistenceModel.Held(type))));
         }
     }
 

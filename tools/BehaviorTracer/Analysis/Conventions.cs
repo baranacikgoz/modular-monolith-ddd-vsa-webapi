@@ -93,7 +93,9 @@ internal static class Conventions
 
     public const string OnDelete = "OnDelete";
 
-    public static readonly IReadOnlySet<string> CascadingDeleteBehaviors = new HashSet<string>(StringComparer.Ordinal) { "Cascade", "ClientCascade" };
+    public const string DatabaseCascade = "Cascade";
+
+    public static readonly IReadOnlySet<string> TrackerCascades = new HashSet<string>(StringComparer.Ordinal) { "ClientCascade" };
 
     public static readonly IReadOnlySet<string> CollectionAdders =
         new HashSet<string>(StringComparer.Ordinal) { "Add", "AddRange", "Insert", "InsertRange", "UnionWith" };

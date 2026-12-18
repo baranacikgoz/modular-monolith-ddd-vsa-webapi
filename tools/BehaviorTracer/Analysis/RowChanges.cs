@@ -46,6 +46,10 @@ internal sealed class RowChanges(PersistenceModel model)
     public IEnumerable<RowChange> OfDeletion(ITypeSymbol row) =>
         model.DeletedWith(row).Prepend(row.Name).Select(name => new RowChange(EffectKind.Deletes, name));
 
+    /// <summary>Rows deleted by a set-based statement, with what the database deletes along with them.</summary>
+    public IEnumerable<RowChange> OfSetBasedDeletion(ITypeSymbol row) =>
+        model.DeletedByTheDatabaseWith(row).Prepend(row.Name).Select(name => new RowChange(EffectKind.Deletes, name));
+
     // A dependent that does not cascade stays in the database when its principal lets go of it.
     private IEnumerable<RowChange> Removal(Dependent dependent) =>
         dependent.Cascades

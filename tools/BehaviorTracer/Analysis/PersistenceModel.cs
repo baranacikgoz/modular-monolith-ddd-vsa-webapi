@@ -4,8 +4,23 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace BehaviorTracer.Analysis;
 
-/// <summary>A row that lives with a row of another type. <see cref="Cascades" /> says it is deleted with it.</summary>
-internal sealed record Dependent(string Key, string Name, bool Cascades);
+/// <summary>Who deletes a dependent along with its principal.</summary>
+internal enum Cascade
+{
+    None,
+
+    /// <summary>The change tracker, when the code removes the principal.</summary>
+    Tracker,
+
+    /// <summary>The database too, whatever statement removes the principal.</summary>
+    Database
+}
+
+/// <summary>A row that lives with a row of another type. <see cref="Cascade" /> says whether it is deleted with it.</summary>
+internal sealed record Dependent(string Key, string Name, Cascade Cascade)
+{
+    public bool Cascades => Cascade != Cascade.None;
+}
 
 /// <summary>The member of an entity under which a value lives.</summary>
 internal readonly record struct Holder(string Entity, string Member);
@@ -98,18 +113,22 @@ internal sealed class PersistenceModel
     }
 
     /// <summary>The names of the rows that are deleted together with a row of this type, the dependents of its dependents included.</summary>
-    public IReadOnlyList<string> DeletedWith(ITypeSymbol row) => DeletedWith(SelfAndBases(row).Select(ProgramIndex.Key));
+    public IReadOnlyList<string> DeletedWith(ITypeSymbol row) => Cascaded(SelfAndBases(row).Select(ProgramIndex.Key), d => d.Cascades);
 
-    public IReadOnlyList<string> DeletedWith(string rowKey) => DeletedWith([rowKey]);
+    public IReadOnlyList<string> DeletedWith(string rowKey) => Cascaded([rowKey], d => d.Cascades);
 
-    private List<string> DeletedWith(IEnumerable<string> rowKeys)
+    /// <summary>The same for a statement that goes past the change tracker: only what the database deletes by itself.</summary>
+    public IReadOnlyList<string> DeletedByTheDatabaseWith(ITypeSymbol row) =>
+        Cascaded(SelfAndBases(row).Select(ProgramIndex.Key), d => d.Cascade == Cascade.Database);
+
+    private List<string> Cascaded(IEnumerable<string> rowKeys, Func<Dependent, bool> goesToo)
     {
         var open = new Queue<string>(rowKeys);
         var seen = new HashSet<string>(open, StringComparer.Ordinal);
         var names = new SortedSet<string>(StringComparer.Ordinal);
         while (open.TryDequeue(out var key))
         {
-            foreach (var dependent in _dependents.GetValueOrDefault(key)?.Values.Where(d => d.Cascades) ?? [])
+            foreach (var dependent in _dependents.GetValueOrDefault(key)?.Values.Where(goesToo) ?? [])
             {
                 if (seen.Add(dependent.Key))
                 {
@@ -171,14 +190,14 @@ internal sealed class PersistenceModel
                 AddValue(configured, related, MemberName(call, model));
                 break;
             case Conventions.HasMany when Then(Conventions.WithOne):
-                AddDependent(configured, related, Cascades(chain, model));
+                AddDependent(configured, related, CascadeOf(chain, model));
                 break;
             case Conventions.HasOne when Then(Conventions.WithMany):
-                AddDependent(related, configured, Cascades(chain, model));
+                AddDependent(related, configured, CascadeOf(chain, model));
                 break;
             case Conventions.HasOne when Then(Conventions.WithOne) && ForeignKeyOwner(chain, model) is { } dependent:
                 var principal = SymbolEqualityComparer.Default.Equals(dependent.OriginalDefinition, related.OriginalDefinition) ? configured : related;
-                AddDependent(principal, dependent, Cascades(chain, model));
+                AddDependent(principal, dependent, CascadeOf(chain, model));
                 break;
         }
     }
@@ -239,7 +258,7 @@ internal sealed class PersistenceModel
         }
     }
 
-    private void AddDependent(ITypeSymbol principal, ITypeSymbol dependent, bool cascades)
+    private void AddDependent(ITypeSymbol principal, ITypeSymbol dependent, Cascade cascade)
     {
         AddRow(principal);
         AddRow(dependent);
@@ -249,7 +268,7 @@ internal sealed class PersistenceModel
             _dependents[key] = dependents = new Dictionary<string, Dependent>(StringComparer.Ordinal);
         }
 
-        dependents[ProgramIndex.Key(dependent)] = new Dependent(ProgramIndex.Key(dependent), dependent.Name, cascades);
+        dependents[ProgramIndex.Key(dependent)] = new Dependent(ProgramIndex.Key(dependent), dependent.Name, cascade);
     }
 
     // The calls made on what a call returns: HasMany(..).WithOne(..).HasForeignKey(..).OnDelete(..).
@@ -270,19 +289,31 @@ internal sealed class PersistenceModel
             .FirstOrDefault(t => t is not null);
 
     // What the mapper does when the code says nothing: a required relationship cascades, an optional one does not.
-    private static bool Cascades(List<InvocationExpressionSyntax> chain, SemanticModel model)
+    private static Cascade CascadeOf(List<InvocationExpressionSyntax> chain, SemanticModel model)
     {
         var behavior = chain.Find(c => Called(c) == Conventions.OnDelete)?.ArgumentList.Arguments.FirstOrDefault()?.Expression;
         if (behavior is MemberAccessExpressionSyntax named)
         {
-            return Conventions.CascadingDeleteBehaviors.Contains(named.Name.Identifier.Text);
+            return Named(named.Name.Identifier.Text);
         }
 
         var optional = chain.Exists(c => Called(c) == Conventions.IsRequired
                                          && c.ArgumentList.Arguments is [{ Expression: var argument }]
                                          && model.GetConstantValue(argument).Value is false);
         var key = chain.Find(c => Called(c) == Conventions.HasForeignKey)?.ArgumentList.Arguments.FirstOrDefault()?.Expression;
-        return !optional && !(key is LambdaExpressionSyntax { ExpressionBody: { } body } && IsNullable(model.GetTypeInfo(body).Type));
+        return optional || (key is LambdaExpressionSyntax { ExpressionBody: { } body } && IsNullable(model.GetTypeInfo(body).Type))
+            ? Cascade.None
+            : Cascade.Database;
+    }
+
+    private static Cascade Named(string deleteBehavior)
+    {
+        if (deleteBehavior == Conventions.DatabaseCascade)
+        {
+            return Cascade.Database;
+        }
+
+        return Conventions.TrackerCascades.Contains(deleteBehavior) ? Cascade.Tracker : Cascade.None;
     }
 
     private static bool IsNullable(ITypeSymbol? type) =>

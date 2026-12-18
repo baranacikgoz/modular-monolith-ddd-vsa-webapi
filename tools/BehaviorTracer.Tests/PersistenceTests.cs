@@ -14,7 +14,7 @@ public class PersistenceTests
         {
             using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-            public enum DeleteBehavior { Cascade, Restrict }
+            public enum DeleteBehavior { Cascade, ClientCascade, Restrict }
 
             public abstract class DbSet<T>
             {
@@ -381,6 +381,76 @@ public class PersistenceTests
         var lines = LinesOf(Venue, $"private static void Handle(Venue venue) {{ {statement}; }}");
 
         Assert.Equal(expected, lines.Select(l => l.Split(" = ")[0]));
+    }
+
+    // The database deletes along with a row what its own constraints cascade. A client cascade is the work of the change
+    // tracker, which a set-based statement never reaches.
+    [Fact]
+    public void Trace_SetBasedDelete_AlsoDeletesWhatTheDatabaseCascadesTo()
+    {
+        const string model = """
+            namespace Fixture.Domain
+            {
+                public sealed class Photo
+                {
+                    public Guid AlbumId { get; set; }
+
+                    public IReadOnlyCollection<Heart> Hearts { get; } = [];
+                }
+
+                public sealed class Heart
+                {
+                    public Guid PhotoId { get; set; }
+                }
+
+                public sealed class Draft
+                {
+                    public Guid AlbumId { get; set; }
+                }
+
+                public sealed class Album
+                {
+                    public IReadOnlyCollection<Photo> Photos { get; } = [];
+
+                    public IReadOnlyCollection<Draft> Drafts { get; } = [];
+                }
+            }
+
+            namespace Fixture.Persistence
+            {
+                using Fixture.Domain;
+                using Microsoft.EntityFrameworkCore;
+                using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+                public sealed class AlbumConfiguration : IEntityTypeConfiguration<Album>
+                {
+                    public void Configure(EntityTypeBuilder<Album> builder)
+                    {
+                        builder.HasMany(album => album.Photos).WithOne().HasForeignKey(photo => photo.AlbumId);
+                        builder.HasMany(album => album.Drafts)
+                            .WithOne()
+                            .HasForeignKey(draft => draft.AlbumId)
+                            .OnDelete(DeleteBehavior.ClientCascade);
+                    }
+                }
+
+                public sealed class PhotoConfiguration : IEntityTypeConfiguration<Photo>
+                {
+                    public void Configure(EntityTypeBuilder<Photo> builder)
+                    {
+                        builder.HasMany(photo => photo.Hearts)
+                            .WithOne()
+                            .HasForeignKey(heart => heart.PhotoId)
+                            .OnDelete(DeleteBehavior.Cascade);
+                    }
+                }
+            }
+
+            """;
+
+        var lines = LinesOf(model, "private static Task Handle(IQueryable<Album> albums) => albums.ExecuteDeleteAsync();");
+
+        Assert.Equal(["BulkSql ExecuteDeleteAsync", "Deletes Album", "Deletes Heart", "Deletes Photo"], lines);
     }
 
     [Theory]
