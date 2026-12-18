@@ -872,6 +872,61 @@ public class PersistenceTests
     }
 
     [Fact]
+    public void Trace_ConvertedTypeOfTheFrameworkOrABaseType_MakesNoOtherObjectOfItAStoredValue()
+    {
+        const string model = """
+            namespace Fixture.Messaging
+            {
+                public sealed class Letter
+                {
+                    public Dictionary<string, string> Headers { get; } = [];
+                }
+            }
+
+            namespace Fixture.Domain
+            {
+                public abstract class Envelope
+                {
+                    public int Attempts { get; set; }
+                }
+
+                public sealed class Notice : Envelope
+                {
+                }
+
+                public sealed class Sent
+                {
+                    public Dictionary<string, string> Answers { get; private set; } = [];
+
+                    public Envelope? Payload { get; private set; }
+                }
+            }
+
+            namespace Fixture.Persistence
+            {
+                using Fixture.Domain;
+                using Microsoft.EntityFrameworkCore;
+                using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+                public sealed class SentConfiguration : IEntityTypeConfiguration<Sent>
+                {
+                    public void Configure(EntityTypeBuilder<Sent> builder)
+                    {
+                        builder.Property(s => s.Answers).HasConversion(answers => "", text => new Dictionary<string, string>());
+                        builder.Property(s => s.Payload).HasConversion(payload => "", text => (Envelope?)null);
+                    }
+                }
+            }
+            """;
+
+        var lines = LinesOf(
+            model,
+            """private static void Handle(Fixture.Messaging.Letter letter, Notice notice) { letter.Headers.Add("a", "b"); notice.Attempts = 1; }""");
+
+        Assert.Equal(["Writes Envelope.Attempts = Int32.1"], lines);
+    }
+
+    [Fact]
     public void Trace_ConstructorOfARow_IsWalked()
     {
         const string model = """

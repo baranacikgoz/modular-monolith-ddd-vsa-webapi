@@ -200,10 +200,14 @@ internal sealed class PersistenceModel
     }
 
     // A value the mapping converts into one column (json, for one) is part of the row of its entity, like an owned value:
-    // a change of it is a change of the member that holds it. A primitive or an enum is no value with state of its own.
+    // a change of it is a change of the member that holds it. Only a concrete type of the application counts: a type of the
+    // framework (the entry of a dictionary) or a base type (an event envelope) would make every object of it a stored value.
     private void AddConvertedValue(ITypeSymbol owner, ITypeSymbol value, string? member)
     {
-        if (member is null || value.SpecialType != SpecialType.None || value.TypeKind is not (TypeKind.Class or TypeKind.Struct))
+        if (member is null
+            || value.IsAbstract
+            || value.TypeKind is not (TypeKind.Class or TypeKind.Struct)
+            || !value.Locations.Any(location => location.IsInSource))
         {
             return;
         }
