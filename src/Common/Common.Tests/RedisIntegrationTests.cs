@@ -185,8 +185,7 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
         Assert.All(keys, key => Assert.StartsWith("named-app:", key, StringComparison.Ordinal));
     }
 
-    [Theory(Skip = "BUG: RedisFixedWindowRateLimiter catches RedisException only. A connected server that does not answer throws "
-                   + "RedisTimeoutException, which is a TimeoutException, so the acquire throws whatever FailOpen says.")]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task RedisFixedWindowRateLimiter_ServerThatDoesNotAnswerInTime_FollowsFailOpen(bool failOpen)

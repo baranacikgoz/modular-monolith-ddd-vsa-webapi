@@ -94,7 +94,8 @@ internal sealed partial class RedisFixedWindowRateLimiter : RateLimiter
             var retryAfter = pttlMs > 0 ? TimeSpan.FromMilliseconds(pttlMs) : _window;
             return new FixedWindowLease(isAcquired: false, retryAfter);
         }
-        catch (RedisException ex)
+        // A server that is connected but does not answer in time throws a TimeoutException, not a RedisException.
+        catch (Exception ex) when (ex is RedisException or RedisTimeoutException)
         {
             LogRedisUnavailable(_logger, _key, _failOpen ? "open" : "closed", ex);
             return _failOpen ? SuccessLease : new FixedWindowLease(isAcquired: false, retryAfter: null);
