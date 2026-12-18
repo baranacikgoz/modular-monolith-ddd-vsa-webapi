@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The Hangfire server: on or off, workers, polling and the dashboard path.</summary>
 public class BackgroundJobsOptions
 {
     public required bool

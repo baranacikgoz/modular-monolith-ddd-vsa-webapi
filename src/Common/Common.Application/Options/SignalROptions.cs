@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The Redis backplane of SignalR.</summary>
 public class SignalROptions
 {
     public required bool UseRedisBackplane { get; set; }

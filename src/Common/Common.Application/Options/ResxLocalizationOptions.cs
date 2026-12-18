@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The default and the supported cultures.</summary>
 public class ResxLocalizationOptions
 {
     public required string DefaultCulture { get; set; }

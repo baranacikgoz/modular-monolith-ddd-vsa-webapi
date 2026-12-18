@@ -1571,18 +1571,6 @@
     "ast_hash": "a6d86473140d47e1af8008f5d2eac026",
     "semantic_hash": "a6d86473140d47e1af8008f5d2eac026"
   },
-  "src/Modules/Products/Products.Endpoints/Probe/Setup.cs": {
-    "mtime": 1779899541.6967926,
-    "seen": 1788521409.363948,
-    "ast_hash": "4bda1e60c6f47bd53164923d35664254",
-    "semantic_hash": "4bda1e60c6f47bd53164923d35664254"
-  },
-  "src/Modules/Products/Products.Endpoints/Probe/v1/Endpoint.cs": {
-    "mtime": 1789748042.6102695,
-    "seen": 1789748270.420693,
-    "ast_hash": "06a289e95072047762751d985ea800ea",
-    "semantic_hash": ""
-  },
   "src/Modules/Products/Products.Endpoints/ProductTemplates/Setup.cs": {
     "mtime": 1779899541.69704,
     "seen": 1788521409.36395,
@@ -1782,9 +1770,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Products/Products.Endpoints/ProductsModule.cs": {
-    "mtime": 1793119243.6515875,
-    "seen": 1793119248.160785,
-    "ast_hash": "c80f751d57bb47b92fbfd7ddd6c57fbe",
+    "mtime": 1797596836.7139487,
+    "seen": 1797596883.546238,
+    "ast_hash": "4ea228cc62570e620b13be87c13144da",
     "semantic_hash": ""
   },
   "src/Modules/Products/Products.Endpoints/Stores/Setup.cs": {
@@ -2094,9 +2082,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797596232.5405662,
-    "seen": 1797596237.234889,
-    "ast_hash": "440201795e9dcfeb683726cfd5b4de2c",
+    "mtime": 1797596836.7157717,
+    "seen": 1797596883.546346,
+    "ast_hash": "5a3e5e54d5d93d43dc54b5c774c643b5",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -2106,15 +2094,9 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1797596232.5410135,
-    "seen": 1797596237.23489,
-    "ast_hash": "9021f2f14ed4c3b4194dff8dd8476cec",
-    "semantic_hash": ""
-  },
-  "docs/split-deployment-poc.md": {
-    "mtime": 1793050081.5861547,
-    "seen": 1793052707.801724,
-    "ast_hash": "889e6abaada31338ad8a9c860b16df0b",
+    "mtime": 1797596836.7159388,
+    "seen": 1797596883.546347,
+    "ast_hash": "b8705947e030d5bc066bbb93e7403137",
     "semantic_hash": ""
   },
   "src/Host/Host/Configurations/README.md": {
@@ -2187,12 +2169,6 @@
     "mtime": 1796497922.5119317,
     "seen": 1796497926.362643,
     "ast_hash": "49b2247f8d7a72e8f8579b5632c5941e",
-    "semantic_hash": ""
-  },
-  "src/Modules/Products/Products.Endpoints/Probe/v1/Request.cs": {
-    "mtime": 1784580282.555771,
-    "seen": 1788521409.363949,
-    "ast_hash": "bf4c7b12d302727200ab006e7f20ff3d",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/SmsOptions.cs": {

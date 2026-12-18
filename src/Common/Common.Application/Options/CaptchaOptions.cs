@@ -13,6 +13,7 @@ public enum CaptchaProvider
     None
 }
 
+/// <summary>The captcha provider, its keys and the score threshold.</summary>
 public class CaptchaOptions
 {
     public required string BaseUrl { get; init; }

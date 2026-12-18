@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The Swagger switch and the API metadata.</summary>
 public class OpenApiOptions
 {
     public required bool EnableSwagger { get; set; }

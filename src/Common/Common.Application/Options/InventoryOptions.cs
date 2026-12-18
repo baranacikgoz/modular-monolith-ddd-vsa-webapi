@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The warehouse address guard, webhook limits and retention, stock push and bulk adjustment tunables, sweep and reconcile schedules, series limits, the business time zone and the daily totals range cap.</summary>
 public class InventoryOptions
 {
     public required int MaxOccurrencesPerSeries { get; set; }

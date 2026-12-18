@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Timeouts, retries, circuit breaker and keyed profiles of outbound HTTP.</summary>
 public class ResiliencyOptions
 {
     public required int PooledConnectionLifetimeMinutes { get; set; }

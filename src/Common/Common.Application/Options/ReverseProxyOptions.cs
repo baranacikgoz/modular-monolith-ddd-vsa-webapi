@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Forwarded headers and trusted proxy networks.</summary>
 public sealed class ReverseProxyOptions
 {
     public required bool? IsEnabled { get; init; }

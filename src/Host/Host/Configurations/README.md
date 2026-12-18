@@ -53,48 +53,9 @@ the build output; the committed values point at `localhost` and the ports compos
 
 Each file's top-level key is the options class it binds to (the class lives in
 `src/Common/Common.Application/Options`). `featureFlags.json` binds to the
-`FeatureManagement` section instead.
-
-| File | Options class | Controls |
-| :-- | :-- | :-- |
-| `modules.json` | `ModulesOptions` | Which modules a process loads (`"*"` for all) |
-| `database.json` | `DatabaseOptions` | PostgreSQL connection string |
-| `eventBus.json` | `RabbitMqOptions` | Broker address, credentials, prefetch, bus-level retry |
-| `outbox.json` | `OutboxOptions` | Processor on/off, batch size, polling, lease, backoff, publish concurrency, cleanup |
-| `interModuleRequest.json` | `InterModuleRequestOptions` | Request timeouts (default and per request), handler concurrency |
-| `backgroundJobs.json` | `BackgroundJobsOptions` | Hangfire server on/off, workers, polling, dashboard path |
-| `jobHousekeeping.json` | `JobHousekeepingOptions` | Stale job and retention windows |
-| `projectionReconciliation.json` | `ProjectionReconciliationOptions` | Reconciliation page size and page ceiling |
-| `auditLog.json` | `AuditLogOptions` | Audit retention, purge batch and schedule, per-schema overrides |
-| `caching.json` | `CachingOptions` | Memory bound, Redis on/off, entry defaults, idempotency key durations |
-| `secretProtection.json` | `SecretProtectionOptions` | AES-256 current key of `SecretProtector` (base64, 32 bytes) and `PreviousEncryptionKeys`, the keys that only decrypt during a rotation (`[]` when none is in progress) |
-| `keycloak.json` | `KeycloakOptions` | Keycloak address, realm, client ids and secrets, decision cache, timeouts, user display lookup and cache, the in-memory lifetime of the realm role graph and of the effective member list of a role (`RoleGraphCacheSeconds`), and the API key prefix, token cache and refused-key limit |
-| `identityScheme.json` | `IdentitySchemeOptions` | `PhoneNumber` or `Email` self-service scheme |
-| `registration.json` | `RegistrationOptions` | Minimum age for self-service registration (0 sets no limit) |
-| `devices.json` | `DevicesOptions` | Allowed client ids, device reconciliation schedule |
-| `alertRecipients.json` | `AlertRecipientsOptions` | Role whose members get critical alert emails, recipient list reconcile schedule, alert email templates |
-| `otp.json` | `OtpOptions` | One-time code length, expiry, resend interval, quotas, development `DummyCode` |
-| `sms.json` | `SmsOptions` | SMS provider, credentials, timeouts, caps, templates |
-| `email.json` | `EmailOptions` | Email provider, API key, sender, timeouts, caps, templates |
-| `push.json` | `PushOptions` | Push provider, Firebase service account, templates |
-| `signalR.json` | `SignalROptions` | Redis backplane |
-| `captcha.json` | `CaptchaOptions` | Captcha provider, keys, score threshold |
-| `inventory.json` | `InventoryOptions` | Warehouse address guard switch (`AllowPrivateWarehouseAddresses`), webhook body limit, future timestamp skew and delivery retention, stock push (batch, attempts, first full push) and bulk adjustment tunables, sweep and reconcile schedules (product copy, store access copy, release reconcile, secret re-protect), series limits, business time zone and the daily totals range cap |
-| `bulkImport.json` | `BulkImportOptions` | Upload size, row and chunk ceilings of the spreadsheet jobs (product import, stock bulk adjustment) |
-| `objectStorage.json` | `ObjectStorageOptions` | S3-compatible endpoint, buckets, credentials, presign lifetimes, retries, circuit breaker |
-| `rateLimiting.json` | `CustomRateLimitingOptions` | Named rate limit policies (including the warehouse webhook and the store application), global limit, exempt paths |
-| `products.json` | `ProductsOptions` | Import and export job limits, housekeeping schedule, image and attribute limits, cross-module page caps (products and stores) and search cache |
-| `resiliency.json` | `ResiliencyOptions` | Outbound HTTP timeouts, retries, circuit breaker, keyed profiles |
-| `securityHeaders.json` | `SecurityHeadersOptions` | Response security headers |
-| `reverseProxy.json` | `ReverseProxyOptions` | Forwarded headers and trusted proxy networks |
-| `cors.json` | `CorsOptions` | Allowed origins, methods and headers |
-| `healthCheck.json` | `HealthCheckOptions` | Health checks on/off and probe timeouts |
-| `requestLogging.json` | `RequestLoggingOptions` | Request and response body logging and excluded paths. What is redacted is declared on each endpoint (`LogRedaction`) |
-| `observability.json` | `ObservabilityOptions` | Log levels and sinks, tracing and metrics, OTLP endpoint |
-| `openApi.json` | `OpenApiOptions` | Swagger switch and API metadata |
-| `localization.json` | `ResxLocalizationOptions` | Default and supported cultures |
-| `featureFlags.json` | `FeatureManagement` | Feature flags, targeting rules and variants |
-| `fullTextSearch.json` | `FullTextSearchOptions` | Search language mapping, ranking weights and the cap on a cross-module match list |
+`FeatureManagement` section instead. What each file controls and what each setting in it is, with its type,
+default and validation rule, is generated from the code: `make reference-docs` writes
+`build/knowledge/settings-reference.json`.
 
 A new options class gets its own file here and an entry in the `AddJsonFile(...)` list in
 `Setup.cs`.
@@ -149,34 +110,6 @@ OTP `DummyCode`, an in-memory-only cache (unless `AllowInMemoryOnlyInProduction`
 without a Redis backplane (unless `RequireRedisBackplaneInProduction` is off). A deployment without SMS, email,
 push or captcha sets that `Provider` to `None` instead of inventing credentials. In every environment
 other than `Development` it also refuses the checked-in `secretProtection.json` key.
-
-## Fields added to classes that are already deployed
-
-Every deployed environment needs these before the next deploy, because a configuration that predates a field
-fails validation at startup. Values are the committed ones.
-
-| File | Class | Field | Committed value |
-| :-- | :-- | :-- | :-- |
-| `inventory.json` | `InventoryOptions` | `StockReleaseReconcileSweepCron` | `0 */10 * * * *` |
-| `inventory.json` | `InventoryOptions` | `StockReleaseReconcileMinAgeSeconds` | `600` |
-| `inventory.json` | `InventoryOptions` | `StoreAccessReconciliationCron` | `30 3 * * *` |
-| `inventory.json` | `InventoryOptions` | `DailyTotalsMaxRangeDays` | `366` |
-| `inventory.json` | `InventoryOptions` | `AllowPrivateWarehouseAddresses` | `false` (rejected when `true` in Production) |
-| `inventory.json` | `InventoryOptions` | `WebhookMaxFutureSkewSeconds` | `300` |
-| `inventory.json` | `InventoryOptions` | `WarehouseSecretReprotectCron` | `0 40 4 * * *` |
-| `inventory.json` | `InventoryOptions` | `StockPushMaxAttempts` | `5` |
-| `inventory.json` | `InventoryOptions` | `StockPushInitialMarkPageSize` | `1000` |
-| `keycloak.json` | `KeycloakOptions` | `RoleGraphCacheSeconds` | `60` |
-| `keycloak.json` | `KeycloakOptions` | `ApiKeyPrefix` | `ak` |
-| `keycloak.json` | `KeycloakOptions` | `ApiKeyTokenCacheSeconds` | `60` |
-| `keycloak.json` | `KeycloakOptions` | `ApiKeyFailedAttemptsPerMinute` | `10` |
-| `products.json` | `ProductsOptions` | `StoresPageMaxSize` | `500` |
-| `secretProtection.json` | `SecretProtectionOptions` | `PreviousEncryptionKeys` | `[]` |
-
-`rateLimiting.json` carries the `WarehouseWebhook` and
-`StoreApplication` policies, `resiliency.json` the `WarehouseJsonApi` and `WarehouseFormApi` keyed profiles,
-`auditLog.json` a longer `PerSchemaRetentionDays` for `Inventory`, and `products.json` and `bulkImport.json` the
-import, export, image and attribute limits.
 
 ## Adding a field to an options class that is already deployed
 

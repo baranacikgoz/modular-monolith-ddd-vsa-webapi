@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The response security headers.</summary>
 public sealed class SecurityHeadersOptions
 {
     public Dictionary<string, string> Headers { get; init; } = [];

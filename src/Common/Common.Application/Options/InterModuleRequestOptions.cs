@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Timeouts of requests between modules, a default and per request, and handler concurrency.</summary>
 public class InterModuleRequestOptions
 {
     // Sync request/response inside HTTP request paths: fail fast rather than pinning

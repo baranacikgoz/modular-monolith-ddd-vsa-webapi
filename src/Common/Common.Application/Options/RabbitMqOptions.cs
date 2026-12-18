@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The broker address and credentials, prefetch and bus-level retry.</summary>
 public class RabbitMqOptions
 {
     public required string Host { get; set; }

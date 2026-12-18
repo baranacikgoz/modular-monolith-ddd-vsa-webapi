@@ -13,6 +13,7 @@ public enum PushProvider
     None
 }
 
+/// <summary>The push provider, the Firebase service account and templates.</summary>
 public class PushOptions
 {
     /// <summary>"Dummy" (non-production only, no-op), "Firebase" or "None" (no push at all).</summary>

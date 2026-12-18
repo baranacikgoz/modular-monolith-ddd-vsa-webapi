@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Log levels and sinks, tracing and metrics, and the OTLP endpoint.</summary>
 public class ObservabilityOptions
 {
     public required string AppName { get; set; }

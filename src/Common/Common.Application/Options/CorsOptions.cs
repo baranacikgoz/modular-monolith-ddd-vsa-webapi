@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Allowed origins, methods and headers.</summary>
 public class CorsOptions
 {
     public IReadOnlyList<string> AllowedOrigins { get; init; } = [];

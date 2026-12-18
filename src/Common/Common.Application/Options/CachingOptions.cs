@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The memory bound, Redis on or off, entry defaults and idempotency key durations.</summary>
 public class CachingOptions
 {
     public required bool UseRedis { get; set; }

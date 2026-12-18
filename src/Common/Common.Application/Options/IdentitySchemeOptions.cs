@@ -19,6 +19,7 @@ public enum IdentityScheme
     Email
 }
 
+/// <summary>Whether users sign themselves up by phone number or by email, a one-time choice per deployment.</summary>
 public class IdentitySchemeOptions
 {
     public required IdentityScheme Scheme { get; set; }

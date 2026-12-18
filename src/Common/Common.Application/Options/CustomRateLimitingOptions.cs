@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Named rate limit policies, the global limit and the paths exempt from it.</summary>
 public class CustomRateLimitingOptions
 {
     public required FixedWindow Global { get; set; }

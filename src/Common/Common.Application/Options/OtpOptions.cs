@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>One-time code length, expiry, resend interval and quotas, and the development code.</summary>
 public class OtpOptions
 {
     public required int Length { get; set; }

@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Import and export job limits, the housekeeping schedule, image and attribute limits, page caps of the reads for other modules and the search cache.</summary>
 public class ProductsOptions
 {
     /// <summary>Import messages one pod works on at once. Also the consumer's prefetch count: a prefetched message

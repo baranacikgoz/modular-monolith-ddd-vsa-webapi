@@ -1,16 +1,16 @@
 # Graph Report - modular-monolith-ddd-vsa-webapi  (2026-12-18)
 
 ## Corpus Check
-- 983 files · ~214,155 words
+- 984 files · ~214,571 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 7604 nodes · 23063 edges · 330 communities (254 shown, 76 thin omitted)
+- 7616 nodes · 23087 edges · 315 communities (245 shown, 70 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 2032 edges (avg confidence: 0.83)
 - Token cost: 0 input · 196,367 output
 
 ## Graph Freshness
-- Built from commit: `be9137c8`
+- Built from commit: `3c99c699`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,47 +19,46 @@
 - DateTimeOffset
 - Common.Application.Options
 - IReadOnlyList
-- KeycloakAdminClient
-- IReadOnlyCollection
+- IModule
+- StockReservationId
 - system_diagnostics
 - IPrivateObjectStore
-- DomainEvent
+- Product
 - Result
 - Common.Domain.ResultMonad
 - Evaluator
 - Product
 - Response
-- CreateStoreRateLimitingPolicy
-- EmailOptions.cs
-- IOtpService
+- BrevoEmailGateway
+- AuditableEntity
+- OtpOptions
 - ResultToResponseTransformer.cs
-- IAM.Endpoints
+- OutboxProcessor
 - FullTextSearchOptions
 - BoundedRequestCaptureStream
 - DeviceRegistration
 - CustomRateLimitingOptions
-- Inventory
+- DomainEvent
 - InventoryOptions
-- Response
+- ProductImportJobId
 - Baseline
 - Endpoint.PageMovementsAsync
 - GrantedPermissionReader
 - Error
-- FormApiWarehouseGateway
 - IDbContext
 - Response
-- Response
+- AuditableEntityResponse
 - OutboxMessage
 - BackgroundJobsOptions
-- AdminRepresentations.cs
+- ApplicationUserId
 - microsoft_entityframeworkcore
 - ObservabilityOptions
 - KeycloakPermissionPolicyProvider
-- V1ProductCreatedDomainEvent
+- IntegrationEvent
 - Tracer
 - PersistenceQueryableExtensions.TagWith
 - IReadOnlyList
-- OutboxOptions
+- OutboxModule
 - ProcessedMessage
 - Outbox Misuse Check
 - Request
@@ -73,28 +72,28 @@
 - DeviceRegistryReconciliationService
 - Cross-Module Reference Violation
 - system_text_json
-- ProductImportJobRunner
+- ProductImportJobRunner.SaveBatchAsync
 - Dictionary
 - InventoryDbContext
-- IReadOnlyDictionary
-- V1WarehouseConnectionCreatedDomainEvent
+- IReadOnlyList
+- DefaultIdType
 - PolicyEvaluation
-- BrevoEmailGateway
+- EmailOptions
 - BehaviorTracer.Analysis
-- Response
+- Setup.MapStockLevelsEndpoints
 - Persistence conventions
 - Setup.AddWarehouseGatewayInfrastructure
 - RequestBody
-- Your first requests
+- SecretProtectionOptionsValidator
 - EffectKind
 - JsonApiWarehouseGateway
 - AsNoTracking Coverage Check
 - IIntegrationEventOutbox
-- ProductId
+- Endpoint.ReserveSeriesAsync
 - NotificationsTelemetry
 - KeycloakOptions
 - BaseDbContext
-- ReserveSeries/Request.cs
+- BoundedCaptureStream
 - Request
 - DefaultIdType
 - PaginationRequest
@@ -103,18 +102,18 @@
 - ILogger
 - ReferenceRun.ExecuteAsync
 - Configuration-Driven Module Registration
-- SetPackageDimensions/Request.cs
+- BackgroundJobsModule.AddServices
 - Dictionary
-- DefaultIdType
-- RouteHandlerBuilderExtensions.TransformResultToNoContentResponse
-- LoggerMessage
+- AssignStoreOwnerRoleOnStoreApprovedHandler
+- Products/v1/Update/Request.cs
+- MigrationGuard.EnsureNoMigrationsPending
 - ReservationStatus
-- DefaultResponsesOperationFilter
+- RequestLoggingOptions
 - Guid
 - InterModuleRequestHandler
 - Response
 - Request
-- SendPhoneOtpRequestHandler.HandleAsync
+- EffectKind
 - ResiliencyOptions
 - NotificationsTelemetry
 - StockBulkAdjustJobRunner
@@ -127,11 +126,11 @@
 - Common.Domain
 - KeycloakAdminClient.CreateAsync
 - Seeder
-- Products/v1/My/Update/Request.cs
+- RequestResponseBodyLoggingMiddleware
 - Receive/Request.cs
 - KeyedResiliencePipelines
-- IntegrationEvent
-- ApplicationUserId
+- AlertRecipientsReconciliationJob
+- CurrentUser
 - NotificationPayload
 - depends_on
 - healthcheck
@@ -142,7 +141,7 @@
 - ProductsOptions
 - OptionsSource
 - WebhookDelivery
-- Endpoint.DownloadExportAsync
+- JobStatus
 - IlScanner
 - docker-compose.yml (Base Stack)
 - IServiceCollection
@@ -153,67 +152,66 @@
 - HttpContext
 - services
 - mm.postgres
-- AuditableEntityResponse
+- Setup.MapProductTemplatesEndpoints
 - IEnumerable
 - mm.rabbitmq
 - Program.cs
-- OutboxOptions.cs
+- OutboxOptions
 - Response
 - List
 - IApplicationBuilder
 - Response
 - JsonSerializerOptions
-- RequestBody
-- ProductTemplates/Constants.cs
+- FirebasePushGateway.cs
+- ReadOnlySpan
 - README (Boilerplate Overview)
 - NetGsmSmsGateway
 - Response
-- OtpOptions
+- NotificationsDbContext
 - ValidationContextExtensions.IsProduction
 - ApiKeyTokenExchanger
 - Stores/v1/My/Update/Request.cs
-- InterModuleRequestOptions
-- RealmAuthorization
+- Setup.AddAuthInfrastructure
+- JwtBearerConfigureOptions
 - Stores/v1/Update/Request.cs
-- Host.Swagger
+- Setup.AddCustomSwagger
 - SmsOtpDispatchOutcome
 - FixedWindow
 - CustomValidator
-- Exception
+- NotificationsHub
 - Task
 - IEnumerable
 - Response
 - Notifications.Application/IAssemblyReference.cs
-- RecordFile
+- ProjectionReconciliationJob
 - Store
 - StronglyTypedIdHelper.TryDeserialize
 - ProductImportJob
 - Request
-- WarehouseHttpGateway
-- TokenResponseRepresentation
-- Setup
+- FormApiWarehouseGateway
+- KeycloakTokenClient
+- Endpoint.ListSessions
 - AuditLogOptions
 - SmsOptions
 - RabbitMqOptions
-- ProductsOptions
+- StoreAccessReconciliationJob
 - ProductsDbContext
 - ChunkEncodingFreeS3Client
-- ReprotectWarehouseSecretsHandler
-- Uri
+- V1StoreCreatedDomainEvent
 - StockBulkAdjustJobRunner.SaveBatchAsync
-- Import/Request.cs
+- Request
 - ProductTemplateId
-- IReceiveEndpointConfigurator
+- ProductsOptions
 - ChangeLowStockThreshold/Request.cs
-- StoreId
+- Response
 - Response
 - Keycloak realm as code
 - PersonalDataRedaction.cs
 - Response
 - SetAttributes/Request.cs
 - ResiliencyOptions
-- NotifyRoleOnCriticalAlertRaisedHandler
-- SendEmailOtpRequestHandler.HandleAsync
+- Pagination and search
+- BackgroundJobsModule
 - KeycloakScopes
 - ReCaptchaService
 - CachingOptions.cs
@@ -222,20 +220,20 @@
 - IAM Module
 - Notifications Module
 - Products Module
-- RouteHandlerBuilderExtensions.RequireScope
+- PaginationResponse
 - Endpoint.EndpointsByScope
 - ResolveReadOnly/Request.cs
-- Response
-- AddImage/Request.cs
+- CorsOptions
+- SendRequestBody
 - Response
 - ApiKeyResponse
 - SecretProtector
-- IResxLocalizer
+- system_globalization
 - BulkAdjust/Request.cs
 - NonEffectList
 - ReleaseReconcileOutcome
-- IdentityScheme
-- SecretSettingNames
+- SmsMessage
+- Observed
 - IServiceProvider
 - StockLevelId
 - Split-Deployment PoC
@@ -247,24 +245,24 @@
 - SearchLanguageResolver
 - Approve/Request.cs
 - ApplicationUserId
+- ProductImportJobRunner.ReadSlice
+- KeyedResilienceProfileValidator
+- Endpoint.MapEndpoint
 - Request
-- Request
-- HealthCheckOptions
-- Request
-- Stores/v1/Deactivate/Request.cs
-- ConstraintViolationExtensions
+- ReCaptchaService.cs
+- IAM.Domain.ApiKeys
 - ProductTemplates/v1/Deactivate/Request.cs
 - Response
-- Reinstate/Request.cs
+- LogRedaction
 - Activate/Request.cs
 - DevicesOptions
 - Common.Application.DTOs
-- Request
+- RecurringJobDue.Read
 - IAM.Domain
 - StronglyTypedIdBinder.cs
-- ProjectionReconciliationOptions
-- StockJobRequeueService
-- Endpoint.MapEndpoint
+- Versioning/Setup.cs
+- TimeProvider
+- ModulesOptions.cs
 - Products.Domain/IAssemblyReference.cs
 - IAM.Application/IAssemblyReference.cs
 - Products.Infrastructure/IAssemblyReference.cs
@@ -272,51 +270,36 @@
 - Common.Infrastructure/IAssemblyReference.cs
 - Notifications.Domain/IAssemblyReference.cs
 - IAM.Infrastructure/IAssemblyReference.cs
-- DatabaseOptions.cs
-- My/Create/Request.cs
-- IOpenApiSchema
+- RegistrationOptions.cs
+- SecurityHeadersOptions.cs
+- Refresh/Request.cs
 - Request
 - Request
 - Inventory.Application/IAssemblyReference.cs
 - BulkImportOptions
 - Inventory.Infrastructure/IAssemblyReference.cs
 - Inventory.Domain/IAssemblyReference.cs
-- RouteGroupBuilder
+- RouteHandlerBuilderExtensions.RequireScope
 - PaginationCursor
-- Request
-- Request
-- FlagsEnumDocumentFilter.CombinedValue
+- Response
+- ApiKeySecretResponse
+- ProviderSnapshot
 - ReverseProxyOptions
 - Request
-- RouteParameters
 - WebhookRoute.cs
 - WarehouseAddressRefusedException
-- Request
-- Request
-- ProductSummariesReconciliationJobRegistrar
+- Response
+- FormulaGuard
+- ProvisionUserRequestHandler
 - Request
 - Response
-- Imports/WorkbookReader.cs
-- Request
-- Inventory.Endpoints
-- StockReservations/Constants.cs
-- ProvisionUserFailureReason
-- Request
 - Response
-- WarehouseConnectionResponse
 - Request
 - Request
 - Response
 - Request
 - Request
-- Request
-- Request
-- Request
-- KeycloakPaths
-- Common.Application.Jobs
-- JwtClaimNames.cs
-- KeycloakRoles.cs
-- DeviceSessionConstants.cs
+- Infrastructure/Setup.cs
 - fluentvalidation
 - Audit Architecture Command
 - Localization Drift Check (IResxLocalizer)
@@ -348,12 +331,12 @@
   docs/platform.md → src/Common/Common.Application/Auth/ICurrentUser.cs
 - `Queued work: accept, queue, poll` --references--> `ObjectStorageOptions`  [INFERRED]
   docs/getting-started.md → src/Common/Common.Application/Options/ObjectStorageOptions.cs
-- `Troubleshooting` --references--> `SecretProtectionOptions`  [INFERRED]
-  docs/getting-started.md → src/Common/Common.Application/Options/SecretProtectionOptions.cs
 - `Adding a module or a feature` --references--> `IModule`  [INFERRED]
   docs/modules.md → src/Common/Common.Infrastructure/Modules/IModule.cs
 - `Concurrent safety` --references--> `OutboxProcessor`  [INFERRED]
   docs/split-deployment-poc.md → src/Modules/Outbox/Outbox/OutboxProcessor.cs
+- `Persistence conventions` --references--> `TimeProviderExtensions`  [INFERRED]
+  docs/platform.md → src/Common/Common.Application/Extensions/TimeProviderExtensions.cs
 
 ## Import Cycles
 - None detected.
@@ -361,371 +344,371 @@
 ## Hyperedges (group relationships)
 - **Local Infrastructure Stack** — docker_compose_postgres, docker_compose_rabbitmq, docker_compose_redis, docker_compose_aspire_dashboard [EXTRACTED 1.00]
 
-## Communities (330 total, 76 thin omitted)
+## Communities (315 total, 70 thin omitted)
 
 ### Community 0 - "StockLevel"
 Cohesion: 0.08
-Nodes (25): StockMovement, Quantity, QuantityOnHandAfter, Reason, ReservationId, Sequence, StockLevelId, Type (+17 more)
+Nodes (26): StockMovement, Quantity, QuantityOnHandAfter, Reason, ReservationId, Sequence, StockLevelId, Type (+18 more)
 
 ### Community 1 - "DateTimeOffset"
-Cohesion: 0.05
-Nodes (10): IBackgroundJobs, PaginationQueryableExtensions, CursorBound, Value, KeyedRow, Item, Sort, Tie (+2 more)
+Cohesion: 0.03
+Nodes (23): IBackgroundJobs, OtpCacheEntry, DbContextExtensions, PaginationQueryableExtensions, CursorBound, Value, KeyedRow, Item (+15 more)
 
 ### Community 2 - "Common.Application.Options"
 Cohesion: 0.03
-Nodes (51): Common.Infrastructure.Modules, Common.Infrastructure.Persistence, Notifications.Infrastructure.Devices, Notifications.Application.Push, Products.Endpoints.Stores, Common.Endpoints.Versioning, Products.Endpoints.Probe, Host (+43 more)
+Nodes (58): Common.Infrastructure.Modules, IAM.Endpoints.Captcha.VersionNeutral, Notifications.Application.Sms, IAM.Infrastructure.Auth.ApiKeys, Notifications.Infrastructure.Devices, Inventory.Endpoints, Products.Endpoints.Stores, IAM.Infrastructure.Keycloak.Representations (+50 more)
 
 ### Community 3 - "IReadOnlyList"
 Cohesion: 0.08
-Nodes (25): Conventions, DiscoveredEntries, EntryDiscovery, EntryPoint, ScheduledJobDiscovery, Run, Effects, Stack (+17 more)
+Nodes (26): Conventions, DiscoveredEntries, EntryDiscovery, EntryPoint, MethodBody, ScheduledJobDiscovery, Run, Effects (+18 more)
 
-### Community 5 - "KeycloakAdminClient"
-Cohesion: 0.15
-Nodes (8): KeycloakUser, KeycloakUserPage, KeycloakUserSession, KeycloakAdminClient, RoleSummaryRepresentation, ClientRole, Composite, Name
+### Community 5 - "IModule"
+Cohesion: 0.09
+Nodes (18): IModule, ActivitySourceNames, MeterNames, Name, RateLimitingPolicies, StartupPriority, StringExtensions, NotificationsModule (+10 more)
 
-### Community 6 - "IReadOnlyCollection"
-Cohesion: 0.06
-Nodes (15): Dirty set and lease, IWarehouseGateway, IWarehouseGatewayFactory, WarehouseStockQuantity, StockLevelId, Endpoint, DummyWarehouseGateway, WarehouseGatewayFactory (+7 more)
+### Community 6 - "StockReservationId"
+Cohesion: 0.07
+Nodes (12): IWarehouseGateway, IWarehouseGatewayFactory, WarehouseStockQuantity, StockReservationId, Endpoint, Request, Id, DummyWarehouseGateway (+4 more)
 
 ### Community 7 - "system_diagnostics"
-Cohesion: 0.04
-Nodes (12): IAM.Infrastructure.Auth.ApiKeys, BackgroundJobs.Telemetry, Inventory.Infrastructure.Gateway, BackgroundJobs, Common.Infrastructure.Auth.Services, IAM.Infrastructure.Auth, Inventory.Application.Gateway, Common.Infrastructure.Auth (+4 more)
+Cohesion: 0.08
+Nodes (6): BackgroundJobs.Telemetry, Products.Endpoints.Products.v1.Import, BackgroundJobs, Products.Endpoints.Products.v1.Export, LoginMethods, SessionRevokedReasons
 
 ### Community 8 - "IPrivateObjectStore"
 Cohesion: 0.04
-Nodes (26): Object storage, JobHousekeepingJob, JobHousekeepingOptions, PageSize, RetentionHours, StaleAfterMinutes, IPrivateObjectStore, IPublicObjectStore (+18 more)
+Nodes (17): Object storage, IPrivateObjectStore, IPublicObjectStore, ObjectListItem, ObjectListPage, ObjectMetadata, UploadObjectRequest, S3ObjectStoreCore (+9 more)
 
-### Community 9 - "DomainEvent"
-Cohesion: 0.08
-Nodes (21): AggregateRoot, Events, Id, Version, IAggregateRoot, Events, Id, Version (+13 more)
+### Community 9 - "Product"
+Cohesion: 0.04
+Nodes (35): Products.Endpoints.Stores.v1.AddProduct, V1ProductAttributesReplacedDomainEvent, AttributeSnapshot, V1ProductAttributesReplacedDomainEventExtensions, V1ProductCreatedDomainEvent, V1ProductDescriptionUpdatedDomainEvent, V1ProductNameUpdatedDomainEvent, V1ProductPriceDecreasedDomainEvent (+27 more)
 
 ### Community 10 - "Result"
 Cohesion: 0.04
-Nodes (17): CollectionExtensions, FeatureFlagResultExtensions, Result, Result, Error, IsFailure, Value, Error (+9 more)
+Nodes (17): IRecurringBackgroundJobs, CollectionExtensions, FeatureFlagResultExtensions, Result, Result, Error, IsFailure, Value (+9 more)
 
 ### Community 11 - "Common.Domain.ResultMonad"
-Cohesion: 0.06
-Nodes (45): Inventory.Application.StockLevels, IAM.Endpoints.Captcha.VersionNeutral, Inventory.Application.WarehouseConnections, Products.Infrastructure.Persistence, Common.Endpoints.Webhooks, Inventory.Application.StockReservations, Products.Infrastructure.InterModuleRequestHandlers, Common.Application.Search (+37 more)
+Cohesion: 0.05
+Nodes (49): Inventory.Application.StockLevels, Inventory.Application.StockReservations, Common.Application.Search, Products.Domain.Products.Errors, IAM.Endpoints.ApiKeys.v1.RotateSecret, Inventory.Endpoints.StockReservations.v1.WebhookCallback, Common.Application.Logging, Common.Application.AuditLog (+41 more)
 
 ### Community 12 - "Evaluator"
-Cohesion: 0.10
-Nodes (10): ConditionText, Evaluator, Frame, Locals, ThisType, Variables, ConstantValue, ObjectValue (+2 more)
+Cohesion: 0.11
+Nodes (9): Evaluator, Frame, Locals, ThisType, Variables, ConstantValue, ObjectValue, UnknownValue (+1 more)
 
 ### Community 13 - "Product"
-Cohesion: 0.09
-Nodes (23): V1ProductImageAddedDomainEvent, V1ProductImageRemovedDomainEvent, Product, Attributes, Description, Images, Language, Name (+15 more)
+Cohesion: 0.08
+Nodes (18): Products.Endpoints.Products.v1.AddImage, ProductImageObjectsOrphanedIntegrationEvent, V1ProductImageRemovedDomainEventHandlers, RemovedImageObjectOrphanedIntegrationEventPublishingHandler, V1ProductImagesRemovedWithProductDomainEventHandlers, ProductImageObjectsOrphanedIntegrationEventPublishingHandler, V1ProductImageAddedDomainEvent, V1ProductImageRemovedDomainEvent (+10 more)
 
 ### Community 14 - "Response"
 Cohesion: 0.05
-Nodes (40): IAM.Endpoints.Users.VersionNeutral.Search, IAM.Endpoints.Users.VersionNeutral.Get, IAM.Endpoints.Users.VersionNeutral.Me.Get, DayBoundsUtc, TimeProviderExtensions, Response, BirthDate, CreatedOn (+32 more)
+Nodes (40): IAM.Endpoints.Users.VersionNeutral.Search, IAM.Endpoints.Users.VersionNeutral.Get, DayBoundsUtc, TimeProviderExtensions, Response, BirthDate, CreatedOn, Email (+32 more)
 
-### Community 15 - "CreateStoreRateLimitingPolicy"
-Cohesion: 0.20
-Nodes (4): ApiKeyClients, ProblemDetailsExtensions, IdAsString, RateLimitingMiddleware
+### Community 15 - "BrevoEmailGateway"
+Cohesion: 0.13
+Nodes (7): Setup, BrevoEmailGateway, SendErrorBody, Code, Message, SendResponseBody, MessageId
 
-### Community 16 - "EmailOptions.cs"
-Cohesion: 0.17
-Nodes (11): EmailOptionsValidator, EmailProvider, Brevo, Dummy, None, EmailTemplate, HtmlBody, Subject (+3 more)
+### Community 16 - "AuditableEntity"
+Cohesion: 0.10
+Nodes (18): AuditableEntity, AuditableEntity, Id, CreatedBy, CreatedOn, LastModifiedBy, LastModifiedOn, Version (+10 more)
 
-### Community 17 - "IOtpService"
-Cohesion: 0.14
-Nodes (9): IssueVerificationTokenRequest, IssueVerificationTokenResponse, IOtpService, OtpVerificationOutcome, InvalidOtp, Success, TooManyAttempts, IssueVerificationTokenRequestHandler (+1 more)
+### Community 17 - "OtpOptions"
+Cohesion: 0.05
+Nodes (30): OtpOptions, DummyCode, EmailQuotaWindowMinutes, ExpirationInMinutes, Length, MaxSendsPerEmailPerWindow, MaxSendsPerPhonePerWindow, PhoneQuotaWindowMinutes (+22 more)
 
 ### Community 18 - "ResultToResponseTransformer.cs"
-Cohesion: 0.08
-Nodes (7): Common.Application.EndpointFilters, ProblemResponse, ResultToCreatedResponseTransformer, ResultToResponseTransformer, StringLocalizerExtensions, RequestBodyLimitFilter, HttpContextTargetingContextAccessor
+Cohesion: 0.10
+Nodes (7): Common.Application.EndpointFilters, ProblemResponse, ResultToCreatedResponseTransformer, ResultToResponseTransformer, ResultToResponseTransformer, StringLocalizerExtensions, RequestBodyLimitFilter
+
+### Community 19 - "OutboxProcessor"
+Cohesion: 0.18
+Nodes (5): OutboxProcessor, PublishOutcome, Failed, Published, Skipped
 
 ### Community 20 - "FullTextSearchOptions"
-Cohesion: 0.20
-Nodes (11): Full-Text Search, Gotchas, Non-goals, The problem, What the options control, and what they do not, FullTextSearchOptions, CultureToConfig, DefaultConfig (+3 more)
+Cohesion: 0.17
+Nodes (12): Full-Text Search, Gotchas, Non-goals, The problem, What the options control, and what they do not, FullTextSearchOptions, CultureToConfig, DefaultConfig (+4 more)
 
 ### Community 21 - "BoundedRequestCaptureStream"
-Cohesion: 0.05
-Nodes (16): ImageSignature, HmacSignatureVerifier, RequestResponseBodyLoggingMiddleware, BoundedCaptureStream, CanRead, CanSeek, CanWrite, Length (+8 more)
+Cohesion: 0.13
+Nodes (6): BoundedRequestCaptureStream, CanRead, CanSeek, CanWrite, Length, Position
 
 ### Community 22 - "DeviceRegistration"
-Cohesion: 0.06
-Nodes (26): DeviceSession, GetDeviceSessionsRequest, GetDeviceSessionsResponse, INotificationsDbContext, AlertRecipients, DeviceRegistrations, AlertRecipient, Email (+18 more)
+Cohesion: 0.13
+Nodes (11): DeviceRegistration, ClientId, DeviceId, DeviceName, IsActive, LastReconciledOn, PushToken, PushTokenUpdatedOn (+3 more)
 
 ### Community 23 - "CustomRateLimitingOptions"
-Cohesion: 0.04
-Nodes (53): CustomRateLimitingOptions, CheckRegistration, CreateStore, Email, ExemptPathPrefixes, Global, OtpVerify, Register (+45 more)
-
-### Community 24 - "Inventory"
 Cohesion: 0.05
-Nodes (32): Inventory.Endpoints.StockReservations.v1.Reserve, Inventory, StockReservationCommittedIntegrationEvent, V1StockReservationCommitConflictDetectedDomainEvent, V1StockReservationCommittedDomainEvent, V1StockReservationExpiredDomainEvent, V1StockReservationProviderEventTimeRecordedDomainEvent, V1StockReservationProviderStatusUnrecognizedDomainEvent (+24 more)
+Nodes (47): CustomRateLimitingOptions, CheckRegistration, CreateStore, Email, ExemptPathPrefixes, Global, OtpVerify, Register (+39 more)
+
+### Community 24 - "DomainEvent"
+Cohesion: 0.07
+Nodes (23): AggregateRoot, Events, Id, Version, IAggregateRoot, Events, Id, Version (+15 more)
 
 ### Community 25 - "InventoryOptions"
-Cohesion: 0.04
-Nodes (42): BackgroundJobs, ResultToAcceptedResponseTransformer, InventoryOptions, AllowPrivateWarehouseAddresses, BulkAdjustBatchesPerMessage, BulkAdjustJobConcurrentMessageLimit, BulkAdjustMaxStoredRowErrors, BusinessTimeZoneId (+34 more)
+Cohesion: 0.05
+Nodes (37): BackgroundJobs, InventoryOptions, AllowPrivateWarehouseAddresses, BulkAdjustBatchesPerMessage, BulkAdjustJobConcurrentMessageLimit, BulkAdjustMaxStoredRowErrors, BusinessTimeZoneId, DailyTotalsMaxRangeDays (+29 more)
 
-### Community 26 - "Response"
-Cohesion: 0.33
-Nodes (5): Inventory.Endpoints.WarehouseConnections.v1.Create, Response, Id, WebhookPath, WebhookSecret
+### Community 26 - "ProductImportJobId"
+Cohesion: 0.20
+Nodes (3): ProductImportRequestedIntegrationEvent, ProductImportJobId, ProductImportJobEnqueuer
 
 ### Community 27 - "Baseline"
 Cohesion: 0.07
 Nodes (24): ScenarioAudit.Input, ScenarioAudit, ScenarioAudit.Entries, ScenarioAudit.Audits, AuditResult, AuditRun, EntryPointAudit, EntryPointCoverage (+16 more)
 
 ### Community 28 - "Endpoint.PageMovementsAsync"
-Cohesion: 0.15
-Nodes (9): Inventory.Endpoints.StockReservations.v1.ReserveSeries, ActorNames, GetUsersRequest, GetUsersResponse, UserSummary, GetUsersRequestHandler, UserDisplayCacheEntry, Response (+1 more)
+Cohesion: 0.20
+Nodes (6): ActorNames, GetUsersRequest, GetUsersResponse, UserSummary, GetUsersRequestHandler, UserDisplayCacheEntry
 
 ### Community 29 - "GrantedPermissionReader"
-Cohesion: 0.07
-Nodes (14): IKeycloakPermissionClient, IServiceAccountTokenProvider, GrantedPermission, GrantedPermissionReader, GrantedPermissionSet, KeycloakPermissionAuthorizationHandler, KeycloakPermissionClient, TokenErrorRepresentation (+6 more)
+Cohesion: 0.16
+Nodes (5): IKeycloakPermissionClient, GrantedPermissionReader, GrantedPermissionSet, AccessTokenReader, KeycloakPermissionAuthorizationHandler
 
 ### Community 30 - "Error"
 Cohesion: 0.06
-Nodes (30): Inventory.Domain.StockLevels.Errors, Error, Key, ParameterName, StatusCode, SubErrors, Value, IResult (+22 more)
+Nodes (29): Inventory.Domain.StockLevels.Errors, Error, Key, ParameterName, StatusCode, SubErrors, Value, IResult (+21 more)
 
 ### Community 32 - "IDbContext"
 Cohesion: 0.12
-Nodes (9): JobClaimExtensions, IdBound, Value, IDbContext, AuditLog, ChangeTracker, Database, DbContextExtensions (+1 more)
+Nodes (8): JobClaimExtensions, IdBound, Value, IDbContext, AuditLog, ChangeTracker, Database, ConstraintViolationExtensions
 
 ### Community 33 - "Response"
 Cohesion: 0.29
 Nodes (6): IAM.Endpoints.Tokens.VersionNeutral.Refresh, Response, AccessToken, AccessTokenExpiresAt, RefreshToken, RefreshTokenExpiresAt
 
-### Community 34 - "Response"
-Cohesion: 0.06
-Nodes (28): StoreStatus, Active, Inactive, PendingApproval, Suspended, Endpoint, Response, Address (+20 more)
+### Community 34 - "AuditableEntityResponse"
+Cohesion: 0.03
+Nodes (60): AuditableEntityResponse, CreatedBy, CreatedOn, Id, LastModifiedBy, LastModifiedOn, StoreStatus, Active (+52 more)
 
 ### Community 35 - "OutboxMessage"
 Cohesion: 0.05
-Nodes (27): IOutboxMessage, CreatedOn, Event, Id, IsProcessed, ProcessedOn, OutboxMessage, CreatedOn (+19 more)
+Nodes (28): IOutboxMessage, CreatedOn, Event, Id, IsProcessed, ProcessedOn, OutboxMessage, CreatedOn (+20 more)
 
 ### Community 36 - "BackgroundJobsOptions"
-Cohesion: 0.07
-Nodes (23): Cross-process call path, How it works, BackgroundJobsOptions, DashboardPath, IsServer, MaxPoolSize, PollingFrequencyInSeconds, WorkerCount (+15 more)
+Cohesion: 0.14
+Nodes (8): BackgroundJobsOptions, DashboardPath, IsServer, MaxPoolSize, PollingFrequencyInSeconds, WorkerCount, BackgroundJobsOptionsValidator, HangfireCustomAuthorizationFilter
 
-### Community 37 - "AdminRepresentations.cs"
-Cohesion: 0.07
-Nodes (28): UpdateKeycloakUser, CredentialRepresentation, Temporary, Type, Value, ErrorRepresentation, Error, ErrorDescription (+20 more)
+### Community 37 - "ApplicationUserId"
+Cohesion: 0.04
+Nodes (51): CacheKeys, For, ApplicationUserId, IsEmpty, Value, BackgroundUserContext, UserId, Id (+43 more)
 
 ### Community 38 - "microsoft_entityframeworkcore"
 Cohesion: 0.04
-Nodes (26): Common.Infrastructure.Persistence.Inbox, Inventory.Domain.WebhookDeliveries, Inventory.Endpoints.StockLevels.v1.Search, Inventory.Domain.StockCounters, Common.Application.Persistence, Common.Infrastructure.Persistence.Outbox, Inventory.Infrastructure.Persistence.EntityConfigurations, Notifications.Domain.Devices (+18 more)
+Nodes (36): Common.Infrastructure.Persistence.Inbox, Inventory.Domain.WebhookDeliveries, Common.Infrastructure.Persistence, Products.Infrastructure.Persistence, Products.Infrastructure.Persistence.Seeding, Products.Application.Exports, Inventory.Infrastructure.IntegrationEventHandlers, Inventory.Infrastructure.InterModuleRequestHandlers (+28 more)
 
 ### Community 39 - "ObservabilityOptions"
-Cohesion: 0.04
-Nodes (32): ModulesOptions, EnabledModules, ObservabilityOptions, AppName, AppVersion, ElasticsearchUrl, EnableMetrics, EnableTracing (+24 more)
+Cohesion: 0.06
+Nodes (22): HealthCheckOptions, EnableHealthChecks, ReadinessTimeoutInSeconds, StartupTimeoutInSeconds, ObservabilityOptions, AppName, AppVersion, ElasticsearchUrl (+14 more)
 
 ### Community 40 - "KeycloakPermissionPolicyProvider"
 Cohesion: 0.24
 Nodes (3): KeycloakPermission, KeycloakPermissionRequirement, Permission
 
-### Community 41 - "V1ProductCreatedDomainEvent"
-Cohesion: 0.19
-Nodes (7): ProductChangedIntegrationEvent, V1ProductCreatedDomainEventHandlers, ProductChangedIntegrationEventPublishingHandler, ProductCreatedIntegrationEventPublishingHandler, V1ProductNameUpdatedDomainEventHandlers, ProductChangedIntegrationEventPublishingHandler, V1ProductCreatedDomainEvent
+### Community 41 - "IntegrationEvent"
+Cohesion: 0.17
+Nodes (7): IntegrationEventOutbox, HasPending, IntegrationEvent, CreatedOn, Id, ProductChangedIntegrationEvent, ProductExportRequestedIntegrationEvent
 
 ### Community 42 - "Tracer"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (4): MethodResolver, Tracer, Scope, Condition
 
 ### Community 43 - "PersistenceQueryableExtensions.TagWith"
 Cohesion: 0.06
-Nodes (31): PaginationResponse, HasNext, HasPrevious, HasTotal, NextPageNumber, PreviousPageNumber, TotalPages, ISearchLanguageResolver (+23 more)
+Nodes (29): ISearchLanguageResolver, UniversalConfig, SearchProductsByTermRequest, SearchProductsByTermResponse, IInventoryDbContext, ProductSummaries, StockBulkAdjustJobs, StockLevels (+21 more)
 
 ### Community 44 - "IReadOnlyList"
 Cohesion: 0.07
-Nodes (23): RequestBody, ExpiresAt, Name, Scopes, Options, ApiOperation, Route, ApiOperations (+15 more)
+Nodes (21): ApiOperation, Route, ApiOperations, AuthorizationMatrix, HeldBy, MatrixSources, PermissionEntry, RoleEntry (+13 more)
 
-### Community 45 - "OutboxOptions"
-Cohesion: 0.05
-Nodes (27): OutboxOptions, BaseBackoffSeconds, BatchSize, ClaimLeaseSeconds, Cleanup, IsProcessor, LagThresholdMinutes, MaxBackoffSeconds (+19 more)
+### Community 45 - "OutboxModule"
+Cohesion: 0.08
+Nodes (12): IDatabaseSeeder, Priority, InboxCleanupJob, OutboxCleanupJob, OutboxMetricsJob, OutboxModule, ActivitySourceNames, MeterNames (+4 more)
 
 ### Community 46 - "ProcessedMessage"
-Cohesion: 0.09
-Nodes (14): ProcessedMessage, ConsumerName, MessageId, ProcessedOn, ProjectionUpsertExtensions, AuditableEntity, AuditableEntity, Id (+6 more)
+Cohesion: 0.18
+Nodes (6): ProcessedMessage, ConsumerName, MessageId, ProcessedOn, ProjectionUpsertExtensions, ProcessedMessageConfiguration
 
 ### Community 48 - "Request"
-Cohesion: 0.29
-Nodes (7): Request, DeliveryId, OccurredOn, ProviderReference, ReservationId, Status, StatusWord
+Cohesion: 0.15
+Nodes (11): ProviderStatusResolution, Mapped, Unrecognized, Request, DeliveryId, OccurredOn, ProviderReference, ReservationId (+3 more)
 
 ### Community 49 - "ProgramIndex"
 Cohesion: 0.13
-Nodes (7): HandlerEntry, Implementation, MethodBody, ProgramIndex, AllHandlers, Bodies, HubMethods
+Nodes (6): HandlerEntry, Implementation, ProgramIndex, AllHandlers, Bodies, HubMethods
 
 ### Community 50 - "host"
 Cohesion: 0.18
 Nodes (11): context, dockerfile, build, container_name, environment, image, networks, ports (+3 more)
 
 ### Community 51 - "Response"
-Cohesion: 0.12
-Nodes (15): ProductExportJob, FileName, ObjectKey, StoreId, Response, FailureKey, FileName, FinishedOn (+7 more)
+Cohesion: 0.20
+Nodes (10): Response, FailureKey, FileName, FinishedOn, JobId, ProductsWritten, QueuedOn, StartedOn (+2 more)
 
 ### Community 52 - "CaptchaOptions"
 Cohesion: 0.15
 Nodes (13): CaptchaOptions, AttemptTimeoutSeconds, BaseUrl, CaptchaEndpoint, ClientKey, Provider, ScoreThreshold, SecretKey (+5 more)
 
 ### Community 53 - "Setup.AddNotificationsSignalR"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (5): NamespacedConnectionMultiplexer, OpenRedisConnection, Setup, Setup, SubjectUserIdProvider
 
 ### Community 54 - "RedisFixedWindowRateLimiter"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (6): RedisFixedWindowRateLimiter, FixedWindowLease, IsAcquired, MetadataNames, IdleDuration, RetryAfterHeaderExtensions
 
 ### Community 55 - "AlertRecipientsReconciliationJob"
-Cohesion: 0.16
-Nodes (8): GetUsersInRolePageRequest, GetUsersInRolePageResponse, RoleUserSummary, GetUsersInRolePageRequestHandler, RoleMember, RoleMembersSnapshot, AlertRecipientsCursor, AlertRecipientsReconciliationJob
+Cohesion: 0.18
+Nodes (7): GetUsersInRolePageRequest, GetUsersInRolePageResponse, RoleUserSummary, GetUsersInRolePageRequestHandler, RoleMember, RoleMembersSnapshot, AlertRecipientsCursor
 
 ### Community 56 - "DeviceRegistryReconciliationService"
-Cohesion: 0.25
-Nodes (5): GetActiveSessionIdsRequest, GetActiveSessionIdsResponse, UserSessionIds, GetActiveSessionIdsRequestHandler, DeviceRegistryReconciliationService
+Cohesion: 0.17
+Nodes (6): GetActiveSessionIdsRequest, GetActiveSessionIdsResponse, UserSessionIds, GetActiveSessionIdsRequestHandler, DeviceRegistryReconcileJobRegistrar, DeviceRegistryReconciliationService
 
 ### Community 58 - "system_text_json"
-Cohesion: 0.08
-Nodes (8): Notifications.Application.Sms, Notifications.Infrastructure.Sms, Notifications.Infrastructure.Email.Brevo, IAM.Domain.Captcha, IAM.Infrastructure.Captcha.Services, IAM.Application.Captcha.Services, Common.Application.JsonConverters, Notifications.Infrastructure.Sms.NetGsm
+Cohesion: 0.04
+Nodes (32): Common.Application.JsonConverters, Common.Domain.DataProtection, PersonalDataRedaction, Constants, RouteParametersValidator, Constants, Request, Body (+24 more)
 
-### Community 59 - "ProductImportJobRunner"
-Cohesion: 0.08
-Nodes (18): ProductImportRequestedIntegrationEvent, ProductImportJobId, ProductImportRowError, ProductImportJobRunner, BatchSummary, RowOutcome, Created, Rejected (+10 more)
+### Community 59 - "ProductImportJobRunner.SaveBatchAsync"
+Cohesion: 0.15
+Nodes (14): ProductImportRowError, BatchSummary, RowOutcome, Created, Rejected, Unchanged, Updated, RowResult (+6 more)
 
 ### Community 60 - "Dictionary"
-Cohesion: 0.15
-Nodes (12): KeycloakApiKey, KeycloakApiKeyPage, ClientRepresentation, Attributes, ClientId, Enabled, Id, Name (+4 more)
+Cohesion: 0.11
+Nodes (17): KeycloakApiKeyPage, ClientRepresentation, Attributes, ClientId, Enabled, Id, Name, Other (+9 more)
 
 ### Community 61 - "InventoryDbContext"
-Cohesion: 0.06
-Nodes (28): StoreDailyStockTotal, CommittedReservations, CommittedUnits, Day, StoreId, StockPushDirtyItem, LastErrorKey, MarkedOn (+20 more)
-
-### Community 62 - "IReadOnlyDictionary"
 Cohesion: 0.07
-Nodes (18): EffectAudit, Observed, Calls, DomainEvents, ErrorKeys, IntegrationEvents, Rows, ObservedRow (+10 more)
+Nodes (25): ProjectionEntity, SourceVersion, ProductSummary, Name, ProductId, StoreId, StoreAccess, IsActive (+17 more)
 
-### Community 63 - "V1WarehouseConnectionCreatedDomainEvent"
-Cohesion: 0.16
-Nodes (10): V1WarehouseConnectionCreatedDomainEvent, ProviderSnapshot, Dummy, FormApi, JsonApi, V1WarehouseConnectionCreatedDomainEventExtensions, WarehouseProvider, Dummy (+2 more)
+### Community 62 - "IReadOnlyList"
+Cohesion: 0.06
+Nodes (20): Options, AuditInput, EntryPoints, EntryPointSet, NamedEntryPoint, RouteEntryPoint, Card, CardEffect (+12 more)
+
+### Community 63 - "DefaultIdType"
+Cohesion: 0.03
+Nodes (44): Dirty set and lease, Transactional outbox and inbox, ICoalescableIntegrationEvent, CoalesceKey, StockBulkAdjustRequestedIntegrationEvent, StockPushDueIntegrationEvent, CoalesceKey, StockPushInitialMarkRequestedIntegrationEvent (+36 more)
 
 ### Community 64 - "PolicyEvaluation"
 Cohesion: 0.09
 Nodes (22): ReferenceGenerators.Authorization, AffirmativeStrategy, Name, IDecisionStrategy, Name, UnanimousStrategy, Name, Holders (+14 more)
 
-### Community 65 - "BrevoEmailGateway"
-Cohesion: 0.05
-Nodes (34): EmailOptions, ApiKey, AttemptTimeoutSeconds, BaseUrl, MaxPerAddressPerDay, MaxPerDay, MaxRetryAttempts, Provider (+26 more)
+### Community 65 - "EmailOptions"
+Cohesion: 0.10
+Nodes (21): EmailOptions, ApiKey, AttemptTimeoutSeconds, BaseUrl, MaxPerAddressPerDay, MaxPerDay, MaxRetryAttempts, Provider (+13 more)
 
 ### Community 66 - "BehaviorTracer.Analysis"
 Cohesion: 0.10
 Nodes (13): BehaviorTracer.Analysis, BehaviorTracer, BehaviorTracer.Model, ReferenceGenerators.Settings, ProjectCompilation, LoadedProgram, WorkspaceLoader, EachItem (+5 more)
 
-### Community 67 - "Response"
-Cohesion: 0.22
-Nodes (6): Inventory.Endpoints.StockLevels.v1.DailyTotals, Response, CommittedReservations, CommittedUnits, Day, Endpoint
+### Community 67 - "Setup.MapStockLevelsEndpoints"
+Cohesion: 0.08
+Nodes (14): Inventory.Endpoints.StockLevels.v1.DailyTotals, Setup, Endpoint, Endpoint, Response, CommittedReservations, CommittedUnits, Day (+6 more)
 
 ### Community 68 - "Persistence conventions"
 Cohesion: 0.08
 Nodes (12): Persistence conventions, ValueObject, V1ProductPackageDimensionsChangedDomainEvent, DimensionsSnapshot, V1ProductPackageDimensionsChangedDomainEventExtensions, PackageDimensions, HeightCm, LengthCm (+4 more)
 
 ### Community 69 - "Setup.AddWarehouseGatewayInfrastructure"
-Cohesion: 0.22
+Cohesion: 0.29
 Nodes (4): Setup, IWarehouseHostResolver, SystemWarehouseHostResolver, WarehouseConnectGuard
 
 ### Community 70 - "RequestBody"
 Cohesion: 0.06
-Nodes (29): Inventory.Endpoints.StockLevels.v1.Adjust, Products.Endpoints.Products.v1.Update, Request, Body, Id, RequestBody, Quantity, Reason (+21 more)
+Nodes (32): Inventory.Endpoints.StockLevels.v1.Adjust, Products.Endpoints.Products.v1.My.Update, Request, Body, Id, RequestBody, Quantity, Reason (+24 more)
 
-### Community 71 - "Your first requests"
-Cohesion: 0.40
-Nodes (5): Connect a store to a warehouse system, Getting started, Queued work: accept, queue, poll, Troubleshooting, Your first requests
+### Community 71 - "SecretProtectionOptionsValidator"
+Cohesion: 0.19
+Nodes (9): Connect a store to a warehouse system, Getting started, Queued work: accept, queue, poll, Troubleshooting, Your first requests, SecretProtectionOptions, EncryptionKey, PreviousEncryptionKeys (+1 more)
 
 ### Community 72 - "EffectKind"
-Cohesion: 0.07
-Nodes (25): EffectPath, EffectPathList, EffectPathDocument, EffectPathItem, CandidateKind, GatewayLikeInterface, HttpClientUser, MakerOfListedObjects (+17 more)
+Cohesion: 0.11
+Nodes (11): EffectPath, EffectPathList, EffectPathDocument, EffectPathItem, CandidateKind, GatewayLikeInterface, HttpClientUser, MakerOfListedObjects (+3 more)
 
 ### Community 73 - "JsonApiWarehouseGateway"
-Cohesion: 0.21
+Cohesion: 0.22
 Nodes (6): JsonApiWarehouseGateway, ErrorResponseBody, PushStockItem, PushStockRequestBody, ReleaseRequestBody, ReleaseResponseBody
 
 ### Community 75 - "IIntegrationEventOutbox"
-Cohesion: 0.05
-Nodes (31): DomainEventHandlerBase, IEventHandler, IEventHandlerWrapper, IIntegrationEventOutbox, ProductImageObjectsOrphanedIntegrationEvent, StoreCreatedIntegrationEvent, StoreAccessChangedIntegrationEvent, V1StockLowThresholdCrossedDomainEventHandlers (+23 more)
-
-### Community 76 - "ProductId"
 Cohesion: 0.08
-Nodes (14): Products.Endpoints.Stores.v1.My.AddProduct, Products.Endpoints.Stores.v1.AddProduct, GetProductRequest, GetProductResponse, V1ProductSkuAssignedDomainEvent, ProductId, Request, Id (+6 more)
+Nodes (22): DomainEventHandlerBase, IEventHandler, IEventHandlerWrapper, IIntegrationEventOutbox, StockLowThresholdCrossedIntegrationEventPublishingHandler, V1StockLowThresholdRecoveredDomainEventHandlers, StockLowThresholdRecoveredIntegrationEventPublishingHandler, MarkStockPushDirtyOnStockQuantityChangedHandler (+14 more)
+
+### Community 76 - "Endpoint.ReserveSeriesAsync"
+Cohesion: 0.19
+Nodes (5): GetProductRequest, GetProductResponse, V1StockReservationReservedDomainEvent, Endpoint, GetProductRequestHandler
 
 ### Community 77 - "NotificationsTelemetry"
-Cohesion: 0.10
-Nodes (10): SecurityAlertType, SessionRevokedTokenReuse, SendSecurityAlertRequest, SendSecurityAlertResponse, IPushGateway, SendSecurityAlertRequestHandler, DummyPushGateway, FirebasePushGateway (+2 more)
+Cohesion: 0.12
+Nodes (7): SecurityAlertType, SessionRevokedTokenReuse, SendSecurityAlertRequest, SendSecurityAlertResponse, IPushGateway, SendSecurityAlertRequestHandler, FirebasePushGateway
 
 ### Community 78 - "KeycloakOptions"
-Cohesion: 0.06
-Nodes (25): ProblemDetailsServiceExtensions, KeycloakOptions, ApiKeyFailedAttemptsPerMinute, ApiKeyPrefix, ApiKeyTokenCacheSeconds, AttemptTimeoutSeconds, Authority, BaseUrl (+17 more)
+Cohesion: 0.10
+Nodes (21): KeycloakOptions, ApiKeyFailedAttemptsPerMinute, ApiKeyPrefix, ApiKeyTokenCacheSeconds, AttemptTimeoutSeconds, Authority, BaseUrl, DecisionCacheMaxDurationSeconds (+13 more)
 
 ### Community 79 - "BaseDbContext"
 Cohesion: 0.15
 Nodes (9): AuditLogEntry, AggregateId, AggregateType, Event, EventType, Version, BaseDbContext, AuditLog (+1 more)
 
-### Community 80 - "ReserveSeries/Request.cs"
-Cohesion: 0.43
-Nodes (4): Request, Body, RequestBodyValidator, RequestValidator
+### Community 80 - "BoundedCaptureStream"
+Cohesion: 0.15
+Nodes (6): BoundedCaptureStream, CanRead, CanSeek, CanWrite, Length, Position
 
 ### Community 81 - "Request"
 Cohesion: 0.17
 Nodes (11): Request, Email, EmailVerificationToken, FirstName, LastName, Password, PhoneNumber, StoreAddress (+3 more)
 
 ### Community 82 - "DefaultIdType"
-Cohesion: 0.05
-Nodes (30): Job rows, CachingOptions, AllowInMemoryOnlyInProduction, EntryDefaults, IdempotencyKeyDuration, IdempotencyL1Duration, MemoryCacheSizeLimit, Redis (+22 more)
+Cohesion: 0.08
+Nodes (31): Inventory, Projections and reconciliation, IntegrationEventHandlerBase, MaxEventAge, CachingOptions, AllowInMemoryOnlyInProduction, EntryDefaults, IdempotencyKeyDuration (+23 more)
 
 ### Community 83 - "PaginationRequest"
-Cohesion: 0.03
-Nodes (74): Products.Endpoints.Products.v1.ListImports, Products.Endpoints.Stores.v1.My.AuditLog, Inventory.Endpoints.WarehouseConnections.v1.My.Search, PaginationRequest, After, IncludeTotal, PageNumber, PageSize (+66 more)
+Cohesion: 0.02
+Nodes (85): Products.Endpoints.Products.v1.ListImports, Products.Endpoints.Stores.v1.My.AuditLog, Inventory.Endpoints.StockLevels.v1.ListBulkAdjustments, IAM.Endpoints.ApiKeys.v1.List, Inventory.Endpoints.WarehouseConnections.v1.My.Search, PaginationRequest, After, IncludeTotal (+77 more)
 
 ### Community 84 - "EntityTypeBuilder"
-Cohesion: 0.08
-Nodes (23): Pagination and search, AuditableEntityConfiguration, JobRowConfiguration, LikePattern, TrigramIndexExtensions, DomainEventConverter, StronglyTypedIdValueConverter, ProductSummaryConfiguration (+15 more)
+Cohesion: 0.15
+Nodes (10): AuditableEntityConfiguration, JobRowConfiguration, StronglyTypedIdValueConverter, StockBulkAdjustJobConfiguration, StoreDailyStockTotalConfiguration, DeviceRegistrationConfiguration, ProductConfiguration, ProductExportJobConfiguration (+2 more)
 
 ### Community 85 - "microsoft_extensions_logging"
 Cohesion: 0.05
-Nodes (28): Inventory.Infrastructure.IntegrationEventHandlers, Common.Application.Persistence.Inbox, Inventory.Domain.WarehouseConnections.Errors, Notifications.Infrastructure.Email, Inventory.Application.ProductSummaries, Inventory.Application.IntegrationEventHandlers, Notifications.Infrastructure.Alerts, Common.IntegrationEvents (+20 more)
+Nodes (32): Inventory.Application.WarehouseConnections, Products.Infrastructure.Spreadsheets, Common.Application.Persistence.Inbox, Inventory.Domain.WarehouseConnections.Errors, Products.Infrastructure.Imports, Inventory.Application.Persistence, Inventory.Application.ProductSummaries, Inventory.Application.IntegrationEventHandlers (+24 more)
 
 ### Community 86 - "ILogger"
-Cohesion: 0.07
-Nodes (7): ProjectionReconciliationJob, EventDispatcher, AuditLogRetentionJobRegistrar, AuditLogRetentionService, OutboxSaveHelper, KeycloakTokenClient, AlertRecipientsReconcileJobRegistrar
+Cohesion: 0.03
+Nodes (16): EventDispatcher, AuditLogRetentionJobRegistrar, AuditLogRetentionService, DatabaseSeederOrchestrator, OutboxSaveHelper, SeedingCompletionTracker, ProductSummariesReconciliationJobRegistrar, StockReservationExpirySweepJobRegistrar (+8 more)
 
 ### Community 87 - "ReferenceRun.ExecuteAsync"
 Cohesion: 0.06
-Nodes (20): ReferenceGenerators, ReferenceGenerators.Glossary, ReferenceGenerators.Reflection, ReferenceGenerators.Catalog, BusinessGlossary, GlossaryEntry, BusinessGlossaryGenerator, Name (+12 more)
-
-### Community 89 - "SetPackageDimensions/Request.cs"
-Cohesion: 0.18
-Nodes (11): Products.Endpoints.Products.v1.My.SetPackageDimensions, Request, Body, Id, RequestBody, HeightCm, LengthCm, WeightKg (+3 more)
+Nodes (23): ReferenceGenerators, ReferenceGenerators.Glossary, ReferenceGenerators.Reflection, ReferenceGenerators.Catalog, BusinessGlossary, GlossaryEntry, BusinessGlossaryGenerator, Name (+15 more)
 
 ### Community 90 - "Dictionary"
-Cohesion: 0.11
-Nodes (13): SmsTemplatesOptions, Otp, StaleScenarioAudit, TestCatalog, MethodBody, Acts, BaseCalls, Calls (+5 more)
+Cohesion: 0.09
+Nodes (19): InterModuleRequestOptions, DependencyUnavailableRetryAfterSeconds, HandlerConcurrentMessageLimit, HandlerPrefetchCount, Timeouts, TimeoutSeconds, SmsTemplatesOptions, Otp (+11 more)
 
-### Community 91 - "DefaultIdType"
-Cohesion: 0.06
-Nodes (28): IAM, Transactional outbox and inbox, IntegrationEventHandlerBase, MaxEventAge, StatelessInboxStore, Instance, ICoalescableIntegrationEvent, CoalesceKey (+20 more)
+### Community 91 - "AssignStoreOwnerRoleOnStoreApprovedHandler"
+Cohesion: 0.17
+Nodes (9): Adding a module or a feature, How modules fit together, IAM, Modules, Outbox, StatelessInboxStore, Instance, StoreApprovedIntegrationEvent (+1 more)
 
-### Community 92 - "RouteHandlerBuilderExtensions.TransformResultToNoContentResponse"
-Cohesion: 0.10
-Nodes (11): ResultToResponseTransformer, RouteHandlerBuilderExtensions, Endpoint, Endpoint, Endpoint, Endpoint, Endpoint, Setup (+3 more)
+### Community 92 - "Products/v1/Update/Request.cs"
+Cohesion: 0.18
+Nodes (11): Products.Endpoints.Products.v1.Update, Request, Body, Id, RequestBody, Description, Name, Price (+3 more)
 
-### Community 93 - "LoggerMessage"
-Cohesion: 0.08
-Nodes (11): DatabaseSeederOrchestrator, AutoMigrateMarker, IAutoMigrateMarker, MigrationGuard, SeedingCompletionTracker, StoreAccessReconciliationJobRegistrar, OutboxModule, ActivitySourceNames (+3 more)
+### Community 93 - "MigrationGuard.EnsureNoMigrationsPending"
+Cohesion: 0.39
+Nodes (3): AutoMigrateMarker, IAutoMigrateMarker, MigrationGuard
 
 ### Community 94 - "ReservationStatus"
 Cohesion: 0.04
-Nodes (38): Webhooks, SecretGenerator, V1StockReservationProviderStatusMirroredDomainEvent, ProviderStatusSnapshot, Active, Committed, Expired, Released (+30 more)
+Nodes (44): V1StockReservationCommitConflictDetectedDomainEvent, V1StockReservationExpiredDomainEvent, V1StockReservationProviderStatusMirroredDomainEvent, ProviderStatusSnapshot, Active, Committed, Expired, Released (+36 more)
 
-### Community 95 - "DefaultResponsesOperationFilter"
-Cohesion: 0.23
-Nodes (3): AuthorizationOperationFilter, DefaultResponsesOperationFilter, SwaggerDefaultValues
+### Community 95 - "RequestLoggingOptions"
+Cohesion: 0.18
+Nodes (9): RequestLoggingOptions, ExcludedPathPrefixes, LogQueryString, LogRequestBody, LogResponseBody, RequestBodyLogLimitBytes, ResponseBodyLogLimitBytes, RequestLoggingOptionsValidator (+1 more)
 
 ### Community 96 - "Guid"
-Cohesion: 0.13
-Nodes (6): UserSignedInIntegrationEvent, ProductExportJobId, CsvWriter, ProductExportJobRunner, ExportPageRequest, ExportRow
+Cohesion: 0.18
+Nodes (5): ProductExportJobId, CsvWriter, ProductExportJobRunner, ExportPageRequest, ExportRow
 
 ### Community 97 - "InterModuleRequestHandler"
-Cohesion: 0.19
-Nodes (5): IInterModuleRequestHandler, InterModuleRequestHandler, GetStockLevelRequest, GetStockLevelResponse, GetStockLevelRequestHandler
+Cohesion: 0.42
+Nodes (3): GetStockLevelRequest, GetStockLevelResponse, GetStockLevelRequestHandler
 
 ### Community 98 - "Response"
 Cohesion: 0.14
@@ -735,21 +718,21 @@ Nodes (14): Response, FailureKey, FileName, FinishedOn, JobId, ProcessedRows, Pr
 Cohesion: 0.24
 Nodes (8): Inventory.Endpoints.WarehouseConnections.v1.ReplaceCredentials, Request, Body, Id, RequestBody, ApiCredential, RequestBodyValidator, RequestValidator
 
-### Community 100 - "SendPhoneOtpRequestHandler.HandleAsync"
-Cohesion: 0.24
-Nodes (5): CacheKeys, For, SendPhoneOtpRequest, SendPhoneOtpResponse, SendPhoneOtpRequestHandler
+### Community 100 - "EffectKind"
+Cohesion: 0.14
+Nodes (14): EffectKind, BulkSql, Calls, Deletes, Inserts, Mutates, Publishes, Raises (+6 more)
 
 ### Community 101 - "ResiliencyOptions"
-Cohesion: 0.14
-Nodes (12): KeyedResilienceProfile, AttemptTimeoutSeconds, CircuitBreakerBreakDurationSeconds, CircuitBreakerFailureRatio, CircuitBreakerMinimumThroughput, CircuitBreakerSamplingDurationSeconds, RateLimitFailOpen, RateLimitPermits (+4 more)
+Cohesion: 0.20
+Nodes (10): KeyedResilienceProfile, AttemptTimeoutSeconds, CircuitBreakerBreakDurationSeconds, CircuitBreakerFailureRatio, CircuitBreakerMinimumThroughput, CircuitBreakerSamplingDurationSeconds, RateLimitFailOpen, RateLimitPermits (+2 more)
 
 ### Community 102 - "NotificationsTelemetry"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (8): RequireFeatureFilter, RouteHandlerBuilderExtensions, BackgroundJobsTelemetry, IamTelemetry, InventoryTelemetry, NotificationsTelemetry, OutboxTelemetry, ProductsTelemetry
 
 ### Community 103 - "StockBulkAdjustJobRunner"
-Cohesion: 0.18
-Nodes (4): StockBulkAdjustRequestedIntegrationEvent, StockBulkAdjustJobId, StockBulkAdjustJobRunner, Slice
+Cohesion: 0.13
+Nodes (14): StockBulkAdjustJob, ClientRequestId, FileName, LastProcessedRow, ObjectKey, Reason, RequeueCount, RowErrors (+6 more)
 
 ### Community 104 - "Endpoint.EndpointsByScope"
 Cohesion: 0.18
@@ -760,52 +743,48 @@ Cohesion: 0.29
 Nodes (6): IAM.Endpoints.Users.VersionNeutral.SelfRegister, Response, AccessToken, AccessTokenExpiresAt, RefreshToken, RefreshTokenExpiresAt
 
 ### Community 106 - "Common.InterModuleRequests.Contracts"
-Cohesion: 0.03
-Nodes (40): Notifications.Application.Otp, Common.Endpoints, Products.Infrastructure.Persistence.Seeding, Common.Domain.StronglyTypedIds, IAM.Infrastructure.Keycloak.Representations, Products.Endpoints.Stores.v1.Apply, Products.Domain.Stores.Errors, Common.Application.Caching (+32 more)
+Cohesion: 0.07
+Nodes (17): Notifications.Application.Otp, Common.Endpoints, Products.Infrastructure.InterModuleRequestHandlers, Products.Endpoints.Stores.v1.Apply, Products.Domain.Stores.Errors, Common.Application.Caching, IAM.Endpoints.Otp, Notifications.Application.Persistence (+9 more)
 
 ### Community 107 - "RouteGroupBuilder"
-Cohesion: 0.08
-Nodes (20): LogRedactionExtensions, LogRedactionMetadata, ApiKeySecretResponse, Id, Key, Setup, Endpoint, Endpoint (+12 more)
+Cohesion: 0.07
+Nodes (26): LogRedactionExtensions, LogRedactionMetadata, Setup, Endpoint, Endpoint, Endpoint, Endpoint, Endpoint (+18 more)
 
 ### Community 108 - "SolutionReflection"
 Cohesion: 0.13
 Nodes (7): ModuleInfo, SolutionReflection, Assemblies, HostLoadContext, Modules, Problems, Types
 
 ### Community 109 - "IKeycloakApiKeyStore"
-Cohesion: 0.15
-Nodes (6): IKeycloakApiKeyStore, NewKeycloakApiKey, UpdateKeycloakApiKey, ApiKeyIdRequest, Id, Endpoint
+Cohesion: 0.11
+Nodes (7): IKeycloakApiKeyStore, NewKeycloakApiKey, UpdateKeycloakApiKey, ApiKeyIdRequest, Id, ScopeGrant, Endpoint
 
 ### Community 110 - "Common.Domain"
 Cohesion: 0.08
-Nodes (8): Products.Domain.Products.DomainEvents.v1, Inventory.Domain.StockReservations.DomainEvents.v1, Common.Domain.Events, Products.Domain.Stores.DomainEvents.v2, Inventory.Domain.WarehouseConnections.DomainEvents.v1, Products.Domain.Stores.DomainEvents.v1, Inventory.Domain.StockLevels.DomainEvents.v1, Common.Domain
+Nodes (11): Products.Domain.Products.DomainEvents.v1, Inventory.Domain.StockReservations.DomainEvents.v1, Common.Domain.Events, Products.Domain.Stores.DomainEvents.v2, Inventory.Domain.WarehouseConnections.DomainEvents.v1, Inventory.Application.StockReservations.DomainEventHandlers.v1, Common.Domain.Aggregates, Products.Domain.Stores.DomainEvents.v1 (+3 more)
 
 ### Community 111 - "KeycloakAdminClient.CreateAsync"
-Cohesion: 0.11
-Nodes (10): CreatedKeycloakApiKey, ApiKeyFormat, ProtocolMapperRepresentation, Config, Id, Name, Protocol, ProtocolMapper (+2 more)
+Cohesion: 0.16
+Nodes (4): CreatedKeycloakApiKey, ApiKeyFormat, ServiceAccountRepresentation, Id
 
 ### Community 112 - "Seeder"
-Cohesion: 0.19
-Nodes (4): GetSeedUserIdsRequest, GetSeedUserIdsResponse, GetSeedUserIdsRequestHandler, Seeder
-
-### Community 113 - "Products/v1/My/Update/Request.cs"
 Cohesion: 0.18
-Nodes (11): Products.Endpoints.Products.v1.My.Update, Request, Body, Id, RequestBody, Description, Name, Price (+3 more)
+Nodes (5): GetSeedUserIdsRequest, GetSeedUserIdsResponse, GetSeedUserIdsRequestHandler, Endpoint, Seeder
 
 ### Community 114 - "Receive/Request.cs"
 Cohesion: 0.21
 Nodes (9): Inventory.Endpoints.StockLevels.v1.Receive, Request, Body, Id, RequestBody, Quantity, Reason, RequestBodyValidator (+1 more)
 
 ### Community 115 - "KeyedResiliencePipelines"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (3): HttpClientKeyedExtensions, KeyedResiliencePipelines, WarehouseResiliencePipelines
 
-### Community 116 - "IntegrationEvent"
-Cohesion: 0.05
-Nodes (29): Adding a module or a feature, How modules fit together, Modules, Notifications, Outbox, Localization, AlertRecipientsOptions, EmailHtmlBodyTemplate (+21 more)
+### Community 116 - "AlertRecipientsReconciliationJob"
+Cohesion: 0.08
+Nodes (23): Notifications, Localization, AlertRecipientsOptions, EmailHtmlBodyTemplate, EmailSubjectTemplate, EmailTextBodyTemplate, ReconcileCron, RoleName (+15 more)
 
-### Community 117 - "ApplicationUserId"
-Cohesion: 0.07
-Nodes (18): IBackgroundUserContext, UserId, ApplicationUserId, IsEmpty, Value, BackgroundUserContext, UserId, CurrentUser (+10 more)
+### Community 117 - "CurrentUser"
+Cohesion: 0.14
+Nodes (9): ApiKeyClients, CurrentUser, BackgroundUserIdAsString, IdAsString, IsAuthenticated, Principal, Roles, SessionId (+1 more)
 
 ### Community 118 - "NotificationPayload"
 Cohesion: 0.17
@@ -829,27 +808,27 @@ Nodes (9): command, container_name, environment, image, networks, ports, restart
 
 ### Community 123 - "IamModule.MapEndpoints"
 Cohesion: 0.12
-Nodes (7): IAM.Endpoints.Captcha.VersionNeutral.ClientKey.Get, Response, ClientKey, Setup, Endpoint, Setup, Endpoint
+Nodes (9): IdentityScheme, Email, PhoneNumber, IdentitySchemeOptions, Scheme, IdentitySchemeOptionsValidator, Setup, Endpoint (+1 more)
 
 ### Community 124 - "Commit/Request.cs"
 Cohesion: 0.24
 Nodes (8): Inventory.Endpoints.StockReservations.v1.Commit, Request, Body, Id, RequestBody, ProviderReference, RequestBodyValidator, RequestValidator
 
 ### Community 125 - "ProductsOptions"
-Cohesion: 0.26
+Cohesion: 0.28
 Nodes (6): GetProductsPageRequest, GetProductsPageResponse, ProductPageItem, ProductSummariesReconciliationCursor, ProductSummariesReconciliationJob, GetProductsPageRequestHandler
 
 ### Community 126 - "OptionsSource"
 Cohesion: 0.06
-Nodes (18): ConfigurationFiles, KeyNode, Children, OptionsSource, SettingMember, TypeText, SecretMarks, RuleEntry (+10 more)
+Nodes (18): ConfigurationFiles, OptionsSource, SettingMember, TypeText, SecretMarks, RuleEntry, SectionEntry, SettingEntry (+10 more)
 
 ### Community 127 - "WebhookDelivery"
-Cohesion: 0.22
-Nodes (7): WebhookDelivery, ConnectionId, DeliveryId, ReceivedOn, ReservationId, WebhookDeliveryId, WebhookDeliveries
-
-### Community 128 - "Endpoint.DownloadExportAsync"
 Cohesion: 0.21
-Nodes (9): JobStatus, Failed, Queued, Running, Succeeded, Endpoint, FileDownload, FileReference (+1 more)
+Nodes (8): WebhookDelivery, ConnectionId, DeliveryId, ReceivedOn, ReservationId, WebhookDeliveryId, WebhookDeliveryConfiguration, WebhookDeliveries
+
+### Community 128 - "JobStatus"
+Cohesion: 0.33
+Nodes (5): JobStatus, Failed, Queued, Running, Succeeded
 
 ### Community 129 - "IlScanner"
 Cohesion: 0.18
@@ -861,14 +840,14 @@ Nodes (10): Observability (OpenTelemetry), Aspire Dashboard Service (mm.aspire-d
 
 ### Community 131 - "IServiceCollection"
 Cohesion: 0.04
-Nodes (28): Common.InterModuleRequests, CorsOptions, AllowCredentials, AllowedHeaders, AllowedMethods, AllowedOrigins, MaxAgeInSeconds, Setup (+20 more)
+Nodes (29): DatabaseOptions, ConnectionString, Setup, IInboxCleanupTarget, ModuleName, Setup, Setup, Setup (+21 more)
 
 ### Community 132 - "ObjectStorageOptions"
-Cohesion: 0.08
-Nodes (25): ObjectStorageOptions, AccessKey, AdditionalTransientStatusCodes, AttemptTimeoutSeconds, CircuitBreakerBreakDurationSeconds, CircuitBreakerFailureRatio, CircuitBreakerMinimumThroughput, CircuitBreakerSamplingDurationSeconds (+17 more)
+Cohesion: 0.07
+Nodes (26): ObjectStorageOptions, AccessKey, AdditionalTransientStatusCodes, AttemptTimeoutSeconds, CircuitBreakerBreakDurationSeconds, CircuitBreakerFailureRatio, CircuitBreakerMinimumThroughput, CircuitBreakerSamplingDurationSeconds (+18 more)
 
 ### Community 134 - "OpenApiOptions"
-Cohesion: 0.14
+Cohesion: 0.20
 Nodes (9): OpenApiOptions, ContactEmail, ContactName, Description, EnableSwagger, LicenseName, LicenseUrl, Title (+1 more)
 
 ### Community 135 - "PushOptions"
@@ -876,12 +855,12 @@ Cohesion: 0.10
 Nodes (21): FirebaseServiceAccountOptions, ClientEmail, ClientId, PrivateKey, PrivateKeyId, ProjectId, TokenUri, Type (+13 more)
 
 ### Community 136 - "IAuditableEntity"
-Cohesion: 0.15
-Nodes (7): IAuditableEntity, CreatedBy, CreatedOn, LastModifiedBy, LastModifiedOn, ApplyAuditingInterceptor, ApplySearchLanguageInterceptor
+Cohesion: 0.25
+Nodes (5): IAuditableEntity, CreatedBy, CreatedOn, LastModifiedBy, LastModifiedOn
 
 ### Community 137 - "HttpContext"
-Cohesion: 0.12
-Nodes (8): Rate limiting and resilience, RequestBodyLimitMetadata, MaxBodyBytes, RequestBodyLimitMiddleware, HttpContextExtensions, RateLimitPartitions, SecurityHeadersMiddleware, WarehouseOutcomeUnknownException
+Cohesion: 0.07
+Nodes (11): Rate limiting and resilience, ProblemDetailsExtensions, ProblemDetailsServiceExtensions, RequestBodyLimitMiddleware, HttpContextExtensions, RateLimitPartitions, EnrichLogsWithUserInfoMiddleware, GlobalExceptionHandlingMiddleware (+3 more)
 
 ### Community 138 - "services"
 Cohesion: 0.25
@@ -891,81 +870,81 @@ Nodes (8): container_name, environment, image, networks, ports, restart, service
 Cohesion: 0.25
 Nodes (8): container_name, environment, image, networks, ports, restart, volumes, mm.postgres
 
-### Community 140 - "AuditableEntityResponse"
-Cohesion: 0.05
-Nodes (34): AuditableEntityResponse, CreatedBy, CreatedOn, Id, LastModifiedBy, LastModifiedOn, Response, Description (+26 more)
+### Community 140 - "Setup.MapProductTemplatesEndpoints"
+Cohesion: 0.11
+Nodes (13): Setup, Endpoint, Endpoint, Endpoint, Response, Brand, Color, Model (+5 more)
 
 ### Community 141 - "IEnumerable"
 Cohesion: 0.09
-Nodes (16): CatalogDomainEvent, CatalogIntegrationEvent, CatalogJob, CatalogModule, CatalogRequest, ModuleCatalog, Participant, ModuleCatalogGenerator (+8 more)
+Nodes (18): InterModuleRequestHandlerDefinition, RequestType, CatalogDomainEvent, CatalogIntegrationEvent, CatalogJob, CatalogModule, CatalogRequest, ModuleCatalog (+10 more)
 
 ### Community 142 - "mm.rabbitmq"
 Cohesion: 0.25
 Nodes (8): container_name, environment, image, networks, ports, restart, volumes, mm.rabbitmq
 
-### Community 144 - "OutboxOptions.cs"
-Cohesion: 0.27
-Nodes (7): OutboxCleanupSettings, BatchSize, CronSchedule, Enabled, RetentionDays, OutboxCleanupSettingsValidator, OutboxOptionsValidator
+### Community 144 - "OutboxOptions"
+Cohesion: 0.07
+Nodes (31): OutboxCleanupSettings, BatchSize, CronSchedule, Enabled, RetentionDays, OutboxCleanupSettingsValidator, OutboxOptions, BaseBackoffSeconds (+23 more)
 
 ### Community 145 - "Response"
 Cohesion: 0.29
 Nodes (6): IAM.Endpoints.Tokens.VersionNeutral.Create, Response, AccessToken, AccessTokenExpiresAt, RefreshToken, RefreshTokenExpiresAt
 
 ### Community 146 - "List"
-Cohesion: 0.17
-Nodes (9): ApiKeyScope, ApiKeyMode, Platform, User, ClientRoleRepresentation, Attributes, Description, Id (+1 more)
+Cohesion: 0.25
+Nodes (6): ApiKeyScope, ClientRoleRepresentation, Attributes, Description, Id, Name
 
 ### Community 147 - "IApplicationBuilder"
-Cohesion: 0.09
-Nodes (9): Observability, LogRedaction, None, QueryString, RequestBody, ResponseBody, Setup, EnrichLogsWithUserInfoMiddleware (+1 more)
+Cohesion: 0.15
+Nodes (4): Setup, Setup, Setup, Setup
 
 ### Community 148 - "Response"
-Cohesion: 0.17
-Nodes (11): Inventory.Endpoints.StockReservations.v1.Get, Response, HasPendingReleaseAttempt, Id, IsReadOnly, ProductId, ProviderReference, ProviderStatus (+3 more)
+Cohesion: 0.06
+Nodes (23): Inventory.Endpoints.StockReservations.v1.ReserveSeries, Inventory.Endpoints.StockReservations.v1.Reserve, Setup, Endpoint, Response, HasPendingReleaseAttempt, Id, IsReadOnly (+15 more)
 
 ### Community 149 - "JsonSerializerOptions"
 Cohesion: 0.11
 Nodes (9): StrictDateTimeOffsetJsonConverter, StronglyTypedIdListReadOnlyJsonConverter, StronglyTypedIdReadOnlyJsonConverter, StronglyTypedIdReadOnlyJsonConverter, StronglyTypedIdWriteOnlyJsonConverter, UnknownDomainEvent, IStronglyTypedId, Value (+1 more)
 
-### Community 150 - "RequestBody"
-Cohesion: 0.20
-Nodes (10): RequestBody, FirstDeadline, IntervalDays, OccurrenceCount, ProductId, QuantityPerOccurrence, WarehouseAllocation, Quantity (+2 more)
+### Community 150 - "FirebasePushGateway.cs"
+Cohesion: 0.21
+Nodes (3): Notifications.Application.Push, Notifications.Infrastructure.Push, Notifications.Infrastructure.Push.Firebase
+
+### Community 151 - "ReadOnlySpan"
+Cohesion: 0.26
+Nodes (3): ImageSignature, HmacSignatureVerifier, WarehouseAddressPolicy
 
 ### Community 153 - "NetGsmSmsGateway"
-Cohesion: 0.09
-Nodes (19): SmsCategory, CommercialIndividual, CommercialMerchant, Transactional, SmsMessage, NetGsmSmsGateway, SendMessageBody, Msg (+11 more)
+Cohesion: 0.12
+Nodes (14): NetGsmSmsGateway, SendMessageBody, Msg, No, SendRequestBody, AppName, Encoding, IysFilter (+6 more)
 
 ### Community 154 - "Response"
-Cohesion: 0.11
-Nodes (14): Products.Endpoints.Products.v1.My.Get, V1ProductAttributesReplacedDomainEvent, AttributeSnapshot, V1ProductAttributesReplacedDomainEventExtensions, ProductAttribute, PackageDimensionsResponse, Response, Attributes (+6 more)
+Cohesion: 0.20
+Nodes (9): PackageDimensionsResponse, Response, Attributes, Description, Name, PackageDimensions, Price, Quantity (+1 more)
 
-### Community 155 - "OtpOptions"
-Cohesion: 0.12
-Nodes (13): OtpOptions, DummyCode, EmailQuotaWindowMinutes, ExpirationInMinutes, Length, MaxSendsPerEmailPerWindow, MaxSendsPerPhonePerWindow, PhoneQuotaWindowMinutes (+5 more)
+### Community 155 - "NotificationsDbContext"
+Cohesion: 0.20
+Nodes (8): AlertRecipient, Email, LastSeenOn, UserId, AlertRecipientConfiguration, NotificationsDbContext, AlertRecipients, DeviceRegistrations
 
 ### Community 156 - "ValidationContextExtensions.IsProduction"
 Cohesion: 0.07
-Nodes (15): CaptchaOptionsValidator, InventoryOptionsValidator, KeycloakOptionsValidator, OtpOptionsValidator, SecretProtectionOptions, EncryptionKey, PreviousEncryptionKeys, SecretProtectionOptionsValidator (+7 more)
+Nodes (18): CaptchaOptionsValidator, EmailOptionsValidator, EmailTemplate, HtmlBody, Subject, TextBody, EmailTemplatesOptions, Otp (+10 more)
 
 ### Community 157 - "ApiKeyTokenExchanger"
-Cohesion: 0.09
-Nodes (11): ApiKeyTokenCache, CachedApiKeyToken, ApiKeyExchange, ApiKeyExchangeStatus, Exchanged, Rejected, Throttled, Unavailable (+3 more)
+Cohesion: 0.16
+Nodes (9): ApiKeyTokenCache, CachedApiKeyToken, ApiKeyExchange, ApiKeyExchangeStatus, Exchanged, Rejected, Throttled, Unavailable (+1 more)
 
 ### Community 158 - "Stores/v1/My/Update/Request.cs"
 Cohesion: 0.33
 Nodes (5): Request, Address, Description, Name, RequestValidator
 
-### Community 159 - "InterModuleRequestOptions"
-Cohesion: 0.18
-Nodes (8): InterModuleRequestOptions, DependencyUnavailableRetryAfterSeconds, HandlerConcurrentMessageLimit, HandlerPrefetchCount, Timeouts, TimeoutSeconds, InterModuleRequestHandlerDefinition, RequestType
-
-### Community 160 - "RealmAuthorization"
-Cohesion: 0.21
-Nodes (7): RealmAuthorization, DecisionStrategy, Policies, Resources, Roles, RealmResource, RealmRole
-
 ### Community 161 - "Stores/v1/Update/Request.cs"
 Cohesion: 0.19
 Nodes (10): Products.Endpoints.Stores.v1.Update, Request, Body, Id, RequestBody, Address, Description, Name (+2 more)
+
+### Community 162 - "Setup.AddCustomSwagger"
+Cohesion: 0.05
+Nodes (11): Host.Swagger, AuthorizationOperationFilter, ConfigureSwaggerOptions, DefaultResponsesOperationFilter, FlagsEnumDocumentFilter, FlagsEnumSchemaFilter, NullableReferenceSchemaFilter, ProblemDetailsSchemaFilter (+3 more)
 
 ### Community 163 - "SmsOtpDispatchOutcome"
 Cohesion: 0.33
@@ -977,91 +956,95 @@ Nodes (7): CustomRateLimitingOptionsValidator, FixedWindow, FailOpen, Limit, Per
 
 ### Community 165 - "CustomValidator"
 Cohesion: 0.02
-Nodes (54): AlertRecipientsOptionsValidator, BackgroundJobsOptionsValidator, BulkImportOptionsValidator, CorsOptionsValidator, FullTextSearchOptionsValidator, InterModuleRequestOptionsValidator, JobHousekeepingOptionsValidator, ModulesOptionsValidator (+46 more)
-
-### Community 166 - "Exception"
-Cohesion: 0.13
-Nodes (4): GlobalExceptionHandlingMiddleware, LoginCompletion, RegistrationCompletion, NotificationsHub
+Nodes (78): Products.Endpoints.Products.v1.My.SetPackageDimensions, AlertRecipientsOptionsValidator, BulkImportOptionsValidator, DatabaseOptionsValidator, HealthCheckOptionsValidator, InterModuleRequestOptionsValidator, JobHousekeepingOptionsValidator, ObservabilityOptionsValidator (+70 more)
 
 ### Community 167 - "Task"
 Cohesion: 0.04
-Nodes (19): ICurrentUser, Id, IdAsString, Roles, SessionId, OtpCacheEntry, IVariantFeatureManagerExtensions, IInboxStore (+11 more)
+Nodes (17): ICurrentUser, Id, IdAsString, Roles, SessionId, IVariantFeatureManagerExtensions, IInboxStore, PersistenceQueryableExtensions (+9 more)
+
+### Community 168 - "IEnumerable"
+Cohesion: 0.23
+Nodes (3): ConditionText, PathCondition, PathConditions
 
 ### Community 169 - "Response"
 Cohesion: 0.17
-Nodes (11): Products.Endpoints.Products.v1.Get, PackageDimensionsResponse, Response, Attributes, AvailableQuantity, Description, Name, PackageDimensions (+3 more)
-
-### Community 171 - "RecordFile"
-Cohesion: 0.24
-Nodes (5): AuditInput, RecordedScenario, RecordFile, RecordFiles, Document
+Nodes (10): PackageDimensionsResponse, Response, Attributes, AvailableQuantity, Description, Name, PackageDimensions, Price (+2 more)
 
 ### Community 172 - "Store"
-Cohesion: 0.10
-Nodes (18): Products, V1ProductAddedToStoreDomainEvent, ProductSnapshot, V1ProductAddedToStoreDomainEventExtensions, V1ProductImagesRemovedWithProductDomainEvent, V1ProductRemovedFromStoreDomainEvent, ProductSnapshot, V1ProductRemovedFromStoreDomainEventExtensions (+10 more)
+Cohesion: 0.06
+Nodes (27): Products, V1ProductAddedToStoreDomainEvent, ProductSnapshot, V1ProductAddedToStoreDomainEventExtensions, V1ProductImagesRemovedWithProductDomainEvent, V1ProductRemovedFromStoreDomainEvent, ProductSnapshot, V1ProductRemovedFromStoreDomainEventExtensions (+19 more)
 
 ### Community 174 - "ProductImportJob"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (13): ProductImportJob, ClientRequestId, FileName, LastProcessedRow, ObjectKey, ProductsCreated, ProductsUpdated, ProductTemplateId (+5 more)
 
 ### Community 175 - "Request"
 Cohesion: 0.17
 Nodes (12): Request, BirthDate, CaptchaToken, ClientId, DeviceId, DeviceName, Email, EmailVerificationToken (+4 more)
 
-### Community 177 - "TokenResponseRepresentation"
-Cohesion: 0.17
-Nodes (11): DecisionRepresentation, Result, PermissionRepresentation, ResourceName, Scopes, TokenResponseRepresentation, AccessToken, ExpiresIn (+3 more)
+### Community 176 - "FormApiWarehouseGateway"
+Cohesion: 0.36
+Nodes (3): FormApiWarehouseGateway, HoldEnvelope, HoldResult
+
+### Community 177 - "KeycloakTokenClient"
+Cohesion: 0.07
+Nodes (22): IKeycloakTokenClient, IServiceAccountTokenProvider, KeycloakTokens, HttpContentJsonExtensions, KeycloakPaths, KeycloakPermissionClient, KeycloakTokenClient, DecisionRepresentation (+14 more)
+
+### Community 178 - "Endpoint.ListSessions"
+Cohesion: 0.36
+Nodes (4): DeviceSession, GetDeviceSessionsRequest, GetDeviceSessionsResponse, GetDeviceSessionsRequestHandler
 
 ### Community 179 - "AuditLogOptions"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (6): AuditLogOptions, PerSchemaRetentionDays, PurgeBatchSize, RetentionCron, RetentionDays, AuditLogOptionsValidator
 
 ### Community 180 - "SmsOptions"
-Cohesion: 0.08
-Nodes (23): SmsOptions, AppName, AttemptTimeoutSeconds, BaseUrl, MaxPerDay, MaxPerPhoneNumberPerDay, MaxRetryAttempts, MsgHeader (+15 more)
+Cohesion: 0.10
+Nodes (21): SmsOptions, AppName, AttemptTimeoutSeconds, BaseUrl, MaxPerDay, MaxPerPhoneNumberPerDay, MaxRetryAttempts, MsgHeader (+13 more)
 
 ### Community 181 - "RabbitMqOptions"
-Cohesion: 0.17
-Nodes (12): RabbitMqOptions, DefaultConcurrentMessageLimit, DefaultPrefetchCount, Host, Password, Port, RetryIntervalDeltaMs, RetryLimit (+4 more)
+Cohesion: 0.14
+Nodes (13): RabbitMqOptions, DefaultConcurrentMessageLimit, DefaultPrefetchCount, Host, Password, Port, RetryIntervalDeltaMs, RetryLimit (+5 more)
 
-### Community 182 - "ProductsOptions"
-Cohesion: 0.07
-Nodes (29): Projections and reconciliation, ProductsOptions, ExportJobConcurrentMessageLimit, ExportMaxRows, ExportPageSize, ImageMaxFileBytes, ImportBatchesPerMessage, ImportJobConcurrentMessageLimit (+21 more)
+### Community 182 - "StoreAccessReconciliationJob"
+Cohesion: 0.28
+Nodes (6): GetStoresPageRequest, GetStoresPageResponse, StorePageItem, StoreAccessReconciliationCursor, StoreAccessReconciliationJob, GetStoresPageRequestHandler
 
 ### Community 183 - "ProductsDbContext"
-Cohesion: 0.07
-Nodes (20): JobRow, FailureKey, FinishedOn, Progress, QueuedOn, RequestedBy, StartedOn, Status (+12 more)
+Cohesion: 0.09
+Nodes (13): JobRow, FailureKey, FinishedOn, Progress, QueuedOn, RequestedBy, StartedOn, Status (+5 more)
 
 ### Community 184 - "ChunkEncodingFreeS3Client"
 Cohesion: 0.16
 Nodes (3): ChunkEncodingFreeS3Client, DisableChunkEncodingHandler, Setup
 
-### Community 185 - "ReprotectWarehouseSecretsHandler"
-Cohesion: 0.16
-Nodes (4): WarehouseSecretsReprotectRequestedIntegrationEvent, ReprotectWarehouseSecretsHandler, WarehouseSecretReprotectSweepJobRegistrar, WarehouseSecretReprotectSweepService
-
-### Community 186 - "Uri"
-Cohesion: 0.23
-Nodes (4): Products.Endpoints.Products.v1.AddImage, Response, Id, Url
+### Community 186 - "V1StoreCreatedDomainEvent"
+Cohesion: 0.29
+Nodes (5): StoreCreatedIntegrationEvent, V1StoreCreatedDomainEventHandlers, SimulateSomeBusinessHandler, StoreCreatedIntegrationEventPublishingHandler, V1StoreCreatedDomainEvent
 
 ### Community 187 - "StockBulkAdjustJobRunner.SaveBatchAsync"
 Cohesion: 0.14
 Nodes (11): StockBulkAdjustRowError, AdjustmentRow, RowParser, BatchSummary, RowOutcome, Adjusted, Rejected, RowResult (+3 more)
 
-### Community 188 - "Import/Request.cs"
-Cohesion: 0.33
-Nodes (5): Request, ClientRequestId, File, ProductTemplateId, RequestValidator
+### Community 188 - "Request"
+Cohesion: 0.22
+Nodes (6): Endpoint, Endpoint, Request, ClientRequestId, File, ProductTemplateId
 
 ### Community 189 - "ProductTemplateId"
-Cohesion: 0.07
-Nodes (27): ProductTemplate, Brand, Color, IsActive, Model, Products, ProductTemplateId, RequestBody (+19 more)
+Cohesion: 0.14
+Nodes (11): Products.Endpoints.ProductTemplates.v1.Create, ProductTemplate, Brand, Color, IsActive, Model, Products, ProductTemplateId (+3 more)
+
+### Community 190 - "ProductsOptions"
+Cohesion: 0.09
+Nodes (18): ConcurrencyConfiguratorExtensions, ProductsOptions, ExportJobConcurrentMessageLimit, ExportMaxRows, ExportPageSize, ImageMaxFileBytes, ImportBatchesPerMessage, ImportJobConcurrentMessageLimit (+10 more)
 
 ### Community 191 - "ChangeLowStockThreshold/Request.cs"
 Cohesion: 0.24
 Nodes (8): Inventory.Endpoints.StockLevels.v1.ChangeLowStockThreshold, Request, Body, Id, RequestBody, Threshold, RequestBodyValidator, RequestValidator
 
-### Community 192 - "StoreId"
-Cohesion: 0.07
-Nodes (16): Products.Endpoints.Stores.v1.Create, Products.Endpoints.Stores.v1.My.Create, V1StoreAddressUpdatedDomainEvent, V1StoreApplicationSubmittedDomainEvent, V1StoreDeactivatedDomainEvent, V1StoreDeactivatedWithStockOnHandDomainEvent, StoreId, Response (+8 more)
+### Community 192 - "Response"
+Cohesion: 0.50
+Nodes (3): Products.Endpoints.Stores.v1.Create, Response, Id
 
 ### Community 193 - "Response"
 Cohesion: 0.14
@@ -1072,68 +1055,72 @@ Cohesion: 0.20
 Nodes (10): API keys, Editing the realm, Identity audit trail, Keycloak realm as code, Model, Production, Realms that already exist, Secrets (+2 more)
 
 ### Community 195 - "PersonalDataRedaction.cs"
-Cohesion: 0.11
-Nodes (9): Common.Domain.DataProtection, PublicSettingAttribute, Reason, SecretSettingAttribute, BusinessTermAttribute, Name, PiiDataAttribute, SensitiveDataAttribute (+1 more)
+Cohesion: 0.18
+Nodes (7): PublicSettingAttribute, Reason, SecretSettingAttribute, BusinessTermAttribute, Name, PiiDataAttribute, SensitiveDataAttribute
 
 ### Community 196 - "Response"
 Cohesion: 0.29
 Nodes (7): Response, Address, CreatedOn, Description, Id, Name, OwnerId
 
 ### Community 197 - "SetAttributes/Request.cs"
-Cohesion: 0.29
-Nodes (8): Request, AttributeItem, Name, Value, Body, Id, RequestBody, Attributes
+Cohesion: 0.19
+Nodes (11): Products.Endpoints.Products.v1.My.SetAttributes, Request, AttributeItem, Name, Value, Body, Id, RequestBody (+3 more)
 
 ### Community 198 - "ResiliencyOptions"
 Cohesion: 0.18
 Nodes (11): ResiliencyOptions, AttemptTimeoutSeconds, CircuitBreakerBreakDurationSeconds, CircuitBreakerFailureRatio, CircuitBreakerMinimumThroughput, CircuitBreakerSamplingDurationSeconds, Keyed, MaxRetryAttempts (+3 more)
 
-### Community 200 - "SendEmailOtpRequestHandler.HandleAsync"
-Cohesion: 0.17
-Nodes (8): EmailOtpDispatchErrors, EmailOtpDispatchOutcome, ProviderUnavailable, Sent, Throttled, SendEmailOtpRequest, SendEmailOtpResponse, SendEmailOtpRequestHandler
+### Community 199 - "Pagination and search"
+Cohesion: 0.42
+Nodes (3): Pagination and search, LikePattern, TrigramIndexExtensions
+
+### Community 200 - "BackgroundJobsModule"
+Cohesion: 0.22
+Nodes (8): Cross-process call path, How it works, ICoreModule, BackgroundJobsModule, ActivitySourceNames, MeterNames, Name, StartupPriority
 
 ### Community 201 - "KeycloakScopes"
 Cohesion: 0.15
 Nodes (12): KeycloakScopes, ApiKeys, Devices, Hangfire, Products, ProductTemplates, Sessions, StockLevels (+4 more)
 
 ### Community 202 - "ReCaptchaService"
-Cohesion: 0.10
-Nodes (8): NoCaptchaService, ReCaptchaService, ReCaptchaResponse, ChallengeTs, ErrorCodes, Hostname, Score, Success
+Cohesion: 0.09
+Nodes (12): IAM.Endpoints.Captcha.VersionNeutral.ClientKey.Get, Response, ClientKey, DummyCaptchaService, NoCaptchaService, ReCaptchaService, ReCaptchaResponse, ChallengeTs (+4 more)
 
 ### Community 203 - "CachingOptions.cs"
 Cohesion: 0.15
 Nodes (13): CachingEntryDefaults, Duration, FactoryHardTimeout, FactorySoftTimeout, FailSafeMaxDuration, FailSafeThrottleDuration, CachingOptionsValidator, Redis (+5 more)
 
-### Community 210 - "RouteHandlerBuilderExtensions.RequireScope"
-Cohesion: 0.06
-Nodes (16): AuditLogDto, Setup, Endpoint, Endpoint, Endpoint, Endpoint, Endpoint, Endpoint (+8 more)
+### Community 210 - "PaginationResponse"
+Cohesion: 0.12
+Nodes (13): AuditLogDto, PaginationResponse, HasNext, HasPrevious, HasTotal, NextPageNumber, PreviousPageNumber, TotalPages (+5 more)
 
 ### Community 212 - "ResolveReadOnly/Request.cs"
-Cohesion: 0.31
-Nodes (6): Inventory.Endpoints.StockReservations.v1.ResolveReadOnly, Request, Body, Id, RequestBodyValidator, RequestValidator
+Cohesion: 0.21
+Nodes (9): Inventory.Endpoints.StockReservations.v1.ResolveReadOnly, Request, Body, Id, RequestBody, ProviderReference, TargetStatus, RequestBodyValidator (+1 more)
 
-### Community 213 - "Response"
+### Community 213 - "CorsOptions"
+Cohesion: 0.25
+Nodes (7): CorsOptions, AllowCredentials, AllowedHeaders, AllowedMethods, AllowedOrigins, MaxAgeInSeconds, CorsOptionsValidator
+
+### Community 214 - "SendRequestBody"
 Cohesion: 0.22
-Nodes (8): Endpoint, Response, Address, Description, Name, OwnerId, ProductCount, Status
-
-### Community 214 - "AddImage/Request.cs"
-Cohesion: 0.40
-Nodes (4): Request, File, Id, RequestValidator
+Nodes (9): SendContact, Email, Name, SendRequestBody, HtmlContent, Sender, Subject, TextContent (+1 more)
 
 ### Community 215 - "Response"
 Cohesion: 0.17
 Nodes (10): IAM.Endpoints.Tokens.VersionNeutral.Sessions.List, Endpoint, Response, ClientId, DeviceName, Id, IpAddress, IsCurrent (+2 more)
 
 ### Community 216 - "ApiKeyResponse"
-Cohesion: 0.17
-Nodes (11): ApiKeyResponse, ActsForUserId, CreatedAt, CreatedBy, ExpiresAt, Id, LastUsedAt, Mode (+3 more)
+Cohesion: 0.12
+Nodes (15): KeycloakApiKey, ApiKeyMode, Platform, User, ApiKeyResponse, ActsForUserId, CreatedAt, CreatedBy (+7 more)
 
 ### Community 217 - "SecretProtector"
 Cohesion: 0.09
-Nodes (12): Secret protection, SecretProtector, Endpoint, Endpoint, WarehouseWebhookIntake, WebhookDeliveryOutcome, Applied, Duplicate (+4 more)
+Nodes (13): Secret protection, Webhooks, SecretGenerator, SecretProtector, Endpoint, RouteParameters, ConnectionId, WebhookRoute (+5 more)
 
-### Community 218 - "IResxLocalizer"
-Cohesion: 0.04
-Nodes (35): Inventory.Endpoints.StockLevels.v1.ListBulkAdjustments, IAM.Endpoints.ApiKeys.v1.List, RegistrationOptions, MinimumAgeYears, RegistrationOptionsValidator, Request, RequestValidator, CommonValidations (+27 more)
+### Community 218 - "system_globalization"
+Cohesion: 0.03
+Nodes (57): IAM.Domain.Users, IAM.Endpoints.Otp.VersionNeutral.SendForLogin, Common.Domain.Extensions, Notifications.Infrastructure.Devices.UpdateCurrentPushToken, IAM.Endpoints.Tokens.VersionNeutral.Sessions.Revoke, Common.Domain.Devices, IAM.Endpoints.Otp.VersionNeutral.SendForRegistration, IAM.Endpoints.Common.Validations (+49 more)
 
 ### Community 219 - "BulkAdjust/Request.cs"
 Cohesion: 0.33
@@ -1147,25 +1134,29 @@ Nodes (5): NonEffect, NonEffectList, Entries, NonEffectDocument, NonEffectItem
 Cohesion: 0.25
 Nodes (7): Inventory.Endpoints.StockReservations.v1.ReconcileRelease, Response, Outcome, ReleaseReconcileOutcome, AlreadyReleased, NotReleased, Released
 
-### Community 222 - "IdentityScheme"
-Cohesion: 0.32
-Nodes (6): IdentityScheme, Email, PhoneNumber, IdentitySchemeOptions, Scheme, IdentitySchemeOptionsValidator
+### Community 222 - "SmsMessage"
+Cohesion: 0.29
+Nodes (5): SmsCategory, CommercialIndividual, CommercialMerchant, Transactional, SmsMessage
+
+### Community 223 - "Observed"
+Cohesion: 0.10
+Nodes (11): SecretSettingNames, SecretNames, EffectAudit, Observed, Calls, DomainEvents, ErrorKeys, IntegrationEvents (+3 more)
 
 ### Community 224 - "IServiceProvider"
 Cohesion: 0.06
-Nodes (9): IRecurringBackgroundJobs, JobMetricsFilter, RecurringBackgroundJobsService, RecurringJobDue, RecurringJobDueGauge, SkipOverlappingRecurringJobFilter, StockJobsHousekeepingRegistrar, DeviceRegistryReconcileJobRegistrar (+1 more)
+Nodes (10): ResultToAcceptedResponseTransformer, RecurringJobDueGauge, StockJobRequeueJobRegistrar, StockJobsHousekeepingRegistrar, StockPushSweepJobRegistrar, StockReleaseReconcileSweepJobRegistrar, WarehouseSecretReprotectSweepJobRegistrar, WebhookDeliveryRetentionJobRegistrar (+2 more)
 
 ### Community 225 - "StockLevelId"
 Cohesion: 0.08
-Nodes (18): V1StockLevelCreatedDomainEvent, V1StockLowThresholdChangedDomainEvent, V1StockLowThresholdCrossedDomainEvent, V1StockLowThresholdRecoveredDomainEvent, V1StockQuantityChangedDomainEvent, MovementTypeSnapshot, Adjusted, Received (+10 more)
+Nodes (25): V1StockLevelCreatedDomainEvent, V1StockLowThresholdChangedDomainEvent, V1StockLowThresholdCrossedDomainEvent, V1StockLowThresholdRecoveredDomainEvent, V1StockQuantityChangedDomainEvent, MovementTypeSnapshot, Adjusted, Received (+17 more)
 
 ### Community 226 - "Split-Deployment PoC"
 Cohesion: 0.33
 Nodes (6): Concurrent safety, Files added by this PoC, How to run, Split-Deployment PoC, What this proves, What to check
 
 ### Community 227 - "Platform building blocks"
-Cohesion: 0.11
-Nodes (14): Authorization, Caching, Feature flags, Inter-module requests, Options and configuration, Platform building blocks, Results and errors, FeatureFlags (+6 more)
+Cohesion: 0.08
+Nodes (19): Authorization, Caching, Feature flags, Inter-module requests, Job rows, Options and configuration, Platform building blocks, Results and errors (+11 more)
 
 ### Community 228 - "SendForEmail/Request.cs"
 Cohesion: 0.40
@@ -1189,27 +1180,19 @@ Nodes (3): Request, Id, RequestValidator
 
 ### Community 234 - "ApplicationUserId"
 Cohesion: 0.05
-Nodes (34): IInterModuleRequest, IInterModuleRequestClient, DeprovisionUserRequest, DeprovisionUserResponse, ProvisionUserRequest, ProvisionUserResponse, BindDeviceSessionRequest, BindDeviceSessionResponse (+26 more)
+Nodes (37): UserSignedInIntegrationEvent, IInterModuleRequest, IInterModuleRequestClient, IInterModuleRequestHandler, InterModuleRequestHandler, DeprovisionUserRequest, DeprovisionUserResponse, BindDeviceSessionRequest (+29 more)
 
-### Community 235 - "Request"
-Cohesion: 0.25
-Nodes (8): Request, ClientId, DeviceId, DeviceName, Email, EmailVerificationToken, Password, PushToken
-
-### Community 236 - "Request"
-Cohesion: 0.22
-Nodes (8): Request, ClientId, DeviceId, DeviceName, Otp, PhoneNumber, PushToken, RequestValidator
-
-### Community 237 - "HealthCheckOptions"
+### Community 237 - "Endpoint.MapEndpoint"
 Cohesion: 0.33
-Nodes (5): HealthCheckOptions, EnableHealthChecks, ReadinessTimeoutInSeconds, StartupTimeoutInSeconds, HealthCheckOptionsValidator
+Nodes (4): Products.Endpoints.Stores.v1.My.AddProduct, Endpoint, Response, Id
 
 ### Community 238 - "Request"
 Cohesion: 0.29
 Nodes (6): Request, ApiCredential, BaseUrl, Provider, StoreId, RequestValidator
 
-### Community 239 - "Stores/v1/Deactivate/Request.cs"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
+### Community 240 - "IAM.Domain.ApiKeys"
+Cohesion: 0.40
+Nodes (3): IAM.Endpoints.ApiKeys, IAM.Domain.ApiKeys, ApiKeyConstants
 
 ### Community 241 - "ProductTemplates/v1/Deactivate/Request.cs"
 Cohesion: 0.50
@@ -1219,9 +1202,9 @@ Nodes (3): Request, Id, RequestValidator
 Cohesion: 0.29
 Nodes (6): IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail, Response, AccessToken, AccessTokenExpiresAt, RefreshToken, RefreshTokenExpiresAt
 
-### Community 243 - "Reinstate/Request.cs"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
+### Community 243 - "LogRedaction"
+Cohesion: 0.33
+Nodes (6): Observability, LogRedaction, None, QueryString, RequestBody, ResponseBody
 
 ### Community 244 - "Activate/Request.cs"
 Cohesion: 0.50
@@ -1232,60 +1215,60 @@ Cohesion: 0.33
 Nodes (5): DevicesOptions, AllowedClientIds, ReconcileBatchSize, ReconcileCron, DevicesOptionsValidator
 
 ### Community 246 - "Common.Application.DTOs"
-Cohesion: 0.09
-Nodes (11): Products.Endpoints.Stores.v1.GetApplication, Products.Endpoints.Stores.v1.Search, Products.Endpoints.Stores.v1.ListAll, Products.Endpoints.ProductTemplates.v1.Search, Products.Endpoints.Products.v1.Search, Common.Application.DTOs, Products.Endpoints.Stores.v1.Get, Products.Endpoints.Products.v1.My.Search (+3 more)
+Cohesion: 0.08
+Nodes (13): Products.Endpoints.Stores.v1.GetApplication, Products.Endpoints.Stores.v1.Search, Products.Endpoints.Stores.v1.ListAll, Products.Endpoints.Products.v1.My.Get, Products.Endpoints.ProductTemplates.v1.Search, Products.Endpoints.Products.v1.Search, Common.Application.DTOs, Products.Endpoints.Stores.v1.Get (+5 more)
 
-### Community 247 - "Request"
-Cohesion: 0.29
-Nodes (6): Request, Address, Description, Name, OwnerId, RequestValidator
+### Community 251 - "TimeProvider"
+Cohesion: 0.13
+Nodes (14): JobHousekeepingJob, JobHousekeepingOptions, PageSize, RetentionHours, StaleAfterMinutes, ServiceAccountTokenProvider, Setup, StockJobRequeueService (+6 more)
 
-### Community 248 - "IAM.Domain"
-Cohesion: 0.40
-Nodes (3): IAM.Domain, Constants, IAssemblyReference
-
-### Community 250 - "ProjectionReconciliationOptions"
-Cohesion: 0.40
-Nodes (4): ProjectionReconciliationOptions, MaxPages, PageSize, ProjectionReconciliationOptionsValidator
-
-### Community 252 - "Endpoint.MapEndpoint"
-Cohesion: 0.40
-Nodes (3): Products.Endpoints.ProductTemplates.v1.Create, Response, Id
-
-### Community 260 - "DatabaseOptions.cs"
+### Community 252 - "ModulesOptions.cs"
 Cohesion: 0.50
-Nodes (3): DatabaseOptions, ConnectionString, DatabaseOptionsValidator
+Nodes (3): ModulesOptions, EnabledModules, ModulesOptionsValidator
 
-### Community 262 - "IOpenApiSchema"
-Cohesion: 0.27
-Nodes (4): FlagsEnumSchemaFilter, NullableReferenceSchemaFilter, ProblemDetailsSchemaFilter, StronglyTypedIdSchemaFilter
+### Community 260 - "RegistrationOptions.cs"
+Cohesion: 0.50
+Nodes (3): RegistrationOptions, MinimumAgeYears, RegistrationOptionsValidator
+
+### Community 261 - "SecurityHeadersOptions.cs"
+Cohesion: 0.50
+Nodes (3): SecurityHeadersOptions, Headers, SecurityHeadersOptionsValidator
+
+### Community 262 - "Refresh/Request.cs"
+Cohesion: 0.50
+Nodes (3): Request, RefreshToken, RequestValidator
 
 ### Community 263 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, PushToken, RequestValidator
+Cohesion: 0.40
+Nodes (4): Request, Id, ImageId, RequestValidator
 
 ### Community 264 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
+Cohesion: 0.40
+Nodes (4): Request, Id, ProductId, RequestValidator
 
 ### Community 266 - "BulkImportOptions"
-Cohesion: 0.50
-Nodes (4): BulkImportOptions, MaxFileBytes, MaxRows, SaveChunkSize
+Cohesion: 0.18
+Nodes (7): BulkImportOptions, MaxFileBytes, MaxRows, SaveChunkSize, RequestBodyLimitEndpointExtensions, RequestBodyLimitMetadata, MaxBodyBytes
 
-### Community 269 - "RouteGroupBuilder"
+### Community 269 - "RouteHandlerBuilderExtensions.RequireScope"
 Cohesion: 0.05
-Nodes (35): RouteHandlerBuilderExtensions, RequestBodyLimitEndpointExtensions, Endpoint, Endpoint, Setup, Endpoint, Endpoint, Endpoint (+27 more)
+Nodes (32): RouteHandlerBuilderExtensions, RouteHandlerBuilderExtensions, Endpoint, Endpoint, Endpoint, Endpoint, Endpoint, Endpoint (+24 more)
 
 ### Community 270 - "PaginationCursor"
 Cohesion: 0.29
 Nodes (3): PaginationCursor, Payload, TaggedValue
 
-### Community 271 - "Request"
+### Community 271 - "Response"
 Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
+Nodes (3): Products.Endpoints.Stores.v1.My.Create, Response, Id
 
-### Community 272 - "Request"
+### Community 272 - "ApiKeySecretResponse"
 Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
+Nodes (3): ApiKeySecretResponse, Id, Key
+
+### Community 273 - "ProviderSnapshot"
+Cohesion: 0.50
+Nodes (4): ProviderSnapshot, Dummy, FormApi, JsonApi
 
 ### Community 274 - "ReverseProxyOptions"
 Cohesion: 0.29
@@ -1295,37 +1278,13 @@ Nodes (5): ReverseProxyOptions, ForwardLimit, IsEnabled, TrustedNetworks, Revers
 Cohesion: 0.50
 Nodes (3): Request, Id, RequestValidator
 
-### Community 276 - "RouteParameters"
-Cohesion: 0.50
-Nodes (3): RouteParameters, ConnectionId, RouteParametersValidator
-
-### Community 279 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
-
-### Community 280 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
-
-### Community 282 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
-
 ### Community 283 - "Response"
 Cohesion: 0.29
 Nodes (6): IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail, Response, AccessToken, AccessTokenExpiresAt, RefreshToken, RefreshTokenExpiresAt
 
-### Community 284 - "Imports/WorkbookReader.cs"
-Cohesion: 0.16
-Nodes (4): Products.Infrastructure.Spreadsheets, StringExtensions, WorkbookReader, FormulaGuard
-
-### Community 285 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
-
-### Community 288 - "ProvisionUserFailureReason"
-Cohesion: 0.33
-Nodes (6): ProvisionUserFailureReason, EmailAlreadyRegistered, IdentityProviderUnavailable, None, PhoneNumberAlreadyRegistered, Rejected
+### Community 288 - "ProvisionUserRequestHandler"
+Cohesion: 0.18
+Nodes (10): ProvisionUserFailureReason, EmailAlreadyRegistered, IdentityProviderUnavailable, None, PhoneNumberAlreadyRegistered, Rejected, ProvisionUserRequest, ProvisionUserResponse (+2 more)
 
 ### Community 289 - "Request"
 Cohesion: 0.29
@@ -1335,13 +1294,13 @@ Nodes (6): Request, ActsForUserId, ExpiresAt, Name, Scopes, RequestValidator
 Cohesion: 0.40
 Nodes (4): IAM.Endpoints.Otp.VersionNeutral.VerifyEmail, Response, EmailVerificationToken, IsRegistered
 
-### Community 294 - "WarehouseConnectionResponse"
-Cohesion: 0.09
-Nodes (16): Inventory.Endpoints.WarehouseConnections.v1.RotateWebhookSecret, Setup, Endpoint, Endpoint, Endpoint, Endpoint, Endpoint, Response (+8 more)
+### Community 294 - "Response"
+Cohesion: 0.40
+Nodes (4): Inventory.Endpoints.WarehouseConnections.v1.RotateWebhookSecret, Response, WebhookPath, WebhookSecret
 
 ### Community 299 - "Request"
-Cohesion: 0.40
-Nodes (4): Request, Body, Id, RequestValidator
+Cohesion: 0.22
+Nodes (8): Request, Body, Id, RequestBody, ExpiresAt, Name, Scopes, RequestValidator
 
 ### Community 300 - "Request"
 Cohesion: 0.40
@@ -1351,14 +1310,6 @@ Nodes (4): Request, Email, Otp, RequestValidator
 Cohesion: 0.50
 Nodes (3): IAM.Endpoints.Users.VersionNeutral.CheckRegistration, Response, IsRegistered
 
-### Community 307 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
-
-### Community 308 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
-
 ### Community 309 - "Request"
 Cohesion: 0.50
 Nodes (3): Request, Id, RequestValidator
@@ -1367,37 +1318,33 @@ Nodes (3): Request, Id, RequestValidator
 Cohesion: 0.50
 Nodes (3): Request, Id, RequestValidator
 
-### Community 311 - "Request"
-Cohesion: 0.50
-Nodes (3): Request, Id, RequestValidator
-
-### Community 316 - "Common.Application.Jobs"
-Cohesion: 0.07
-Nodes (12): Products.Infrastructure.Imports, Products.Endpoints.Products.v1.Import, Products.Application.Imports, Common.Application.Jobs, Common.Infrastructure.Storage, Inventory.Application.BulkAdjustments, Inventory.Endpoints.StockLevels.v1.BulkAdjust, Common.Application.Storage (+4 more)
+### Community 316 - "Infrastructure/Setup.cs"
+Cohesion: 0.03
+Nodes (12): Common.Endpoints.Webhooks, Common.InterModuleRequests, Common.Infrastructure.Localization, Common.Infrastructure.Storage, Common.Infrastructure.Auth.Services, IAM.Infrastructure.Auth, Notifications.Infrastructure.Hubs, Notifications.Application.Hubs (+4 more)
 
 ### Community 323 - "fluentvalidation"
-Cohesion: 0.06
-Nodes (38): Products.Endpoints.Stores.v1.AuditLog, Products.Endpoints.Stores.v1.My.Update, Products.Endpoints.Products.v1.GetImport, Products.Endpoints.Products.v1.My.SetAttributes, Products.Endpoints.Stores.v1.Suspend, Inventory.Endpoints.StockLevels.v1.GetBulkAdjustment, Inventory.Endpoints.StockReservations.v1.My.Search, IAM.Domain.Users (+30 more)
+Cohesion: 0.05
+Nodes (31): Products.Endpoints.Stores.v1.AuditLog, Products.Endpoints.Stores.v1.My.Update, Products.Endpoints.Products.v1.GetImport, Inventory.Endpoints.StockLevels.v1.Search, Products.Endpoints.Stores.v1.Suspend, Inventory.Endpoints.StockLevels.v1.GetBulkAdjustment, Inventory.Endpoints.StockReservations.v1.My.Search, Products.Endpoints.Products.v1.My.AuditLog (+23 more)
 
 ## Knowledge Gaps
-- **1392 isolated node(s):** `UserId`, `Id`, `IdAsString`, `Roles`, `SessionId` (+1387 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2095 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1393 isolated node(s):** `UserId`, `Id`, `IdAsString`, `Roles`, `SessionId` (+1388 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2099 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Common.Application.Options` connect `Common.Application.Options` to `DatabaseOptions.cs`, `PushOptions`, `system_diagnostics`, `Common.Domain.ResultMonad`, `EmailOptions.cs`, `OutboxOptions.cs`, `ReverseProxyOptions`, `Baseline`, `ValidationContextExtensions.IsProduction`, `Host.Swagger`, `FixedWindow`, `CustomValidator`, `microsoft_entityframeworkcore`, `ObservabilityOptions`, `AuditLogOptions`, `system_text_json`, `Common.Application.Jobs`, `PersonalDataRedaction.cs`, `fluentvalidation`, `Setup.AddWarehouseGatewayInfrastructure`, `CachingOptions.cs`, `microsoft_extensions_logging`, `IResxLocalizer`, `IdentityScheme`, `SecretSettingNames`, `ResiliencyOptions`, `Common.InterModuleRequests.Contracts`, `HealthCheckOptions`, `DevicesOptions`, `ProjectionReconciliationOptions`?**
+- **Why does `Common.Application.Options` connect `Common.Application.Options` to `RegistrationOptions.cs`, `SecurityHeadersOptions.cs`, `OpenApiOptions`, `PushOptions`, `system_diagnostics`, `Common.Domain.ResultMonad`, `OutboxOptions`, `ReverseProxyOptions`, `FirebasePushGateway.cs`, `ValidationContextExtensions.IsProduction`, `Setup.AddCustomSwagger`, `FixedWindow`, `microsoft_entityframeworkcore`, `ObservabilityOptions`, `AuditLogOptions`, `RabbitMqOptions`, `Setup.Logger.cs`, `Infrastructure/Setup.cs`, `fluentvalidation`, `PersonalDataRedaction.cs`, `CachingOptions.cs`, `microsoft_extensions_logging`, `CorsOptions`, `system_globalization`, `Observed`, `Common.InterModuleRequests.Contracts`, `ReCaptchaService.cs`, `DevicesOptions`, `IamModule.MapEndpoints`, `ModulesOptions.cs`?**
   _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **What connects `UserId`, `Id`, `IdAsString` to the rest of the system?**
-  _1392 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1393 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `StockLevel` be split into smaller, more focused modules?**
-  _Cohesion score 0.07661290322580645 - nodes in this community are weakly interconnected._
-- **Why does `Result` connect `Result` to `Endpoint.DownloadExportAsync`, `DateTimeOffset`, `KeycloakAdminClient`, `IReadOnlyCollection`, `IPrivateObjectStore`, `DomainEvent`, `Product`, `Inventory`, `NetGsmSmsGateway`, `Response`, `GrantedPermissionReader`, `Error`, `IDbContext`, `SmsOtpDispatchOutcome`, `AdminRepresentations.cs`, `Task`, `PersistenceQueryableExtensions.TagWith`, `Store`, `WarehouseHttpGateway`, `StockBulkAdjustJobRunner.SaveBatchAsync`, `Dictionary`, `InventoryDbContext`, `ProductTemplateId`, `ProductImportJobRunner`, `StoreId`, `BrevoEmailGateway`, `Persistence conventions`, `SendEmailOtpRequestHandler.HandleAsync`, `ReCaptchaService`, `IIntegrationEventOutbox`, `NotificationsTelemetry`, `ILogger`, `SecretProtector`, `ReservationStatus`, `StockLevelId`, `InterModuleRequestHandler`, `StockBulkAdjustJobRunner`, `ApplicationUserId`, `IKeycloakApiKeyStore`, `KeycloakAdminClient.CreateAsync`, `ConstraintViolationExtensions`, `ApplicationUserId`, `NotificationPayload`?**
+  _Cohesion score 0.07575757575757576 - nodes in this community are weakly interconnected._
+- **Why does `Result` connect `Result` to `DateTimeOffset`, `StockReservationId`, `IPrivateObjectStore`, `Product`, `Product`, `BrevoEmailGateway`, `OtpOptions`, `DomainEvent`, `NetGsmSmsGateway`, `ProductImportJobId`, `GrantedPermissionReader`, `Error`, `ProvisionUserRequestHandler`, `IDbContext`, `SmsOtpDispatchOutcome`, `ApplicationUserId`, `Task`, `PersistenceQueryableExtensions.TagWith`, `Store`, `KeycloakTokenClient`, `Endpoint.ListSessions`, `StockBulkAdjustJobRunner.SaveBatchAsync`, `Request`, `ProductTemplateId`, `ProductImportJobRunner.SaveBatchAsync`, `DefaultIdType`, `Persistence conventions`, `ReCaptchaService`, `Endpoint.ReserveSeriesAsync`, `PaginationResponse`, `SecretProtector`, `ReservationStatus`, `StockLevelId`, `InterModuleRequestHandler`, `StockBulkAdjustJobRunner`, `ApplicationUserId`, `ProductImportJobRunner.ReadSlice`, `IKeycloakApiKeyStore`, `KeycloakAdminClient.CreateAsync`, `NotificationPayload`?**
   _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Should `DateTimeOffset` be split into smaller, more focused modules?**
-  _Cohesion score 0.049029622063329927 - nodes in this community are weakly interconnected._
-- **Why does `ProductId` connect `ProductId` to `IPrivateObjectStore`, `DomainEvent`, `AuditableEntityResponse`, `Product`, `Request`, `JsonSerializerOptions`, `Inventory`, `Request`, `Response`, `CustomValidator`, `microsoft_entityframeworkcore`, `Task`, `V1ProductCreatedDomainEvent`, `Response`, `Store`, `StronglyTypedIdHelper.TryDeserialize`, `StoreId`, `Persistence conventions`, `SetAttributes/Request.cs`, `RequestBody`, `PaginationRequest`, `EntityTypeBuilder`, `AddImage/Request.cs`, `SetPackageDimensions/Request.cs`, `DefaultIdType`, `Guid`, `Products/v1/My/Update/Request.cs`, `ProductsOptions`?**
+  _Cohesion score 0.03291371623393653 - nodes in this community are weakly interconnected._
+- **Why does `ProductId` connect `Product` to `Request`, `IPrivateObjectStore`, `Request`, `Product`, `Request`, `JsonSerializerOptions`, `Response`, `AuditableEntityResponse`, `CustomValidator`, `microsoft_entityframeworkcore`, `Task`, `Response`, `Store`, `StronglyTypedIdHelper.TryDeserialize`, `DefaultIdType`, `Persistence conventions`, `SetAttributes/Request.cs`, `RequestBody`, `Endpoint.ReserveSeriesAsync`, `DefaultIdType`, `PaginationResponse`, `PaginationRequest`, `EntityTypeBuilder`, `Products/v1/Update/Request.cs`, `Guid`, `Endpoint.MapEndpoint`, `ProductsOptions`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `Common.Application.Options` be split into smaller, more focused modules?**
-  _Cohesion score 0.027829709951391484 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.025932218546007333 - nodes in this community are weakly interconnected._

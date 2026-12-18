@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The outbox processor: on or off, batch size, polling, lease, backoff, publish concurrency and cleanup.</summary>
 public class OutboxOptions
 {
     public required int PollIntervalMs { get; set; }

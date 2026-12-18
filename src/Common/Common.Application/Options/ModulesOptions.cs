@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Which modules a process loads ("*" for all).</summary>
 public sealed class ModulesOptions
 {
     public required IReadOnlyList<string> EnabledModules { get; init; }

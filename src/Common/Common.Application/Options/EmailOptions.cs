@@ -13,6 +13,7 @@ public enum EmailProvider
     None
 }
 
+/// <summary>The email provider, API key, sender, timeouts, caps and templates.</summary>
 public class EmailOptions
 {
     /// <summary>"Dummy" (non-production only, no-op), "Brevo" or "None" (no e-mail at all).</summary>

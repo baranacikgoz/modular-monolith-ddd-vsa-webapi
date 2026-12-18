@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Health checks on or off and probe timeouts.</summary>
 public class HealthCheckOptions
 {
     public required bool EnableHealthChecks { get; set; }

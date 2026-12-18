@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Request and response body logging and the excluded paths. What is redacted is declared on each endpoint (LogRedaction).</summary>
 public class RequestLoggingOptions
 {
     public required bool LogRequestBody { get; set; }

@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>The PostgreSQL connection.</summary>
 public class DatabaseOptions
 {
     [SecretSetting]

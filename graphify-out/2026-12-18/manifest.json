@@ -5880,21 +5880,27 @@
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Options.cs": {
-    "mtime": 1797596232.5946577,
-    "seen": 1797596237.234886,
-    "ast_hash": "7357d0073cbd212ab0ad120943b37c4a",
+    "mtime": 1797596356.0948157,
+    "seen": 1797596387.27553,
+    "ast_hash": "5d153f2df37b11e92dd65eaea1389a33",
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Program.cs": {
-    "mtime": 1797596232.5947256,
-    "seen": 1797596237.234886,
-    "ast_hash": "99ee2b134ff719680f09a583cd719c81",
+    "mtime": 1797596356.0951173,
+    "seen": 1797596387.275531,
+    "ast_hash": "9abaf740a0d354cd2a6f0340ec95a0f4",
     "semantic_hash": ""
   },
   "tools/ScenarioAudit/Report.cs": {
-    "mtime": 1797596232.5947888,
-    "seen": 1797596237.234887,
-    "ast_hash": "11bd84039fa4e64cc6efa46a5aad1e30",
+    "mtime": 1797596356.095452,
+    "seen": 1797596387.275531,
+    "ast_hash": "d9aa599977c6c300dc5d7b5068f9dc2c",
+    "semantic_hash": ""
+  },
+  "tools/ScenarioAudit/Unreachable.cs": {
+    "mtime": 1797596334.202184,
+    "seen": 1797596387.275532,
+    "ast_hash": "441b7c8c11ddf41af880ef651c468a11",
     "semantic_hash": ""
   }
 }

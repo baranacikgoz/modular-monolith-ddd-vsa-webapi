@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Search language mapping, ranking weights and the cap on a match list that crosses modules.</summary>
 public class FullTextSearchOptions
 {
     /// <summary>Fallback config name for unknown cultures (already includes the unaccent variant).</summary>

@@ -3,6 +3,7 @@ using FluentValidation;
 
 namespace Common.Application.Options;
 
+/// <summary>Audit retention, purge batch and schedule, and per-schema overrides.</summary>
 public class AuditLogOptions
 {
     public required int RetentionDays { get; set; }

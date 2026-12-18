@@ -13,6 +13,7 @@ public enum SmsProvider
     None
 }
 
+/// <summary>The SMS provider, its credentials, timeouts, caps and templates.</summary>
 public class SmsOptions
 {
     /// <summary>"Dummy" (non-production only, no-op), "NetGsm" or "None" (no SMS at all).</summary>
