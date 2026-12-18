@@ -43,6 +43,7 @@ public class FirebaseServiceAccountOptions
     public string? Type { get; set; }
     public string? ProjectId { get; set; }
     public string? PrivateKeyId { get; set; }
+    [SecretSetting]
     public string? PrivateKey { get; set; }
     public string? ClientEmail { get; set; }
     public string? ClientId { get; set; }

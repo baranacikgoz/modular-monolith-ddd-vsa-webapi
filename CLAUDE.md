@@ -11,7 +11,7 @@ Rules live in `.claude/rules/`. The number in a file name is its section: a cita
 - Never register a module by name in the host: modules load from `src/Host/Host/Configurations/modules.json`.
 - Never add a bool parameter to a method in `src/Common` (`BoolParameterTests` holds the few that exist, and its list only shrinks).
 - Never edit a test to make it pass, and never fix a bug without a test that failed first.
-- Never edit a generated file by hand: `openapi/openapi.json` (`make openapi`), `scenarios/` (`make scenarios`), `graphify-out/`.
+- Never edit a generated file by hand: `openapi/openapi.json` (`make openapi`), `scenarios/` (`make scenarios`), `build/knowledge/` (`make reference-docs`), `graphify-out/`.
 
 ## Facts
 
@@ -20,3 +20,4 @@ Rules live in `.claude/rules/`. The number in a file name is its section: a cita
 - The IAM module has no database. `IdentitySchemeOptions.Scheme` is a one-time setup choice.
 - `graphify query "<question>"`, `graphify path "<A>" "<B>"` and `graphify explain "<concept>"` search the knowledge graph in `graphify-out/`.
 - What each module and platform service does: `docs/modules.md`, `docs/platform.md`.
+- Who may call what, what can be set, what each event and request is called by the business, and who produces, consumes, handles and schedules what: generated from the code by `make reference-docs` into `build/knowledge/`. `tools/ReferenceGenerators/ReferenceRun.cs` lists the generators.

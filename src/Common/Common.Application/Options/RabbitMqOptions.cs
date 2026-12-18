@@ -9,6 +9,7 @@ public class RabbitMqOptions
     public required int Port { get; set; }
     public required string VirtualHost { get; set; }
     public required string Username { get; set; }
+    [SecretSetting]
     public required string Password { get; set; }
 
     // Transient consumer failures (DB blips, pool timeouts) retry with exponential backoff instead

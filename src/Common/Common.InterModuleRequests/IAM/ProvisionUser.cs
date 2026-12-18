@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 
@@ -13,6 +14,7 @@ public enum ProvisionUserFailureReason { None, PhoneNumberAlreadyRegistered, Ema
 ///     the password never travels in clear. Both modules run in one process and share the key.
 /// </summary>
 #pragma warning disable CA1819 // The ciphertext crosses the bus as one self-contained byte array (base64 in JSON); a wrapper buys nothing.
+[BusinessTerm("Kimlik sağlayıcıda rolü olmayan yeni kullanıcı açılsın")]
 public sealed record ProvisionUserRequest(
     string Email,
     string PhoneNumber,

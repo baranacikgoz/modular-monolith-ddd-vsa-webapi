@@ -6,10 +6,10 @@
 # Temporary solution filter that excludes docker-compose.dcproj
 SLNF_BUILD = ModularMonolith.Build.slnf
 
-.PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer sonar \
+.PHONY: build test test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer test-reference-generators sonar \
         ef-add-Notifications ef-add-Products ef-add-Inventory ef-add-Outbox ef-update-all \
         ef-script-Notifications ef-script-Products ef-script-Inventory ef-script-Outbox ef-script-all \
-        check-migration-drift openapi scenarios behavior-cards \
+        check-migration-drift openapi scenarios behavior-cards reference-docs \
         perf perf-smoke perf-down \
         perf-rider perf-rider-smoke perf-rider-down
 # ── Build & Test ──────────────────────────────────────────────────────────────
@@ -59,7 +59,11 @@ test-behavior-tracer:
 	@echo "▶️ Testing BehaviorTracer..."
 	dotnet test --project tools/BehaviorTracer.Tests/BehaviorTracer.Tests.csproj
 
-test: test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer
+test-reference-generators:
+	@echo "▶️ Testing ReferenceGenerators..."
+	dotnet test --project tools/ReferenceGenerators.Tests/ReferenceGenerators.Tests.csproj
+
+test: test-common test-host test-iam test-products test-inventory test-outbox test-notifications test-backgroundjobs test-behavior-tracer test-reference-generators
 	@echo "=========================================================="
 	@echo "✅ All tests completed successfully!"
 
@@ -206,6 +210,15 @@ scenarios:
 behavior-cards:
 	dotnet build src/Host/Host/Host.csproj
 	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-effect-paths.json),--effect-paths $(file)) $(foreach file,$(wildcard behavior-non-effects.json),--non-effects $(file))
+
+# Writes the references the code says about itself under build/knowledge/ (git-ignored, never committed). The generators
+# are listed in tools/ReferenceGenerators/ReferenceRun.cs and the arguments in tools/ReferenceGenerators/Options.cs. Fails
+# when a setting named like a secret carries neither [SecretSetting] nor [PublicSetting("reason")]. CONFIGURATION is the
+# build the compiled host is read from.
+CONFIGURATION ?= Debug
+reference-docs:
+	dotnet build src/Host/Host/Host.csproj --configuration $(CONFIGURATION)
+	dotnet run --project tools/ReferenceGenerators --configuration $(CONFIGURATION) -- --host-bin src/Host/Host/bin/$(CONFIGURATION)/net10.0
 
 # ── Performance / Load Testing ───────────────────────────────────────────────
 # Requires: docker network create local_shared_network  (once, if not already present)

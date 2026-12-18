@@ -13,6 +13,7 @@ public class SecretProtectionOptions
     ///     (<c>SecretProtector.NeedsReprotect</c> / <c>Reprotect</c>), then drop the old key from the list. A value
     ///     whose key is in neither place can no longer be decrypted.
     /// </summary>
+    [SecretSetting]
     public required string EncryptionKey { get; set; }
 
     /// <summary>
@@ -21,6 +22,7 @@ public class SecretProtectionOptions
     ///     initializer stays although the property is required: an empty JSON array
     ///     (<c>"PreviousEncryptionKeys": []</c>) binds to nothing.
     /// </summary>
+    [SecretSetting]
     public required IReadOnlyList<string> PreviousEncryptionKeys { get; set; } = [];
 }
 

@@ -1,9 +1,11 @@
+using Common.Domain;
 using Common.Domain.Events;
 using Products.Domain.ProductTemplates;
 using Products.Domain.Products;
 
 namespace Products.Domain.Stores.DomainEvents.v1;
 
+[BusinessTerm("Mağazaya ürün eklendi")]
 public sealed record V1ProductAddedToStoreDomainEvent(
     StoreId StoreId,
     V1ProductAddedToStoreDomainEvent.ProductSnapshot Product

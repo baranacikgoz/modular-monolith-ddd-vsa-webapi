@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.Domain.Events;
 
 namespace Inventory.Domain.StockReservations.DomainEvents.v1;
@@ -6,6 +7,7 @@ namespace Inventory.Domain.StockReservations.DomainEvents.v1;
 ///     A read-only reservation took over the status its provider reported. Only the mirror changed: the reservation's own
 ///     status and every other field stayed.
 /// </summary>
+[BusinessTerm("Salt okunur rezervasyon, depo sisteminin bildirdiği durumu aldı")]
 public sealed record V1StockReservationProviderStatusMirroredDomainEvent(
     StockReservationId StockReservationId,
     V1StockReservationProviderStatusMirroredDomainEvent.ProviderStatusSnapshot ProviderStatus,

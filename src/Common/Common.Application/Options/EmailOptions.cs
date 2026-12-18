@@ -19,6 +19,7 @@ public class EmailOptions
     public string? BaseUrl { get; set; }
 
     /// <summary>Brevo API key, sent as the <c>api-key</c> header. Required when Provider is Brevo.</summary>
+    [SecretSetting]
     public string? ApiKey { get; set; }
 
     /// <summary>Verified sender address in the Brevo account. Required when Provider is Brevo.</summary>

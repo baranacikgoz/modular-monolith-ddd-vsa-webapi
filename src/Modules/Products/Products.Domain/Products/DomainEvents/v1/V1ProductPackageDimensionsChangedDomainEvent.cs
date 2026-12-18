@@ -1,7 +1,9 @@
+using Common.Domain;
 using Common.Domain.Events;
 
 namespace Products.Domain.Products.DomainEvents.v1;
 
+[BusinessTerm("Ürünün paket ölçüleri ve ağırlığı değişti")]
 public sealed record V1ProductPackageDimensionsChangedDomainEvent(
     ProductId ProductId,
     V1ProductPackageDimensionsChangedDomainEvent.DimensionsSnapshot Dimensions

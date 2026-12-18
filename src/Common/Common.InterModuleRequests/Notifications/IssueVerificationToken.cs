@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.InterModuleRequests.Contracts;
 
 namespace Common.InterModuleRequests.Notifications;
@@ -9,6 +10,7 @@ namespace Common.InterModuleRequests.Notifications;
 ///     Channel-agnostic: <paramref name="Identifier" /> is whatever the caller already verified ownership of
 ///     (a normalized email today; a phone number if this ever needs to be more than a one-time proof-of-OTP).
 /// </summary>
+[BusinessTerm("Tek kullanımlık doğrulama belirteci üretilsin")]
 public sealed record IssueVerificationTokenRequest(
     string Identifier,
     string Purpose

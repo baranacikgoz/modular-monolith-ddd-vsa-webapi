@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.Domain.StronglyTypedIds;
 
 namespace Common.IntegrationEvents;
@@ -9,5 +10,6 @@ namespace Common.IntegrationEvents;
 ///     version of the domain event that raised this one, so a consumer applies it through <c>UpsertIfNewerAsync</c> and drops a
 ///     late or redelivered event as stale.
 /// </summary>
+[BusinessTerm("Mağazanın sahibi veya açık olup olmadığı değişti")]
 public sealed record StoreAccessChangedIntegrationEvent(DefaultIdType StoreId, ApplicationUserId OwnerId, bool IsActive, long Version)
     : IntegrationEvent;

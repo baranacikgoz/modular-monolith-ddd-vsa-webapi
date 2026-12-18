@@ -47,6 +47,8 @@ public class Redis
 
     public required int Port { get; set; }
 
+    [SecretSetting]
+
     public required string Password { get; set; }
 
     public required string AppName { get; set; }

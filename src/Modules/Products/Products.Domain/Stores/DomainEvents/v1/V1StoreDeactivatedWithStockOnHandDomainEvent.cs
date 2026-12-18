@@ -1,3 +1,4 @@
+using Common.Domain;
 using Common.Domain.Events;
 
 namespace Products.Domain.Stores.DomainEvents.v1;
@@ -7,4 +8,5 @@ namespace Products.Domain.Stores.DomainEvents.v1;
 ///     stock on hand at deactivation time - a downstream consumer (e.g. inventory reconciliation) needs to
 ///     know this branch happened without re-querying every product's quantity itself.
 /// </summary>
+[BusinessTerm("Stoklu ürünü olan mağaza kapatıldı")]
 public sealed record V1StoreDeactivatedWithStockOnHandDomainEvent(StoreId StoreId, int ProductsWithStockCount) : DomainEvent;

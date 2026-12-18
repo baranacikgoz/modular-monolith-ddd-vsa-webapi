@@ -20,9 +20,13 @@ public class KeycloakOptions
     /// <summary>Client id of the resource server. Also the expected <c>aud</c> of every access token.</summary>
     public required string ResourceClientId { get; set; }
 
+    [SecretSetting]
+
     public required string ResourceClientSecret { get; set; }
 
     public required string TrustedLoginClientId { get; set; }
+
+    [SecretSetting]
 
     public required string TrustedLoginClientSecret { get; set; }
 

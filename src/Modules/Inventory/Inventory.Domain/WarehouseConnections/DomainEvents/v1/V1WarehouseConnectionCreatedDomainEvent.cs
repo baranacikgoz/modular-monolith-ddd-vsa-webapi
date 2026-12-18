@@ -1,8 +1,10 @@
+using Common.Domain;
 using Common.Domain.Events;
 
 namespace Inventory.Domain.WarehouseConnections.DomainEvents.v1;
 
 /// <summary>Carries no credential and no webhook secret: the audit log keeps events for years.</summary>
+[BusinessTerm("Depo bağlantısı oluşturuldu")]
 public sealed record V1WarehouseConnectionCreatedDomainEvent(
     WarehouseConnectionId WarehouseConnectionId,
     DefaultIdType StoreId,

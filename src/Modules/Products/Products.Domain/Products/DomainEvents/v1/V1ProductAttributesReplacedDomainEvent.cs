@@ -1,7 +1,9 @@
+using Common.Domain;
 using Common.Domain.Events;
 
 namespace Products.Domain.Products.DomainEvents.v1;
 
+[BusinessTerm("Ürünün özellik listesi yenilendi")]
 public sealed record V1ProductAttributesReplacedDomainEvent(
     ProductId ProductId,
     IReadOnlyList<V1ProductAttributesReplacedDomainEvent.AttributeSnapshot> Attributes
