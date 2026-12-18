@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/my/{id}/audit-log",
+  "handler": "Products.Endpoints.Products.v1.My.AuditLog.Endpoint.GetMyProductAuditLogAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.AuditLogTests.MyAuditLog_OfAnotherOwnersProduct_ReturnsNotFound",

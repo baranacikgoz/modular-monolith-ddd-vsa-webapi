@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-levels/{id}/receive",
+  "handler": "Inventory.Endpoints.StockLevels.v1.Receive.Endpoint.ReceiveStockAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.ReceiveTests.Receive_NonPositiveQuantity_ReturnsBadRequest(quantity: -5)",

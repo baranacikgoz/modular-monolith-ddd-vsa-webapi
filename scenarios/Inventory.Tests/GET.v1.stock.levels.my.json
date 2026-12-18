@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-levels/my",
+  "handler": "Inventory.Endpoints.StockLevels.v1.My.Search.Endpoint.SearchMyStockLevelsAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_CallerWithAnActiveStore_ListsOnlyTheStockLevelsOfThatStore",

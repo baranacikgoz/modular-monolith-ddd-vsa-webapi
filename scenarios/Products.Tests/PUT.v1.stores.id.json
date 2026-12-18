@@ -1,5 +1,6 @@
 {
   "entry": "PUT /v1/stores/{id}",
+  "handler": "Products.Endpoints.Stores.v1.Update.Endpoint.UpdateStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.StatusGuardTests.Update_StoreNotActive_ReturnsConflictWithTheStatusKey(status: Inactive, _: \"StoreIsInactive\")",

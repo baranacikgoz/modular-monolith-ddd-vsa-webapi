@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stores/administration",
+  "handler": "Products.Endpoints.Stores.v1.ListAll.Endpoint.ListAllStoresAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ListAllTests.ListAll_FilteredByStatus_ReturnsOnlyStoresInThatStatus(status: Active)",

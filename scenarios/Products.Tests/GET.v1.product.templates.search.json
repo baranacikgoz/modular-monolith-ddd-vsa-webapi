@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/product-templates/search",
+  "handler": "Products.Endpoints.ProductTemplates.v1.Search.Endpoint.SearchProductTemplatesAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.ProductTemplates.GetTests.Search_WithUnbindableQueryParameter_ReturnsBadRequestInTheCommonErrorEnvelope",

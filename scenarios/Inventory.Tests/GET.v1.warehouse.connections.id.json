@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/warehouse-connections/{id}",
+  "handler": "Inventory.Endpoints.WarehouseConnections.v1.Get.Endpoint.GetWarehouseConnectionAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.WarehouseConnections.GetTests.Get_ExistingConnection_ReturnsItsFactsAndNoSecretInAnyForm",

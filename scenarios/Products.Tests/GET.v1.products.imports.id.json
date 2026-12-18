@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/imports/{id}",
+  "handler": "Products.Endpoints.Products.v1.GetImport.Endpoint.GetImportAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.ImportJobPollingTests.GetImport_JobOfAnotherUser_Returns404",

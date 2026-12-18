@@ -1,5 +1,6 @@
 {
   "entry": "DELETE /tokens/sessions/{id}",
+  "handler": "IAM.Endpoints.Tokens.VersionNeutral.Sessions.Revoke.Endpoint.RevokeSession",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.RevokeSession_PurgesCachedDecisionAndDeniesTheStillValidToken",

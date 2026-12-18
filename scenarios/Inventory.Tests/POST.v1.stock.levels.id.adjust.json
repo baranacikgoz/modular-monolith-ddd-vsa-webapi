@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-levels/{id}/adjust",
+  "handler": "Inventory.Endpoints.StockLevels.v1.Adjust.Endpoint.AdjustStockAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.AdjustTests.Adjust_BelowZero_ReturnsInsufficientStockAndWritesNothing",

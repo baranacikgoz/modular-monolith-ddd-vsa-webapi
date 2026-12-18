@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/product-templates/{id}/deactivate",
+  "handler": "Products.Endpoints.ProductTemplates.v1.Deactivate.Endpoint.DeactivateProductTemplateAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.ProductTemplates.DeactivateTests.Deactivate_WithExistingActiveTemplate_ReturnsNoContentAndDeactivatesTemplate",

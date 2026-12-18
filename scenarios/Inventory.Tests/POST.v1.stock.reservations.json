@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-reservations/",
+  "handler": "Inventory.Endpoints.StockReservations.v1.Reserve.Endpoint.ReserveStockAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.Reserve_HappyPath_PersistsTheReservationFromTheFlatBody",

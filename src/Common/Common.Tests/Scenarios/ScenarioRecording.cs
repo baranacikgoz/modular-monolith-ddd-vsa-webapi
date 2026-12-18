@@ -171,7 +171,16 @@ internal sealed class ScenarioStartupFilter(ScenarioLog log) : IStartupFilter
 
         var path = OpenApiResponseValidator.DocumentPath(template, context.GetRouteValue("version") as string);
         var status = context.Response.StatusCode;
-        log.NoteRequest($"{context.Request.Method} {path}", status, status >= 400 ? ErrorKeyOf(capture) : null);
+        log.NoteRequest(
+            $"{context.Request.Method} {path}", status, status >= 400 ? ErrorKeyOf(capture) : null, HandlerOf(endpoint));
+    }
+
+    /// <summary>The method the endpoint runs, as a behavior card names it, null for a route mapped without one.</summary>
+    private static string? HandlerOf(Endpoint endpoint)
+    {
+        return endpoint.Metadata.GetMetadata<MethodInfo>() is { DeclaringType.FullName: { } type } method
+            ? $"{type.Replace('+', '.')}.{method.Name}"
+            : null;
     }
 
     private static string? ErrorKeyOf(CaptureStream capture)

@@ -32,12 +32,8 @@ internal static class Fixture
         return catalog;
     }
 
-    public static AuditResult Run(
-        IReadOnlyList<Card> cards,
-        IReadOnlyList<RecordFile> records,
-        TestCatalog? tests = null,
-        params (string Verb, string Path)[] apiRoutes) =>
-        AuditRun.Run(new AuditInput(cards, records, tests ?? new TestCatalog(), apiRoutes));
+    public static AuditResult Run(IReadOnlyList<Card> cards, IReadOnlyList<RecordFile> records, TestCatalog? tests = null) =>
+        AuditRun.Run(new AuditInput(cards, records, tests ?? new TestCatalog()));
 
     public static Findings Empty() => new([], [], new HashSet<string>(), new HashSet<string>(), new HashSet<string>());
 }

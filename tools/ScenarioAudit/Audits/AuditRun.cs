@@ -4,11 +4,7 @@ using ScenarioAudit.Input;
 namespace ScenarioAudit.Audits;
 
 /// <summary>Everything the audits read.</summary>
-internal sealed record AuditInput(
-    IReadOnlyList<Card> Cards,
-    IReadOnlyList<RecordFile> Records,
-    TestCatalog Tests,
-    IEnumerable<(string Verb, string Path)> ApiRoutes);
+internal sealed record AuditInput(IReadOnlyList<Card> Cards, IReadOnlyList<RecordFile> Records, TestCatalog Tests);
 
 /// <summary>What the audits found and the counts that say how far the recording of the entry points is.</summary>
 internal sealed record AuditResult(
@@ -22,24 +18,21 @@ internal static class AuditRun
 {
     public static AuditResult Run(AuditInput input)
     {
-        var scenarioRoutes = input.Records.Select(file => EntryNames.AsRoute(file.Entry)).OfType<(string Verb, string Path)>();
-        var routes = new RoutePaths(input.ApiRoutes.Concat(scenarioRoutes));
-        var set = EntryPoints.Of(input.Cards, routes);
+        var set = EntryPoints.Of(input.Cards);
 
         var observed = new Dictionary<string, Observed>(StringComparer.Ordinal);
-        foreach (var file in input.Records.Where(file => file.Scenarios.Count > 0))
+        var recorded = input.Records.Where(file => file.Scenarios.Count > 0).ToList();
+        foreach (var entryPoint in set.EntryPoints)
         {
-            var key = EntryNames.Normalize(file.Entry);
-            if (!observed.TryGetValue(key, out var entry))
+            var scenarios = recorded.Where(entryPoint.Claims).SelectMany(file => file.Scenarios).ToList();
+            if (scenarios.Count == 0)
             {
-                entry = new Observed();
-                observed[key] = entry;
+                continue;
             }
 
-            foreach (var scenario in file.Scenarios)
-            {
-                entry.Add(scenario);
-            }
+            var seen = new Observed();
+            scenarios.ForEach(seen.Add);
+            observed[entryPoint.Id] = seen;
         }
 
         var coverage = EntryPointAudit.Of(set.EntryPoints, observed, input.Records);

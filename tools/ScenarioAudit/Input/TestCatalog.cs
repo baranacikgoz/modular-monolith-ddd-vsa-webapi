@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace ScenarioAudit.Input;
 
-/// <summary>A test method of a test project and whether its body marks an act (<c>Act()</c>).</summary>
+/// <summary>A test method of a test project and whether it marks an act (<c>Act()</c>), itself or through a helper of its class.</summary>
 internal sealed record TestMethod(string Name, bool MarksAct);
 
 /// <summary>
@@ -90,28 +90,50 @@ internal sealed class TestCatalog
 
         var className = name[..split].Replace('+', '.');
         var method = name[(split + 1)..];
-        return types.TryGetValue(className, out var type) ? Search(types, type, method, []) : null;
+        if (!types.TryGetValue(className, out var type) || Declaring(types, type, t => t.Tests.Contains(method), []) is null)
+        {
+            return null;
+        }
+
+        return new TestMethod(method, MarksAct(types, type, method, []));
     }
 
-    private static TestMethod? Search(Dictionary<string, TypeEntry> types, TypeEntry type, string method, HashSet<TypeEntry> visited)
+    /// <summary>
+    ///     Whether the method marks an act or calls a method of the class or of its base classes that does, however far down:
+    ///     tests share their act in a helper, and the recorder records it there as well.
+    /// </summary>
+    private static bool MarksAct(Dictionary<string, TypeEntry> types, TypeEntry type, string method, HashSet<string> visited)
+    {
+        if (!visited.Add(method) || Declaring(types, type, t => t.Methods.ContainsKey(method), []) is not { } owner)
+        {
+            return false;
+        }
+
+        var body = owner.Methods[method];
+        return body.Acts || body.Calls.Any(call => MarksAct(types, type, call, visited));
+    }
+
+    /// <summary>The class or the nearest of its base classes that <paramref name="declares" /> holds for.</summary>
+    private static TypeEntry? Declaring(
+        Dictionary<string, TypeEntry> types, TypeEntry type, Func<TypeEntry, bool> declares, HashSet<TypeEntry> visited)
     {
         if (!visited.Add(type))
         {
             return null;
         }
 
-        if (type.Methods.TryGetValue(method, out var found))
+        if (declares(type))
         {
-            return found;
+            return type;
         }
 
         foreach (var baseName in type.BaseNames)
         {
             foreach (var candidate in types.Where(t => SimpleName(t.Key) == baseName).Select(t => t.Value))
             {
-                if (Search(types, candidate, method, visited) is { } inherited)
+                if (Declaring(types, candidate, declares, visited) is { } found)
                 {
-                    return inherited;
+                    return found;
                 }
             }
         }
@@ -146,9 +168,41 @@ internal sealed class TestCatalog
         return string.Join('.', parts);
     }
 
+    /// <summary>What the methods of one name do, taken together: whether one of them marks an act and what they call.</summary>
+    private sealed class MethodBody
+    {
+        public bool Acts { get; private set; }
+
+        /// <summary>Names of the methods called on the object itself (<c>Name()</c>, <c>this.Name()</c>, <c>base.Name()</c>).</summary>
+        public HashSet<string> Calls { get; } = new(StringComparer.Ordinal);
+
+        public void Add(MethodDeclarationSyntax method)
+        {
+            foreach (var call in method.DescendantNodes().OfType<InvocationExpressionSyntax>())
+            {
+                var name = call.Expression switch
+                {
+                    SimpleNameSyntax simple => simple.Identifier.Text,
+                    MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax or BaseExpressionSyntax } member => member.Name.Identifier.Text,
+                    _ => null
+                };
+                if (name == "Act")
+                {
+                    Acts = true;
+                }
+                else if (name is not null)
+                {
+                    Calls.Add(name);
+                }
+            }
+        }
+    }
+
     private sealed class TypeEntry
     {
-        public Dictionary<string, TestMethod> Methods { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, MethodBody> Methods { get; } = new(StringComparer.Ordinal);
+
+        public HashSet<string> Tests { get; } = new(StringComparer.Ordinal);
 
         public HashSet<string> BaseNames { get; } = new(StringComparer.Ordinal);
 
@@ -159,11 +213,20 @@ internal sealed class TestCatalog
                 BaseNames.Add(SimpleTypeName(baseType.Type.ToString()));
             }
 
-            foreach (var method in declaration.Members.OfType<MethodDeclarationSyntax>().Where(IsTest))
+            foreach (var method in declaration.Members.OfType<MethodDeclarationSyntax>())
             {
-                var marksAct = method.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                    .Any(call => call.Expression is IdentifierNameSyntax { Identifier.Text: "Act" });
-                Methods[method.Identifier.Text] = new TestMethod(method.Identifier.Text, marksAct);
+                var name = method.Identifier.Text;
+                if (!Methods.TryGetValue(name, out var body))
+                {
+                    body = new MethodBody();
+                    Methods[name] = body;
+                }
+
+                body.Add(method);
+                if (IsTest(method))
+                {
+                    Tests.Add(name);
+                }
             }
         }
 

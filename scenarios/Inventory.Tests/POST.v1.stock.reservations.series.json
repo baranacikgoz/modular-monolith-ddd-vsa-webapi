@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-reservations/series",
+  "handler": "Inventory.Endpoints.StockReservations.v1.ReserveSeries.Endpoint.ReserveSeriesAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.StockReservationSeriesLifecycleTests.ReserveSeries_DuplicateWarehouseIds_ReturnsBadRequest",

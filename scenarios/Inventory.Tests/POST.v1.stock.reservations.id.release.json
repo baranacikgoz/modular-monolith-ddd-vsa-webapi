@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-reservations/{id}/release",
+  "handler": "Inventory.Endpoints.StockReservations.v1.Release.Endpoint.ReleaseStockReservationAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.Release_ReadOnlyReservation_ReturnsConflictWithoutAWarehouseCallOrAMarker",

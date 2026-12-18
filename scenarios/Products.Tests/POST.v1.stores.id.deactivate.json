@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stores/{id}/deactivate",
+  "handler": "Products.Endpoints.Stores.v1.Deactivate.Endpoint.DeactivateStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Deactivate_SuspendedStore_ClosesItForGood",

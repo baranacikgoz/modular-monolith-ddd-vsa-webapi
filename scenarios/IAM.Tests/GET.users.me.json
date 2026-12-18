@@ -1,5 +1,6 @@
 {
   "entry": "GET /users/me",
+  "handler": "IAM.Endpoints.Users.VersionNeutral.Me.Get.Endpoint.GetMeAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Auth.InventoryPermissionTests.GetMe_AfterARoleChange_ReportsThePermissionsTheApiStillEnforcesForThatToken",

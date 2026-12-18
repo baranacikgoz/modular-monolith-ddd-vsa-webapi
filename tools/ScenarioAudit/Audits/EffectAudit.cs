@@ -31,14 +31,14 @@ internal static class EffectAudit
 
     public static (SortedSet<string> Unproven, SortedSet<string> TracerGaps) Compare(
         IReadOnlyList<EntryPoint> entryPoints,
-        IReadOnlyDictionary<string, Observed> observedByEntry)
+        IReadOnlyDictionary<string, Observed> observedById)
     {
         var unproven = new SortedSet<string>(StringComparer.Ordinal);
         var gaps = new SortedSet<string>(StringComparer.Ordinal);
 
         foreach (var entry in entryPoints)
         {
-            if (entry.Name is null || !observedByEntry.TryGetValue(EntryNames.Normalize(entry.Name), out var observed))
+            if (!observedById.TryGetValue(entry.Id, out var observed))
             {
                 continue;
             }

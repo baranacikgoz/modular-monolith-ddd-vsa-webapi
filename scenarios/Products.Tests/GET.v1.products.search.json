@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/search",
+  "handler": "Products.Endpoints.Products.v1.Search.Endpoint.SearchStoreProductsAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.MultilingualSearchTests.Search_AccentedQuery_FindsAsciiData",

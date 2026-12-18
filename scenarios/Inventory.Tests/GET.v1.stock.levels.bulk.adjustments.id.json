@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-levels/bulk-adjustments/{id}",
+  "handler": "Inventory.Endpoints.StockLevels.v1.GetBulkAdjustment.Endpoint.GetBulkAdjustmentAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustmentPollingTests.GetBulkAdjustment_JobOfAnotherUser_Returns404",

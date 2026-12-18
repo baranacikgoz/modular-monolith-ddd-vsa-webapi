@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stores/applications/{id}",
+  "handler": "Products.Endpoints.Stores.v1.GetApplication.Endpoint.GetApplicationAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.GetApplication_PendingStore_ReturnsTheApplication",

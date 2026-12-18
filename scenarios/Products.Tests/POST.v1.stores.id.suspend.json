@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stores/{id}/suspend",
+  "handler": "Products.Endpoints.Stores.v1.Suspend.Endpoint.SuspendStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Suspend_ActiveStore_SuspendsIt",

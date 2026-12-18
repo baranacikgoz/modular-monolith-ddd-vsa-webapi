@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-reservations/my",
+  "handler": "Inventory.Endpoints.StockReservations.v1.My.Search.Endpoint.SearchMyStockReservationsAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.SearchMy_FilterNamingAnotherOwnersProduct_ListsNothing",

@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-reservations/{id}",
+  "handler": "Inventory.Endpoints.StockReservations.v1.Get.Endpoint.GetStockReservationAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.Get_AdministrationRoute_StillReadsAnyReservation",

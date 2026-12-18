@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-levels/daily-totals",
+  "handler": "Inventory.Endpoints.StockLevels.v1.DailyTotals.Endpoint.GetDailyTotalsAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.DailyTotalsTests.GetDailyTotals_EmptyStoreId_ReturnsBadRequest",

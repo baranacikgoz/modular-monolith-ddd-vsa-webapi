@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stores/{id}",
+  "handler": "Products.Endpoints.Stores.v1.Get.Endpoint.GetStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Get_StoreNotActive_ReturnsNotFound(status: Inactive)",

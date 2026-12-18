@@ -1,5 +1,6 @@
 {
   "entry": "POST /otp/email",
+  "handler": "IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Endpoint.SendOtp",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_UnknownAddress_ReturnsNoContent",

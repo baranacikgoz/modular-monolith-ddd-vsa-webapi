@@ -11,8 +11,12 @@ internal sealed record RecordedScenario(
     IReadOnlyList<string> IntegrationEvents,
     IReadOnlyList<string> OutboundCalls);
 
-/// <summary>The committed file of one entry point. <see cref="Project" /> is the test project whose folder holds it.</summary>
-internal sealed record RecordFile(string Project, string Path, string Entry, IReadOnlyList<RecordedScenario> Scenarios);
+/// <summary>
+///     The committed file of one entry point. <see cref="Project" /> is the test project whose folder holds it,
+///     <see cref="Handler" /> the method that answered a request (null for the other kinds of entry point).
+/// </summary>
+internal sealed record RecordFile(
+    string Project, string Path, string Entry, IReadOnlyList<RecordedScenario> Scenarios, string? Handler = null);
 
 internal static class RecordFiles
 {
@@ -42,8 +46,8 @@ internal static class RecordFiles
     {
         var file = JsonSerializer.Deserialize<Document>(json, JsonOptions)
                    ?? throw new InvalidOperationException($"{path} is empty.");
-        return new RecordFile(project, path, file.Entry, file.Scenarios);
+        return new RecordFile(project, path, file.Entry, file.Scenarios, file.Handler);
     }
 
-    private sealed record Document(string Entry, IReadOnlyList<RecordedScenario> Scenarios);
+    private sealed record Document(string Entry, IReadOnlyList<RecordedScenario> Scenarios, string? Handler = null);
 }

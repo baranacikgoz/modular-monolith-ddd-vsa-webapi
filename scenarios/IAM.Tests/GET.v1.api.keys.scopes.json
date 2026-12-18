@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/api-keys/scopes",
+  "handler": "IAM.Endpoints.ApiKeys.v1.ListScopes.Endpoint.ListApiKeyScopesAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_ListsTheGrantableScopesThatOpenAnEndpoint",

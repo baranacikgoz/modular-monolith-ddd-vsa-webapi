@@ -10,10 +10,12 @@ public class EffectAuditTests
 {
     private const string Id = "Shop.Endpoints.Stores.v1.Approve.Endpoint.ApproveAsync";
     private const string Entry = "POST /v1/stores/{id}/approve";
-    private static readonly (string, string)[] ApiRoutes = [("POST", "/v1/stores/{id}/approve")];
+
+    private static Input.RecordFile Recorded(string project, params Input.RecordedScenario[] scenarios) =>
+        File(project, Entry, scenarios) with { Handler = Id };
 
     private static Audits.Findings Compare(Input.Card card, params Input.RecordedScenario[] scenarios) =>
-        Run([card], [File("Shop.Tests", Entry, scenarios)], null, ApiRoutes).Findings;
+        Run([card], [Recorded("Shop.Tests", scenarios)]).Findings;
 
     [Fact]
     public void CallThatAScenarioSawAndTheCardDoesNotList_IsATracerGap()
@@ -163,7 +165,7 @@ public class EffectAuditTests
     {
         var card = Route(Id, "POST", "{id}/approve", Effect("refuses", "StoreErrors.NotPendingApproval"));
 
-        var result = Run([card], [], null, ApiRoutes);
+        var result = Run([card], []);
 
         Assert.Empty(result.Findings.UnprovenEffects);
         Assert.Equal([Id], result.Findings.UnrecordedEntryPoints);
@@ -176,9 +178,10 @@ public class EffectAuditTests
 
         var result = Run(
             [card],
-            [File("One.Tests", Entry, Scenario("One.Tests.X.Y", domainEvents: ["S:A"])), File("Two.Tests", Entry, Scenario("Two.Tests.X.Y", domainEvents: ["S:B"]))],
-            null,
-            ApiRoutes);
+            [
+                Recorded("One.Tests", Scenario("One.Tests.X.Y", domainEvents: ["S:A"])),
+                Recorded("Two.Tests", Scenario("Two.Tests.X.Y", domainEvents: ["S:B"]))
+            ]);
 
         Assert.Empty(result.Findings.UnprovenEffects);
     }

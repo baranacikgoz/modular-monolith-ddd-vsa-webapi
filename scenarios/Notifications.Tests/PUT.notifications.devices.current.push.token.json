@@ -1,5 +1,6 @@
 {
   "entry": "PUT /notifications/devices/current/push-token",
+  "handler": "Notifications.Infrastructure.Devices.UpdateCurrentPushToken.Endpoint.UpdateCurrentPushToken",
   "scenarios": [
     {
       "test": "Notifications.Tests.Devices.DeviceRegistrationTests.UpdatePushToken_Anonymous_Returns401",

@@ -16,6 +16,8 @@ public class StaleScenarioTests
         {
             [Fact]
             public void Inherited_Works() { using (Act()) { } }
+
+            protected void ActInTheBase() { using (Act()) { } }
         }
 
         public class ApproveTests : BaseTests
@@ -29,6 +31,21 @@ public class StaleScenarioTests
 
             [Fact]
             public void Approve_NoLongerActs() { }
+
+            [Fact]
+            public Task Approve_ThroughAHelper() => ApproveInActAsync();
+
+            [Fact]
+            public void Approve_ThroughAHelperOfTheBase() { this.ActInTheBase(); }
+
+            [Fact]
+            public void Approve_ThroughAHelperThatDoesNotAct() { Arrange(1); }
+
+            private Task ApproveInActAsync() => SendAsync<int>();
+
+            private async Task SendAsync<T>() { using (Act()) { } }
+
+            private void Arrange(int depth) { if (depth > 0) { Arrange(depth - 1); } }
 
             public class Nested
             {
@@ -56,6 +73,24 @@ public class StaleScenarioTests
 
         Assert.Single(stale);
         Assert.Contains("is no test of Shop.Tests", stale[0], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Approve_ThroughAHelper")]
+    [InlineData("Approve_ThroughAHelperOfTheBase")]
+    public void Scenario_OfATestWhoseActIsInAHelper_IsNotStale(string test)
+    {
+        var stale = Stale(File("Shop.Tests", "POST /v1/stores", Scenario($"Shop.Tests.Endpoints.ApproveTests.{test}")));
+
+        Assert.Empty(stale);
+    }
+
+    [Fact]
+    public void Scenario_OfATestWhoseHelpersDoNotAct_IsStale()
+    {
+        var stale = Stale(File("Shop.Tests", "POST /v1/stores", Scenario("Shop.Tests.Endpoints.ApproveTests.Approve_ThroughAHelperThatDoesNotAct")));
+
+        Assert.Single(stale);
     }
 
     [Fact]

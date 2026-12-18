@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/warehouse-connections/my",
+  "handler": "Inventory.Endpoints.WarehouseConnections.v1.My.Create.Endpoint.CreateMyWarehouseConnectionAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.WarehouseConnections.MyCreateTests.Create_BaseUrlLeadingToAnInternalAddress_ReturnsBadRequestAndStoresNothing",

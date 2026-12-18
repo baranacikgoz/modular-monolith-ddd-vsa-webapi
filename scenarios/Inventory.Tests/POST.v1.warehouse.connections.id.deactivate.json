@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/warehouse-connections/{id}/deactivate",
+  "handler": "Inventory.Endpoints.WarehouseConnections.v1.Deactivate.Endpoint.DeactivateAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.WarehouseConnections.DeactivateTests.Deactivate_ActiveConnection_ReturnsNoContentAndKeepsTheRow",

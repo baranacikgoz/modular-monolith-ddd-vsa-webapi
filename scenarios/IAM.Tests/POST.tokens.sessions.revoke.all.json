@@ -1,5 +1,6 @@
 {
   "entry": "POST /tokens/sessions/revoke-all",
+  "handler": "IAM.Endpoints.Tokens.VersionNeutral.Sessions.RevokeAll.Endpoint.RevokeAllSessions",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.RevokeAll_PurgesCachedDecisionsOfEverySession",

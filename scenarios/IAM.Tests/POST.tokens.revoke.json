@@ -1,5 +1,6 @@
 {
   "entry": "POST /tokens/revoke",
+  "handler": "IAM.Endpoints.Tokens.VersionNeutral.Revoke.Endpoint.RevokeToken",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Tokens.RevokeTests.Revoke_Anonymous_Returns401",

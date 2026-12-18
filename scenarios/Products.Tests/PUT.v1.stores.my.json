@@ -1,5 +1,6 @@
 {
   "entry": "PUT /v1/stores/my",
+  "handler": "Products.Endpoints.Stores.v1.My.Update.Endpoint.UpdateMyStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.MyUpdateTests.MyUpdate_WithNoStore_ReturnsNotFound",

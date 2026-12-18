@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/api-keys/",
+  "handler": "IAM.Endpoints.ApiKeys.v1.Create.Endpoint.CreateApiKeyAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_ForAUserWhoDoesNotExist_IsRefused",

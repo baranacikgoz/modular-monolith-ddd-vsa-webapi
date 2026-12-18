@@ -22,10 +22,10 @@ internal static class EntryPointAudit
 {
     public static EntryPointCoverage Of(
         IReadOnlyList<EntryPoint> entryPoints,
-        IReadOnlyDictionary<string, Observed> observedByEntry,
+        IReadOnlyDictionary<string, Observed> observedById,
         IReadOnlyList<RecordFile> files)
     {
-        bool IsRecorded(EntryPoint entry) => entry.Name is not null && observedByEntry.ContainsKey(EntryNames.Normalize(entry.Name));
+        bool IsRecorded(EntryPoint entry) => observedById.ContainsKey(entry.Id);
 
         var modules = entryPoints
             .GroupBy(entry => entry.Module, StringComparer.Ordinal)
@@ -33,13 +33,9 @@ internal static class EntryPointAudit
             .Select(group => new ModuleCount(group.Key, group.Count(), group.Count(IsRecorded)))
             .ToList();
 
-        var claimed = entryPoints.Where(entry => entry.Name is not null)
-            .Select(entry => EntryNames.Normalize(entry.Name!))
-            .ToHashSet(StringComparer.Ordinal);
-
         return new EntryPointCoverage(
             entryPoints.Where(entry => !IsRecorded(entry)).Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal),
             modules,
-            [.. files.Where(file => !claimed.Contains(EntryNames.Normalize(file.Entry)))]);
+            [.. files.Where(file => !entryPoints.Any(entry => entry.Claims(file)))]);
     }
 }

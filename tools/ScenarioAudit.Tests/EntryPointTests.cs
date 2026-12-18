@@ -9,29 +9,48 @@ namespace ScenarioAudit.Tests;
 public class EntryPointTests
 {
     private const string Approve = "Shop.Endpoints.Stores.v1.Approve.Endpoint.ApproveAsync";
-    private static readonly (string, string)[] ApiRoutes = [("POST", "/v1/stores/{id}/approve")];
+
+    /// <summary>A path the folders of the endpoint do not spell: only the handler ties the file to the card.</summary>
+    private const string ApprovePath = "POST /v1/businesses/my/shops/{id}/approve";
 
     [Fact]
-    public void Route_WithAScenarioFileOfAnyTestProject_IsRecorded()
+    public void Route_WithAScenarioFileOfItsHandlerInAnyTestProject_IsRecordedWhateverItsPathIs()
     {
         var result = Run(
             [Route(Approve, "POST", "{id}/approve")],
-            [File("Other.Tests", "POST /v1/stores/{id}/approve", Scenario("Other.Tests.A.B"))],
-            apiRoutes: ApiRoutes);
+            [File("Other.Tests", ApprovePath, Scenario("Other.Tests.A.B")) with { Handler = Approve }]);
 
         Assert.Empty(result.Findings.UnrecordedEntryPoints);
+        Assert.Empty(result.UnclaimedRoutes);
+    }
+
+    [Theory]
+    [InlineData("Shop.Endpoints.Stores.v1.Reject.Endpoint.RejectAsync", "POST /v1/stores/{id}/approve")]
+    [InlineData(Approve, "GET /v1/stores/{id}/approve")]
+    [InlineData(null, "POST /v1/stores/{id}/approve")]
+    public void Route_WithAScenarioFileOfAnotherHandlerOrVerb_IsNotRecorded(string? handler, string entry)
+    {
+        var result = Run(
+            [Route(Approve, "POST", "{id}/approve")],
+            [File("Shop.Tests", entry, Scenario("Shop.Tests.A.B")) with { Handler = handler }]);
+
+        Assert.Equal([Approve], result.Findings.UnrecordedEntryPoints);
+        Assert.Equal([entry], result.UnclaimedRoutes);
+    }
+
+    [Fact]
+    public void Route_MappedTwice_CountsAScenarioOfEitherMappingForBothCards()
+    {
+        var result = Run(
+            [Route(Approve, "POST", "{id}/approve"), Route(Approve + "#2", "POST", "{id}/approve")],
+            [File("Shop.Tests", ApprovePath, Scenario("Shop.Tests.A.B")) with { Handler = Approve }]);
+
+        Assert.Empty(result.Findings.UnrecordedEntryPoints);
+        Assert.Empty(result.Findings.Problems);
     }
 
     [Fact]
     public void Route_WithoutAScenarioFile_IsListedByTheIdOfItsCard()
-    {
-        var result = Run([Route(Approve, "POST", "{id}/approve")], [], apiRoutes: ApiRoutes);
-
-        Assert.Equal([Approve], result.Findings.UnrecordedEntryPoints);
-    }
-
-    [Fact]
-    public void Route_WhosePathNobodyKnows_IsListedAsWithoutARecord()
     {
         var result = Run([Route(Approve, "POST", "{id}/approve")], []);
 
@@ -40,9 +59,17 @@ public class EntryPointTests
     }
 
     [Fact]
+    public void RouteCard_WithoutARoute_IsAProblem()
+    {
+        var result = Run([Handler("route", Approve)], []);
+
+        Assert.Single(result.Findings.Problems);
+    }
+
+    [Fact]
     public void ScenarioFileWithoutScenarios_DoesNotCountAsARecord()
     {
-        var result = Run([Route(Approve, "POST", "{id}/approve")], [File("Shop.Tests", "POST /v1/stores/{id}/approve")], apiRoutes: ApiRoutes);
+        var result = Run([Route(Approve, "POST", "{id}/approve")], [File("Shop.Tests", ApprovePath) with { Handler = Approve }]);
 
         Assert.Equal([Approve], result.Findings.UnrecordedEntryPoints);
     }
@@ -111,19 +138,11 @@ public class EntryPointTests
     {
         var result = Run(
             [Route(Approve, "POST", "{id}/approve"), Handler("integrationEventHandler", "Other.Handlers.OnXHandler.ProcessAsync")],
-            [File("Shop.Tests", "POST /v1/stores/{id}/approve", Scenario("Shop.Tests.A.B"))],
-            apiRoutes: ApiRoutes);
+            [File("Shop.Tests", ApprovePath, Scenario("Shop.Tests.A.B")) with { Handler = Approve }]);
 
         Assert.Collection(
             result.Modules,
             module => Assert.Equal(("Other", 1, 0), (module.Module, module.EntryPoints, module.Recorded)),
             module => Assert.Equal(("Shop", 1, 1), (module.Module, module.EntryPoints, module.Recorded)));
     }
-
-    private static Audits.AuditResult Run(
-        IReadOnlyList<Input.Card> cards,
-        IReadOnlyList<Input.RecordFile> records,
-        Input.TestCatalog? tests = null,
-        (string Verb, string Path)[]? apiRoutes = null) =>
-        Fixture.Run(cards, records, tests, apiRoutes ?? []);
 }

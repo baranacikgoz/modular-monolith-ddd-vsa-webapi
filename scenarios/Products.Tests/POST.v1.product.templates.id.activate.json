@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/product-templates/{id}/activate",
+  "handler": "Products.Endpoints.ProductTemplates.v1.Activate.Endpoint.ActivateProductTemplateAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.ProductTemplates.ActivateTests.Activate_WithExistingInactiveTemplate_ReturnsNoContentAndActivatesTemplate",

@@ -1,5 +1,6 @@
 {
   "entry": "DELETE /v1/products/{id}/images/{imageId}",
+  "handler": "Products.Endpoints.Products.v1.RemoveImage.Endpoint.RemoveImageAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.ImageTests.RemoveImage_ExistingImage_DeletesTheRowAndQueuesTheObjectForDeletionInTheSameSave",

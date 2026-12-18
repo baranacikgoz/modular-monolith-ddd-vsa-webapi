@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-reservations/{id}/reconcile-release",
+  "handler": "Inventory.Endpoints.StockReservations.v1.ReconcileRelease.Endpoint.ReconcileReleaseAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Reconcile_AlreadyReleasedReservation_AnswersAlreadyReleasedWithoutAWarehouseCall",

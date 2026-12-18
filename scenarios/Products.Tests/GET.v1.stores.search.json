@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stores/search",
+  "handler": "Products.Endpoints.Stores.v1.Search.Endpoint.SearchStoresAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Search_StoreNotActive_IsNotListed(status: Inactive)",

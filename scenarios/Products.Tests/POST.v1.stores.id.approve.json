@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stores/{id}/approve",
+  "handler": "Products.Endpoints.Stores.v1.Approve.Endpoint.ApproveStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Approve_InactiveStore_ReturnsConflictAndPublishesNothing",

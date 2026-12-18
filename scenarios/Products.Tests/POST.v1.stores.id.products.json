@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stores/{id}/products",
+  "handler": "Products.Endpoints.Stores.v1.AddProduct.Endpoint.AddProductAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.PriceRuleTests.AddProduct_PriceBelowTheMinimum_ReturnsBadRequest",

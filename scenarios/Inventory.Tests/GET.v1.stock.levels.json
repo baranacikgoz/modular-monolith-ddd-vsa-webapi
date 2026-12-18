@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-levels/",
+  "handler": "Inventory.Endpoints.StockLevels.v1.Search.Endpoint.SearchStockLevelsAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_BlankProductName_DoesNotAskProducts",

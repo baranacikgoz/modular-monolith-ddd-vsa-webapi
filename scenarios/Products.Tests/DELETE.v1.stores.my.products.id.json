@@ -1,5 +1,6 @@
 {
   "entry": "DELETE /v1/stores/my/products/{id}",
+  "handler": "Products.Endpoints.Stores.v1.My.RemoveProduct.Endpoint.RemoveMyProductAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.MyRemoveProductTests.MyRemoveProduct_WithExistingProduct_ReturnsNoContentAndRemovesProduct",

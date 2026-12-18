@@ -1,5 +1,6 @@
 {
   "entry": "PUT /v1/products/{id}",
+  "handler": "Products.Endpoints.Products.v1.Update.Endpoint.UpdateProductAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.PriceRuleTests.Update_PriceEqualToTheMinimum_Succeeds",

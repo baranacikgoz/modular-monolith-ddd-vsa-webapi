@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stores/my",
+  "handler": "Products.Endpoints.Stores.v1.My.Get.Endpoint.GetMyStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.MyGet_ForAnApplicant_ShowsThatTheStoreIsPending",

@@ -1,5 +1,6 @@
 {
   "entry": "PUT /v1/products/my/{id}/package-dimensions",
+  "handler": "Products.Endpoints.Products.v1.My.SetPackageDimensions.Endpoint.SetMyProductPackageDimensionsAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MySetPackageDimensions_OnAnotherOwnersProduct_ReturnsNotFound",

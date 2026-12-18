@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stores/{id}/reinstate",
+  "handler": "Products.Endpoints.Stores.v1.Reinstate.Endpoint.ReinstateStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApprovalLifecycleTests.Reinstate_DeactivatedStore_ReturnsConflict",

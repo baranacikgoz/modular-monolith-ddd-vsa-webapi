@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/{id}",
+  "handler": "Products.Endpoints.Products.v1.Get.Endpoint.GetProductAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.GetTests.Get_WithExistingId_ReturnsProductResponse",

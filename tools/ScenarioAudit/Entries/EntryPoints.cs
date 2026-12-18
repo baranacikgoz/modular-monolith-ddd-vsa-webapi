@@ -3,11 +3,28 @@ using ScenarioAudit.Input;
 
 namespace ScenarioAudit.Entries;
 
+/// <summary>An entry point that a test can act on. <see cref="Id" /> is the id of its card, which names it in a baseline.</summary>
+internal abstract record EntryPoint(string Id, string Module, Card Card)
+{
+    /// <summary>Whether a scenario file holds what tests saw of this entry point.</summary>
+    public abstract bool Claims(RecordFile file);
+}
+
 /// <summary>
-///     An entry point that a test can act on. <see cref="Name" /> is how a scenario file names it (<c>entry</c>), null for a
-///     route whose path could not be named. <see cref="Id" /> is the id of its card, which names it in a baseline.
+///     A request. Its card carries only the template its handler is mapped with, the groups it sits in are known to the host
+///     alone, so a scenario file is its record when the host answered with its handler. A handler that is mapped twice has two
+///     cards, and a scenario of either mapping counts for both: they run the same code.
 /// </summary>
-internal sealed record EntryPoint(string Id, string Module, string Kind, string? Name, Card Card);
+internal sealed record RouteEntryPoint(string Id, string Module, Card Card, string Handler, string Verb) : EntryPoint(Id, Module, Card)
+{
+    public override bool Claims(RecordFile file) => file.Handler == Handler && EntryNames.AsRoute(file.Entry)?.Verb == Verb;
+}
+
+/// <summary>Every other kind: the recorder names it after its type, <see cref="Name" /> is that name.</summary>
+internal sealed record NamedEntryPoint(string Id, string Module, Card Card, string Name) : EntryPoint(Id, Module, Card)
+{
+    public override bool Claims(RecordFile file) => file.Entry == Name;
+}
 
 /// <summary>The entry points of the cards, and the cards that are none.</summary>
 internal sealed record EntryPointSet(
@@ -26,7 +43,7 @@ internal static class EntryPoints
     /// <summary>A handler that runs inside the save of the entry point that raised its event, so it is never an act of its own.</summary>
     private const string DomainEventHandler = "domainEventHandler";
 
-    public static EntryPointSet Of(IReadOnlyList<Card> cards, RoutePaths routes)
+    public static EntryPointSet Of(IReadOnlyList<Card> cards)
     {
         var entries = new List<EntryPoint>();
         var notAudited = new SortedDictionary<string, int>(StringComparer.Ordinal);
@@ -39,9 +56,23 @@ internal static class EntryPoints
                 continue;
             }
 
+            var module = card.Id.Split('.')[0];
+            if (card.Kind == Route)
+            {
+                if (card.Route is { } route)
+                {
+                    entries.Add(new RouteEntryPoint(card.Id, module, card, Plain(card.Id), route.Verb.ToUpperInvariant()));
+                }
+                else
+                {
+                    problems.Add($"{card.Id} is a route card without a route.");
+                }
+
+                continue;
+            }
+
             var name = card.Kind switch
             {
-                Route => RouteName(card, routes, problems),
                 ScheduledJob => $"sweep {Plain(card.Id)}",
                 IntegrationEventHandler => $"consume {Owner(card.Id)}",
                 RequestHandler => $"handle {Owner(card.Id)}",
@@ -49,16 +80,16 @@ internal static class EntryPoints
                 _ => null
             };
 
-            if (name is null && card.Kind != Route)
+            if (name is null)
             {
                 notAudited[card.Kind] = notAudited.GetValueOrDefault(card.Kind) + 1;
                 continue;
             }
 
-            entries.Add(new EntryPoint(card.Id, card.Id.Split('.')[0], card.Kind, name, card));
+            entries.Add(new NamedEntryPoint(card.Id, module, card, name));
         }
 
-        problems.AddRange(entries.Where(e => e.Name is not null).GroupBy(e => e.Name!, StringComparer.Ordinal)
+        problems.AddRange(entries.OfType<NamedEntryPoint>().GroupBy(e => e.Name, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
             .Select(group => $"{string.Join(" and ", group.Select(e => e.Id))} are served as the same entry point '{group.Key}'."));
 
@@ -70,16 +101,4 @@ internal static class EntryPoints
 
     /// <summary>The handler class: a card names the method of the class that runs.</summary>
     private static string Owner(string id) => Plain(id)[..Plain(id).LastIndexOf('.')];
-
-    private static string? RouteName(Card card, RoutePaths routes, List<string> problems)
-    {
-        var resolution = routes.Resolve(card);
-        if (resolution.Problem is not null)
-        {
-            problems.Add(resolution.Problem);
-            return null;
-        }
-
-        return $"{card.Route!.Verb.ToUpperInvariant()} {resolution.Path}";
-    }
 }

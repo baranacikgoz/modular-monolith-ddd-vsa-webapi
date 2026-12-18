@@ -1,5 +1,6 @@
 {
   "entry": "DELETE /v1/api-keys/{id}",
+  "handler": "IAM.Endpoints.ApiKeys.v1.Revoke.Endpoint.RevokeApiKeyAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Revoke_StopsTheKeyAtOnce_KeepsItListed_AndRefusesChanges",

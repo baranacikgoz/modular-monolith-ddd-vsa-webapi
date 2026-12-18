@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/exports/{id}",
+  "handler": "Products.Endpoints.Products.v1.GetExport.Endpoint.GetExportAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.ExportTests.GetExport_JobOfAnotherUser_Returns404",

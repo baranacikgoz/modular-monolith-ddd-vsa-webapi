@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/products/exports",
+  "handler": "Products.Endpoints.Products.v1.Export.Endpoint.ExportAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.ExportTests.Export_Returns202AndQueuesTheJobForTheStoreWithOneMessage",

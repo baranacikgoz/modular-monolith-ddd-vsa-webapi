@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/products/{id}/images",
+  "handler": "Products.Endpoints.Products.v1.AddImage.Endpoint.AddImageAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_FileOverTheSizeLimit_Returns413AndStoresNothing",

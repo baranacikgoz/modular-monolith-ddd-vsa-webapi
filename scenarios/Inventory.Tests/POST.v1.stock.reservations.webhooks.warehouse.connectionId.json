@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-reservations/webhooks/warehouse/{connectionId}",
+  "handler": "Inventory.Endpoints.StockReservations.v1.WebhookCallback.Endpoint.HandleWarehouseWebhookAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.WebhookCallbackTests.Webhook_BodyOverTheLimit_Returns413BeforeTheEndpointReadsIt",

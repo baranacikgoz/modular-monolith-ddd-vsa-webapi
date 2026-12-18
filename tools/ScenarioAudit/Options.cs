@@ -1,7 +1,7 @@
 namespace ScenarioAudit;
 
 /// <summary>
-///     <c>ScenarioAudit [--cards file] [--scenarios folder] [--sources folder] [--openapi file] [--out file]
+///     <c>ScenarioAudit [--cards file] [--scenarios folder] [--sources folder] [--out file]
 ///     [--baseline file]... [--shrink] [--seed file]</c>. A baseline file that does not exist is an error, the make target names
 ///     only the files that exist. <c>--shrink</c> rewrites the baselines without the gaps that are closed, <c>--seed</c> writes a
 ///     new baseline of the gaps that are not in the others and refuses to overwrite a file.
@@ -10,16 +10,15 @@ internal sealed record Options(
     string Cards,
     string Scenarios,
     string Sources,
-    string OpenApi,
     string Report,
     IReadOnlyList<string> Baselines,
     bool Shrink,
     string? Seed)
 {
     public const string Usage =
-        "usage: ScenarioAudit [--cards <file>] [--scenarios <folder>] [--sources <folder>] [--openapi <file>] [--out <file>] [--baseline <file>]... [--shrink] [--seed <file>]";
+        "usage: ScenarioAudit [--cards <file>] [--scenarios <folder>] [--sources <folder>] [--out <file>] [--baseline <file>]... [--shrink] [--seed <file>]";
 
-    private static readonly string[] ValueOptions = ["--cards", "--scenarios", "--sources", "--openapi", "--out", "--baseline", "--seed"];
+    private static readonly string[] ValueOptions = ["--cards", "--scenarios", "--sources", "--out", "--baseline", "--seed"];
 
     public static Options? Parse(IReadOnlyList<string> args, out string? error)
     {
@@ -28,7 +27,6 @@ internal sealed record Options(
             ["--cards"] = "artifacts/behavior/behavior-cards.json",
             ["--scenarios"] = "scenarios",
             ["--sources"] = "src",
-            ["--openapi"] = "openapi/openapi.json",
             ["--out"] = "build/knowledge/scenario-audit.json"
         };
         var baselines = new List<string>();
@@ -91,6 +89,6 @@ internal sealed record Options(
         }
 
         error = null;
-        return new Options(values["--cards"], values["--scenarios"], values["--sources"], values["--openapi"], values["--out"], baselines, shrink, seed);
+        return new Options(values["--cards"], values["--scenarios"], values["--sources"], values["--out"], baselines, shrink, seed);
     }
 }

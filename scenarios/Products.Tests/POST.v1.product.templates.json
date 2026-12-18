@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/product-templates/",
+  "handler": "Products.Endpoints.ProductTemplates.v1.Create.Endpoint.CreateProductTemplateAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.ProductTemplates.CreateTests.Create_WithValidPayload_ReturnsOkAndPersistsProductTemplate",

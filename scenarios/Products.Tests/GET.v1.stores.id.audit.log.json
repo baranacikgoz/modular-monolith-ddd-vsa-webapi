@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stores/{id}/audit-log",
+  "handler": "Products.Endpoints.Stores.v1.AuditLog.Endpoint.GetStoreAuditLogAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Stores.StoreAddressEventVersioningTests.AuditLog_HistoryWrittenByBothVersions_ReadsBackEachInItsOwnType",

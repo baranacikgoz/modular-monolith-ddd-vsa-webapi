@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-levels/bulk-adjustments",
+  "handler": "Inventory.Endpoints.StockLevels.v1.BulkAdjust.Endpoint.BulkAdjustAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_FileOverTheSizeLimit_Returns413AndStoresNothing",

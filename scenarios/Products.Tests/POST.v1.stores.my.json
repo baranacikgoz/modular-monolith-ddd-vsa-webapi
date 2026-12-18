@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stores/my",
+  "handler": "Products.Endpoints.Stores.v1.My.Create.Endpoint.CreateMyStoreAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.MyCreateTests.MyCreate_WhenStoreAlreadyExists_ReturnsConflict",

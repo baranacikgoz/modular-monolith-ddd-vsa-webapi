@@ -1,5 +1,6 @@
 {
   "entry": "GET /users/check-registration",
+  "handler": "IAM.Endpoints.Users.VersionNeutral.CheckRegistration.Endpoint.IsRegisteredAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Users.CheckRegistrationTests.CheckRegistration_RegisteredPhone_ReturnsTrue",

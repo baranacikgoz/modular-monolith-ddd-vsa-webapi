@@ -1,5 +1,6 @@
 {
   "entry": "POST /otp/registration",
+  "handler": "IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Endpoint.SendOtp",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_WithInvalidCaptcha_ReturnsBadRequest",

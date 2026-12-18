@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-reservations/{id}/commit",
+  "handler": "Inventory.Endpoints.StockReservations.v1.Commit.Endpoint.CommitStockReservationAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_ActiveReservation_ReturnsNoContentAndQueuesTheCommittedIntegrationEvent",

@@ -1,5 +1,6 @@
 {
   "entry": "PUT /v1/products/my/{id}/attributes",
+  "handler": "Products.Endpoints.Products.v1.My.SetAttributes.Endpoint.SetMyProductAttributesAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.MySetAttributesTests.MySetAttributes_BeyondTheConfiguredMaximum_ReturnsBadRequest",

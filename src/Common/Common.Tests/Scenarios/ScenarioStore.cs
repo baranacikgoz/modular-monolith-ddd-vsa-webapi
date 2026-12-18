@@ -35,7 +35,10 @@ internal sealed record ScenarioRecord(
     IReadOnlyList<string>? Requests = null);
 
 /// <summary>The committed file of one entry point.</summary>
-internal sealed record ScenarioFile(string Entry, IReadOnlyList<ScenarioRecord> Scenarios);
+/// <param name="Entry">Verb and path of a request, the kind and the type of the other entry points.</param>
+/// <param name="Handler">The method that answers a request, as a behavior card names it, null for the other kinds.</param>
+/// <param name="Scenarios">One per test that acts on the entry point, by the name of the test.</param>
+internal sealed record ScenarioFile(string Entry, string? Handler, IReadOnlyList<ScenarioRecord> Scenarios);
 
 /// <summary>
 ///     The committed scenarios, <c>scenarios/{test project}/{entry point}.json</c>, one file per entry point. It follows the
@@ -67,7 +70,7 @@ internal sealed class ScenarioStore(string root, bool update)
     ///     Writes the scenario in update mode, otherwise compares it with the committed one.
     /// </summary>
     /// <returns>What is wrong, or null.</returns>
-    public string? Record(string project, string entry, ScenarioRecord record)
+    public string? Record(string project, string entry, ScenarioRecord record, string? handler = null)
     {
         var path = PathOf(project, entry);
         var relative = Path.GetRelativePath(Path.GetDirectoryName(root)!, path);
@@ -87,7 +90,7 @@ internal sealed class ScenarioStore(string root, bool update)
                     .Append(record)
                     .OrderBy(s => s.Test, StringComparer.Ordinal)
                     .ToList();
-                Write(path, new ScenarioFile(entry, scenarios));
+                Write(path, new ScenarioFile(entry, handler, scenarios));
                 return null;
             }
 
@@ -95,6 +98,12 @@ internal sealed class ScenarioStore(string root, bool update)
             if (existing is null)
             {
                 return $"{relative} has no scenario for '{record.Test}'. Run `make scenarios project={project}` and commit it.";
+            }
+
+            if (committed!.Handler != handler)
+            {
+                return $"{relative} names '{committed.Handler}' as the handler of '{entry}', the request was answered by '{handler}'. "
+                       + $"Run `make scenarios project={project}` and read the diff.";
             }
 
             return Serialize(existing) == Serialize(record)

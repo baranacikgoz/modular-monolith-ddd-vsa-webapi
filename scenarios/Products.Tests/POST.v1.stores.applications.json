@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stores/applications",
+  "handler": "Products.Endpoints.Stores.v1.Apply.Endpoint.ApplyAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_NewAddressTokenRunsOutOfAttempts_DoesNotTryTheExistingAddressPurpose",

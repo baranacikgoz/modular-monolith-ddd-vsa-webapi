@@ -1,5 +1,6 @@
 {
   "entry": "POST /tokens/refresh",
+  "handler": "IAM.Endpoints.Tokens.VersionNeutral.Refresh.Endpoint.RefreshToken",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_EmailLoginToken_UsesIssuingClient",

@@ -1,5 +1,6 @@
 {
   "entry": "DELETE /v1/stores/{id}/products/{productId}",
+  "handler": "Products.Endpoints.Stores.v1.RemoveProduct.Endpoint.RemoveProductAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Stores.RemoveProductImageObjectsTests.RemoveProduct_ProductWithImages_QueuesTheObjectKeysForDeletion",

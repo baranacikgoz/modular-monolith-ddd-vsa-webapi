@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/exports/{id}/download",
+  "handler": "Products.Endpoints.Products.v1.DownloadExport.Endpoint.DownloadExportAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.ExportTests.Download_JobOfAnotherUser_Returns404",

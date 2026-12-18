@@ -1,5 +1,6 @@
 {
   "entry": "POST /tokens/email",
+  "handler": "IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail.Endpoint.CreateTokensByEmail",
   "scenarios": [
     {
       "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_ThenLoginWithPasswordAndLoginToken_ReturnsTokens",

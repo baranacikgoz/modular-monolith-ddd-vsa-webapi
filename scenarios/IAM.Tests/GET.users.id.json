@@ -1,5 +1,6 @@
 {
   "entry": "GET /users/{id}",
+  "handler": "IAM.Endpoints.Users.VersionNeutral.Get.Endpoint.GetAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",

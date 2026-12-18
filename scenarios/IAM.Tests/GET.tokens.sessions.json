@@ -1,5 +1,6 @@
 {
   "entry": "GET /tokens/sessions/",
+  "handler": "IAM.Endpoints.Tokens.VersionNeutral.Sessions.List.Endpoint.ListSessions",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",

@@ -1,5 +1,6 @@
 {
   "entry": "GET /users/search",
+  "handler": "IAM.Endpoints.Users.VersionNeutral.Search.Endpoint.SearchUsersAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",

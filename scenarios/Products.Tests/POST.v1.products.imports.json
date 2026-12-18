@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/products/imports",
+  "handler": "Products.Endpoints.Products.v1.Import.Endpoint.ImportAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.ImportTests.Import_FileOverTheSizeLimit_Returns413AndStoresNothing",

@@ -1,5 +1,6 @@
 {
   "entry": "PUT /v1/stock-levels/{id}/low-stock-threshold",
+  "handler": "Inventory.Endpoints.StockLevels.v1.ChangeLowStockThreshold.Endpoint.ChangeLowStockThresholdAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.ChangeLowStockThresholdTests.ChangeLowStockThreshold_AboveOnHand_ReturnsNoContentAndQueuesTheCrossedIntegrationEvent",

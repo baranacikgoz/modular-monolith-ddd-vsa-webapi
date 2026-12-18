@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/warehouse-connections/",
+  "handler": "Inventory.Endpoints.WarehouseConnections.v1.Create.Endpoint.CreateWarehouseConnectionAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.WarehouseConnections.CreateTests.Create_AfterTheStoresConnectionWasDeactivated_Succeeds",

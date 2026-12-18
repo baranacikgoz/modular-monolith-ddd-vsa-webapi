@@ -1,5 +1,6 @@
 {
   "entry": "POST /otp/email/verify",
+  "handler": "IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Endpoint.VerifyOtp",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Otp.EmailVerificationPurposesTests.VerifyEmail_KnownAddress_StoresTheTokenUnderTheSharedExistingAddressPurpose",

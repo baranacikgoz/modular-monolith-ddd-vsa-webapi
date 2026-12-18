@@ -66,6 +66,17 @@ public sealed class ScenarioStoreTests : IDisposable
     }
 
     [Fact]
+    public void Record_Compared_RefusesAnAnswerOfAnotherHandlerThanTheCommittedOne()
+    {
+        new ScenarioStore(_root, update: true).Record("Shop.Tests", Entry, Cancelled("T"), "Shop.Cancel.HandleAsync");
+
+        var problem = new ScenarioStore(_root, update: false).Record("Shop.Tests", Entry, Cancelled("T"), "Shop.Refuse.HandleAsync");
+
+        Assert.NotNull(problem);
+        Assert.Contains("Shop.Refuse.HandleAsync", problem, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Record_Compared_AcceptsTheCommittedScenario()
     {
         new ScenarioStore(_root, update: true).Record("Shop.Tests", Entry, Cancelled("T"));

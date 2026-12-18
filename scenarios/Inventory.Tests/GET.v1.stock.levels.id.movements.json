@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-levels/{id}/movements",
+  "handler": "Inventory.Endpoints.StockLevels.v1.Movements.Endpoint.GetMovementsAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MovementsTests.GetMovements_ActingUserUnknownToIam_HasNoNameButKeepsTheId",

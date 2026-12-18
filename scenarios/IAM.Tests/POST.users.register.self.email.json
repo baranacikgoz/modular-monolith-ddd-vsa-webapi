@@ -1,5 +1,6 @@
 {
   "entry": "POST /users/register/self/email",
+  "handler": "IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail.Endpoint.RegisterAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_InvalidNames_Returns400(firstName: \"\", lastName: \"Yılmaz\")",

@@ -1,5 +1,6 @@
 {
   "entry": "POST /v1/stock-reservations/{id}/resolve-read-only",
+  "handler": "Inventory.Endpoints.StockReservations.v1.ResolveReadOnly.Endpoint.ResolveReadOnlyStockReservationAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReadOnlyReservationTests.ResolveReadOnly_TargetThatIsNotAResolution_ReturnsBadRequestFromTheValidator",

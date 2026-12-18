@@ -1,5 +1,6 @@
 {
   "entry": "POST /tokens/",
+  "handler": "IAM.Endpoints.Tokens.VersionNeutral.Create.Endpoint.CreateTokens",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_UnknownClientId_Returns400",

@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-reservations/my/{id}",
+  "handler": "Inventory.Endpoints.StockReservations.v1.My.Get.Endpoint.GetMyStockReservationAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.MyStockReservationsTests.GetMy_ReservationOfAProductNobodyProjectedYet_ReturnsNotFound",

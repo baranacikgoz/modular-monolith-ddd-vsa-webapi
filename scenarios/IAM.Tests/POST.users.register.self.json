@@ -1,5 +1,6 @@
 {
   "entry": "POST /users/register/self",
+  "handler": "IAM.Endpoints.Users.VersionNeutral.SelfRegister.Endpoint.RegisterAsync",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Users.SelfRegisterPhoneVerificationTests.Register_ByPhoneOtp_MarksThePhoneNumberVerified",

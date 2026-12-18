@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/stock-levels/my/{id}/movements",
+  "handler": "Inventory.Endpoints.StockLevels.v1.My.Movements.Endpoint.GetMyMovementsAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MyMovementsTests.GetMyMovements_OwnStockLevel_ReturnsTheLedgerNewestFirst",

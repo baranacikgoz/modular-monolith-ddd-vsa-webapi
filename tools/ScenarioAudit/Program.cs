@@ -19,8 +19,7 @@ try
     var result = AuditRun.Run(new AuditInput(
         CardsFile.Read(options.Cards),
         records,
-        TestCatalog.Load(options.Sources),
-        RoutePaths.OfApiDocument(options.OpenApi)));
+        TestCatalog.Load(options.Sources)));
 
     var baselines = options.Baselines.Select(Baseline.Read).ToList();
 

@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/my/search",
+  "handler": "Products.Endpoints.Products.v1.My.Search.Endpoint.SearchMyProductsAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.MySearchTests.MySearch_ReturnsOnlyOwnerProducts",

@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/warehouse-connections/",
+  "handler": "Inventory.Endpoints.WarehouseConnections.v1.Search.Endpoint.SearchWarehouseConnectionsAsync",
   "scenarios": [
     {
       "test": "Inventory.Tests.Endpoints.WarehouseConnections.SearchTests.Search_ByStatus_ListsOnlyThatStatus",

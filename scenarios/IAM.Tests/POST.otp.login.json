@@ -1,5 +1,6 @@
 {
   "entry": "POST /otp/login",
+  "handler": "IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Endpoint.SendOtp",
   "scenarios": [
     {
       "test": "IAM.Tests.Endpoints.Otp.SendForLoginTests.SendOtpForLogin_WithEmptyCaptcha_ReturnsBadRequest",

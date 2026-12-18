@@ -1,5 +1,6 @@
 {
   "entry": "GET /v1/products/{id}/audit-log",
+  "handler": "Products.Endpoints.Products.v1.AuditLog.Endpoint.GetProductAuditLogAsync",
   "scenarios": [
     {
       "test": "Products.Tests.Endpoints.Products.AuditLogTests.AuditLog_MalformedCursor_ReturnsBadRequest",

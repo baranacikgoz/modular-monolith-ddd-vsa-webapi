@@ -17,6 +17,9 @@ internal sealed class ActState(string project, string test)
     public int? Status { get; set; }
     public string? ErrorKey { get; set; }
 
+    /// <summary>The method that answered a request, null for the other kinds of entry point.</summary>
+    public string? Handler { get; set; }
+
     /// <summary>Held while a save adds to the lists, so two contexts saving at once do not corrupt them.</summary>
     public Lock Gate { get; } = new();
 
@@ -94,7 +97,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
     }
 
     /// <summary>A request reached an endpoint.</summary>
-    public void NoteRequest(string entry, int status, string? errorKey)
+    public void NoteRequest(string entry, int status, string? errorKey, string? handler = null)
     {
         if (Current is not { } act)
         {
@@ -106,6 +109,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             act.Entry = entry;
             act.Status = status;
             act.ErrorKey = errorKey;
+            act.Handler = handler;
         }
     }
 
@@ -255,7 +259,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             [.. act.OutboundCalls.Order(StringComparer.Ordinal)],
             act.Requests.Count == 0 ? null : [.. act.Requests.Order(StringComparer.Ordinal)]);
 
-        var problem = store.Record(act.Project, entry, record);
+        var problem = store.Record(act.Project, entry, record, act.Handler);
         if (problem is not null)
         {
             _violations.Enqueue(problem);
