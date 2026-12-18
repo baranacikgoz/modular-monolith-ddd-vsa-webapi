@@ -16,9 +16,58 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyPhoneOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"captcha-service-down\", errorKey: \"CaptchaServiceUnavailable\")",
+      "status": 400,
+      "errorKey": "CaptchaServiceUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"not-a-captcha-token\", errorKey: \"NotHuman\")",
+      "status": 400,
+      "errorKey": "NotHuman",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_ConcurrentSignInTakesTheDeviceFirst_RevokesThatSessionAndKeepsTheRegistrationOne",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True",
+        "DeviceRegistration Modified: DeviceName, SessionId"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent",
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
         "BindDeviceSessionRequest",
         "VerifyPhoneOtpRequest"
       ]
@@ -37,10 +86,27 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
+        "VerifyPhoneOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_IdentityProviderRejectsTheUser_Returns400AndCreatesNoUser",
+      "status": 400,
+      "errorKey": "IdentityProviderRejectedUser",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
         "VerifyPhoneOtpRequest"
       ]
     },
@@ -77,6 +143,24 @@
       "outboundCalls": []
     },
     {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_NewUserCannotBeSignedIn_Returns401AndKeepsTheUser",
+      "status": 401,
+      "errorKey": "InvalidCredentials",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "VerifyPhoneOtpRequest"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_PhoneAlreadyRegistered_Returns409",
       "status": 409,
       "errorKey": "PhoneNumberAlreadyRegistered",
@@ -85,7 +169,8 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync",
-        "IKeycloakAdminClient.CreateUserAsync"
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyPhoneOtpRequest"
@@ -102,7 +187,23 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakAdminClient.DeleteUserAsync"
+        "IKeycloakAdminClient.DeleteUserAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "VerifyPhoneOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_ThirdWrongOtp_IsRefusedAsTooManyAttemptsAndCreatesNoUser",
+      "status": 400,
+      "errorKey": "TooManyFailedAttempts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyPhoneOtpRequest"
@@ -122,7 +223,8 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
@@ -137,7 +239,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "ICaptchaService.ValidateAsync"
+        "ICaptchaService.ValidateAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyPhoneOtpRequest"

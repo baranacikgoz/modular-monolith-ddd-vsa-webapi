@@ -1,204 +1,212 @@
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Notifications;
+using Common.Tests.Scenarios;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Email;
 using Notifications.Application.Otp;
 using Notifications.Infrastructure.InterModuleRequestHandlers;
+using Notifications.Tests.Support;
 using NSubstitute;
 using Xunit;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace Notifications.Tests.InterModuleRequestHandlers;
 
-public sealed class SendEmailOtpRequestHandlerTests : IDisposable
+#pragma warning disable CA1707 // Remove the underscores from member name
+
+/// <summary>
+///     Sending an OTP by e-mail against the host: the code the host is configured to issue (<c>OtpOptions.DummyCode</c>), the
+///     templates and quotas of its configuration. Each test uses an address of its own, because the cache is not emptied
+///     between tests.
+/// </summary>
+[Collection("IntegrationTestCollection")]
+public sealed class SendEmailOtpRequestHandlerTests(NotificationsTestFactory factory) : NotificationsTest(factory)
 {
-    private const string Email = "someone@example.com";
-    private const int MaxSendsPerEmailPerWindow = 3;
+    private const string Purpose = "email_verification";
+    private const string IssuedCode = "123456";
 
-    private readonly IOtpService _otpService = Substitute.For<IOtpService>();
-    private readonly IEmailGateway _emailGateway = Substitute.For<IEmailGateway>();
-    private readonly FusionCache _cache;
-    private readonly IOptions<OtpOptions> _otpOptions;
-    private readonly IOptions<EmailOptions> _emailOptions;
-    private readonly SendEmailOtpRequestHandler _handler;
+    private OtpOptions Otp => Root.GetRequiredService<IOptions<OtpOptions>>().Value;
 
-    public SendEmailOtpRequestHandlerTests()
+    private Task<SendEmailOtpResponse> SendAsync(SendEmailOtpRequest request) =>
+        ScenarioActs.RequestHandlerAsync<SendEmailOtpRequestHandler, SendEmailOtpRequest, SendEmailOtpResponse>(Root, request);
+
+    /// <summary>The template of the language the host falls back to.</summary>
+    private EmailTemplate DefaultTemplate()
     {
-        _otpOptions = Options.Create(new OtpOptions
-        {
-            Length = 6,
-            ExpirationInMinutes = 5,
-            ResendIntervalSeconds = 60,
-            MaxSendsPerPhonePerWindow = 5,
-            PhoneQuotaWindowMinutes = 60,
-            MaxSendsPerEmailPerWindow = MaxSendsPerEmailPerWindow,
-            EmailQuotaWindowMinutes = 60,
-            VerificationTokenExpirationInMinutes = 30,
-        });
-        _emailOptions = Options.Create(new EmailOptions
-        {
-            Provider = EmailProvider.Dummy,
-            AttemptTimeoutSeconds = 0,
-            TotalRequestTimeoutSeconds = 0,
-            MaxRetryAttempts = 0,
-            MaxPerAddressPerDay = 0,
-            MaxPerDay = 0,
-            ThrottleCounterTtlHours = 25,
-            Templates = new EmailTemplatesOptions
-            {
-                Otp =
-                {
-                    ["en"] = new EmailTemplate
-                    {
-                        Subject = "Your code: {0}",
-                        // Braces on purpose: an HTML body with inline CSS must not be run through string.Format.
-                        HtmlBody = "<style>p{font-weight:bold}</style><p>{0}</p>",
-                        TextBody = "Code {0}",
-                    },
-                    ["tr"] = new EmailTemplate { Subject = "Kodunuz: {0}", HtmlBody = "<p>{0}</p>" },
-                },
-            },
-        });
-        _otpService.Generate().Returns("111111");
-        _emailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
-        _cache = new FusionCache(new FusionCacheOptions());
-        _handler = NewHandler(defaultCulture: "en");
+        var language = Root.GetRequiredService<IOptions<ResxLocalizationOptions>>().Value.DefaultCulture;
+        return Root.GetRequiredService<IOptions<EmailOptions>>().Value.Templates.Otp[language];
     }
 
-    private SendEmailOtpRequestHandler NewHandler(string defaultCulture) => new(
-        _otpService,
-        _emailGateway,
-        _cache,
-        _otpOptions,
-        _emailOptions,
-        Options.Create(new ResxLocalizationOptions { DefaultCulture = defaultCulture }));
+    private async Task<OtpVerificationOutcome> VerifyAsync(string email, string code, string? contextId = null) =>
+        await Root.GetRequiredService<IOtpService>().VerifyThenRemoveAsync(email, code, Purpose, contextId, CancellationToken.None);
 
-    public void Dispose()
+    [Fact]
+    public async Task HandleAsync_FirstSend_StoresTheCodeAndSendsTheTemplateOfTheDefaultCulture()
     {
-        _cache.Dispose();
-        GC.SuppressFinalize(this);
+        const string email = "first-send@example.com";
+        var template = DefaultTemplate();
+
+        SendEmailOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendEmailOtpRequest(email, Purpose));
+        }
+
+        Assert.Equal(EmailOtpDispatchOutcome.Sent, response.Outcome);
+        await EmailGateway.Received(1).SendAsync(
+            Arg.Is<EmailMessage>(m =>
+                m.To == email
+                && m.Subject == template.Subject.Replace("{0}", IssuedCode, StringComparison.Ordinal)
+                && m.HtmlBody == template.HtmlBody.Replace("{0}", IssuedCode, StringComparison.Ordinal)),
+            Arg.Any<CancellationToken>());
+        Assert.Equal(OtpVerificationOutcome.Success, await VerifyAsync(email, IssuedCode));
     }
 
     [Fact]
-    public async Task HandleAsync_FirstSend_StoresOtpAndCallsGatewayWithRenderedTemplate()
+    public async Task HandleAsync_TemplateWithBracesAndNoTextBody_FillsTheCodeWithoutFormattingAndSendsNullTextBody()
     {
-        var response = await _handler.HandleAsync(new SendEmailOtpRequest(Email, "email_verification"), CancellationToken.None);
+        const string email = "braces@example.com";
+
+        SendEmailOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendEmailOtpRequest(email, Purpose, Language: "de"));
+        }
 
         Assert.Equal(EmailOtpDispatchOutcome.Sent, response.Outcome);
-        await _otpService.Received(1).StoreAsync(
-            Email, "111111", "email_verification", Arg.Any<TimeSpan>(), null, Arg.Any<CancellationToken>());
-        await _emailGateway.Received(1).SendAsync(
+        await EmailGateway.Received(1).SendAsync(
             Arg.Is<EmailMessage>(m =>
-                m.To == Email
-                && m.Subject == "Your code: 111111"
-                && m.HtmlBody == "<style>p{font-weight:bold}</style><p>111111</p>"
-                && m.TextBody == "Code 111111"),
+                m.Subject == "Dein Code: 123456"
+                && m.HtmlBody == "<style>p{font-weight:bold}</style><p>123456</p>"
+                && m.TextBody == null),
             Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task HandleAsync_TemplateWithoutTextBody_SendsNullTextBody()
+    public async Task HandleAsync_LanguageWithoutATemplate_FallsBackToTheTemplateOfTheDefaultCulture()
     {
-        var response = await _handler.HandleAsync(
-            new SendEmailOtpRequest(Email, "email_verification", Language: "tr"), CancellationToken.None);
+        const string email = "fallback@example.com";
+        var template = DefaultTemplate();
+
+        SendEmailOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendEmailOtpRequest(email, Purpose, Language: "fr"));
+        }
 
         Assert.Equal(EmailOtpDispatchOutcome.Sent, response.Outcome);
-        await _emailGateway.Received(1).SendAsync(
-            Arg.Is<EmailMessage>(m => m.Subject == "Kodunuz: 111111" && m.TextBody == null),
+        await EmailGateway.Received(1).SendAsync(
+            Arg.Is<EmailMessage>(m => m.Subject == template.Subject.Replace("{0}", IssuedCode, StringComparison.Ordinal)),
             Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task HandleAsync_SecondCallWithinResendInterval_ReturnsThrottledWithoutCallingGateway()
     {
-        var request = new SendEmailOtpRequest(Email, "email_verification");
+        const string email = "resend@example.com";
+        var request = new SendEmailOtpRequest(email, Purpose);
+        await SendAsync(request);
+        EmailGateway.ClearReceivedCalls();
 
-        var first = await _handler.HandleAsync(request, CancellationToken.None);
-        var second = await _handler.HandleAsync(request, CancellationToken.None);
+        SendEmailOtpResponse second;
+        using (Act())
+        {
+            second = await SendAsync(request);
+        }
 
-        Assert.Equal(EmailOtpDispatchOutcome.Sent, first.Outcome);
         Assert.Equal(EmailOtpDispatchOutcome.Throttled, second.Outcome);
-        await _emailGateway.Received(1).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+        await EmailGateway.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
     }
 
     [Fact]
-    public async Task HandleAsync_EmailQuotaExceeded_ThrottlesEvenWithFreshContextIdEachTime()
+    public async Task HandleAsync_EmailQuotaExceeded_ThrottlesEvenWithAFreshContextIdEachTime()
     {
-        for (var i = 0; i < MaxSendsPerEmailPerWindow; i++)
+        const string email = "quota@example.com";
+        for (var i = 0; i < Otp.MaxSendsPerEmailPerWindow; i++)
         {
-            var allowed = await _handler.HandleAsync(
-                new SendEmailOtpRequest(Email, "email_verification", ContextId: $"ctx-{i}"), CancellationToken.None);
+            var allowed = await SendAsync(new SendEmailOtpRequest(email, Purpose, ContextId: $"ctx-{i}"));
             Assert.Equal(EmailOtpDispatchOutcome.Sent, allowed.Outcome);
         }
 
-        var overCap = await _handler.HandleAsync(
-            new SendEmailOtpRequest(Email, "email_verification", ContextId: "ctx-over-cap"), CancellationToken.None);
+        EmailGateway.ClearReceivedCalls();
+
+        SendEmailOtpResponse overCap;
+        using (Act())
+        {
+            overCap = await SendAsync(new SendEmailOtpRequest(email, Purpose, ContextId: "ctx-over-cap"));
+        }
 
         Assert.Equal(EmailOtpDispatchOutcome.Throttled, overCap.Outcome);
-        await _emailGateway.Received(MaxSendsPerEmailPerWindow).SendAsync(
-            Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+        await EmailGateway.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
     }
 
     [Fact]
-    public async Task HandleAsync_GatewayUnavailable_ReturnsProviderUnavailableAndDoesNotConsumeGuardOrQuota()
+    public async Task HandleAsync_GatewayUnavailable_ReturnsProviderUnavailable()
     {
-        _emailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
-            .Returns(EmailErrors.ProviderUnavailable);
-        var request = new SendEmailOtpRequest(Email, "email_verification");
+        const string email = "unavailable@example.com";
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(EmailErrors.ProviderUnavailable);
 
-        for (var i = 0; i < MaxSendsPerEmailPerWindow + 1; i++)
+        SendEmailOtpResponse response;
+        using (Act())
         {
-            var response = await _handler.HandleAsync(request, CancellationToken.None);
-            Assert.Equal(EmailOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
+            response = await SendAsync(new SendEmailOtpRequest(email, Purpose));
         }
 
-        _emailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
-        var retry = await _handler.HandleAsync(request, CancellationToken.None);
+        Assert.Equal(EmailOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
+    }
+
+    /// <summary>A failed send must not lock the user out of a retry and must not count against the address's quota.</summary>
+    [Fact]
+    public async Task HandleAsync_GatewayFailedBefore_LeavesNeitherTheResendGuardNorTheQuotaUsed()
+    {
+        const string email = "retry@example.com";
+        var request = new SendEmailOtpRequest(email, Purpose);
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(EmailErrors.ProviderUnavailable);
+        for (var i = 0; i < Otp.MaxSendsPerEmailPerWindow + 1; i++)
+        {
+            Assert.Equal(EmailOtpDispatchOutcome.ProviderUnavailable, (await SendAsync(request)).Outcome);
+        }
+
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
+
+        SendEmailOtpResponse retry;
+        using (Act())
+        {
+            retry = await SendAsync(request);
+        }
+
         Assert.Equal(EmailOtpDispatchOutcome.Sent, retry.Outcome);
     }
 
     [Fact]
     public async Task HandleAsync_GatewayThrottled_ReturnsThrottled()
     {
-        _emailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>())
-            .Returns(EmailErrors.Throttled);
+        const string email = "gateway-throttled@example.com";
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(EmailErrors.Throttled);
 
-        var response = await _handler.HandleAsync(new SendEmailOtpRequest(Email, "email_verification"), CancellationToken.None);
+        SendEmailOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendEmailOtpRequest(email, Purpose));
+        }
 
         Assert.Equal(EmailOtpDispatchOutcome.Throttled, response.Outcome);
     }
 
+    /// <summary>
+    ///     Not an act: a host cannot be started without a template for its default culture, so the handler is given a
+    ///     default culture the templates do not cover.
+    /// </summary>
     [Fact]
-    public async Task HandleAsync_NoLanguage_UsesTemplateOfTheConfiguredDefaultCulture()
+    public async Task HandleAsync_NoLanguageAndNoTemplateForTheDefaultCulture_Throws()
     {
-        var handler = NewHandler(defaultCulture: "tr");
-
-        var response = await handler.HandleAsync(
-            new SendEmailOtpRequest(Email, "email_verification"), CancellationToken.None);
-
-        Assert.Equal(EmailOtpDispatchOutcome.Sent, response.Outcome);
-        await _emailGateway.Received(1).SendAsync(
-            Arg.Is<EmailMessage>(m => m.Subject == "Kodunuz: 111111"), Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task HandleAsync_NoLanguageAndNoTemplateForDefaultCulture_Throws()
-    {
-        var handler = NewHandler(defaultCulture: "fr");
+        var handler = ActivatorUtilities.CreateInstance<SendEmailOtpRequestHandler>(
+            Root, Options.Create(new ResxLocalizationOptions { DefaultCulture = "fr" }));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            handler.HandleAsync(new SendEmailOtpRequest(Email, "email_verification"), CancellationToken.None));
-    }
-
-    [Fact]
-    public async Task HandleAsync_UnsupportedLanguage_FallsBackToDefaultCultureTemplate()
-    {
-        var response = await _handler.HandleAsync(
-            new SendEmailOtpRequest(Email, "email_verification", Language: "fr"), CancellationToken.None);
-
-        Assert.Equal(EmailOtpDispatchOutcome.Sent, response.Outcome);
-        await _emailGateway.Received(1).SendAsync(
-            Arg.Is<EmailMessage>(m => m.Subject == "Your code: 111111"), Arg.Any<CancellationToken>());
+            handler.HandleAsync(new SendEmailOtpRequest("no-template@example.com", Purpose), CancellationToken.None));
     }
 }
+
+#pragma warning restore CA1707

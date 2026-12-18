@@ -1,0 +1,24 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.DeactivateDeviceSessionsRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Deactivate_NamedSessions_DeactivatesOnlyThose",
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Deactivate_NullSessionIds_DeactivatesEveryRegistrationOfUser",
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False",
+        "DeviceRegistration Modified: IsActive=False"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.SendSecurityAlertRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendSecurityAlertRequestHandlerTests.SendSecurityAlert_PushProviderUnavailable_StillAnswersAndDoesNotThrow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "INotificationDispatcher.SendToUserAsync",
+        "IPushGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendSecurityAlertRequestHandlerTests.SendSecurityAlert_UserHasAnActivePushToken_TellsTheUsersConnectionsAndSendsOneMulticastPush",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "INotificationDispatcher.SendToUserAsync",
+        "IPushGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendSecurityAlertRequestHandlerTests.SendSecurityAlert_UserHasAnActivePushToken_UsesTheTemplateOfTheConfiguredDefaultCulture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "INotificationDispatcher.SendToUserAsync",
+        "IPushGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendSecurityAlertRequestHandlerTests.SendSecurityAlert_UserHasNoActiveDevices_TellsTheUsersConnectionsAndSendsNoPush",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "INotificationDispatcher.SendToUserAsync"
+      ]
+    }
+  ]
+}

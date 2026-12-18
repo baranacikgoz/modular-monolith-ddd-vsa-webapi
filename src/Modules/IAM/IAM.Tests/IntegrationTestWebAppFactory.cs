@@ -1,12 +1,6 @@
 using System.Collections.Concurrent;
-using System.Security.Cryptography;
-using System.Text;
-using Common.Application.Caching;
-using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
-using Common.InterModuleRequests.Contracts;
-using Common.InterModuleRequests.Notifications;
 using Common.Tests;
 using IAM.Application.Captcha.Services;
 using IAM.Application.Keycloak;
@@ -16,16 +10,16 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using ZiggyCreatures.Caching.Fusion;
+using Notifications.Application.Email;
+using Notifications.Application.Sms;
 
 namespace IAM.Tests;
 
 /// <summary>
 ///     Runs against a real Keycloak (realm imported from <c>keycloak/realm-modular-monolith.json</c>, one container
 ///     per test process, see <see cref="SharedKeycloak" />) next to Postgres.
-///     Every IAM test goes through the real JwtBearer pipeline and real permission decisions; only OTP delivery
-///     and captcha are replaced with in-process fakes.
+///     Every IAM test goes through the real JwtBearer pipeline and real permission decisions; only captcha and the
+///     SMS and email gateways are stand-ins.
 /// </summary>
 public class IntegrationTestWebAppFactory : IntegrationTestFactory
 {
@@ -82,42 +76,50 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
         {
             services.AddSingleton<ICaptchaService, DummyCaptchaService>();
 
-            // Bypass MassTransit/RabbitMQ for OTP inter-module requests.
-            // The fakes replicate Notifications' OtpService behavior in-process using the same
-            // FusionCache + CacheKeys contract, so tests can pre-seed cache directly.
-            services.AddSingleton<IInterModuleRequestClient<SendPhoneOtpRequest, SendPhoneOtpResponse>,
-                InProcessSendOtpClient>();
-            services.AddSingleton<IInterModuleRequestClient<VerifyPhoneOtpRequest, VerifyPhoneOtpResponse>,
-                InProcessVerifyOtpClient>();
-            services.AddSingleton<IInterModuleRequestClient<SendEmailOtpRequest, SendEmailOtpResponse>,
-                InProcessSendEmailOtpClient>();
-            services.AddSingleton<IInterModuleRequestClient<VerifyEmailOtpRequest, VerifyEmailOtpResponse>,
-                InProcessVerifyEmailOtpClient>();
-            services.AddSingleton<IInterModuleRequestClient<IssueVerificationTokenRequest, IssueVerificationTokenResponse>,
-                InProcessIssueVerificationTokenClient>();
-
+            // The Notifications handlers answer the OTP requests, over its own store and its dummy gateways. A test
+            // makes one of the services behind them refuse through the decorator that stands in front of it.
+            services.Decorate<ICaptchaService, FaultInjectingCaptchaService>();
+            services.Decorate<ISmsGateway, FaultInjectingSmsGateway>();
+            services.Decorate<IEmailGateway, FaultInjectingEmailGateway>();
+            services.Decorate<IKeycloakTokenClient, FaultInjectingKeycloakTokenClient>();
             services.Decorate<IKeycloakAdminClient, FaultInjectingKeycloakAdminClient>();
         });
     }
 }
 
 /// <summary>
-///     Test-only seam for the self-registration rollback: lets a test mark a not-yet-created username
-///     (phone number or email, whichever the scheme provisions) so its role assignment fails once, without
-///     touching real Keycloak.
+///     Test-only seam for the refusals real Keycloak cannot be asked for: a test marks a user (by id, or by the
+///     not-yet-created username, the phone number or email the scheme provisions) and the next call for it is
+///     refused once, without touching real Keycloak.
 /// </summary>
 internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inner) : IKeycloakAdminClient
 {
     private static readonly ConcurrentDictionary<string, byte> PhonesToFailRoleAssignmentFor = new();
     private static readonly ConcurrentDictionary<ApplicationUserId, byte> UserIdsPendingRoleAssignmentFailure = new();
+    private static readonly ConcurrentDictionary<string, Error> UsernamesToRefuseCreationFor = new();
 
     public static void FailNextRoleAssignmentFor(string username)
     {
         PhonesToFailRoleAssignmentFor[username] = 0;
     }
 
+    public static void FailNextRoleAssignmentFor(ApplicationUserId userId)
+    {
+        UserIdsPendingRoleAssignmentFailure[userId] = 0;
+    }
+
+    public static void RefuseNextCreationOf(string username, Error error)
+    {
+        UsernamesToRefuseCreationFor[username] = error;
+    }
+
     public async Task<Result<ApplicationUserId>> CreateUserAsync(CreateKeycloakUser user, CancellationToken cancellationToken)
     {
+        if (UsernamesToRefuseCreationFor.TryRemove(user.Username, out var refusal))
+        {
+            return refusal;
+        }
+
         var result = await inner.CreateUserAsync(user, cancellationToken);
         if (result.Value is { } createdUserId && PhonesToFailRoleAssignmentFor.TryRemove(user.Username, out _))
         {
@@ -202,136 +204,5 @@ internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inn
     public Task LogoutUserAsync(ApplicationUserId userId, CancellationToken cancellationToken)
     {
         return inner.LogoutUserAsync(userId, cancellationToken);
-    }
-}
-
-internal sealed class InProcessSendOtpClient(IFusionCache cache, IOptions<OtpOptions> otpOptions, TimeProvider time)
-    : IInterModuleRequestClient<SendPhoneOtpRequest, SendPhoneOtpResponse>
-{
-    public const string DummyOtp = "123456";
-
-    public async Task<SendPhoneOtpResponse> SendAsync(
-        SendPhoneOtpRequest request, CancellationToken cancellationToken)
-    {
-        var key = CacheKeys.For.Otp(request.PhoneNumber, request.Purpose, request.ContextId);
-        var duration = TimeSpan.FromMinutes(otpOptions.Value.ExpirationInMinutes);
-        var entry = new OtpCacheEntry(DummyOtp, 0, time.GetUtcNow() + duration);
-        await cache.SetAsync(key, entry,
-            new FusionCacheEntryOptions { Duration = duration },
-            token: cancellationToken);
-        return new SendPhoneOtpResponse(SmsOtpDispatchOutcome.Sent);
-    }
-}
-
-internal sealed class InProcessVerifyOtpClient(IFusionCache cache, TimeProvider time)
-    : IInterModuleRequestClient<VerifyPhoneOtpRequest, VerifyPhoneOtpResponse>
-{
-    private const int MaxFailedAttempts = 3;
-
-    public async Task<VerifyPhoneOtpResponse> SendAsync(
-        VerifyPhoneOtpRequest request, CancellationToken cancellationToken)
-    {
-        var key = CacheKeys.For.Otp(request.PhoneNumber, request.Purpose, request.ContextId);
-        var entry = await cache.GetOrDefaultAsync<OtpCacheEntry>(key, token: cancellationToken);
-
-        if (entry is null)
-        {
-            return new VerifyPhoneOtpResponse(OtpVerificationFailureReason.InvalidOtp);
-        }
-
-        if (!string.Equals(entry.Otp, request.Otp, StringComparison.Ordinal))
-        {
-            var failedAttempts = entry.FailedAttempts + 1;
-            if (failedAttempts >= MaxFailedAttempts)
-            {
-                await cache.RemoveAsync(key, token: cancellationToken);
-                return new VerifyPhoneOtpResponse(OtpVerificationFailureReason.TooManyAttempts);
-            }
-
-            var remaining = entry.ExpiresAt - time.GetUtcNow();
-            await cache.SetAsync(key, entry with { FailedAttempts = failedAttempts },
-                new FusionCacheEntryOptions { Duration = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero },
-                token: cancellationToken);
-            return new VerifyPhoneOtpResponse(OtpVerificationFailureReason.InvalidOtp);
-        }
-
-        await cache.RemoveAsync(key, token: cancellationToken);
-        return new VerifyPhoneOtpResponse(OtpVerificationFailureReason.None);
-    }
-}
-
-internal sealed class InProcessSendEmailOtpClient(IFusionCache cache, IOptions<OtpOptions> otpOptions, TimeProvider time)
-    : IInterModuleRequestClient<SendEmailOtpRequest, SendEmailOtpResponse>
-{
-    public const string DummyOtp = "123456";
-
-    public async Task<SendEmailOtpResponse> SendAsync(
-        SendEmailOtpRequest request, CancellationToken cancellationToken)
-    {
-        var key = CacheKeys.For.Otp(request.Email, request.Purpose, request.ContextId);
-        var duration = TimeSpan.FromMinutes(otpOptions.Value.ExpirationInMinutes);
-        var entry = new OtpCacheEntry(DummyOtp, 0, time.GetUtcNow() + duration);
-        await cache.SetAsync(key, entry,
-            new FusionCacheEntryOptions { Duration = duration },
-            token: cancellationToken);
-        return new SendEmailOtpResponse(EmailOtpDispatchOutcome.Sent);
-    }
-}
-
-internal sealed class InProcessVerifyEmailOtpClient(IFusionCache cache, TimeProvider time)
-    : IInterModuleRequestClient<VerifyEmailOtpRequest, VerifyEmailOtpResponse>
-{
-    private const int MaxFailedAttempts = 3;
-
-    public async Task<VerifyEmailOtpResponse> SendAsync(
-        VerifyEmailOtpRequest request, CancellationToken cancellationToken)
-    {
-        var key = CacheKeys.For.Otp(request.Email, request.Purpose, request.ContextId);
-        var entry = await cache.GetOrDefaultAsync<OtpCacheEntry>(key, token: cancellationToken);
-
-        if (entry is null)
-        {
-            return new VerifyEmailOtpResponse(OtpVerificationFailureReason.InvalidOtp);
-        }
-
-        if (!string.Equals(entry.Otp, request.Otp, StringComparison.Ordinal))
-        {
-            var failedAttempts = entry.FailedAttempts + 1;
-            if (failedAttempts >= MaxFailedAttempts)
-            {
-                await cache.RemoveAsync(key, token: cancellationToken);
-                return new VerifyEmailOtpResponse(OtpVerificationFailureReason.TooManyAttempts);
-            }
-
-            var remaining = entry.ExpiresAt - time.GetUtcNow();
-            await cache.SetAsync(key, entry with { FailedAttempts = failedAttempts },
-                new FusionCacheEntryOptions { Duration = remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero },
-                token: cancellationToken);
-            return new VerifyEmailOtpResponse(OtpVerificationFailureReason.InvalidOtp);
-        }
-
-        await cache.RemoveAsync(key, token: cancellationToken);
-        return new VerifyEmailOtpResponse(OtpVerificationFailureReason.None);
-    }
-}
-
-/// <summary>
-///     Mirrors the real IssueVerificationTokenRequestHandler's shape (store under Identifier+Purpose) without
-///     going through the CSPRNG path: the token is a digest of what it is stored under, so it is the same on every run and
-///     differs for every identifier and purpose.
-/// </summary>
-internal sealed class InProcessIssueVerificationTokenClient(IFusionCache cache, IOptions<OtpOptions> otpOptions, TimeProvider time)
-    : IInterModuleRequestClient<IssueVerificationTokenRequest, IssueVerificationTokenResponse>
-{
-    public async Task<IssueVerificationTokenResponse> SendAsync(
-        IssueVerificationTokenRequest request, CancellationToken cancellationToken)
-    {
-        var key = CacheKeys.For.Otp(request.Identifier, request.Purpose);
-        var token = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)))[..32];
-        var duration = TimeSpan.FromMinutes(otpOptions.Value.VerificationTokenExpirationInMinutes);
-        await cache.SetAsync(key, new OtpCacheEntry(token, 0, time.GetUtcNow() + duration),
-            new FusionCacheEntryOptions { Duration = duration },
-            token: cancellationToken);
-        return new IssueVerificationTokenResponse(token);
     }
 }

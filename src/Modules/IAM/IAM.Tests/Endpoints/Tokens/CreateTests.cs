@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
 using Common.Tests.Helpers;
+using IAM.Domain.Errors;
 using IAM.Endpoints.Tokens.VersionNeutral.Create;
 using Xunit;
 
@@ -79,5 +80,37 @@ public class CreateTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateTokens_ThirdWrongOtp_IsRefusedAsTooManyAttemptsAndBurnsTheCode()
+    {
+        await IamTestClient.SeedOtpAsync(Factory, SeedUsers.BasicPhone, "login", failedAttempts: 2);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.PostLoginAsync(Factory, SeedUsers.BasicPhone, otp: "000000");
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("TooManyFailedAttempts", await IamTestClient.ReadErrorKeyAsync(response));
+        using var rightCode = await IamTestClient.PostLoginAsync(Factory, SeedUsers.BasicPhone);
+        Assert.Equal(HttpStatusCode.BadRequest, rightCode.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateTokens_IdentityProviderDown_Returns502()
+    {
+        FaultInjectingKeycloakTokenClient.RefuseNext(SeedUsers.BasicPhone, IdentityErrors.IdentityProviderUnavailable);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByPhoneRawAsync(Factory, SeedUsers.BasicPhone);
+        }
+
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+        Assert.Equal("IdentityProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
     }
 }

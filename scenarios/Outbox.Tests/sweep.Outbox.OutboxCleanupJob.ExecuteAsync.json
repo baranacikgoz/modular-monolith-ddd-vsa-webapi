@@ -1,0 +1,12 @@
+{
+  "entry": "sweep Outbox.OutboxCleanupJob.ExecuteAsync",
+  "scenarios": [
+    {
+      "test": "Outbox.Tests.OutboxJobsTests.OutboxCleanup_PublishedAndFailedMessagesBeyondRetention_AreDeleted_RecentAndUnpublishedOnesAreKept",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "entry": "sweep Outbox.OutboxMetricsJob.ExecuteAsync",
+  "scenarios": [
+    {
+      "test": "Outbox.Tests.OutboxJobsTests.Metrics_LateAndFailedMessages_AreCountedInTheLagAndStuckGauges_FreshAndPublishedOnesAreNot",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

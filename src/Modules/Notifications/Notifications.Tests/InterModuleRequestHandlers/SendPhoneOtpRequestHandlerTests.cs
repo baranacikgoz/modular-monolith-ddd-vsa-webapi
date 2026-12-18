@@ -1,180 +1,206 @@
+using System.Globalization;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Notifications;
+using Common.Tests.Scenarios;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Otp;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.InterModuleRequestHandlers;
+using Notifications.Tests.Support;
 using NSubstitute;
 using Xunit;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace Notifications.Tests.InterModuleRequestHandlers;
 
-public sealed class SendPhoneOtpRequestHandlerTests : IDisposable
+#pragma warning disable CA1707 // Remove the underscores from member name
+
+/// <summary>
+///     Sending an OTP by SMS against the host: the code the host is configured to issue (<c>OtpOptions.DummyCode</c>), the
+///     templates and quotas of its configuration. Each test uses a number of its own, because the cache is not emptied
+///     between tests.
+/// </summary>
+[Collection("IntegrationTestCollection")]
+public sealed class SendPhoneOtpRequestHandlerTests(NotificationsTestFactory factory) : NotificationsTest(factory)
 {
-    private const string PhoneNumber = "905551112233";
-    private const int MaxSendsPerPhonePerWindow = 3;
+    private const string Purpose = "login";
+    private const string IssuedCode = "123456";
 
-    private readonly IOtpService _otpService = Substitute.For<IOtpService>();
-    private readonly ISmsGateway _smsGateway = Substitute.For<ISmsGateway>();
-    private readonly FusionCache _cache;
-    private readonly IOptions<OtpOptions> _otpOptions;
-    private readonly IOptions<SmsOptions> _smsOptions;
-    private readonly SendPhoneOtpRequestHandler _handler;
+    private OtpOptions Otp => Root.GetRequiredService<IOptions<OtpOptions>>().Value;
 
-    public SendPhoneOtpRequestHandlerTests()
+    private Task<SendPhoneOtpResponse> SendAsync(SendPhoneOtpRequest request) =>
+        ScenarioActs.RequestHandlerAsync<SendPhoneOtpRequestHandler, SendPhoneOtpRequest, SendPhoneOtpResponse>(Root, request);
+
+    private string Template(string language) =>
+        Root.GetRequiredService<IOptions<SmsOptions>>().Value.Templates.Otp[language];
+
+    private string Message(string language) => string.Format(CultureInfo.InvariantCulture, Template(language), IssuedCode);
+
+    private string DefaultLanguage =>
+        new CultureInfo(Root.GetRequiredService<IOptions<ResxLocalizationOptions>>().Value.DefaultCulture).TwoLetterISOLanguageName;
+
+    private async Task<OtpVerificationOutcome> VerifyAsync(string phone, string code) =>
+        await Root.GetRequiredService<IOtpService>().VerifyThenRemoveAsync(phone, code, Purpose, null, CancellationToken.None);
+
+    [Fact]
+    public async Task HandleAsync_FirstSend_StoresTheCodeAndSendsTheTemplateOfTheDefaultCulture()
     {
-        _otpOptions = Options.Create(new OtpOptions
+        const string phone = "905550000001";
+
+        SendPhoneOtpResponse response;
+        using (Act())
         {
-            Length = 6,
-            ExpirationInMinutes = 5,
-            ResendIntervalSeconds = 60,
-            MaxSendsPerPhonePerWindow = MaxSendsPerPhonePerWindow,
-            PhoneQuotaWindowMinutes = 60,
+            response = await SendAsync(new SendPhoneOtpRequest(phone, Purpose));
+        }
 
-            MaxSendsPerEmailPerWindow = 5,
-
-            EmailQuotaWindowMinutes = 60,
-
-            VerificationTokenExpirationInMinutes = 30,
-        });
-        _smsOptions = Options.Create(new SmsOptions
-        {
-            Provider = SmsProvider.Dummy,
-            AttemptTimeoutSeconds = 0,
-            TotalRequestTimeoutSeconds = 0,
-            MaxRetryAttempts = 0,
-            MaxPerPhoneNumberPerDay = 0,
-            MaxPerDay = 0,
-            ThrottleCounterTtlHours = 25,
-            Templates = new SmsTemplatesOptions { Otp = { ["en"] = "Your code is: {0}", ["tr"] = "Kodunuz: {0}" } },
-        });
-        _otpService.Generate().Returns("111111");
-        _smsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
-        _cache = new FusionCache(new FusionCacheOptions());
-        _handler = NewHandler(defaultCulture: "en");
-    }
-
-    private SendPhoneOtpRequestHandler NewHandler(string defaultCulture) => new(
-        _otpService,
-        _smsGateway,
-        _cache,
-        _otpOptions,
-        _smsOptions,
-        Options.Create(new ResxLocalizationOptions { DefaultCulture = defaultCulture }));
-
-    public void Dispose()
-    {
-        _cache.Dispose();
-        GC.SuppressFinalize(this);
+        Assert.Equal(SmsOtpDispatchOutcome.Sent, response.Outcome);
+        await SmsGateway.Received(1).SendAsync(
+            Arg.Is<SmsMessage>(m => m.PhoneNumber == phone && m.Text == Message(DefaultLanguage)),
+            Arg.Any<CancellationToken>());
+        Assert.Equal(OtpVerificationOutcome.Success, await VerifyAsync(phone, IssuedCode));
     }
 
     [Fact]
-    public async Task HandleAsync_FirstSend_StoresOtpAndCallsGateway()
+    public async Task HandleAsync_LanguageWithATemplate_SendsThatTemplate()
     {
-        var response = await _handler.HandleAsync(new SendPhoneOtpRequest(PhoneNumber, "login"), CancellationToken.None);
+        const string phone = "905550000002";
+        var language = DefaultLanguage == "en" ? "tr" : "en";
+
+        SendPhoneOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendPhoneOtpRequest(phone, Purpose, Language: language));
+        }
 
         Assert.Equal(SmsOtpDispatchOutcome.Sent, response.Outcome);
-        await _otpService.Received(1).StoreAsync(
-            PhoneNumber, "111111", "login", Arg.Any<TimeSpan>(), null, Arg.Any<CancellationToken>());
-        await _smsGateway.Received(1).SendAsync(
-            Arg.Is<SmsMessage>(m => m.PhoneNumber == PhoneNumber && m.Text == "Your code is: 111111"),
-            Arg.Any<CancellationToken>());
+        await SmsGateway.Received(1).SendAsync(
+            Arg.Is<SmsMessage>(m => m.Text == Message(language)), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_LanguageWithoutATemplate_FallsBackToTheTemplateOfTheDefaultCulture()
+    {
+        const string phone = "905550000003";
+
+        SendPhoneOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendPhoneOtpRequest(phone, Purpose, Language: "fr"));
+        }
+
+        Assert.Equal(SmsOtpDispatchOutcome.Sent, response.Outcome);
+        await SmsGateway.Received(1).SendAsync(
+            Arg.Is<SmsMessage>(m => m.Text == Message(DefaultLanguage)), Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task HandleAsync_SecondCallWithinResendInterval_ReturnsThrottledWithoutCallingGateway()
     {
-        var request = new SendPhoneOtpRequest(PhoneNumber, "login");
+        const string phone = "905550000004";
+        var request = new SendPhoneOtpRequest(phone, Purpose);
+        await SendAsync(request);
+        SmsGateway.ClearReceivedCalls();
 
-        var first = await _handler.HandleAsync(request, CancellationToken.None);
-        var second = await _handler.HandleAsync(request, CancellationToken.None);
+        SendPhoneOtpResponse second;
+        using (Act())
+        {
+            second = await SendAsync(request);
+        }
 
-        Assert.Equal(SmsOtpDispatchOutcome.Sent, first.Outcome);
         Assert.Equal(SmsOtpDispatchOutcome.Throttled, second.Outcome);
-        await _smsGateway.Received(1).SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>());
+        await SmsGateway.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
     }
 
+    /// <summary>The per-context resend guard does not block these (each context is new): the phone-only quota is the cap that still applies.</summary>
     [Fact]
-    public async Task HandleAsync_PhoneQuotaExceeded_ThrottlesEvenWithFreshContextIdEachTime()
+    public async Task HandleAsync_PhoneQuotaExceeded_ThrottlesEvenWithAFreshContextIdEachTime()
     {
-        // The per-context resend guard does not block these (each ContextId is new). The phone-only
-        // quota is the separate cap that still applies regardless of how many ContextIds are used.
-        for (var i = 0; i < MaxSendsPerPhonePerWindow; i++)
+        const string phone = "905550000005";
+        for (var i = 0; i < Otp.MaxSendsPerPhonePerWindow; i++)
         {
-            var allowed = await _handler.HandleAsync(
-                new SendPhoneOtpRequest(PhoneNumber, "login", ContextId: $"ctx-{i}"), CancellationToken.None);
+            var allowed = await SendAsync(new SendPhoneOtpRequest(phone, Purpose, ContextId: $"ctx-{i}"));
             Assert.Equal(SmsOtpDispatchOutcome.Sent, allowed.Outcome);
         }
 
-        var overCap = await _handler.HandleAsync(
-            new SendPhoneOtpRequest(PhoneNumber, "login", ContextId: "ctx-over-cap"), CancellationToken.None);
+        SmsGateway.ClearReceivedCalls();
+
+        SendPhoneOtpResponse overCap;
+        using (Act())
+        {
+            overCap = await SendAsync(new SendPhoneOtpRequest(phone, Purpose, ContextId: "ctx-over-cap"));
+        }
 
         Assert.Equal(SmsOtpDispatchOutcome.Throttled, overCap.Outcome);
-        await _smsGateway.Received(MaxSendsPerPhonePerWindow).SendAsync(
-            Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>());
+        await SmsGateway.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
     }
 
     [Fact]
-    public async Task HandleAsync_GatewayUnavailable_ReturnsProviderUnavailableAndDoesNotConsumeGuardOrQuota()
+    public async Task HandleAsync_GatewayUnavailable_ReturnsProviderUnavailable()
     {
-        _smsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>())
-            .Returns(SmsErrors.ProviderUnavailable);
-        var request = new SendPhoneOtpRequest(PhoneNumber, "login");
+        const string phone = "905550000006";
+        SmsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(SmsErrors.ProviderUnavailable);
 
-        for (var i = 0; i < MaxSendsPerPhonePerWindow + 1; i++)
+        SendPhoneOtpResponse response;
+        using (Act())
         {
-            var response = await _handler.HandleAsync(request, CancellationToken.None);
-            Assert.Equal(SmsOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
+            response = await SendAsync(new SendPhoneOtpRequest(phone, Purpose));
         }
 
-        // A failed send must not lock the user out of a retry, nor count against the phone quota.
-        _smsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
-        var retry = await _handler.HandleAsync(request, CancellationToken.None);
+        Assert.Equal(SmsOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
+    }
+
+    /// <summary>A failed send must not lock the user out of a retry and must not count against the phone quota.</summary>
+    [Fact]
+    public async Task HandleAsync_GatewayFailedBefore_LeavesNeitherTheResendGuardNorTheQuotaUsed()
+    {
+        const string phone = "905550000007";
+        var request = new SendPhoneOtpRequest(phone, Purpose);
+        SmsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(SmsErrors.ProviderUnavailable);
+        for (var i = 0; i < Otp.MaxSendsPerPhonePerWindow + 1; i++)
+        {
+            Assert.Equal(SmsOtpDispatchOutcome.ProviderUnavailable, (await SendAsync(request)).Outcome);
+        }
+
+        SmsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
+
+        SendPhoneOtpResponse retry;
+        using (Act())
+        {
+            retry = await SendAsync(request);
+        }
+
         Assert.Equal(SmsOtpDispatchOutcome.Sent, retry.Outcome);
     }
 
     [Fact]
     public async Task HandleAsync_GatewayThrottled_ReturnsThrottled()
     {
-        _smsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>())
-            .Returns(SmsErrors.Throttled);
+        const string phone = "905550000008";
+        SmsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(SmsErrors.Throttled);
 
-        var response = await _handler.HandleAsync(new SendPhoneOtpRequest(PhoneNumber, "login"), CancellationToken.None);
+        SendPhoneOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendPhoneOtpRequest(phone, Purpose));
+        }
 
         Assert.Equal(SmsOtpDispatchOutcome.Throttled, response.Outcome);
     }
 
+    /// <summary>
+    ///     Not an act: a host cannot be started without a template for its default culture, so the handler is given a
+    ///     default culture the templates do not cover.
+    /// </summary>
     [Fact]
-    public async Task HandleAsync_NoLanguage_UsesTemplateOfTheConfiguredDefaultCulture()
+    public async Task HandleAsync_NoLanguageAndNoTemplateForTheDefaultCulture_Throws()
     {
-        var handler = NewHandler(defaultCulture: "tr");
-
-        var response = await handler.HandleAsync(new SendPhoneOtpRequest(PhoneNumber, "login"), CancellationToken.None);
-
-        Assert.Equal(SmsOtpDispatchOutcome.Sent, response.Outcome);
-        await _smsGateway.Received(1).SendAsync(
-            Arg.Is<SmsMessage>(m => m.Text == "Kodunuz: 111111"), Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task HandleAsync_NoLanguageAndNoTemplateForDefaultCulture_Throws()
-    {
-        var handler = NewHandler(defaultCulture: "fr");
+        var handler = ActivatorUtilities.CreateInstance<SendPhoneOtpRequestHandler>(
+            Root, Options.Create(new ResxLocalizationOptions { DefaultCulture = "fr" }));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            handler.HandleAsync(new SendPhoneOtpRequest(PhoneNumber, "login"), CancellationToken.None));
-    }
-
-    [Fact]
-    public async Task HandleAsync_UnsupportedLanguage_FallsBackToDefaultCultureTemplate()
-    {
-        var response = await _handler.HandleAsync(
-            new SendPhoneOtpRequest(PhoneNumber, "login", Language: "fr"), CancellationToken.None);
-
-        Assert.Equal(SmsOtpDispatchOutcome.Sent, response.Outcome);
-        await _smsGateway.Received(1).SendAsync(
-            Arg.Is<SmsMessage>(m => m.Text == "Your code is: 111111"), Arg.Any<CancellationToken>());
+            handler.HandleAsync(new SendPhoneOtpRequest("905550000009", Purpose), CancellationToken.None));
     }
 }
+
+#pragma warning restore CA1707

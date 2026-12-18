@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
+using IAM.Domain.Errors;
 using IAM.Endpoints.Tokens.VersionNeutral.Refresh;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,23 @@ namespace IAM.Tests.Endpoints.Tokens;
 [Collection("IntegrationTestCollection")]
 public class RefreshTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {
+    [Fact]
+    public async Task Refresh_IdentityProviderDown_Returns502AndTheTokenStillWorksAfterwards()
+    {
+        var login = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
+        FaultInjectingKeycloakTokenClient.RefuseNext(login.RefreshToken, IdentityErrors.IdentityProviderUnavailable);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await RefreshRawAsync(login.RefreshToken);
+        }
+
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+        Assert.Equal("IdentityProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+        Assert.Equal(login.SessionId, (await RefreshAsync(login.RefreshToken)).SessionId);
+    }
+
     [Fact]
     public async Task Refresh_ValidToken_RotatesAndKeepsSession()
     {

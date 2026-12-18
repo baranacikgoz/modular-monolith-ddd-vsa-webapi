@@ -55,7 +55,7 @@ public sealed class OutboxBackoffTests : IClassFixture<OutboxTestWebAppFactory>
     }
 
     [Fact]
-    public async Task Message_WithNullNextRetryAt_IsPickedUpByProcessor()
+    public async Task Message_WithNullNextRetryAt_IsPublishedToTheBrokerAndMarkedProcessed()
     {
         long messageId;
         var now = HostNow;
@@ -70,16 +70,17 @@ public sealed class OutboxBackoffTests : IClassFixture<OutboxTestWebAppFactory>
             messageId = message.Id;
         }
 
-        // Give processor 2s: at 100ms poll, it will attempt the message many times
-        await Task.Delay(2000);
-
-        await using (var scope = _factory.Services.CreateAsyncScope())
+        // Processed only when the broker took the message: a refused or unreachable broker leaves it for a retry.
+        var processed = false;
+        for (var attempt = 0; attempt < 150 && !processed; attempt++)
         {
-            var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
-            var message = await db.OutboxMessages.AsNoTracking().SingleAsync(m => m.Id == messageId);
+            await Task.Delay(100);
 
-            // Either published successfully or retried (both prove the processor picked it up)
-            Assert.True(message.IsProcessed || message.RetryCount > 0);
+            await using var scope = _factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<OutboxDbContext>();
+            processed = await db.OutboxMessages.AsNoTracking().AnyAsync(m => m.Id == messageId && m.IsProcessed);
         }
+
+        Assert.True(processed);
     }
 }

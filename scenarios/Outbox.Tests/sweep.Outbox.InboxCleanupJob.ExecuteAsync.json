@@ -1,0 +1,12 @@
+{
+  "entry": "sweep Outbox.InboxCleanupJob.ExecuteAsync",
+  "scenarios": [
+    {
+      "test": "Outbox.Tests.OutboxJobsTests.InboxCleanup_ProcessedMessagesOlderThanTheIdempotencyWindow_AreDeleted_FreshOnesAreKept",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

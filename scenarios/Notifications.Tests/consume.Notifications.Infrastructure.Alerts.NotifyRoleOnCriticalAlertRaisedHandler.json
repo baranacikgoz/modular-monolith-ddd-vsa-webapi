@@ -1,0 +1,84 @@
+{
+  "entry": "consume Notifications.Infrastructure.Alerts.NotifyRoleOnCriticalAlertRaisedHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_AlertForAnotherRole_PushesToThatRoleOnlyAndSendsNoEmail",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "INotificationDispatcher.SendToGroupAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_AlertForTheRoleWithAnEmailList_PushesToTheRoleGroupAndEmailsEveryRecipient",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_NoRecipients_StillPushesAndSendsNoEmail",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "INotificationDispatcher.SendToGroupAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_OneEmailIsRefused_StillSendsToTheOtherRecipientAndDoesNotThrow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_OneEmailThrows_StillSendsToTheOtherRecipientAndDoesNotThrow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_PushThrows_StillEmailsEveryRecipientAndDoesNotThrow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_SameEventTwice_AlertsOnce",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Alerts.NotifyRoleOnCriticalAlertRaisedHandlerTests.Consume_TitleAndMessageWithMarkup_AreEncodedInTheHtmlBodyAndFlattenedInTheSubject",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "INotificationDispatcher.SendToGroupAsync"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "entry": "GET /v1/api-keys/{id}",
+  "handler": "IAM.Endpoints.ApiKeys.v1.Get.Endpoint.GetApiKeyAsync",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Get_ExistingKey_DescribesItWithoutItsSecret",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Get_UnknownKey_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

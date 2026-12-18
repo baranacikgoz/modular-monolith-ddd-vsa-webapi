@@ -1,16 +1,13 @@
-using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
-using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
-using Common.Tests;
 using Common.Tests.Helpers;
 using Common.Tests.Scenarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Notifications.Application.Persistence;
+using Notifications.Domain.Alerts;
 using Notifications.Infrastructure.Alerts;
+using Notifications.Tests.Support;
 using NSubstitute;
 using Xunit;
 
@@ -18,44 +15,25 @@ namespace Notifications.Tests.Alerts;
 
 #pragma warning disable CA1707 // Remove the underscores from member name
 
-/// <summary>The local list of alert email addresses follows IAM's role members through a paged reconcile, since IAM
-/// publishes no event when someone gains or loses the role.</summary>
+/// <summary>
+///     The local list of alert email addresses follows IAM's role members through a paged reconcile, since IAM publishes no
+///     event when someone gains or loses the role. The host reads one member per page and at most two pages a run.
+/// </summary>
 [Collection("IntegrationTestCollection")]
-public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFactory factory) : BaseIntegrationTest(factory)
+public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFactory factory) : NotificationsTest(factory)
 {
     private const string RoleName = "staff";
 
-    private IInterModuleRequestClient<GetUsersInRolePageRequest, GetUsersInRolePageResponse> Client =>
-        ScenarioActs.Unwrap(Scope.ServiceProvider.GetRequiredService<IInterModuleRequestClient<GetUsersInRolePageRequest, GetUsersInRolePageResponse>>());
-
     private INotificationsDbContext Db => Scope.ServiceProvider.GetRequiredService<INotificationsDbContext>();
 
-    private async Task<int> RunAsync(TimeProvider timeProvider, int pageSize = 200, int maxPages = 100)
-    {
-        await using var scope = Factory.Services.CreateAsyncScope();
-        var job = new AlertRecipientsReconciliationJob(
-            scope.ServiceProvider.GetRequiredService<INotificationsDbContext>(),
-            Client,
-            timeProvider,
-            Options.Create(new AlertRecipientsOptions
-            {
-                RoleName = RoleName,
-                ReconcileCron = "15 3 * * *",
-                EmailSubjectTemplate = "{0}",
-                EmailHtmlBodyTemplate = "{1}",
-                EmailTextBodyTemplate = "{1}"
-            }),
-            Options.Create(new ProjectionReconciliationOptions { PageSize = pageSize, MaxPages = maxPages }),
-            NullLogger<AlertRecipientsReconciliationJob>.Instance);
-
-        return await job.ReconcileAsync(CancellationToken.None);
-    }
+    private Task RunAsync() =>
+        ScenarioActs.SweepAsync<AlertRecipientsReconciliationJob>(Root, job => job.ReconcileAsync(CancellationToken.None));
 
     private static RoleUserSummary User(string? email) => new(new ApplicationUserId(TestIds.Next()), email);
 
     private void ServeRoleMembers(params RoleUserSummary[] members)
     {
-        Client.SendAsync(Arg.Any<GetUsersInRolePageRequest>(), Arg.Any<CancellationToken>())
+        UsersClient.SendAsync(Arg.Any<GetUsersInRolePageRequest>(), Arg.Any<CancellationToken>())
             .Returns(call =>
             {
                 var request = call.Arg<GetUsersInRolePageRequest>();
@@ -65,93 +43,113 @@ public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFacto
             });
     }
 
-    [Fact]
-    public async Task Reconcile_MembersAcrossPages_AreUpsertedAndOnesWithoutAnEmailSkipped()
+    /// <summary>A recipient an earlier run saw a day ago.</summary>
+    private async Task SeedRecipientAsync(RoleUserSummary user)
     {
-        var members = new[] { User("a@example.com"), User(null), User("b@example.com"), User("c@example.com") };
-        ServeRoleMembers(members);
-        Client.ClearReceivedCalls();
+        var db = Db;
+        db.AlertRecipients.Add(AlertRecipient.Create(user.Id, user.Email!, HostNow.AddDays(-1)));
+        await db.SaveChangesAsync();
+    }
 
-        var applied = await RunAsync(new ManualTimeProvider(), pageSize: 1);
-
-        Assert.Equal(3, applied);
-        await Client.Received(4).SendAsync(Arg.Any<GetUsersInRolePageRequest>(), Arg.Any<CancellationToken>());
-        var rows = await Db.AlertRecipients.AsNoTracking().ToListAsync();
-        Assert.Equal(["a@example.com", "b@example.com", "c@example.com"], rows.Select(r => r.Email).Order());
+    private async Task<List<string>> EmailsAsync()
+    {
+        return (await Db.AlertRecipients.AsNoTracking().Select(r => r.Email).ToListAsync()).Order().ToList();
     }
 
     [Fact]
-    public async Task Reconcile_ChangedEmail_IsRefreshed_AndAUserWhoLostTheRoleIsRemoved()
+    public async Task Reconcile_MembersAcrossPages_AreAddedAndOnesWithoutAnEmailSkipped()
     {
-        var time = new ManualTimeProvider();
+        ServeRoleMembers(User("a@example.com"), User(null), User("b@example.com"));
+
+        using (Act())
+        {
+            await RunAsync();
+        }
+
+        await UsersClient.Received(3).SendAsync(Arg.Any<GetUsersInRolePageRequest>(), Arg.Any<CancellationToken>());
+        Assert.Equal(["a@example.com", "b@example.com"], await EmailsAsync());
+    }
+
+    [Fact]
+    public async Task Reconcile_ChangedEmail_IsRefreshedAndNothingIsRemoved()
+    {
         var stays = User("old@example.com");
-        var leaves = User("gone@example.com");
-        ServeRoleMembers(stays, leaves);
-        await RunAsync(time);
-
-        time.Advance(TimeSpan.FromDays(1));
+        await SeedRecipientAsync(stays);
         ServeRoleMembers(stays with { Email = "new@example.com" });
-        await RunAsync(time);
 
-        var row = Assert.Single(await Db.AlertRecipients.AsNoTracking().ToListAsync());
-        Assert.Equal(stays.Id, row.UserId);
-        Assert.Equal("new@example.com", row.Email);
+        using (Act())
+        {
+            await RunAsync();
+        }
+
+        Assert.Equal(["new@example.com"], await EmailsAsync());
+    }
+
+    [Fact]
+    public async Task Reconcile_UserWhoLostTheRole_IsRemovedAndTheOthersStay()
+    {
+        var stays = User("stays@example.com");
+        await SeedRecipientAsync(stays);
+        await SeedRecipientAsync(User("gone@example.com"));
+        ServeRoleMembers(stays);
+
+        using (Act())
+        {
+            await RunAsync();
+        }
+
+        Assert.Equal(["stays@example.com"], await EmailsAsync());
     }
 
     /// <summary>An empty role is more likely an identity-provider fault than the truth: keep the stale addresses, the safe side for an alert.</summary>
     [Fact]
     public async Task Reconcile_RoleReadsAsEmpty_KeepsTheExistingRows()
     {
-        var time = new ManualTimeProvider();
-        ServeRoleMembers(User("keep@example.com"));
-        await RunAsync(time);
-
-        time.Advance(TimeSpan.FromDays(1));
+        await SeedRecipientAsync(User("keep@example.com"));
         ServeRoleMembers();
-        var applied = await RunAsync(time);
 
-        Assert.Equal(0, applied);
-        Assert.Single(await Db.AlertRecipients.AsNoTracking().ToListAsync());
+        using (Act())
+        {
+            await RunAsync();
+        }
+
+        Assert.Equal(["keep@example.com"], await EmailsAsync());
     }
 
     [Fact]
-    public async Task Reconcile_RunThatCouldNotReadTheWholeRole_RemovesNothing()
+    public async Task Reconcile_RunThatCouldNotReadTheRole_ThrowsAndRemovesNothing()
     {
-        var time = new ManualTimeProvider();
-        ServeRoleMembers(User("x@example.com"), User("y@example.com"));
-        await RunAsync(time);
-
-        time.Advance(TimeSpan.FromDays(1));
-        Client.SendAsync(Arg.Any<GetUsersInRolePageRequest>(), Arg.Any<CancellationToken>())
+        await SeedRecipientAsync(User("x@example.com"));
+        UsersClient.SendAsync(Arg.Any<GetUsersInRolePageRequest>(), Arg.Any<CancellationToken>())
             .Returns<GetUsersInRolePageResponse>(_ => throw new InvalidOperationException("The identity provider is down."));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => RunAsync(time));
 
-        Assert.Equal(2, await Db.AlertRecipients.AsNoTracking().CountAsync());
+        using (Act())
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(RunAsync);
+        }
+
+        Assert.Equal(["x@example.com"], await EmailsAsync());
     }
 
     /// <summary>A run stopped by the page cap has not seen the whole role, so it must not remove the members it never reached.</summary>
     [Fact]
     public async Task Reconcile_RunStoppedByThePageCap_RemovesNothing()
     {
-        var time = new ManualTimeProvider();
         var members = new[] { User("first@example.com"), User("second@example.com"), User("third@example.com") };
+        foreach (var member in members)
+        {
+            await SeedRecipientAsync(member);
+        }
+
         ServeRoleMembers(members);
-        await RunAsync(time);
 
-        time.Advance(TimeSpan.FromDays(1));
-        var applied = await RunAsync(time, pageSize: 1, maxPages: 1);
+        using (Act())
+        {
+            await RunAsync();
+        }
 
-        Assert.Equal(1, applied);
-        Assert.Equal(3, await Db.AlertRecipients.AsNoTracking().CountAsync());
-    }
-
-    private sealed class ManualTimeProvider : TimeProvider
-    {
-        private DateTimeOffset _now = new(2026, 1, 1, 3, 15, 0, TimeSpan.Zero);
-
-        public override DateTimeOffset GetUtcNow() => _now;
-
-        public void Advance(TimeSpan by) => _now += by;
+        await UsersClient.Received(2).SendAsync(Arg.Any<GetUsersInRolePageRequest>(), Arg.Any<CancellationToken>());
+        Assert.Equal(["first@example.com", "second@example.com", "third@example.com"], await EmailsAsync());
     }
 }
 

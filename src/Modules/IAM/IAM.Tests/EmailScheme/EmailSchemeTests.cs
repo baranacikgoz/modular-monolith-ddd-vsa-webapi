@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Common.Application.Auth;
 using Common.Tests;
+using Common.Tests.Helpers;
+using IAM.Domain.Errors;
 using IAM.Application.Keycloak;
 using IAM.Tests.Endpoints.Users;
 using Microsoft.Extensions.DependencyInjection;
@@ -187,6 +189,91 @@ public class EmailSchemeTests(EmailSchemeWebAppFactory factory) : BaseIntegratio
         Assert.False(response.IsSuccessStatusCode);
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
         Assert.Null(await adminClient.FindUserByEmailAsync(email, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData("not-a-captcha-token", "NotHuman")]
+    [InlineData(FaultInjectingCaptchaService.ServiceDownToken, "CaptchaServiceUnavailable")]
+    public async Task RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(string captchaToken, string errorKey)
+    {
+        var email = IamTestClient.NewEmail();
+        var token = await IamTestClient.SeedEmailVerificationTokenAsync(Factory, email, "email_verified_register");
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.RegisterByEmailRawAsync(
+                Factory, email, emailVerificationToken: token, captchaToken: captchaToken);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(errorKey, await IamTestClient.ReadErrorKeyAsync(response));
+        Assert.Null(await FindUserAsync(email));
+    }
+
+    [Fact]
+    public async Task RegisterByEmail_ThirdWrongToken_IsRefusedAsTooManyAttemptsAndCreatesNoUser()
+    {
+        var email = IamTestClient.NewEmail();
+        await IamTestClient.SeedEmailVerificationTokenAsync(Factory, email, "email_verified_register", failedAttempts: 2);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.RegisterByEmailRawAsync(
+                Factory, email, emailVerificationToken: "definitely-not-a-token");
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("TooManyFailedAttempts", await IamTestClient.ReadErrorKeyAsync(response));
+        Assert.Null(await FindUserAsync(email));
+    }
+
+    [Fact]
+    public async Task RegisterByEmail_NewUserCannotBeSignedIn_Returns401AndKeepsTheUser()
+    {
+        var email = IamTestClient.NewEmail();
+        FaultInjectingKeycloakTokenClient.RefuseNext(email, IdentityErrors.InvalidCredentials);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.RegisterByEmailRawAsync(Factory, email);
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("InvalidCredentials", await IamTestClient.ReadErrorKeyAsync(response));
+        Assert.NotNull(await FindUserAsync(email));
+    }
+
+    [Fact]
+    public async Task RegisterByEmail_ConcurrentSignInTakesTheDeviceFirst_RevokesThatSessionAndKeepsTheRegistrationOne()
+    {
+        var email = IamTestClient.NewEmail();
+        var deviceId = TestIds.Next();
+        var concurrentSessionId = string.Empty;
+        FaultInjectingKeycloakTokenClient.RunBeforeNextTrustedLogin(email, async tokenClient =>
+            concurrentSessionId = await ConcurrentSignIn.OnDeviceAsync(Factory, tokenClient, email, deviceId));
+        var token = await IamTestClient.SeedEmailVerificationTokenAsync(Factory, email, "email_verified_register");
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.RegisterByEmailRawAsync(
+                Factory, email, emailVerificationToken: token, deviceId: deviceId);
+        }
+
+        var tokens = await IamTestClient.ReadTokensAsync(response);
+        var sessions = await Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>()
+            .GetUserSessionsAsync((await FindUserAsync(email))!.Id, CancellationToken.None);
+        Assert.NotEmpty(concurrentSessionId);
+        Assert.Equal([tokens.SessionId], sessions.Select(s => s.Id));
+    }
+
+    private Task<KeycloakUser?> FindUserAsync(string email)
+    {
+        return Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>()
+            .FindUserByEmailAsync(email, CancellationToken.None);
     }
 
     [Theory]

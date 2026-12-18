@@ -20,7 +20,10 @@ public class DeprovisionUserRequestHandlerTests(IntegrationTestWebAppFactory fac
         var phone = IamTestClient.NewPhoneNumber();
         var userId = await ProvisionAsync(phone);
 
-        await DeprovisionAsync(userId);
+        using (Act())
+        {
+            await DeprovisionAsync(userId);
+        }
 
         var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
         Assert.Null(await adminClient.FindUserByUsernameAsync(phone, CancellationToken.None));
@@ -32,7 +35,11 @@ public class DeprovisionUserRequestHandlerTests(IntegrationTestWebAppFactory fac
         var userId = await ProvisionAsync(IamTestClient.NewPhoneNumber());
         await DeprovisionAsync(userId);
 
-        var exception = await Record.ExceptionAsync(() => DeprovisionAsync(userId));
+        Exception? exception;
+        using (Act())
+        {
+            exception = await Record.ExceptionAsync(() => DeprovisionAsync(userId));
+        }
 
         Assert.Null(exception);
     }

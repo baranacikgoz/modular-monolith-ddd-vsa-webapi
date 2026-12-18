@@ -1,0 +1,12 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.GetDeviceSessionsRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.GetDeviceSessions_ReturnsOnlyActiveRegistrationsOfThatUser",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

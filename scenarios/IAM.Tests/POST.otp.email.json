@@ -3,13 +3,72 @@
   "handler": "IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Endpoint.SendOtp",
   "scenarios": [
     {
+      "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_AskedAgainWithinTheResendInterval_Returns429AndSendsNoEmail",
+      "status": 429,
+      "errorKey": "TooManyRequests",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ],
+      "requests": [
+        "SendEmailOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_CaptchaServiceDown_IsRefusedAndSendsNoEmail",
+      "status": 400,
+      "errorKey": "CaptchaServiceUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_EmailProviderDown_Returns503AndDoesNotStartTheResendWait",
+      "status": 503,
+      "errorKey": "ProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ],
+      "requests": [
+        "SendEmailOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_EmailProviderThrottles_Returns429AndDoesNotStartTheResendWait",
+      "status": 429,
+      "errorKey": "TooManyRequests",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ],
+      "requests": [
+        "SendEmailOtpRequest"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_UnknownAddress_ReturnsNoContent",
       "status": 204,
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "ICaptchaService.ValidateAsync"
+        "ICaptchaService.ValidateAsync",
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
       ],
       "requests": [
         "SendEmailOtpRequest"
@@ -41,7 +100,9 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "ICaptchaService.ValidateAsync"
+        "ICaptchaService.ValidateAsync",
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
       ],
       "requests": [
         "SendEmailOtpRequest"

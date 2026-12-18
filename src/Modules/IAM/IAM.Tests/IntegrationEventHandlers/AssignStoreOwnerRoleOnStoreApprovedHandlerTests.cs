@@ -1,7 +1,4 @@
 using Common.Application.Auth;
-using Common.Application.Options;
-using Common.Application.Persistence.Inbox;
-using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
 using Common.InterModuleRequests.Contracts;
@@ -10,16 +7,12 @@ using Common.Tests;
 using Common.Tests.Helpers;
 using Common.Tests.Scenarios;
 using IAM.Application.Keycloak;
-using IAM.Domain.Errors;
 using IAM.Infrastructure.IntegrationEventHandlers;
 using IAM.Tests.InterModuleRequestHandlers;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using NSubstitute;
 using Xunit;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace IAM.Tests.IntegrationEventHandlers;
 
@@ -65,17 +58,18 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
     [Fact]
     public async Task Consume_SameEventIdTwice_IsDeduplicatedByTheBaseClass()
     {
-        var adminClient = Substitute.For<IKeycloakAdminClient>();
-        adminClient.AssignRealmRoleAsync(Arg.Any<ApplicationUserId>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Result>(Result.Success));
-        var handler = CreateHandler(adminClient);
-        var @event = new StoreApprovedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next()));
+        var ownerId = await ProvisionUserAsync();
+        var @event = new StoreApprovedIntegrationEvent(TestIds.Next(), ownerId);
+        await ConsumeAsync(@event);
+        // Asking Keycloak again would be refused and throw.
+        FaultInjectingKeycloakAdminClient.FailNextRoleAssignmentFor(ownerId);
 
-        await handler.Consume(ContextFor(@event));
-        await handler.Consume(ContextFor(@event));
+        using (Act())
+        {
+            await ConsumeAsync(@event);
+        }
 
-        await adminClient.Received(1)
-            .AssignRealmRoleAsync(@event.OwnerId, KeycloakRoles.StoreOwner, Arg.Any<CancellationToken>());
+        Assert.Contains(ownerId, await StoreOwnerIdsAsync());
     }
 
     /// <summary>An owner Keycloak no longer has (deleted between approval and consumption) is skipped, never retried forever.</summary>
@@ -96,23 +90,16 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
     [Fact]
     public async Task Consume_IdentityProviderUnavailable_ThrowsSoTheBusRetries()
     {
-        var adminClient = Substitute.For<IKeycloakAdminClient>();
-        adminClient.AssignRealmRoleAsync(Arg.Any<ApplicationUserId>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<Result>(IdentityErrors.IdentityProviderUnavailable));
-        var handler = CreateHandler(adminClient);
-        var @event = new StoreApprovedIntegrationEvent(TestIds.Next(), new ApplicationUserId(TestIds.Next()));
+        var ownerId = await ProvisionUserAsync();
+        FaultInjectingKeycloakAdminClient.FailNextRoleAssignmentFor(ownerId);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => handler.Consume(ContextFor(@event)));
-    }
+        using (Act())
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => ConsumeAsync(new StoreApprovedIntegrationEvent(TestIds.Next(), ownerId)));
+        }
 
-    private AssignStoreOwnerRoleOnStoreApprovedHandler CreateHandler(IKeycloakAdminClient adminClient)
-    {
-        return new AssignStoreOwnerRoleOnStoreApprovedHandler(
-            adminClient,
-            Scope.ServiceProvider.GetRequiredService<IFusionCache>(),
-            Scope.ServiceProvider.GetRequiredService<IOptions<CachingOptions>>(),
-            StatelessInboxStore.Instance,
-            Scope.ServiceProvider.GetRequiredService<ILogger<AssignStoreOwnerRoleOnStoreApprovedHandler>>());
+        Assert.DoesNotContain(ownerId, await StoreOwnerIdsAsync());
     }
 
     private async Task<ApplicationUserId> ProvisionUserAsync()

@@ -11,6 +11,15 @@
       "outboundCalls": []
     },
     {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.UpdatePushToken_CallerWithoutASession_Returns404RegistrationNotFound",
+      "status": 404,
+      "errorKey": "RegistrationNotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Notifications.Tests.Devices.DeviceRegistrationTests.UpdatePushToken_CurrentSessionRegistered_UpdatesToken",
       "status": 204,
       "rows": [

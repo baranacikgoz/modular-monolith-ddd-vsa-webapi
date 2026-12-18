@@ -1,0 +1,79 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.SendEmailOtpRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_EmailQuotaExceeded_ThrottlesEvenWithAFreshContextIdEachTime",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_FirstSend_StoresTheCodeAndSendsTheTemplateOfTheDefaultCulture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_GatewayFailedBefore_LeavesNeitherTheResendGuardNorTheQuotaUsed",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_GatewayThrottled_ReturnsThrottled",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_GatewayUnavailable_ReturnsProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_LanguageWithoutATemplate_FallsBackToTheTemplateOfTheDefaultCulture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_SecondCallWithinResendInterval_ReturnsThrottledWithoutCallingGateway",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_TemplateWithBracesAndNoTextBody_FillsTheCodeWithoutFormattingAndSendsNullTextBody",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ]
+    }
+  ]
+}

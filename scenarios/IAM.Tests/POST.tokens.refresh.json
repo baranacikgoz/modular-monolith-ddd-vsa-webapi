@@ -32,6 +32,17 @@
       ]
     },
     {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_IdentityProviderDown_Returns502AndTheTokenStillWorksAfterwards",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.RefreshAsync"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_SameTokenTwice_IsToleratedAsLostResponseRetry",
       "status": 200,
       "rows": [],

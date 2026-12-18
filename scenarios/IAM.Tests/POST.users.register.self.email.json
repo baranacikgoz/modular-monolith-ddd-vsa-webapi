@@ -3,6 +3,54 @@
   "handler": "IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail.Endpoint.RegisterAsync",
   "scenarios": [
     {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"captcha-service-down\", errorKey: \"CaptchaServiceUnavailable\")",
+      "status": 400,
+      "errorKey": "CaptchaServiceUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"not-a-captcha-token\", errorKey: \"NotHuman\")",
+      "status": 400,
+      "errorKey": "NotHuman",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_ConcurrentSignInTakesTheDeviceFirst_RevokesThatSessionAndKeepsTheRegistrationOne",
+      "status": 200,
+      "rows": [
+        "DeviceRegistration Added: IsActive=True",
+        "DeviceRegistration Modified: DeviceName, SessionId"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent",
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
+      ]
+    },
+    {
       "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_InvalidNames_Returns400(firstName: \"\", lastName: \"Yılmaz\")",
       "status": 400,
       "rows": [],
@@ -34,7 +82,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "ICaptchaService.ValidateAsync"
+        "ICaptchaService.ValidateAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyEmailOtpRequest"
@@ -54,10 +103,29 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_NewUserCannotBeSignedIn_Returns401AndKeepsTheUser",
+      "status": 401,
+      "errorKey": "InvalidCredentials",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
         "VerifyEmailOtpRequest"
       ]
     },
@@ -70,7 +138,8 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync",
-        "IKeycloakAdminClient.CreateUserAsync"
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyEmailOtpRequest"
@@ -87,7 +156,8 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakAdminClient.DeleteUserAsync"
+        "IKeycloakAdminClient.DeleteUserAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyEmailOtpRequest"
@@ -102,7 +172,8 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync",
-        "IKeycloakAdminClient.CreateUserAsync"
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyEmailOtpRequest"
@@ -117,7 +188,8 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync",
-        "IKeycloakAdminClient.CreateUserAsync"
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyEmailOtpRequest"
@@ -137,10 +209,26 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_ThirdWrongToken_IsRefusedAsTooManyAttemptsAndCreatesNoUser",
+      "status": 400,
+      "errorKey": "TooManyFailedAttempts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
         "VerifyEmailOtpRequest"
       ]
     },
@@ -158,7 +246,8 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
@@ -179,7 +268,8 @@
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",

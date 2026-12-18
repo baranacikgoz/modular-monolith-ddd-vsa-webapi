@@ -1,0 +1,32 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.VerifyPhoneOtpRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.OtpStoreRequestHandlerTests.VerifyPhoneOtp_RightCode_SucceedsAndBurnsTheCode",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.OtpStoreRequestHandlerTests.VerifyPhoneOtp_ThirdWrongCode_IsTooManyAttemptsAndBurnsTheCode",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.OtpStoreRequestHandlerTests.VerifyPhoneOtp_WrongCode_IsInvalidAndKeepsTheCode",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ]
+    }
+  ]
+}

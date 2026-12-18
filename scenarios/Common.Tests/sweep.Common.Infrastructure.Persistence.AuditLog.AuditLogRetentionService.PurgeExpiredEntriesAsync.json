@@ -1,0 +1,12 @@
+{
+  "entry": "sweep Common.Infrastructure.Persistence.AuditLog.AuditLogRetentionService.PurgeExpiredEntriesAsync",
+  "scenarios": [
+    {
+      "test": "Common.Tests.AuditLogRetentionScenarioTests.PurgeExpiredEntries_RowsOlderThanTheRetention_AreDeleted_RecentOnesAreKept",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

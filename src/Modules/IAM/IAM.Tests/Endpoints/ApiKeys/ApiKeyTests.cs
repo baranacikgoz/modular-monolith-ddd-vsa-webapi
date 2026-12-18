@@ -317,6 +317,61 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Get_ExistingKey_DescribesItWithoutItsSecret()
+    {
+        var admin = await AdminClientAsync();
+        var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await admin.GetAsync(KeyUri(created.Id));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(created.Key[$"ak_{created.Id}_".Length..], body, StringComparison.Ordinal);
+        var key = await response.Content.ReadFromJsonAsync<Listed>();
+        Assert.Equal(created.Id, key!.Id);
+        Assert.Equal("test key", key.Name);
+        Assert.Equal([KeycloakScopes.Users.View], key.Scopes);
+    }
+
+    [Fact]
+    public async Task Get_UnknownKey_Returns404()
+    {
+        var admin = await AdminClientAsync();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await admin.GetAsync(KeyUri("0000000000000000"));
+        }
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_WithAScopeTheModeMayNotHold_IsRefusedAndKeepsTheOldScopes()
+    {
+        var admin = await AdminClientAsync();
+        var created = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await admin.PutAsJsonAsync(KeyUri(created.Id),
+                new { name = "widened", scopes = new[] { KeycloakScopes.ApiKeys.Manage } });
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("ApiKeyScopeNotGrantable", await IamTestClient.ReadErrorKeyAsync(response));
+        var kept = await admin.GetFromJsonAsync<Listed>(KeyUri(created.Id));
+        Assert.Equal("test key", kept!.Name);
+        Assert.Equal([KeycloakScopes.Users.View], kept.Scopes);
+    }
+
     private static Uri KeyUri(string id) => new($"/v1/api-keys/{id}", UriKind.Relative);
 
     private async Task<HttpClient> AdminClientAsync()

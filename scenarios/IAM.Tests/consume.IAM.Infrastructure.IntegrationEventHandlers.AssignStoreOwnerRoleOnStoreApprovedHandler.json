@@ -11,6 +11,15 @@
       ]
     },
     {
+      "test": "IAM.Tests.IntegrationEventHandlers.AssignStoreOwnerRoleOnStoreApprovedHandlerTests.Consume_IdentityProviderUnavailable_ThrowsSoTheBusRetries",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.AssignRealmRoleAsync"
+      ]
+    },
+    {
       "test": "IAM.Tests.IntegrationEventHandlers.AssignStoreOwnerRoleOnStoreApprovedHandlerTests.Consume_OwnerUnknownToKeycloak_SkipsWithoutThrowing",
       "rows": [],
       "domainEvents": [],
@@ -18,6 +27,13 @@
       "outboundCalls": [
         "IKeycloakAdminClient.AssignRealmRoleAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.IntegrationEventHandlers.AssignStoreOwnerRoleOnStoreApprovedHandlerTests.Consume_SameEventIdTwice_IsDeduplicatedByTheBaseClass",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
     },
     {
       "test": "IAM.Tests.IntegrationEventHandlers.AssignStoreOwnerRoleOnStoreApprovedHandlerTests.Consume_TwiceForTheSameOwner_IsHarmless",

@@ -1,0 +1,23 @@
+{
+  "entry": "handle IAM.Infrastructure.InterModuleRequestHandlers.DeprovisionUserRequestHandler",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.DeprovisionUserRequestHandlerTests.DeprovisionUser_ExistingUser_DeletesTheKeycloakUser",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.DeprovisionUserRequestHandlerTests.DeprovisionUser_UserAlreadyDeleted_IsSuccessful",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteUserAsync"
+      ]
+    }
+  ]
+}

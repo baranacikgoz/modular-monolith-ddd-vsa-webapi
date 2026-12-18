@@ -1,8 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using Common.Application.Caching;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Notifications.Application.Email;
 using Xunit;
+using ZiggyCreatures.Caching.Fusion;
 
 namespace IAM.Tests.Endpoints.Otp;
 
@@ -97,5 +101,75 @@ public class SendForEmailTests : BaseIntegrationTest
         var rawJson = await response.Content.ReadAsStringAsync();
         using var doc = System.Text.Json.JsonDocument.Parse(rawJson);
         Assert.Equal("NotHuman", doc.RootElement.GetProperty("errorKey").GetString());
+    }
+
+    [Fact]
+    public async Task SendOtpForEmail_CaptchaServiceDown_IsRefusedAndSendsNoEmail()
+    {
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(TestData.Email(), FaultInjectingCaptchaService.ServiceDownToken);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("CaptchaServiceUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+    }
+
+    [Fact]
+    public async Task SendOtpForEmail_EmailProviderDown_Returns503AndDoesNotStartTheResendWait()
+    {
+        var email = TestData.Email();
+        FaultInjectingEmailGateway.RefuseSendsTo(email, EmailErrors.ProviderUnavailable);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(email);
+        }
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("ProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
+        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(email, "email_verification")));
+    }
+
+    [Fact]
+    public async Task SendOtpForEmail_EmailProviderThrottles_Returns429AndDoesNotStartTheResendWait()
+    {
+        var email = TestData.Email();
+        FaultInjectingEmailGateway.RefuseSendsTo(email, EmailErrors.Throttled);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(email);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
+        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(email, "email_verification")));
+    }
+
+    [Fact]
+    public async Task SendOtpForEmail_AskedAgainWithinTheResendInterval_Returns429AndSendsNoEmail()
+    {
+        var email = TestData.Email();
+        using var first = await PostAsync(email);
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await PostAsync(email);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> PostAsync(string email, string captchaToken = "dummyToken")
+    {
+        return Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/email", UriKind.Relative),
+            new IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Request { Email = email, CaptchaToken = captchaToken });
     }
 }

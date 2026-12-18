@@ -44,6 +44,10 @@ internal sealed record TokenPair(
 internal static class IamTestClient
 {
     public const string DefaultClientId = "mobile-app-1";
+
+    /// <summary>The code the Notifications module generates outside production (OtpOptions.DummyCode).</summary>
+    public const string DummyOtp = "123456";
+
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     public static string NewPhoneNumber()
@@ -60,14 +64,19 @@ internal static class IamTestClient
     /// <summary>Satisfies the realm password policy: length(12), notUsername, notEmail.</summary>
     public const string ValidPassword = "Register-Test-Password-1";
 
+    /// <param name="factory">The host whose OTP store is seeded.</param>
+    /// <param name="phoneNumber">The phone number or email address the code is stored under.</param>
+    /// <param name="purpose">The purpose the code is verified under.</param>
+    /// <param name="otp">The stored code.</param>
+    /// <param name="failedAttempts">Wrong guesses the code has already taken: at 2 the next wrong one burns it.</param>
     public static async Task SeedOtpAsync(IntegrationTestFactory factory, string phoneNumber, string purpose,
-        string otp = InProcessSendOtpClient.DummyOtp)
+        string otp = DummyOtp, int failedAttempts = 0)
     {
         using var scope = factory.Services.CreateScope();
         var cache = scope.ServiceProvider.GetRequiredService<IFusionCache>();
         await cache.SetAsync(
             CacheKeys.For.Otp(phoneNumber, purpose),
-            new OtpCacheEntry(otp, 0, TestClock.HostNow(factory.Services).AddMinutes(5)),
+            new OtpCacheEntry(otp, failedAttempts, TestClock.HostNow(factory.Services).AddMinutes(5)),
             new FusionCacheEntryOptions { Duration = TimeSpan.FromMinutes(5) });
     }
 
@@ -90,9 +99,17 @@ internal static class IamTestClient
 
     public static async Task<HttpResponseMessage> LoginByPhoneRawAsync(IntegrationTestFactory factory,
         string phoneNumber, Guid? deviceId = null, string clientId = DefaultClientId, string? deviceName = null,
-        string? pushToken = null, string otp = InProcessSendOtpClient.DummyOtp)
+        string? pushToken = null, string otp = DummyOtp)
     {
         await SeedOtpAsync(factory, phoneNumber, "login");
+        return await PostLoginAsync(factory, phoneNumber, deviceId, clientId, deviceName, pushToken, otp);
+    }
+
+    /// <summary>The login request alone, for a test that has arranged the stored code itself.</summary>
+    public static async Task<HttpResponseMessage> PostLoginAsync(IntegrationTestFactory factory,
+        string phoneNumber, Guid? deviceId = null, string clientId = DefaultClientId, string? deviceName = null,
+        string? pushToken = null, string otp = DummyOtp)
+    {
         var client = factory.CreateClient();
         return await client.PostAsJsonAsync(new Uri("/tokens", UriKind.Relative), new CreateRequest
         {
@@ -118,14 +135,14 @@ internal static class IamTestClient
     ///     value is opaque and unconstrained, only its presence under the right purpose key matters.
     /// </summary>
     public static async Task<string> SeedEmailVerificationTokenAsync(IntegrationTestFactory factory, string email,
-        string purpose = "email_verified_login")
+        string purpose = "email_verified_login", int failedAttempts = 0)
     {
         var token = TestIds.Token();
         using var scope = factory.Services.CreateScope();
         var cache = scope.ServiceProvider.GetRequiredService<IFusionCache>();
         await cache.SetAsync(
             CacheKeys.For.Otp(email, purpose),
-            new OtpCacheEntry(token, 0, TestClock.HostNow(factory.Services).AddMinutes(30)),
+            new OtpCacheEntry(token, failedAttempts, TestClock.HostNow(factory.Services).AddMinutes(30)),
             new FusionCacheEntryOptions { Duration = TimeSpan.FromMinutes(30) });
         return token;
     }
@@ -152,7 +169,8 @@ internal static class IamTestClient
     /// </summary>
     public static async Task<HttpResponseMessage> RegisterByEmailRawAsync(IntegrationTestFactory factory, string email,
         string password = ValidPassword, string? emailVerificationToken = null, string firstName = "Ayşe",
-        string lastName = "Yılmaz", string birthDate = "20-06-2001", string clientId = DefaultClientId)
+        string lastName = "Yılmaz", string birthDate = "20-06-2001", string clientId = DefaultClientId,
+        string captchaToken = "dummyToken", Guid? deviceId = null)
     {
         var token = emailVerificationToken
                     ?? await SeedEmailVerificationTokenAsync(factory, email, "email_verified_register");
@@ -165,8 +183,8 @@ internal static class IamTestClient
             FirstName = firstName,
             LastName = lastName,
             BirthDate = birthDate,
-            CaptchaToken = "dummyToken",
-            DeviceId = TestIds.Next(),
+            CaptchaToken = captchaToken,
+            DeviceId = deviceId ?? TestIds.Next(),
             ClientId = clientId,
             DeviceName = "Test device"
         });
@@ -185,6 +203,13 @@ internal static class IamTestClient
 
         return JsonSerializer.Deserialize<TokenPair>(body, JsonOptions)
                ?? throw new InvalidOperationException($"Token response deserialized to null. Body: {body}");
+    }
+
+    /// <summary>The <c>errorKey</c> of a refused request.</summary>
+    public static async Task<string?> ReadErrorKeyAsync(HttpResponseMessage response)
+    {
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return body.RootElement.GetProperty("errorKey").GetString();
     }
 
     public static HttpClient Authorized(IntegrationTestFactory factory, TokenPair tokens)

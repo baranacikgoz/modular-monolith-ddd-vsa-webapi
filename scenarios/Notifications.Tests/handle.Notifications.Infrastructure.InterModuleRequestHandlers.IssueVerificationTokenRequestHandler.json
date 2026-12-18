@@ -1,0 +1,14 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.IssueVerificationTokenRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.OtpStoreRequestHandlerTests.IssueVerificationToken_StoresAnUnguessableTokenUnderTheIdentifierAndPurpose",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "entry": "handle IAM.Infrastructure.InterModuleRequestHandlers.GetActiveSessionIdsRequestHandler",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.UserLookupRequestHandlerTests.GetActiveSessionIds_UserSignedInAndUserWithoutASession_ListsOnlyTheLiveSession",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

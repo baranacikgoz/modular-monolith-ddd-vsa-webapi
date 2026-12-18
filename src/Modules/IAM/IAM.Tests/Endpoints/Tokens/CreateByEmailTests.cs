@@ -1,12 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Auth;
+using Common.Application.Caching;
 using Common.Tests;
 using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
+using IAM.Domain.Errors;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Xunit;
+using ZiggyCreatures.Caching.Fusion;
 using CreateByEmailRequest = IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail.Request;
 
 namespace IAM.Tests.Endpoints.Tokens;
@@ -172,5 +175,46 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
                 Factory, email, IamTestClient.ValidPassword, emailVerificationToken: token);
         }
         Assert.Equal(HttpStatusCode.OK, correctPassword.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateTokensByEmail_ThirdWrongToken_IsRefusedAsTooManyAttemptsAndLeavesNoKeycloakSessionBehind()
+    {
+        var email = await CreateThrowawayUserAsync(IamTestClient.ValidPassword);
+        await IamTestClient.SeedEmailVerificationTokenAsync(Factory, email, failedAttempts: 2);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(
+                Factory, email, IamTestClient.ValidPassword, emailVerificationToken: "definitely-not-a-token");
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("TooManyFailedAttempts", await IamTestClient.ReadErrorKeyAsync(response));
+        var adminClient = Scope.ServiceProvider.GetRequiredService<IKeycloakAdminClient>();
+        var user = await adminClient.FindUserByEmailAsync(email, CancellationToken.None);
+        Assert.Empty(await adminClient.GetUserSessionsAsync(user!.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task CreateTokensByEmail_IdentityProviderDown_Returns502AndKeepsTheVerificationToken()
+    {
+        var email = IamTestClient.NewEmail();
+        var token = await IamTestClient.SeedEmailVerificationTokenAsync(Factory, email);
+        FaultInjectingKeycloakTokenClient.RefuseNext(email, IdentityErrors.IdentityProviderUnavailable);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(
+                Factory, email, IamTestClient.ValidPassword, emailVerificationToken: token);
+        }
+
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+        Assert.Equal("IdentityProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
+        var stored = await cache.GetOrDefaultAsync<OtpCacheEntry>(CacheKeys.For.Otp(email, "email_verified_login"));
+        Assert.Equal(token, stored?.Otp);
     }
 }

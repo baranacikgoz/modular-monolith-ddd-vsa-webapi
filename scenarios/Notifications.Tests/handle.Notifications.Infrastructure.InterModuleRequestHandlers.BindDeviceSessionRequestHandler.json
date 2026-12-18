@@ -1,0 +1,49 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.BindDeviceSessionRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Bind_AfterDeactivation_DoesNotReportSupersededSession",
+      "rows": [
+        "DeviceRegistration Modified: IsActive=True, SessionId"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Bind_FirstLoginOnDevice_CreatesActiveRegistration",
+      "rows": [
+        "DeviceRegistration Added: IsActive=True"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Bind_SameDeviceAgain_RebindsAndReportsSupersededSession",
+      "rows": [
+        "DeviceRegistration Modified: SessionId"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Bind_SameDeviceWithANewNameAndToken_ReplacesBoth",
+      "rows": [
+        "DeviceRegistration Modified: DeviceName, PushToken, PushTokenUpdatedOn, SessionId"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "UserSignedInIntegrationEvent"
+      ],
+      "outboundCalls": []
+    }
+  ]
+}

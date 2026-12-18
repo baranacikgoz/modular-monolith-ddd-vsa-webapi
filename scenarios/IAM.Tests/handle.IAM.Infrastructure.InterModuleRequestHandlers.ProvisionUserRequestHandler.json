@@ -1,0 +1,62 @@
+{
+  "entry": "handle IAM.Infrastructure.InterModuleRequestHandlers.ProvisionUserRequestHandler",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_EmailAlreadyRegistered_ReportsTheEmail",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_IdentityProviderDown_ReportsUnavailableAndAssignsNoRole",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_PasswordViolatesPolicy_ReportsRejectedWithTheIdentityProviderMessage",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_PhoneNumberAlreadyRegistered_ReportsThePhoneNumber",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_RoleAssignmentFails_ReportsUnavailableAndLeavesNoUserBehind",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync",
+        "IKeycloakAdminClient.DeleteUserAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_ValidRequest_CreatesUserWithOnlyTheBasicRole",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.AssignRealmRoleAsync",
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    }
+  ]
+}

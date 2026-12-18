@@ -1,0 +1,12 @@
+{
+  "entry": "handle IAM.Infrastructure.InterModuleRequestHandlers.GetSeedUserIdsRequestHandler",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.UserLookupRequestHandlerTests.GetSeedUserIds_FewerAskedThanTheRoleHolds_ReturnsThatManyBasicUsers",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

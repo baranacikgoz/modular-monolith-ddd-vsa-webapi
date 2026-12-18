@@ -1,0 +1,78 @@
+{
+  "entry": "sweep Notifications.Infrastructure.Alerts.AlertRecipientsReconciliationJob.ReconcileAsync",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_ChangedEmail_IsRefreshedAndNothingIsRemoved",
+      "rows": [
+        "AlertRecipient Modified: Email, LastSeenOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_MembersAcrossPages_AreAddedAndOnesWithoutAnEmailSkipped",
+      "rows": [
+        "AlertRecipient Added",
+        "AlertRecipient Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest",
+        "GetUsersInRolePageRequest",
+        "GetUsersInRolePageRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_RoleReadsAsEmpty_KeepsTheExistingRows",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_RunStoppedByThePageCap_RemovesNothing",
+      "rows": [
+        "AlertRecipient Modified: LastSeenOn",
+        "AlertRecipient Modified: LastSeenOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest",
+        "GetUsersInRolePageRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_RunThatCouldNotReadTheRole_ThrowsAndRemovesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_UserWhoLostTheRole_IsRemovedAndTheOthersStay",
+      "rows": [
+        "AlertRecipient Modified: LastSeenOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest"
+      ]
+    }
+  ]
+}

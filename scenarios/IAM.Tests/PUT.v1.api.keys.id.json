@@ -12,6 +12,15 @@
       "outboundCalls": [
         "IKeycloakApiKeyStore.UpdateAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Update_WithAScopeTheModeMayNotHold_IsRefusedAndKeepsTheOldScopes",
+      "status": 400,
+      "errorKey": "ApiKeyScopeNotGrantable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
     }
   ]
 }

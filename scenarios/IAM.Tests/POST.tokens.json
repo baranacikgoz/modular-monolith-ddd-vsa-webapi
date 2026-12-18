@@ -3,6 +3,35 @@
   "handler": "IAM.Endpoints.Tokens.VersionNeutral.Create.Endpoint.CreateTokens",
   "scenarios": [
     {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_IdentityProviderDown_Returns502",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "VerifyPhoneOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_ThirdWrongOtp_IsRefusedAsTooManyAttemptsAndBurnsTheCode",
+      "status": 400,
+      "errorKey": "TooManyFailedAttempts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "VerifyPhoneOtpRequest"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.Tokens.CreateTests.CreateTokens_UnknownClientId_Returns400",
       "status": 400,
       "rows": [],
@@ -18,7 +47,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyPhoneOtpRequest"
@@ -35,7 +65,8 @@
         "UserSignedInIntegrationEvent"
       ],
       "outboundCalls": [
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
@@ -49,7 +80,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "VerifyPhoneOtpRequest"
       ]
@@ -74,7 +107,8 @@
       ],
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync",
-        "IKeycloakTokenClient.TrustedLoginAsync"
+        "IKeycloakTokenClient.TrustedLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",

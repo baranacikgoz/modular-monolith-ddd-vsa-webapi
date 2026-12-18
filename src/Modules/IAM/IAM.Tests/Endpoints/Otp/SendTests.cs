@@ -1,8 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using Common.Application.Caching;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using Notifications.Application.Sms;
 using Xunit;
+using ZiggyCreatures.Caching.Fusion;
 
 namespace IAM.Tests.Endpoints.Otp;
 
@@ -99,6 +103,76 @@ public class SendForLoginTests : BaseIntegrationTest
         using var doc = System.Text.Json.JsonDocument.Parse(rawJson);
         Assert.Equal("NotHuman", doc.RootElement.GetProperty("errorKey").GetString());
     }
+
+    [Fact]
+    public async Task SendOtpForLogin_CaptchaServiceDown_IsRefusedAndSendsNoSms()
+    {
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(TestData.PhoneNumber(), FaultInjectingCaptchaService.ServiceDownToken);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("CaptchaServiceUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+    }
+
+    [Fact]
+    public async Task SendOtpForLogin_SmsProviderDown_Returns503AndDoesNotStartTheResendWait()
+    {
+        var phoneNumber = TestData.PhoneNumber();
+        FaultInjectingSmsGateway.RefuseSendsTo(phoneNumber, SmsErrors.ProviderUnavailable);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(phoneNumber);
+        }
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("ProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
+        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(phoneNumber, "login")));
+    }
+
+    [Fact]
+    public async Task SendOtpForLogin_SmsProviderThrottles_Returns429AndDoesNotStartTheResendWait()
+    {
+        var phoneNumber = TestData.PhoneNumber();
+        FaultInjectingSmsGateway.RefuseSendsTo(phoneNumber, SmsErrors.Throttled);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(phoneNumber);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
+        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(phoneNumber, "login")));
+    }
+
+    [Fact]
+    public async Task SendOtpForLogin_AskedAgainWithinTheResendInterval_Returns429AndSendsNoSms()
+    {
+        var phoneNumber = TestData.PhoneNumber();
+        using var first = await PostAsync(phoneNumber);
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await PostAsync(phoneNumber);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> PostAsync(string phoneNumber, string captchaToken = "dummyToken")
+    {
+        return Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/login", UriKind.Relative),
+            new IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Request { PhoneNumber = phoneNumber, CaptchaToken = captchaToken });
+    }
 }
 
 [Collection("IntegrationTestCollection")]
@@ -174,5 +248,75 @@ public class SendForRegistrationTests : BaseIntegrationTest
         var rawJson = await response.Content.ReadAsStringAsync();
         using var doc = System.Text.Json.JsonDocument.Parse(rawJson);
         Assert.Equal("NotHuman", doc.RootElement.GetProperty("errorKey").GetString());
+    }
+
+    [Fact]
+    public async Task SendOtpForRegistration_CaptchaServiceDown_IsRefusedAndSendsNoSms()
+    {
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(TestData.PhoneNumber(), FaultInjectingCaptchaService.ServiceDownToken);
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("CaptchaServiceUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+    }
+
+    [Fact]
+    public async Task SendOtpForRegistration_SmsProviderDown_Returns503AndDoesNotStartTheResendWait()
+    {
+        var phoneNumber = TestData.PhoneNumber();
+        FaultInjectingSmsGateway.RefuseSendsTo(phoneNumber, SmsErrors.ProviderUnavailable);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(phoneNumber);
+        }
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal("ProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
+        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
+        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(phoneNumber, "registration")));
+    }
+
+    [Fact]
+    public async Task SendOtpForRegistration_SmsProviderThrottles_Returns429AndDoesNotStartTheResendWait()
+    {
+        var phoneNumber = TestData.PhoneNumber();
+        FaultInjectingSmsGateway.RefuseSendsTo(phoneNumber, SmsErrors.Throttled);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await PostAsync(phoneNumber);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
+        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(phoneNumber, "registration")));
+    }
+
+    [Fact]
+    public async Task SendOtpForRegistration_AskedAgainWithinTheResendInterval_Returns429AndSendsNoSms()
+    {
+        var phoneNumber = TestData.PhoneNumber();
+        using var first = await PostAsync(phoneNumber);
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+
+        HttpResponseMessage second;
+        using (Act())
+        {
+            second = await PostAsync(phoneNumber);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> PostAsync(string phoneNumber, string captchaToken = "dummyToken")
+    {
+        return Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/registration", UriKind.Relative),
+            new IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Request { PhoneNumber = phoneNumber, CaptchaToken = captchaToken });
     }
 }

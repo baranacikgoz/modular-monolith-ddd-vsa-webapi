@@ -47,19 +47,6 @@ public sealed class IssueVerificationTokenRequestHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_StoresTokenUnderIdentifierAndPurpose()
-    {
-        var handler = CreateHandler();
-
-        var response = await handler.HandleAsync(
-            new IssueVerificationTokenRequest("someone@example.com", "email_verified_login"), CancellationToken.None);
-
-        await _otpService.Received(1).StoreAsync(
-            "someone@example.com", response.Token, "email_verified_login",
-            TimeSpan.FromMinutes(30), null, Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
     public async Task HandleAsync_CalledTwice_ReturnsDifferentTokens()
     {
         var handler = CreateHandler();

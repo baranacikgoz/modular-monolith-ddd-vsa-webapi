@@ -1,0 +1,79 @@
+{
+  "entry": "handle Notifications.Infrastructure.InterModuleRequestHandlers.SendPhoneOtpRequestHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_FirstSend_StoresTheCodeAndSendsTheTemplateOfTheDefaultCulture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_GatewayFailedBefore_LeavesNeitherTheResendGuardNorTheQuotaUsed",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_GatewayThrottled_ReturnsThrottled",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_GatewayUnavailable_ReturnsProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_LanguageWithATemplate_SendsThatTemplate",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_LanguageWithoutATemplate_FallsBackToTheTemplateOfTheDefaultCulture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_PhoneQuotaExceeded_ThrottlesEvenWithAFreshContextIdEachTime",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendPhoneOtpRequestHandlerTests.HandleAsync_SecondCallWithinResendInterval_ReturnsThrottledWithoutCallingGateway",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

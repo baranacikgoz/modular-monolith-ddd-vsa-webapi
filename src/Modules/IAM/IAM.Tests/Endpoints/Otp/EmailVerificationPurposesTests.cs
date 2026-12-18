@@ -26,7 +26,7 @@ public class EmailVerificationPurposesTests(IntegrationTestWebAppFactory factory
         using (Act())
         {
             response = await Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = InProcessSendOtpClient.DummyOtp });
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = email, Otp = IamTestClient.DummyOtp });
         }
 
         var dto = await response.Content.ReadFromJsonAsync<VerifyResponseDto>(JsonSerializerOptions);
@@ -45,7 +45,7 @@ public class EmailVerificationPurposesTests(IntegrationTestWebAppFactory factory
         using (Act())
         {
             response = await Factory.CreateClient().PostAsJsonAsync(new Uri("/otp/email/verify", UriKind.Relative),
-                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = SeedUsers.StaffEmail, Otp = InProcessSendOtpClient.DummyOtp });
+                new IAM.Endpoints.Otp.VersionNeutral.VerifyEmail.Request { Email = SeedUsers.StaffEmail, Otp = IamTestClient.DummyOtp });
         }
 
         var dto = await response.Content.ReadFromJsonAsync<VerifyResponseDto>(JsonSerializerOptions);

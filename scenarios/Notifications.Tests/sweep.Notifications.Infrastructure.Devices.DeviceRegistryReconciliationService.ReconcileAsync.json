@@ -1,0 +1,61 @@
+{
+  "entry": "sweep Notifications.Infrastructure.Devices.DeviceRegistryReconciliationService.ReconcileAsync",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistryReconciliationServiceTests.ReconcileAsync_EverySessionStillLive_StampsTheCheckAndKeepsTheRegistrationActive",
+      "rows": [
+        "DeviceRegistration Modified: LastReconciledOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetActiveSessionIdsRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistryReconciliationServiceTests.ReconcileAsync_EveryUserChecked_ChecksTheOneCheckedLongestAgo",
+      "rows": [
+        "DeviceRegistration Modified: LastReconciledOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetActiveSessionIdsRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistryReconciliationServiceTests.ReconcileAsync_NoActiveRegistration_AsksIamNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistryReconciliationServiceTests.ReconcileAsync_SessionMissingFromKeycloak_DeactivatesOnlyThatRegistration",
+      "rows": [
+        "DeviceRegistration Modified: IsActive=False, LastReconciledOn",
+        "DeviceRegistration Modified: LastReconciledOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetActiveSessionIdsRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Devices.DeviceRegistryReconciliationServiceTests.ReconcileAsync_UserNeverCheckedAndUserAlreadyChecked_ChecksTheNeverCheckedOne",
+      "rows": [
+        "DeviceRegistration Modified: LastReconciledOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetActiveSessionIdsRequest"
+      ]
+    }
+  ]
+}

@@ -13,7 +13,8 @@
         "UserSignedInIntegrationEvent"
       ],
       "outboundCalls": [
-        "IKeycloakTokenClient.PasswordLoginAsync"
+        "IKeycloakTokenClient.PasswordLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
@@ -27,6 +28,17 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_IdentityProviderDown_Returns502AndKeepsTheVerificationToken",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.PasswordLoginAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_MalformedEmail_Returns400",
@@ -45,7 +57,24 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync",
-        "IKeycloakTokenClient.PasswordLoginAsync"
+        "IKeycloakTokenClient.PasswordLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_ThirdWrongToken_IsRefusedAsTooManyAttemptsAndLeavesNoKeycloakSessionBehind",
+      "status": 400,
+      "errorKey": "TooManyFailedAttempts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.PasswordLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyEmailOtpRequest"
@@ -73,7 +102,8 @@
         "UserSignedInIntegrationEvent"
       ],
       "outboundCalls": [
-        "IKeycloakTokenClient.PasswordLoginAsync"
+        "IKeycloakTokenClient.PasswordLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
@@ -91,7 +121,8 @@
         "UserSignedInIntegrationEvent"
       ],
       "outboundCalls": [
-        "IKeycloakTokenClient.PasswordLoginAsync"
+        "IKeycloakTokenClient.PasswordLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "BindDeviceSessionRequest",
@@ -118,7 +149,8 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync",
-        "IKeycloakTokenClient.PasswordLoginAsync"
+        "IKeycloakTokenClient.PasswordLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
         "VerifyEmailOtpRequest"

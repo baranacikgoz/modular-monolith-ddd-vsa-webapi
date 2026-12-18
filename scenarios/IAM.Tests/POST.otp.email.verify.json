@@ -8,7 +8,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "IssueVerificationTokenRequest",
         "VerifyEmailOtpRequest"
@@ -20,7 +23,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "IssueVerificationTokenRequest",
         "VerifyEmailOtpRequest"
@@ -32,7 +38,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "IssueVerificationTokenRequest",
         "VerifyEmailOtpRequest"
@@ -44,7 +53,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "IssueVerificationTokenRequest",
         "VerifyEmailOtpRequest"
@@ -56,7 +68,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.StoreAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "IssueVerificationTokenRequest",
         "VerifyEmailOtpRequest"
@@ -69,7 +84,23 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.VerifyEmailTests.VerifyEmailOtp_ThirdWrongCode_IsRefusedAsTooManyAttemptsAndBurnsTheCode",
+      "status": 400,
+      "errorKey": "TooManyFailedAttempts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "VerifyEmailOtpRequest"
       ]
@@ -81,7 +112,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
       "requests": [
         "VerifyEmailOtpRequest"
       ]

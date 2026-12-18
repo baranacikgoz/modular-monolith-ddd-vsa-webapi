@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Common.Domain.StronglyTypedIds;
 using Common.IntegrationEvents;
 using Common.InterModuleRequests.Contracts;
@@ -34,9 +35,13 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
         var userId = new ApplicationUserId(TestIds.Next());
         var deviceId = TestIds.Next();
 
-        var response = await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-1", deviceId, "mobile-app-1", "Pixel", "fcm-1"),
-            CancellationToken.None);
+        BindDeviceSessionResponse response;
+        using (Act())
+        {
+            response = await BindClient.SendAsync(
+                new BindDeviceSessionRequest(userId, "sid-1", deviceId, "mobile-app-1", "Pixel", "fcm-1"),
+                CancellationToken.None);
+        }
 
         Assert.Null(response.SupersededSessionId);
 
@@ -99,9 +104,13 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
             new BindDeviceSessionRequest(userId, "sid-old", deviceId, "mobile-app-1", "Pixel", "fcm-1"),
             CancellationToken.None);
 
-        var response = await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-new", deviceId, "mobile-app-1", DeviceName: null, PushToken: null),
-            CancellationToken.None);
+        BindDeviceSessionResponse response;
+        using (Act())
+        {
+            response = await BindClient.SendAsync(
+                new BindDeviceSessionRequest(userId, "sid-new", deviceId, "mobile-app-1", DeviceName: null, PushToken: null),
+                CancellationToken.None);
+        }
 
         Assert.Equal("sid-old", response.SupersededSessionId);
 
@@ -124,10 +133,41 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
         await DeactivateClient.SendAsync(
             new DeactivateDeviceSessionsRequest(userId, ["sid-old"]), CancellationToken.None);
 
-        var response = await BindClient.SendAsync(
-            new BindDeviceSessionRequest(userId, "sid-new", deviceId, "mobile-app-1", null, null), CancellationToken.None);
+        BindDeviceSessionResponse response;
+        using (Act())
+        {
+            response = await BindClient.SendAsync(
+                new BindDeviceSessionRequest(userId, "sid-new", deviceId, "mobile-app-1", null, null), CancellationToken.None);
+        }
 
         Assert.Null(response.SupersededSessionId);
+        var registration = await Scope.ServiceProvider.GetRequiredService<INotificationsDbContext>()
+            .DeviceRegistrations.AsNoTracking().SingleAsync(r => r.UserId == userId);
+        Assert.True(registration.IsActive);
+        Assert.Equal("sid-new", registration.SessionId);
+    }
+
+    [Fact]
+    public async Task Bind_SameDeviceWithANewNameAndToken_ReplacesBoth()
+    {
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deviceId = TestIds.Next();
+        await BindClient.SendAsync(
+            new BindDeviceSessionRequest(userId, "sid-old", deviceId, "mobile-app-1", "Pixel", "fcm-old"),
+            CancellationToken.None);
+
+        using (Act())
+        {
+            await BindClient.SendAsync(
+                new BindDeviceSessionRequest(userId, "sid-new", deviceId, "mobile-app-1", "Pixel 9", "fcm-new"),
+                CancellationToken.None);
+        }
+
+        var registration = await Scope.ServiceProvider.GetRequiredService<INotificationsDbContext>()
+            .DeviceRegistrations.AsNoTracking().SingleAsync(r => r.UserId == userId);
+        Assert.Equal("sid-new", registration.SessionId);
+        Assert.Equal("Pixel 9", registration.DeviceName);
+        Assert.Equal("fcm-new", registration.PushToken);
     }
 
     [Fact]
@@ -139,10 +179,32 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
         await BindClient.SendAsync(
             new BindDeviceSessionRequest(userId, "sid-b", TestIds.Next(), "web-app-1", null, null), CancellationToken.None);
 
-        await DeactivateClient.SendAsync(new DeactivateDeviceSessionsRequest(userId, SessionIds: null), CancellationToken.None);
+        using (Act())
+        {
+            await DeactivateClient.SendAsync(
+                new DeactivateDeviceSessionsRequest(userId, SessionIds: null), CancellationToken.None);
+        }
 
         var sessions = await GetClient.SendAsync(new GetDeviceSessionsRequest(userId), CancellationToken.None);
         Assert.Empty(sessions.Sessions);
+    }
+
+    [Fact]
+    public async Task Deactivate_NamedSessions_DeactivatesOnlyThose()
+    {
+        var userId = new ApplicationUserId(TestIds.Next());
+        await BindClient.SendAsync(
+            new BindDeviceSessionRequest(userId, "sid-a", TestIds.Next(), "mobile-app-1", null, null), CancellationToken.None);
+        await BindClient.SendAsync(
+            new BindDeviceSessionRequest(userId, "sid-b", TestIds.Next(), "web-app-1", null, null), CancellationToken.None);
+
+        using (Act())
+        {
+            await DeactivateClient.SendAsync(new DeactivateDeviceSessionsRequest(userId, ["sid-b"]), CancellationToken.None);
+        }
+
+        var sessions = await GetClient.SendAsync(new GetDeviceSessionsRequest(userId), CancellationToken.None);
+        Assert.Equal("sid-a", Assert.Single(sessions.Sessions).SessionId);
     }
 
     [Fact]
@@ -158,7 +220,11 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
             new BindDeviceSessionRequest(otherUserId, "sid-c", TestIds.Next(), "mobile-app-1", null, null), CancellationToken.None);
         await DeactivateClient.SendAsync(new DeactivateDeviceSessionsRequest(userId, ["sid-b"]), CancellationToken.None);
 
-        var sessions = await GetClient.SendAsync(new GetDeviceSessionsRequest(userId), CancellationToken.None);
+        GetDeviceSessionsResponse sessions;
+        using (Act())
+        {
+            sessions = await GetClient.SendAsync(new GetDeviceSessionsRequest(userId), CancellationToken.None);
+        }
 
         var single = Assert.Single(sessions.Sessions);
         Assert.Equal(new DeviceSession("sid-a", "mobile-app-1", "Phone"), single);
@@ -207,6 +273,24 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
     }
 
     [Fact]
+    public async Task UpdatePushToken_CallerWithoutASession_Returns404RegistrationNotFound()
+    {
+        var client = CreateClientWithoutSessionFor(new ApplicationUserId(TestIds.Next()));
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.PutAsJsonAsync(
+                new Uri("/notifications/devices/current/push-token", UriKind.Relative),
+                new Request { PushToken = "fcm" });
+        }
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("RegistrationNotFound", body.RootElement.GetProperty("errorKey").GetString());
+    }
+
+    [Fact]
     public async Task UpdatePushToken_Anonymous_Returns401()
     {
         var client = Factory.CreateClient();
@@ -220,6 +304,18 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
         }
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    /// <summary>A caller whose token carries no session, as a service account's does.</summary>
+    private HttpClient CreateClientWithoutSessionFor(ApplicationUserId userId)
+    {
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "test");
+        client.DefaultRequestHeaders.Add("X-Test-User-Id", userId.ToString());
+        // The test server drops a header with one empty value, and the test authentication then gives its default session.
+        // Two empty values reach it and read as an empty session.
+        client.DefaultRequestHeaders.TryAddWithoutValidation("X-Test-Session-Id", [string.Empty, string.Empty]);
+        return client;
     }
 
     private HttpClient CreateClientFor(ApplicationUserId userId, string sessionId)

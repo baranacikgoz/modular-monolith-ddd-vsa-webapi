@@ -23,6 +23,8 @@ public class OutboxTestWebAppFactory : IntegrationTestFactory, IAsyncLifetime
 
         builder.ConfigureAppConfiguration((_, config) =>
         {
+            // The container makes its own default user, and the broker refuses any other.
+            var credentials = new Uri(_rabbitMqContainer.GetConnectionString()).UserInfo.Split(':');
             var confDict = new Dictionary<string, string?>
             {
                 { "OutboxOptions:IsProcessor", "true" },
@@ -33,8 +35,8 @@ public class OutboxTestWebAppFactory : IntegrationTestFactory, IAsyncLifetime
                 { "OutboxOptions:MaxBackoffSeconds", "30" },
                 { "RabbitMqOptions:Host", _rabbitMqContainer.Hostname },
                 { "RabbitMqOptions:Port", _rabbitMqContainer.GetMappedPublicPort(5672).ToString(System.Globalization.CultureInfo.InvariantCulture) },
-                { "RabbitMqOptions:Username", "guest" },
-                { "RabbitMqOptions:Password", "guest" }
+                { "RabbitMqOptions:Username", credentials[0] },
+                { "RabbitMqOptions:Password", credentials[1] }
             };
             config.AddInMemoryCollection(confDict);
         });

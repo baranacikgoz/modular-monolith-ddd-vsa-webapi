@@ -5,7 +5,7 @@ using Xunit;
 namespace IAM.Tests.EmailScheme;
 
 /// <summary>
-///     Same host as <see cref="IntegrationTestWebAppFactory" /> (real Keycloak, in-process OTP fakes) but running
+///     Same host as <see cref="IntegrationTestWebAppFactory" /> (real Keycloak, the same stand-ins) but running
 ///     the Email identity scheme, so the routes IAMModule maps only for that scheme can be exercised.
 /// </summary>
 public class EmailSchemeWebAppFactory : IntegrationTestWebAppFactory

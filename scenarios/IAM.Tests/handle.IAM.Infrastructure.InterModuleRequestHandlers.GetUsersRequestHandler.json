@@ -1,0 +1,12 @@
+{
+  "entry": "handle IAM.Infrastructure.InterModuleRequestHandlers.GetUsersRequestHandler",
+  "scenarios": [
+    {
+      "test": "IAM.Tests.InterModuleRequestHandlers.UserLookupRequestHandlerTests.GetUsers_KnownAndUnknownIds_DescribesTheKnownUserAndLeavesTheUnknownOneOut",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

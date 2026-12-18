@@ -3,6 +3,63 @@
   "handler": "IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Endpoint.SendOtp",
   "scenarios": [
     {
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_AskedAgainWithinTheResendInterval_Returns429AndSendsNoSms",
+      "status": 429,
+      "errorKey": "TooManyRequests",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ],
+      "requests": [
+        "SendPhoneOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_CaptchaServiceDown_IsRefusedAndSendsNoSms",
+      "status": 400,
+      "errorKey": "CaptchaServiceUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_SmsProviderDown_Returns503AndDoesNotStartTheResendWait",
+      "status": 503,
+      "errorKey": "ProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ],
+      "requests": [
+        "SendPhoneOtpRequest"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_SmsProviderThrottles_Returns429AndDoesNotStartTheResendWait",
+      "status": 429,
+      "errorKey": "TooManyRequests",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ICaptchaService.ValidateAsync",
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
+      ],
+      "requests": [
+        "SendPhoneOtpRequest"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_WithInvalidCaptcha_ReturnsBadRequest",
       "status": 400,
       "errorKey": "NotHuman",
@@ -28,7 +85,9 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "ICaptchaService.ValidateAsync"
+        "ICaptchaService.ValidateAsync",
+        "IOtpService.StoreAsync",
+        "ISmsGateway.SendAsync"
       ],
       "requests": [
         "SendPhoneOtpRequest"
