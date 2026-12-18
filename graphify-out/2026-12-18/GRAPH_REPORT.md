@@ -1,7 +1,7 @@
 # Graph Report - modular-monolith-ddd-vsa-webapi  (2026-12-18)
 
 ## Corpus Check
-- 980 files · ~213,712 words
+- 980 files · ~213,208 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 196,367 output
 
 ## Graph Freshness
-- Built from commit: `73a87d9e`
+- Built from commit: `25342e9f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1410,7 +1410,7 @@ Nodes (38): Products.Endpoints.Stores.v1.AuditLog, Products.Endpoints.Stores.v1.
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Common.Application.Options` connect `Common.Application.Options` to `DatabaseOptions.cs`, `microsoft_extensions_logging`, `PushOptions`, `Common.Domain.ResultMonad`, `OutboxOptions.cs`, `ReverseProxyOptions`, `Common.Application.Jobs`, `Tokens/VersionNeutral/Setup.cs`, `NotificationsModule.cs`, `Users/VersionNeutral/Setup.cs`, `SmsOptions`, `EntryPoints.Of`, `Host.Swagger`, `FixedWindow`, `CustomValidator`, `microsoft_entityframeworkcore`, `ObservabilityOptions`, `AuditLogOptions`, `Setup.Logger.cs`, `Common.Domain.StronglyTypedIds`, `EmailOptions`, `fluentvalidation`, `PersonalDataRedaction.cs`, `ResiliencyOptions`, `CachingOptions.cs`, `CorsOptions`, `Inventory.Domain.WarehouseConnections`, `IResxLocalizer`, `Common.InterModuleRequests.Contracts`, `ResxLocalizationOptions`, `DevicesOptions`, `IamModule.MapEndpoints`, `ModulesOptions.cs`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **What connects `UserId`, `Id`, `IdAsString` to the rest of the system?**
   _1392 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `StockLevel` be split into smaller, more focused modules?**

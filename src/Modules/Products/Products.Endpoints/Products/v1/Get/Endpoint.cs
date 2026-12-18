@@ -77,7 +77,8 @@ internal static class Endpoint
         {
             return await stockLevelClient.SendAsync(new GetStockLevelRequest(productId), cancellationToken);
         }
-        catch (RequestTimeoutException)
+        // A timeout when nothing answers, a fault when the handler fails.
+        catch (RequestException)
         {
             return new GetStockLevelResponse(0, 0);
         }

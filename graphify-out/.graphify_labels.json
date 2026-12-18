@@ -1,7 +1,6 @@
 {
   "4": "Hybrid DDD (Writes) / VSA (Reads)",
   "33": "Response",
-  "39": "ObservabilityOptions",
   "47": "Outbox Misuse Check",
   "57": "Cross-Module Reference Violation",
   "74": "AsNoTracking Coverage Check",
