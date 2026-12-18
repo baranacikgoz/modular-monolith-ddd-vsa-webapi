@@ -81,6 +81,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "NotFound"
       ]
     },
     {
@@ -161,6 +164,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "NotFound"
       ]
     },
     {

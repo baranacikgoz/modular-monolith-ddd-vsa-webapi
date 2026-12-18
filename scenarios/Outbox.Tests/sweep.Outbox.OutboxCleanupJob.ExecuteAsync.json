@@ -3,7 +3,10 @@
   "scenarios": [
     {
       "test": "Outbox.Tests.OutboxJobsTests.OutboxCleanup_PublishedAndFailedMessagesBeyondRetention_AreDeleted_RecentAndUnpublishedOnesAreKept",
-      "rows": [],
+      "rows": [
+        "OutboxMessage Deleted",
+        "OutboxMessage Deleted"
+      ],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []

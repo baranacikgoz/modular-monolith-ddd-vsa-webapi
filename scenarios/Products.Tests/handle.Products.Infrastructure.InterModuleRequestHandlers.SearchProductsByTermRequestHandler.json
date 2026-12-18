@@ -1,0 +1,19 @@
+{
+  "entry": "handle Products.Infrastructure.InterModuleRequestHandlers.SearchProductsByTermRequestHandler",
+  "scenarios": [
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.SearchProductsByTermRequestHandlerTests.HandleAsync_BlankTerm_ReturnsNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.SearchProductsByTermRequestHandlerTests.SendAsync_TermInTheName_ReturnsOnlyTheMatchingProducts",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

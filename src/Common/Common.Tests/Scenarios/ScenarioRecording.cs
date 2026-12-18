@@ -1,127 +1,20 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Common.Application.Persistence.Inbox;
-using Common.Domain.Entities;
 using Common.InterModuleRequests.Contracts;
 using Common.Tests.OpenApi;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Common.Tests.Scenarios;
-
-/// <summary>
-///     Reads what a save writes while an act is open: the rows (entity, state, changed properties) and the domain events,
-///     which <c>OutboxSaveHelper</c> has already added to the tracker as <see cref="AuditLogEntry" /> rows by then.
-/// </summary>
-internal sealed class ScenarioInterceptor(ScenarioLog log) : SaveChangesInterceptor
-{
-    /// <summary>Set by the auditing interceptor on every row, so they say nothing about the scenario.</summary>
-    private static readonly HashSet<string> _auditColumns =
-        typeof(AuditableEntity).GetProperties().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
-
-    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
-    {
-        Record(eventData.Context);
-        return base.SavingChanges(eventData, result);
-    }
-
-    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
-        DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
-    {
-        Record(eventData.Context);
-        return base.SavingChangesAsync(eventData, result, cancellationToken);
-    }
-
-    private void Record(DbContext? context)
-    {
-        if (context is null || log.Current is not { } act)
-        {
-            return;
-        }
-
-        foreach (var entry in context.ChangeTracker.Entries())
-        {
-            if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted))
-            {
-                continue;
-            }
-
-            switch (entry.Entity)
-            {
-                case AuditLogEntry audit:
-                    lock (act.Gate)
-                    {
-                        act.DomainEvents.Add($"{audit.AggregateType}:{audit.EventType}");
-                    }
-
-                    continue;
-                case ProcessedMessage:
-                    // The consumer inbox is platform bookkeeping, every consumer scenario would carry it.
-                    continue;
-            }
-
-            var properties = Changed(entry);
-            if (entry.State == EntityState.Modified && properties.Count == 0)
-            {
-                continue;
-            }
-
-            var row = properties.Count == 0
-                ? $"{entry.Metadata.ClrType.Name} {entry.State}"
-                : $"{entry.Metadata.ClrType.Name} {entry.State}: {string.Join(", ", properties)}";
-            lock (act.Gate)
-            {
-                act.Rows.Add(row);
-            }
-        }
-    }
-
-    /// <summary>
-    ///     The names of the changed properties. Only an enum or a bool also shows its value: it carries business meaning and
-    ///     is the same on every run, where an id, a date or a text is random test data or personal data.
-    /// </summary>
-    private static List<string> Changed(EntityEntry entry)
-    {
-        var changed = new List<string>();
-        foreach (var property in entry.Properties)
-        {
-            var name = property.Metadata.Name;
-            if (_auditColumns.Contains(name))
-            {
-                continue;
-            }
-
-            var modified = entry.State == EntityState.Modified;
-            if (modified && !property.IsModified)
-            {
-                continue;
-            }
-
-            var type = Nullable.GetUnderlyingType(property.Metadata.ClrType) ?? property.Metadata.ClrType;
-            var valued = type.IsEnum || type == typeof(bool);
-            if (valued)
-            {
-                changed.Add($"{name}={property.CurrentValue}");
-            }
-            else if (modified)
-            {
-                changed.Add(name);
-            }
-        }
-
-        changed.Sort(StringComparer.Ordinal);
-        return changed;
-    }
-}
 
 /// <summary>Tells the open act which endpoint a request reached and how it answered.</summary>
 internal sealed class ScenarioStartupFilter(ScenarioLog log) : IStartupFilter
@@ -215,20 +108,70 @@ internal sealed class ScenarioStartupFilter(ScenarioLog log) : IStartupFilter
     }
 }
 
+/// <summary>
+///     Authenticating a request is the work of the pipeline, not of the entry point the request reaches: what it does (a
+///     token exchange for an API key, a lookup) is no part of the scenario, and whether it runs at all can depend on what
+///     the host has cached.
+/// </summary>
+internal sealed class ScenarioAuthentication(IAuthenticationService inner, ScenarioLog log) : IAuthenticationService
+{
+    public static void Wrap(IServiceCollection services)
+    {
+        var registered = services.Count;
+        for (var i = 0; i < registered; i++)
+        {
+            var descriptor = services[i];
+            if (descriptor.ServiceType != typeof(IAuthenticationService) || descriptor.IsKeyedService)
+            {
+                continue;
+            }
+
+            var key = new InnerKey();
+            services.Add(OutboundRecording.Moved(descriptor, key));
+            services[i] = new ServiceDescriptor(
+                typeof(IAuthenticationService),
+                provider => new ScenarioAuthentication(
+                    provider.GetRequiredKeyedService<IAuthenticationService>(key), provider.GetRequiredService<ScenarioLog>()),
+                descriptor.Lifetime);
+        }
+    }
+
+    public async Task<AuthenticateResult> AuthenticateAsync(HttpContext context, string? scheme)
+    {
+        using var aside = log.Aside();
+        return await inner.AuthenticateAsync(context, scheme);
+    }
+
+    public Task ChallengeAsync(HttpContext context, string? scheme, AuthenticationProperties? properties) =>
+        inner.ChallengeAsync(context, scheme, properties);
+
+    public Task ForbidAsync(HttpContext context, string? scheme, AuthenticationProperties? properties) =>
+        inner.ForbidAsync(context, scheme, properties);
+
+    public Task SignInAsync(HttpContext context, string? scheme, ClaimsPrincipal principal, AuthenticationProperties? properties) =>
+        inner.SignInAsync(context, scheme, principal, properties);
+
+    public Task SignOutAsync(HttpContext context, string? scheme, AuthenticationProperties? properties) =>
+        inner.SignOutAsync(context, scheme, properties);
+
+    private sealed class InnerKey;
+}
+
 internal static class ScenarioRecording
 {
     /// <summary>
-    ///     Adds the recorder to a test host: the log, the startup filter and the interceptor of every module DbContext the
-    ///     host registered. Call it after the modules are registered.
+    ///     Adds the recorder to a test host: the log, the startup filter, the interceptors of every module DbContext the
+    ///     host registered and the stand-in around authentication. Call it after the modules are registered.
     /// </summary>
     public static void Attach(IServiceCollection services, string? connectionString)
     {
         services.AddSingleton(new ScenarioLog(connectionString, ScenarioStore.Default));
-        services.AddSingleton<ScenarioInterceptor>();
+        services.AddSingleton<ScenarioDatabaseRecorder>();
         services.AddSingleton<IStartupFilter, ScenarioStartupFilter>();
         services.AddSingleton<HubLifecycle>();
         services.AddSingleton(OutboundCallList.OfRepository);
         services.Configure<HubOptions>(options => options.AddFilter<ScenarioHubFilter>());
+        ScenarioAuthentication.Wrap(services);
 
         var contexts = services
             .Where(d => d.ServiceType.IsGenericType && d.ServiceType.GetGenericTypeDefinition() == typeof(DbContextOptions<>))
@@ -256,7 +199,8 @@ internal static class ScenarioRecording
 
     private static void AttachTo<TContext>(IServiceCollection services) where TContext : DbContext
     {
-        services.ConfigureDbContext<TContext>((sp, options) => options.AddInterceptors(sp.GetRequiredService<ScenarioInterceptor>()));
+        services.ConfigureDbContext<TContext>(
+            (sp, options) => options.AddInterceptors(sp.GetRequiredService<ScenarioDatabaseRecorder>().Interceptors));
     }
 }
 

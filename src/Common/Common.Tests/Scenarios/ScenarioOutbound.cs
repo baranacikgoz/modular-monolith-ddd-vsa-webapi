@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
+using Common.Domain.ResultMonad;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Common.Tests.Scenarios;
@@ -348,6 +349,60 @@ internal class OutboundProxy : DispatchProxy, IStandIn
             _note.Note(_log, _type, targetMethod, args);
         }
 
-        return StandIns.Pass(targetMethod, _target, args);
+        return HeardAnswers.Hear(StandIns.Pass(targetMethod, _target, args), targetMethod.ReturnType, _log);
+    }
+}
+
+/// <summary>
+///     Notes the refusal that a call on a stand-in answers with. A test makes the failed result its fake answers with while
+///     it arranges, so the act only hears it.
+/// </summary>
+internal static class HeardAnswers
+{
+    /// <summary>The answer the caller gets: the same one, or a task that completes once the refusal in it is noted.</summary>
+    public static object? Hear(object? answer, Type declared, ScenarioLog log)
+    {
+        if (answer is IResult result)
+        {
+            Note(result, log);
+            return answer;
+        }
+
+        if (answer is null || !declared.IsGenericType || !declared.GenericTypeArguments[0].IsAssignableTo(typeof(IResult)))
+        {
+            return answer;
+        }
+
+        var shape = declared.GetGenericTypeDefinition();
+        if (shape == typeof(Task<>))
+        {
+            return Listening(nameof(Awaited), declared).Invoke(null, [answer, log]);
+        }
+
+        return shape == typeof(ValueTask<>)
+            ? Listening(nameof(AwaitedValue), declared).Invoke(null, [answer, log])
+            : answer;
+    }
+
+    private static MethodInfo Listening(string name, Type declared) =>
+        typeof(HeardAnswers).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static)!
+            .MakeGenericMethod(declared.GenericTypeArguments);
+
+    private static async Task<T> Awaited<T>(Task<T> answer, ScenarioLog log) where T : IResult
+    {
+        var result = await answer;
+        Note(result, log);
+        return result;
+    }
+
+    private static ValueTask<T> AwaitedValue<T>(ValueTask<T> answer, ScenarioLog log) where T : IResult =>
+        new(Awaited(answer.AsTask(), log));
+
+    private static void Note(IResult? result, ScenarioLog log)
+    {
+        if (result?.Error is { } error)
+        {
+            log.NoteRefusal(error.Key);
+        }
     }
 }

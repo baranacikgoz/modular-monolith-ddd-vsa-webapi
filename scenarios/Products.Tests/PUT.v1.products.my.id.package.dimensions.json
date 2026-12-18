@@ -12,6 +12,15 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MySetPackageDimensions_WithASideThatRoundsToZero_ReturnsInvalidPackageDimensionsAndStoresNothing",
+      "status": 400,
+      "errorKey": "InvalidPackageDimensions",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MySetPackageDimensions_WithAZeroSide_ReturnsBadRequest",
       "status": 400,
       "rows": [],
@@ -23,7 +32,7 @@
       "test": "Products.Tests.Endpoints.Products.MySetPackageDimensionsTests.MySetPackageDimensions_WithValidValues_StoresThemAndRecordsTheEvent",
       "status": 204,
       "rows": [
-        "PackageDimensions Added"
+        "Product Modified: PackageDimensions"
       ],
       "domainEvents": [
         "Product:V1ProductPackageDimensionsChangedDomainEvent"

@@ -1,0 +1,30 @@
+{
+  "entry": "POST /v1/stores/",
+  "handler": "Products.Endpoints.Stores.v1.Create.Endpoint.CreateStoreAsync",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.CreateTests.Create_ForAUserWhoAlreadyHasAStore_ReturnsConflictAndSavesNothing",
+      "status": 409,
+      "errorKey": "ViolatesUniqueConstraint",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.CreateTests.Create_ForAUserWithoutAStore_OpensAnActiveStoreAndAnnouncesItAndItsAccess",
+      "status": 200,
+      "rows": [
+        "Store Added: Status=Active"
+      ],
+      "domainEvents": [
+        "Store:V1StoreCreatedDomainEvent"
+      ],
+      "integrationEvents": [
+        "StoreAccessChangedIntegrationEvent",
+        "StoreCreatedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    }
+  ]
+}

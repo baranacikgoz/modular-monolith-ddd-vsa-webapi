@@ -2,6 +2,7 @@ using Common.Application.Search;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Infrastructure.InterModuleRequestHandlers;
@@ -34,7 +35,11 @@ public class SearchProductsByTermRequestHandlerTests(IntegrationTestWebAppFactor
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, $"{word} desk lamp", "Office chair");
         var client = Scope.ServiceProvider.GetRequiredService<IInterModuleRequestClient<SearchProductsByTermRequest, SearchProductsByTermResponse>>();
 
-        var response = await client.SendAsync(new SearchProductsByTermRequest(word), CancellationToken.None);
+        SearchProductsByTermResponse response;
+        using (Act())
+        {
+            response = await client.SendAsync(new SearchProductsByTermRequest(word), CancellationToken.None);
+        }
 
         Assert.Equal([seeded.Products[0].Id.Value], response.ProductIds);
         Assert.False(response.IsTruncated);
@@ -43,7 +48,12 @@ public class SearchProductsByTermRequestHandlerTests(IntegrationTestWebAppFactor
     [Fact]
     public async Task HandleAsync_BlankTerm_ReturnsNothing()
     {
-        var response = await Handler().HandleAsync(new SearchProductsByTermRequest("   "), CancellationToken.None);
+        SearchProductsByTermResponse response;
+        using (Act())
+        {
+            response = await ScenarioActs.RequestHandlerAsync<SearchProductsByTermRequestHandler, SearchProductsByTermRequest, SearchProductsByTermResponse>(
+                Factory.Services, new SearchProductsByTermRequest("   "));
+        }
 
         Assert.Empty(response.ProductIds);
         Assert.False(response.IsTruncated);

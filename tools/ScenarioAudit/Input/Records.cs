@@ -9,7 +9,8 @@ internal sealed record RecordedScenario(
     IReadOnlyList<string> Rows,
     IReadOnlyList<string> DomainEvents,
     IReadOnlyList<string> IntegrationEvents,
-    IReadOnlyList<string> OutboundCalls);
+    IReadOnlyList<string> OutboundCalls,
+    IReadOnlyList<string>? Refusals = null);
 
 /// <summary>
 ///     The committed file of one entry point. <see cref="Project" /> is the test project whose folder holds it,

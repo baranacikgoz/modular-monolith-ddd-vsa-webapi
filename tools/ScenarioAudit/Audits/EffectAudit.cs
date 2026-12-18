@@ -21,8 +21,9 @@ namespace ScenarioAudit.Audits;
 ///     </list>
 ///     Only what a scenario records is compared: outbound calls, integration events, domain events, rows and the error key of a
 ///     refusal. A refusal of the pipeline (authentication, validation, binding) has no card, so the error key is only read
-///     in the direction of the card. What an entry point causes behind a published message belongs to the card of the handler
-///     of that message, so it is not asked of the scenarios of the publisher.
+///     in the direction of the card. What an entry point causes behind a published message or a request to another module
+///     belongs to the card of the handler of that message, so it is not asked of the scenarios of the sender. The refusal of
+///     a request handler is asked of the sender all the same: it is the sender's answer.
 /// </summary>
 internal static class EffectAudit
 {
@@ -82,15 +83,14 @@ internal static class EffectAudit
         var rows = observed.Rows.Values.ToList();
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
-        // What runs behind a published message is the effect of the handler of that message, which has its own card.
-        foreach (var effect in entry.Card.Effects.Where(e => !e.Via.Any(hop => hop.StartsWith("publishes ", StringComparison.Ordinal))))
+        foreach (var effect in entry.Card.Effects.Where(e => !IsOfAnotherCard(e)))
         {
             var proven = effect.Kind switch
             {
                 "calls" or "sends" or "stores" => observed.Calls.Contains(effect.Target),
                 "publishes" => observed.IntegrationEvents.Contains(effect.Target),
                 "raises" => effect.Target == UntypedDomainEvent || observed.DomainEvents.Contains(effect.Target),
-                "refuses" => observed.ErrorKeys.Contains(ErrorKey(effect.Target)),
+                "refuses" => observed.ErrorKeys.Contains(effect.ErrorKey ?? MemberName(effect.Target)),
                 "inserts" or "upserts" => rows.Exists(row => row.Entity == effect.Target),
                 "deletes" => rows.Exists(row => row.Entity == effect.Target && row.State == "Deleted"),
                 "writes" => effect.Target.StartsWith(AuditBase, StringComparison.Ordinal) || WriteIsSeen(rows, effect.Target),
@@ -104,14 +104,25 @@ internal static class EffectAudit
         }
     }
 
+    /// <summary>
+    ///     Whether the effect belongs to the card of a message handler. A test host replaces the handler of another module,
+    ///     so only the refusal such a handler answers with shows at the sender of the request.
+    /// </summary>
+    private static bool IsOfAnotherCard(CardEffect effect) =>
+        effect.Via.Any(hop => hop.StartsWith("publishes ", StringComparison.Ordinal)
+                              || (effect.Kind != "refuses" && hop.StartsWith("requests ", StringComparison.Ordinal)));
+
     private static readonly string[] OutboundKinds = ["calls", "sends", "stores"];
     private static readonly string[] PublishKinds = ["publishes"];
     private static readonly string[] RaiseKinds = ["raises"];
 
     private static string Line(EntryPoint entry, string kind, string target) => $"{entry.Id} | {kind} | {target}";
 
-    /// <summary>A refusal is written <c>StoreErrors.NotPendingApproval</c> or <c>IdentityErrors.X()</c>, a scenario keeps the member name.</summary>
-    private static string ErrorKey(string target)
+    /// <summary>
+    ///     A refusal is written <c>StoreErrors.NotPendingApproval</c> or <c>IdentityErrors.X()</c>. Where the card could not
+    ///     read its key, the key is taken to be the member name.
+    /// </summary>
+    private static string MemberName(string target)
     {
         var member = target[(target.LastIndexOf('.') + 1)..];
         return member.EndsWith("()", StringComparison.Ordinal) ? member[..^2] : member;

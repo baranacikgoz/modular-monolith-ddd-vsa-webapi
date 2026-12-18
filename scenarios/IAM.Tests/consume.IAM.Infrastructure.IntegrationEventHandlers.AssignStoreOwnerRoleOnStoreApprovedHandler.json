@@ -17,6 +17,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.AssignRealmRoleAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
       ]
     },
     {
@@ -26,6 +29,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.AssignRealmRoleAsync"
+      ],
+      "refusals": [
+        "NotFound"
       ]
     },
     {

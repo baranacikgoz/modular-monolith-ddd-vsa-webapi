@@ -37,6 +37,9 @@ internal static class Conventions
 
     public const string ErrorTypeName = "Error";
 
+    /// <summary>The property of an error that names the refusal to the caller.</summary>
+    public const string ErrorKeyProperty = "Key";
+
     public const string RaiseMethod = "RaiseEvent";
 
     public const string CollectMethod = "Collect";
@@ -48,6 +51,46 @@ internal static class Conventions
 
     public const string DbSetType = "DbSet";
 
+    /// <summary>The object-relational mapper, whose builders and configuration interface the persistence model is read from.</summary>
+    public const string MapperNamespace = "Microsoft.EntityFrameworkCore";
+
+    public const string EntityConfigurationInterface = "IEntityTypeConfiguration";
+
+    public const string EntityMethod = "Entity";
+
+    public const string OwnsOne = "OwnsOne";
+
+    public const string OwnsMany = "OwnsMany";
+    public const string ComplexProperty = "ComplexProperty";
+
+    /// <summary>The call of the mapper that names a property a set-based update writes.</summary>
+    public const string SetProperty = "SetProperty";
+
+    public static readonly IReadOnlySet<string> SetBasedDeletes =
+        new HashSet<string>(StringComparer.Ordinal) { "ExecuteDelete", "ExecuteDeleteAsync" };
+
+    public static readonly IReadOnlySet<string> SetBasedUpdates =
+        new HashSet<string>(StringComparer.Ordinal) { "ExecuteUpdate", "ExecuteUpdateAsync" };
+
+    public const string HasOne = "HasOne";
+
+    public const string HasMany = "HasMany";
+
+    public const string WithOne = "WithOne";
+
+    public const string WithMany = "WithMany";
+
+    public const string HasForeignKey = "HasForeignKey";
+
+    public const string IsRequired = "IsRequired";
+
+    public const string OnDelete = "OnDelete";
+
+    public static readonly IReadOnlySet<string> CascadingDeleteBehaviors = new HashSet<string>(StringComparer.Ordinal) { "Cascade", "ClientCascade" };
+
+    public static readonly IReadOnlySet<string> CollectionAdders =
+        new HashSet<string>(StringComparer.Ordinal) { "Add", "AddRange", "Insert", "InsertRange", "UnionWith" };
+
     /// <summary>Platform code (the result helpers, the outbox, the base DbContext) is never walked into: it holds no business effect.</summary>
     public const string PlatformProjectPrefix = "Common.";
 
@@ -55,8 +98,11 @@ internal static class Conventions
 
     public const string DomainNamespacePart = ".Domain";
 
-    public static readonly IReadOnlySet<string> CollectionMutators =
-        new HashSet<string>(StringComparer.Ordinal) { "Add", "AddRange", "Remove", "RemoveAt", "RemoveAll", "Clear", "Insert" };
+    public static readonly IReadOnlySet<string> CollectionMutators = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "Add", "AddRange", "Insert", "InsertRange", "UnionWith",
+        "Remove", "RemoveAt", "RemoveAll", "RemoveRange", "RemoveWhere", "ExceptWith", "IntersectWith", "Clear"
+    };
 
     /// <summary>An interface whose name ends like this is taken to be a way out of the system until a list says it is not.</summary>
     public static readonly IReadOnlyList<string> GatewayInterfaceSuffixes =

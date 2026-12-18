@@ -2,14 +2,13 @@ using System.Text;
 using Common.Application.Auth;
 using Common.Application.Jobs;
 using Common.Application.Options;
-using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
+using Common.IntegrationEvents;
 using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using NSubstitute;
 using Products.Application.Exports;
 using Products.Application.Persistence;
 using Products.Domain.Products;
@@ -21,6 +20,8 @@ using Xunit;
 
 namespace Products.Tests.Exports;
 
+/// <summary>The acts deliver the queue message to the consumer the host builds. A test that bends an option runs a runner of its
+/// own instead and is no act.</summary>
 public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) : ProductsIntegrationTest(factory)
 {
     private static readonly string[] Header = ["Name", "Description", "Quantity", "Price", "Sku", "Id", "StoreId", "CreatedOn"];
@@ -34,13 +35,19 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         return job;
     }
 
-    private async Task RunMessageAsync(ProductExportJobId jobId, IOptions<ProductsOptions>? options = null, IPrivateObjectStore? objectStore = null)
+    private Task DeliverAsync(ProductExportJobId jobId)
+    {
+        return ConsumerHarness.DeliverAsync<RunProductExportJobHandler, ProductExportRequestedIntegrationEvent>(
+            Factory.Services, new ProductExportRequestedIntegrationEvent(jobId.Value));
+    }
+
+    private async Task RunMessageAsync(ProductExportJobId jobId, IOptions<ProductsOptions> options)
     {
         using var scope = Factory.Services.CreateScope();
         var runner = new ProductExportJobRunner(
             scope.ServiceProvider.GetRequiredService<IProductsDbContext>(),
-            objectStore ?? PrivateStore,
-            options ?? TestOptions.Products(),
+            PrivateStore,
+            options,
             scope.ServiceProvider.GetRequiredService<IBackgroundUserContext>(),
             HostClock,
             NullLogger<ProductExportJobRunner>.Instance);
@@ -68,7 +75,10 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(TestIds.Next()), "Other store product");
         var queued = await QueueJobAsync(wanted.Store.Id);
 
-        await RunMessageAsync(queued.Id);
+        using (Act())
+        {
+            await DeliverAsync(queued.Id);
+        }
 
         var job = await ReadJobAsync(queued.Id);
         Assert.Equal(JobStatus.Succeeded, job.Status);
@@ -101,7 +111,10 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         Db.ChangeTracker.Clear();
         var queued = await QueueJobAsync(store.Id);
 
-        await RunMessageAsync(queued.Id);
+        using (Act())
+        {
+            await DeliverAsync(queued.Id);
+        }
 
         var lines = ReadCsv(await ReadJobAsync(queued.Id)).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         var skuColumn = lines[0].Split(',').ToList().IndexOf("Sku");
@@ -114,7 +127,10 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     {
         var queued = await QueueJobAsync();
 
-        await RunMessageAsync(queued.Id);
+        using (Act())
+        {
+            await DeliverAsync(queued.Id);
+        }
 
         var header = ReadCsv(await ReadJobAsync(queued.Id)).Split("\r\n", StringSplitOptions.RemoveEmptyEntries)[0].Split(',');
         Assert.Equal(Workbooks.ImportColumns, header.Take(Workbooks.ImportColumns.Count));
@@ -142,7 +158,10 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "Added later");
         var queued = await QueueJobAsync(queuedOn: HostNow.AddHours(-1));
 
-        await RunMessageAsync(queued.Id);
+        using (Act())
+        {
+            await DeliverAsync(queued.Id);
+        }
 
         var job = await ReadJobAsync(queued.Id);
         Assert.Equal(JobStatus.Succeeded, job.Status);
@@ -153,10 +172,14 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     [Fact]
     public async Task Run_MoreProductsThanTheRowLimit_FailsWithRowLimitExceededAndWritesNoFile()
     {
-        await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "P1", "P2");
+        var names = Enumerable.Range(1, IntegrationTestWebAppFactory.ExportMaxRows + 1).Select(i => $"P{i}").ToArray();
+        await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, names);
         var queued = await QueueJobAsync();
 
-        await RunMessageAsync(queued.Id, TestOptions.Products(o => o.ExportMaxRows = 1));
+        using (Act())
+        {
+            await DeliverAsync(queued.Id);
+        }
 
         var job = await ReadJobAsync(queued.Id);
         Assert.Equal(JobStatus.Failed, job.Status);
@@ -170,10 +193,12 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     {
         await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "P1");
         var queued = await QueueJobAsync();
-        var broken = Substitute.For<IPrivateObjectStore>();
-        broken.UploadAsync(Arg.Any<UploadObjectRequest>(), Arg.Any<CancellationToken>()).Returns<Task>(_ => throw new InvalidOperationException("storage down"));
+        PrivateStore.OnNextUpload(() => throw new InvalidOperationException("storage down"));
 
-        await RunMessageAsync(queued.Id, objectStore: broken);
+        using (Act())
+        {
+            await DeliverAsync(queued.Id);
+        }
 
         var job = await ReadJobAsync(queued.Id);
         Assert.Equal(JobStatus.Failed, job.Status);
@@ -185,10 +210,12 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     {
         await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser, "P1");
         var queued = await QueueJobAsync();
-        var cancelling = Substitute.For<IPrivateObjectStore>();
-        cancelling.UploadAsync(Arg.Any<UploadObjectRequest>(), Arg.Any<CancellationToken>()).Returns<Task>(_ => throw new OperationCanceledException());
+        PrivateStore.OnNextUpload(() => throw new OperationCanceledException());
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => RunMessageAsync(queued.Id, objectStore: cancelling));
+        using (Act())
+        {
+            await Assert.ThrowsAsync<OperationCanceledException>(() => DeliverAsync(queued.Id));
+        }
 
         Assert.Equal(JobStatus.Queued, (await ReadJobAsync(queued.Id)).Status);
     }
@@ -199,7 +226,10 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         var queued = await QueueJobAsync();
         await Db.ExportJobs.Where(j => j.Id == queued.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.Status, JobStatus.Running));
 
-        await RunMessageAsync(queued.Id);
+        using (Act())
+        {
+            await DeliverAsync(queued.Id);
+        }
 
         Assert.Equal(JobStatus.Running, (await ReadJobAsync(queued.Id)).Status);
         Assert.Empty(PrivateStore.Keys);

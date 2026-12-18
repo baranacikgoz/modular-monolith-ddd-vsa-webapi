@@ -84,6 +84,55 @@ public class ExportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         Assert.Single((await OutboxEventsAsync()).OfType<ProductExportRequestedIntegrationEvent>());
     }
 
+    private Task SetStatusAsync(ProductExportJobId jobId, JobStatus status)
+    {
+        return WriteAsAnotherProcessAsync($"""UPDATE "Products"."ExportJobs" SET "Status" = {(int)status} WHERE "Id" = {jobId.Value}""");
+    }
+
+    [Fact]
+    public async Task Export_LosingTheRaceToAnotherRequest_ReturnsThatJobAndQueuesNothing()
+    {
+        var winner = await AddJobAsync(DefaultUser);
+        await SetStatusAsync(winner.Id, JobStatus.Succeeded);
+        ConcurrentWriter.BeforeSaveOf<ProductExportJob>(() => SetStatusAsync(winner.Id, JobStatus.Queued));
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsync(new Uri("/v1/products/exports", UriKind.Relative), null);
+        }
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        var job = await response.Content.ReadFromJsonAsync<ExportResponse>(JsonSerializerOptions);
+        Assert.Equal(winner.Id, job!.JobId);
+        Assert.Equal(1, await Db.ExportJobs.CountAsync());
+        Assert.Empty((await OutboxEventsAsync()).OfType<ProductExportRequestedIntegrationEvent>());
+    }
+
+    [Fact]
+    public async Task Export_LosingTheRaceToAJobThatFinishesMeanwhile_ReturnsConflictAlreadyQueuedAndQueuesNothing()
+    {
+        var winner = await AddJobAsync(DefaultUser);
+        await SetStatusAsync(winner.Id, JobStatus.Succeeded);
+        ConcurrentWriter.BeforeSaveOf<ProductExportJob>(async () =>
+        {
+            await SetStatusAsync(winner.Id, JobStatus.Queued);
+            // The next lookup of the active job is the one after the failed save: the winner is done by then.
+            ConcurrentWriter.BeforeQueryTagged("FindActiveAsync", () => SetStatusAsync(winner.Id, JobStatus.Succeeded));
+        });
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsync(new Uri("/v1/products/exports", UriKind.Relative), null);
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains(ProductExportErrors.AlreadyQueued.Key, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(1, await Db.ExportJobs.CountAsync());
+        Assert.Empty((await OutboxEventsAsync()).OfType<ProductExportRequestedIntegrationEvent>());
+    }
+
     [Fact]
     public async Task GetExport_OwnJob_ReturnsItsStatus()
     {

@@ -28,6 +28,20 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.UpdateTests.Update_ActiveStore_ChangesNameDescriptionAndAddressAndRecordsAnEventForEach",
+      "status": 204,
+      "rows": [
+        "Store Modified: Address, Description, Name"
+      ],
+      "domainEvents": [
+        "Store:V1StoreNameUpdatedDomainEvent",
+        "Store:V1StoreDescriptionUpdatedDomainEvent",
+        "Store:V2StoreAddressUpdatedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
     }
   ]
 }

@@ -3,7 +3,9 @@
   "scenarios": [
     {
       "test": "Outbox.Tests.OutboxJobsTests.InboxCleanup_ProcessedMessagesOlderThanTheIdempotencyWindow_AreDeleted_FreshOnesAreKept",
-      "rows": [],
+      "rows": [
+        "ProcessedMessage Deleted"
+      ],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []

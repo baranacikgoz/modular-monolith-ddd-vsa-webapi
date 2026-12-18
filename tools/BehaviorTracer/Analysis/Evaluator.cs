@@ -1,3 +1,4 @@
+using BehaviorTracer.Model;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,7 +8,7 @@ namespace BehaviorTracer.Analysis;
 /// <summary>
 ///     Evaluates the small part of C# that decides a branch from what the call site passes: constants and enum
 ///     members, parameters, locals that are never reassigned, objects built with their arguments, switch
-///     expressions, conditionals, and calls of methods whose whole body is one expression. Everything else is
+///     expressions, conditionals, casts of built objects, and calls of methods whose whole body is one expression. Everything else is
 ///     <see cref="Value.Unknown" />. A condition with an unknown operand can still be decided by a known one
 ///     (<c>unknown &amp;&amp; false</c> is false), exactly as the language would.
 /// </summary>
@@ -37,6 +38,9 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
             SwitchExpressionSyntax switchExpression => EvaluateSwitch(switchExpression, model, frame, depth),
             BaseObjectCreationExpressionSyntax creation => EvaluateCreation(creation, model, frame, depth),
             InvocationExpressionSyntax invocation => EvaluateInvocation(invocation, model, frame, depth),
+            CastExpressionSyntax cast => Evaluate(cast.Expression, model, frame, depth) is var inner and (ObjectValue or ChoiceValue)
+                ? inner
+                : Value.Unknown,
             _ => Value.Unknown
         };
     }
@@ -45,8 +49,7 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
     public Value[] BindArguments(InvocationExpressionSyntax call, IMethodSymbol target, SemanticModel model, Frame frame, int depth)
     {
         var original = target.ReducedFrom ?? target;
-        var values = new Value[original.Parameters.Length];
-        Array.Fill(values, Value.Unknown);
+        var values = Unknowns(original);
 
         var offset = 0;
         if (target.ReducedFrom is not null && values.Length > 0)
@@ -57,19 +60,42 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
             offset = 1;
         }
 
-        for (var i = 0; i < call.ArgumentList.Arguments.Count; i++)
+        Bind(values, original, call.ArgumentList, offset, model, frame, depth);
+        return values;
+    }
+
+    /// <summary>The same for a constructor, called with the arguments of the creation of an object.</summary>
+    public Value[] BindArguments(BaseObjectCreationExpressionSyntax creation, IMethodSymbol constructor, SemanticModel model, Frame frame)
+    {
+        var values = Unknowns(constructor);
+        if (creation.ArgumentList is { } list)
         {
-            var argument = call.ArgumentList.Arguments[i];
+            Bind(values, constructor, list, 0, model, frame, 0);
+        }
+
+        return values;
+    }
+
+    private static Value[] Unknowns(IMethodSymbol method)
+    {
+        var values = new Value[method.Parameters.Length];
+        Array.Fill(values, Value.Unknown);
+        return values;
+    }
+
+    private void Bind(Value[] values, IMethodSymbol method, ArgumentListSyntax list, int offset, SemanticModel model, Frame frame, int depth)
+    {
+        for (var i = 0; i < list.Arguments.Count; i++)
+        {
+            var argument = list.Arguments[i];
             var position = argument.NameColon is { } name
-                ? IndexOfParameter(original, name.Name.Identifier.Text)
+                ? IndexOfParameter(method, name.Name.Identifier.Text)
                 : i + offset;
             if (position >= 0 && position < values.Length)
             {
                 values[position] = Evaluate(argument.Expression, model, frame, depth + 1);
             }
         }
-
-        return values;
     }
 
     private static int IndexOfParameter(IMethodSymbol method, string name)
@@ -213,6 +239,7 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
     {
         ConstantValue constant => constant.Content is null,
         ObjectValue { MaybeNull: false } => false,
+        ChoiceValue choice when choice.Choices.All(c => !c.Object.MaybeNull) => false,
         _ => null
     };
 
@@ -290,7 +317,38 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
             return builtElse with { MaybeNull = true };
         }
 
+        if (whenTrue is (ObjectValue or ChoiceValue) && whenFalse is (ObjectValue or ChoiceValue))
+        {
+            var text = ConditionText.Reduced(conditional.Condition, model, frame, this);
+            return OneOf([(whenTrue, new Condition(text, false, false)), (whenFalse, new Condition(text, true, false))]);
+        }
+
         return AreEqual(whenTrue, whenFalse) == true ? whenTrue : Value.Unknown;
+    }
+
+    // Objects of one type are one object of that type, of which only what they agree on is known. Objects of several types
+    // are kept apart, each with what picks it.
+    private static Value OneOf(IReadOnlyList<(Value Value, Condition When)> options)
+    {
+        var choices = options
+            .SelectMany(option => option.Value switch
+            {
+                ObjectValue built => [new Choice(built, [option.When])],
+                ChoiceValue nested => nested.Choices.Select(c => c with { When = [option.When, .. c.When] }),
+                _ => []
+            })
+            .ToList();
+
+        var first = choices[0].Object;
+        if (!choices.TrueForAll(c => SymbolEqualityComparer.Default.Equals(c.Object.Type, first.Type)))
+        {
+            return new ChoiceValue(choices);
+        }
+
+        var agreed = first.Properties
+            .Where(p => choices.TrueForAll(c => c.Object.Properties.TryGetValue(p.Key, out var other) && AreEqual(p.Value, other) == true))
+            .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+        return new ObjectValue(first.Type, agreed, choices.Exists(c => c.Object.MaybeNull));
     }
 
     private Value EvaluateSwitch(SwitchExpressionSyntax switchExpression, SemanticModel model, Frame frame, int depth)
@@ -298,7 +356,7 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
         var governing = Evaluate(switchExpression.GoverningExpression, model, frame, depth);
         if (governing is UnknownValue)
         {
-            return Value.Unknown;
+            return ObjectsOfTheArms(switchExpression, model, frame, depth);
         }
 
         foreach (var arm in switchExpression.Arms)
@@ -313,6 +371,20 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
         }
 
         return Value.Unknown;
+    }
+
+    // A switch that cannot be decided still answers with one of the objects its arms build, when every arm that answers does.
+    private Value ObjectsOfTheArms(SwitchExpressionSyntax switchExpression, SemanticModel model, Frame frame, int depth)
+    {
+        var governing = ConditionText.Compact(switchExpression.GoverningExpression);
+        var options = switchExpression.Arms
+            .Where(arm => arm.Expression is not ThrowExpressionSyntax)
+            .Select(arm => (
+                Value: Evaluate(arm.Expression, model, frame, depth + 1),
+                When: new Condition($"{governing} is {ConditionText.Compact(arm.Pattern)}", false, true)))
+            .ToList();
+
+        return options.Count > 0 && options.TrueForAll(o => o.Value is ObjectValue or ChoiceValue) ? OneOf(options) : Value.Unknown;
     }
 
     private Value EvaluateCreation(BaseObjectCreationExpressionSyntax creation, SemanticModel model, Frame frame, int depth)
@@ -341,7 +413,7 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
             }
         }
 
-        return new ObjectValue(ProgramIndex.Key(type), properties, MaybeNull: false);
+        return new ObjectValue(type, properties, MaybeNull: false);
     }
 
     // A constructor parameter named in camel case stands for the property of the same name in Pascal case.

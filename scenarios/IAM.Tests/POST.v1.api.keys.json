@@ -9,7 +9,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "NotFound"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_ReturnsTheKeyOnce_AndNeitherListNorGetShowsIt",

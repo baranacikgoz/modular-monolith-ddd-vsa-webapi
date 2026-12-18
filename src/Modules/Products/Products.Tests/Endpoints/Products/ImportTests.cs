@@ -153,6 +153,64 @@ public class ImportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         Assert.Equal(1, await Db.ImportJobs.CountAsync());
     }
 
+    /// <summary>A finished import of the default user, which a test turns back into the active one to play the request that
+    /// wins the race.</summary>
+    private async Task<ProductImportJob> SeedFinishedJobAsync(ProductTemplate template)
+    {
+        var job = ProductImportJob.Queue(
+            new ProductImportJobId(TestIds.Next()), DefaultUser, HostNow.AddHours(-1), new StoreId(TestIds.Next()), template.Id,
+            "request-of-the-winner", "products.xlsx", "key", string.Empty);
+        job.MarkSucceeded(HostNow.AddMinutes(-59));
+        Db.ImportJobs.Add(job);
+        await Db.SaveChangesAsync();
+        return job;
+    }
+
+    private Task SetStatusAsync(ProductImportJobId jobId, JobStatus status)
+    {
+        return WriteAsAnotherProcessAsync($"""UPDATE "Products"."ImportJobs" SET "Status" = {(int)status} WHERE "Id" = {jobId.Value}""");
+    }
+
+    [Fact]
+    public async Task Import_LosingTheRaceToAnotherUpload_ReturnsThatJobDeletesItsOwnUploadAndQueuesNothing()
+    {
+        var (template, _) = await SeedStoreAndTemplateAsync();
+        var winner = await SeedFinishedJobAsync(template);
+        PrivateStore.OnNextUpload(() => SetStatusAsync(winner.Id, JobStatus.Queued));
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        }
+
+        Assert.Equal(winner.Id, (await ReadJobAsync(response)).JobId);
+        Assert.Equal(1, await Db.ImportJobs.CountAsync());
+        Assert.Empty(PrivateStore.Keys);
+        Assert.Empty((await OutboxEventsAsync()).OfType<ProductImportRequestedIntegrationEvent>());
+    }
+
+    [Fact]
+    public async Task Import_LosingTheRaceToAJobThatFinishesMeanwhile_ReturnsConflictAlreadyQueuedAndKeepsNoUpload()
+    {
+        var (template, _) = await SeedStoreAndTemplateAsync();
+        var winner = await SeedFinishedJobAsync(template);
+        PrivateStore.OnNextUpload(() => SetStatusAsync(winner.Id, JobStatus.Queued));
+        PrivateStore.OnNextDelete(() => SetStatusAsync(winner.Id, JobStatus.Succeeded));
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), SmallWorkbook, "request-1", template.Id.Value);
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains(ProductImportErrors.AlreadyQueued.Key, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(1, await Db.ImportJobs.CountAsync());
+        Assert.Empty(PrivateStore.Keys);
+        Assert.Empty((await OutboxEventsAsync()).OfType<ProductImportRequestedIntegrationEvent>());
+    }
+
     [Fact]
     public async Task Import_WithoutAStore_Returns404()
     {

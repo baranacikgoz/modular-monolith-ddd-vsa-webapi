@@ -10,8 +10,11 @@ internal sealed record Card(string Kind, string Id, CardRoute? Route, IReadOnlyL
 
 internal sealed record CardRoute(string Verb, string Template);
 
-/// <summary>One effect of a card. <see cref="Via" /> is the chain of calls and hops between the entry point and the effect.</summary>
-internal sealed record CardEffect(string Kind, string Target, IReadOnlyList<string> Via);
+/// <summary>
+///     One effect of a card. <see cref="Via" /> is the chain of calls and hops between the entry point and the effect,
+///     <see cref="ErrorKey" /> the key a refusal answers with.
+/// </summary>
+internal sealed record CardEffect(string Kind, string Target, IReadOnlyList<string> Via, string? ErrorKey = null);
 
 internal static class CardsFile
 {

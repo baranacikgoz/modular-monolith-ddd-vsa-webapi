@@ -6,13 +6,16 @@
       "test": "Inventory.Tests.Endpoints.StockLevels.BulkAdjustTests.BulkAdjust_AnotherJobQueuedWhileTheFileWasStored_DeletesTheUploadAndAnswersWithThatJob",
       "status": 202,
       "rows": [
-        "StockBulkAdjustJob Added: Status=Queued"
+        "StockBulkAdjustJob Modified: Status=Queued"
       ],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
         "IPrivateObjectStore.DeleteAsync",
         "IPrivateObjectStore.UploadAsync"
+      ],
+      "refusals": [
+        "AlreadyQueued"
       ]
     },
     {
@@ -20,7 +23,8 @@
       "status": 409,
       "errorKey": "AlreadyQueued",
       "rows": [
-        "StockBulkAdjustJob Added: Status=Queued"
+        "StockBulkAdjustJob Modified: Status=Queued",
+        "StockBulkAdjustJob Modified: Status=Succeeded"
       ],
       "domainEvents": [],
       "integrationEvents": [],

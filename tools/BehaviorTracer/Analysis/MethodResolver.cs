@@ -25,8 +25,12 @@ internal sealed class MethodResolver(ProgramIndex index)
         return model.GetTypeInfo(receiver).Type is { IsSealed: true, TypeKind: TypeKind.Class } type ? ProgramIndex.Key(type) : null;
     }
 
-    public static ExpressionSyntax? ReceiverOf(ExpressionSyntax expression) =>
-        expression is MemberAccessExpressionSyntax access ? access.Expression : null;
+    public static ExpressionSyntax? ReceiverOf(ExpressionSyntax expression) => expression switch
+    {
+        MemberAccessExpressionSyntax access => access.Expression,
+        MemberBindingExpressionSyntax => expression.Ancestors().OfType<ConditionalAccessExpressionSyntax>().FirstOrDefault()?.Expression,
+        _ => null
+    };
 
     public static IMethodSymbol? TargetOf(InvocationExpressionSyntax call, SemanticModel model)
     {

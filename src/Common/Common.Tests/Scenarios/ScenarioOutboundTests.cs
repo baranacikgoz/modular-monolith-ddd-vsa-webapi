@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Common.Application.Storage;
+using Common.Domain.ResultMonad;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,7 +18,9 @@ public sealed class ScenarioOutboundTests : IDisposable
     private const string Entry = "POST /v1/bookings/{bookingItemId}/cancel";
 
     private const string List = """
-        { "effectPaths": [ { "type": "IShopSender", "kind": "sends", "methods": [ "SendAsync" ] } ] }
+        { "effectPaths": [
+            { "type": "IShopSender", "kind": "sends", "methods": [ "SendAsync" ] },
+            { "type": "IShopGateway", "kind": "calls", "methods": [ "AskAsync" ] } ] }
         """;
 
     private readonly string _root = Path.Combine(Path.GetTempPath(), "scenario-outbound-" + Guid.NewGuid().ToString("N"), "scenarios");
@@ -35,6 +39,23 @@ public sealed class ScenarioOutboundTests : IDisposable
         Task SendAsync(string to);
         Task<int> CountAsync();
         void Fail();
+    }
+
+    /// <summary>A gateway that answers what the caller hands it, as a test's fake answers what the test arranged.</summary>
+    public interface IShopGateway
+    {
+        Result Judge(Result answer);
+        Task<Result> AskAsync(Result answer);
+        ValueTask<Result<int>> AskCountAsync(Result<int> answer);
+    }
+
+    private sealed class ShopGateway : IShopGateway
+    {
+        public Result Judge(Result answer) => answer;
+
+        public Task<Result> AskAsync(Result answer) => Task.FromResult(answer);
+
+        public ValueTask<Result<int>> AskCountAsync(Result<int> answer) => ValueTask.FromResult(answer);
     }
 
     private sealed class ShopSender : IShopSender
@@ -115,6 +136,35 @@ public sealed class ScenarioOutboundTests : IDisposable
 
         Assert.Equal(["a"], sender.Sent);
         Assert.Null(log.Current);
+    }
+
+    [Theory]
+    [InlineData("result")]
+    [InlineData("task")]
+    [InlineData("value task")]
+    public async Task Call_AnsweredWithAFailedResultMadeBeforeTheAct_IsARefusalOfTheAct(string shape)
+    {
+        var (log, provider) = Host(s => s.AddSingleton<IShopGateway, ShopGateway>());
+        var failed = Result.Failure(new Error { Key = "ShopClosed" });
+        var failedCount = Result<int>.Failure(new Error { Key = "ShopClosed" });
+
+        using (log.Begin("Shop.Tests", "T"))
+        {
+            var gateway = provider.GetRequiredService<IShopGateway>();
+            var answer = shape switch
+            {
+                "result" => (IResult)gateway.Judge(failed),
+                "task" => await gateway.AskAsync(failed),
+                _ => await gateway.AskCountAsync(failedCount)
+            };
+            Assert.Equal("ShopClosed", answer.Error!.Key);
+            log.NoteRequest(Entry, 204, null);
+        }
+
+        using var file = JsonDocument.Parse(await ScenarioTextAsync());
+        Assert.Equal(
+            ["ShopClosed"],
+            file.RootElement.GetProperty("scenarios")[0].GetProperty("refusals").EnumerateArray().Select(key => key.GetString()));
     }
 
     [Fact]

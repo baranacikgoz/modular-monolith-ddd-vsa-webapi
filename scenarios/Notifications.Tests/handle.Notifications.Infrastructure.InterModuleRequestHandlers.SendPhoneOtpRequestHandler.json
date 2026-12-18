@@ -29,6 +29,9 @@
       "outboundCalls": [
         "IOtpService.StoreAsync",
         "ISmsGateway.SendAsync"
+      ],
+      "refusals": [
+        "Throttled"
       ]
     },
     {
@@ -39,6 +42,9 @@
       "outboundCalls": [
         "IOtpService.StoreAsync",
         "ISmsGateway.SendAsync"
+      ],
+      "refusals": [
+        "ProviderUnavailable"
       ]
     },
     {

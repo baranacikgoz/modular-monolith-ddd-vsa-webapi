@@ -9,6 +9,9 @@
       "outboundCalls": [
         "INotificationDispatcher.SendToUserAsync",
         "IPushGateway.SendAsync"
+      ],
+      "refusals": [
+        "ProviderUnavailable"
       ]
     },
     {

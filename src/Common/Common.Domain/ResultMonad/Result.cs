@@ -7,7 +7,11 @@ public sealed class Result : IResult
     {
     }
 
-    private Result(Error? error) => Error = error;
+    private Result(Error? error)
+    {
+        Error = error;
+        Refusals.Note(error);
+    }
     public bool IsFailure => Error is not null;
 
     public static Result Success { get; } = new(null);
@@ -72,6 +76,7 @@ public sealed class Result<T> : IResult
     {
         Value = value;
         Error = error;
+        Refusals.Note(error);
     }
 
     public T? Value { get; }

@@ -1,3 +1,4 @@
+using ScenarioAudit.Input;
 using Xunit;
 using static ScenarioAudit.Tests.Fixture;
 
@@ -104,6 +105,45 @@ public class EffectAuditTests
     }
 
     [Fact]
+    public void RefusalWhoseErrorKeyDiffersFromItsMember_IsProvenByTheKeyTheCardCarries()
+    {
+        var card = CardsFile.Parse(
+            """
+            {"entries":[{"kind":"route","id":"Shop.Endpoints.Stores.v1.Approve.Endpoint.ApproveAsync","route":{"verb":"POST","template":"{id}/approve"},
+             "effects":[{"kind":"refuses","target":"StoreErrors.AlreadyExists","errorKey":"StoreAlreadyExists","via":[]},
+                        {"kind":"refuses","target":"StoreErrors.Removed","errorKey":"StoreRemovedByPlatform","via":[]}]}]}
+            """)[0];
+
+        var findings = Compare(card, Scenario("A.B", errorKey: "StoreAlreadyExists"), Scenario("A.C", errorKey: "Removed"));
+
+        Assert.Equal([$"{Id} | refuses | StoreErrors.Removed"], findings.UnprovenEffects);
+    }
+
+    [Fact]
+    public void RefusalThatAScenarioRecordedOnTheWay_ProvesTheRefusalOfAnEntryPointThatAnswersNoKey()
+    {
+        var card = Route(Id, "POST", "{id}/approve", Effect("refuses", "StoreErrors.Gone"), Effect("refuses", "StoreErrors.Closed"));
+        var scenario = Input.RecordFiles.Parse(
+            "Shop.Tests", "p", """{"entry":"e","scenarios":[{"test":"t","rows":[],"domainEvents":[],"integrationEvents":[],"outboundCalls":[],"refusals":["Gone"]}]}""")
+            .Scenarios[0];
+
+        var findings = Compare(card, scenario);
+
+        Assert.Equal([$"{Id} | refuses | StoreErrors.Closed"], findings.UnprovenEffects);
+    }
+
+    [Fact]
+    public void ValueRecordedInsideAChangedProperty_IsListedByTheWriteOfThatProperty()
+    {
+        var card = Route(Id, "POST", "{id}/approve", Effect("writes", "Store.Profile"));
+
+        var findings = Compare(card, Scenario("A.B", rows: ["Store Modified: Profile, Profile.IsOpen=True"]));
+
+        Assert.Empty(findings.TracerGaps);
+        Assert.Empty(findings.UnprovenEffects);
+    }
+
+    [Fact]
     public void ErrorKeyOfThePipeline_IsNoGapBecauseNoCardListsthePipeline()
     {
         var findings = Compare(Route(Id, "POST", "{id}/approve"), Scenario("A.B", errorKey: "Unauthorized"));
@@ -134,6 +174,25 @@ public class EffectAuditTests
         var findings = Compare(card, Scenario("A.B", integrationEvents: ["StoreApprovedIntegrationEvent"]));
 
         Assert.Empty(findings.UnprovenEffects);
+    }
+
+    [Fact]
+    public void EffectBehindARequest_IsTheHandlersAndOnlyItsRefusalIsAskedOfTheCaller()
+    {
+        var behind = new[] { "Approve.Endpoint.ApproveAsync", "requests ProvisionUserRequest", "Handlers.ProvisionUser.HandleAsync" };
+        var card = Route(
+            Id,
+            "POST",
+            "{id}/approve",
+            Effect("requests", "ProvisionUserRequest"),
+            Effect("calls", "IIdentityProvider.CreateAsync", behind),
+            Effect("writes", "User.Name", behind),
+            Effect("raises", "V1UserRegisteredDomainEvent", behind),
+            Effect("refuses", "UserErrors.Taken", behind));
+
+        var findings = Compare(card, Scenario("A.B"));
+
+        Assert.Equal([$"{Id} | refuses | UserErrors.Taken"], findings.UnprovenEffects);
     }
 
     [Fact]

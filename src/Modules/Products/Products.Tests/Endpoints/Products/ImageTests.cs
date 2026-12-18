@@ -118,6 +118,31 @@ public class ImageTests(IntegrationTestWebAppFactory factory) : ProductsIntegrat
     }
 
     [Fact]
+    public async Task AddImage_ProductThatAlreadyHasTheMostImages_ReturnsConflictAndStoresNothing()
+    {
+        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, Owner, "Lamp");
+        var product = seeded.Products[0];
+        var max = Scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<Common.Application.Options.ProductsOptions>>().Value.MaxImagesPerProduct;
+        for (var i = 0; i < max; i++)
+        {
+            Assert.False(seeded.Store.AddProductImage(product, $"products/{product.Id}/images/{i}.png", "image/png", 10, max).IsFailure);
+        }
+
+        await Db.SaveChangesAsync();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await UploadAsync(AuthorizedClient(), product.Id, Png());
+        }
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains(ProductErrors.ImageLimitReached.Key, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Empty(PublicStore.Keys);
+        Assert.Equal(max, await Db.Set<ProductImage>().CountAsync(i => i.ProductId == product.Id));
+    }
+
+    [Fact]
     public async Task AddImage_ProductOfAnotherOwner_Returns404()
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, new ApplicationUserId(TestIds.Next()), "Lamp");

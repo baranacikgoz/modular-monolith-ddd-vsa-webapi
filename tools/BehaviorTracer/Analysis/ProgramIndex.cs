@@ -16,7 +16,7 @@ internal sealed record Implementation(string MethodKey, string ConcreteType);
 /// <summary>
 ///     Every method body of the analyzed projects with the relations a walk needs: who handles which message, which
 ///     class implements which interface member, which class wraps another one of the same interface (a decorator),
-///     and which class declares which method.
+///     which class declares which method, and what the persistence model stores.
 /// </summary>
 internal sealed class ProgramIndex
 {
@@ -28,12 +28,17 @@ internal sealed class ProgramIndex
     private readonly Dictionary<string, string> _baseOf = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _methodType = new(StringComparer.Ordinal);
     private readonly HashSet<string> _decorators = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Dictionary<string, ITypeSymbol>> _typeArguments = new(StringComparer.Ordinal);
 
     private ProgramIndex()
     {
     }
 
     public IReadOnlyDictionary<string, MethodBody> Bodies => _bodies;
+
+    public PersistenceModel Persistence { get; } = new();
+
+    public ErrorKeys Errors { get; } = new();
 
     public IEnumerable<HandlerEntry> AllHandlers => _handlers.Values.SelectMany(list => list);
 
@@ -69,6 +74,9 @@ internal sealed class ProgramIndex
 
     public bool IsDecorator(string typeKey) => _decorators.Contains(typeKey);
 
+    /// <summary>What the type parameters of the generic base classes of a class stand for in it, by their names.</summary>
+    public IReadOnlyDictionary<string, ITypeSymbol>? TypeArgumentsOf(string typeKey) => _typeArguments.GetValueOrDefault(typeKey);
+
     /// <summary>The method of that name and parameter count that a class gives, looking at its base classes in turn.</summary>
     public string? FindInHierarchy(string typeKey, string methodName, int arity)
     {
@@ -93,9 +101,12 @@ internal sealed class ProgramIndex
         var model = project.Compilation.GetSemanticModel(tree);
         foreach (var node in tree.GetRoot().DescendantNodes())
         {
+            Persistence.Add(node, model);
+            Errors.Add(node, model);
             switch (node)
             {
-                case MethodDeclarationSyntax or AccessorDeclarationSyntax when model.GetDeclaredSymbol(node) is IMethodSymbol method:
+                case MethodDeclarationSyntax or AccessorDeclarationSyntax or ConstructorDeclarationSyntax
+                    when model.GetDeclaredSymbol(node) is IMethodSymbol method:
                     AddBody(project.Name, node, model, method);
                     break;
                 case ClassDeclarationSyntax when model.GetDeclaredSymbol(node) is INamedTypeSymbol type:
@@ -112,6 +123,7 @@ internal sealed class ProgramIndex
     {
         MethodDeclarationSyntax method => method.Body is not null || method.ExpressionBody is not null,
         AccessorDeclarationSyntax accessor => accessor.Body is not null || accessor.ExpressionBody is not null,
+        ConstructorDeclarationSyntax constructor => constructor.Body is not null || constructor.ExpressionBody is not null,
         _ => false
     };
 
@@ -148,6 +160,8 @@ internal sealed class ProgramIndex
             return;
         }
 
+        AddTypeArguments(type);
+
         if (WrapsItsOwnInterface(type))
         {
             _decorators.Add(Key(type));
@@ -156,6 +170,22 @@ internal sealed class ProgramIndex
         AddHandlers(type);
         AddHubMethods(type);
         AddImplementations(type);
+    }
+
+    private void AddTypeArguments(INamedTypeSymbol type)
+    {
+        for (var parent = type.BaseType; parent is not null; parent = parent.BaseType)
+        {
+            for (var i = 0; i < parent.TypeArguments.Length; i++)
+            {
+                if (!_typeArguments.TryGetValue(Key(type), out var arguments))
+                {
+                    _typeArguments[Key(type)] = arguments = new Dictionary<string, ITypeSymbol>(StringComparer.Ordinal);
+                }
+
+                arguments.TryAdd(parent.OriginalDefinition.TypeParameters[i].Name, parent.TypeArguments[i]);
+            }
+        }
     }
 
     // A client reaches every public method a hub declares, the ones of a base class of its own included, and the platform

@@ -30,6 +30,15 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_ProductThatAlreadyHasTheMostImages_ReturnsConflictAndStoresNothing",
+      "status": 409,
+      "errorKey": "ImageLimitReached",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.ImageTests.AddImage_SameFileTwice_SecondUploadIsAConflict",
       "status": 409,
       "errorKey": "ImageAlreadyAdded",

@@ -2,6 +2,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Products;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Domain.Stores;
@@ -67,9 +68,13 @@ public class GetStoresPageRequestHandlerTests(IntegrationTestWebAppFactory facto
         var inactive = Store.Create(NewOwner(), "Inactive", "Description", "Address");
         inactive.Deactivate();
         await SaveAsync(inactive);
-        var handler = new GetStoresPageRequestHandler(Db, TestOptions.Products());
 
-        var page = await handler.HandleAsync(new GetStoresPageRequest(null, 100), CancellationToken.None);
+        GetStoresPageResponse page;
+        using (Act())
+        {
+            page = await ScenarioActs.RequestHandlerAsync<GetStoresPageRequestHandler, GetStoresPageRequest, GetStoresPageResponse>(
+                Factory.Services, new GetStoresPageRequest(null, 100));
+        }
 
         var byId = page.Stores.ToDictionary(s => s.StoreId);
         Assert.True(byId[active.Id.Value].IsActive);

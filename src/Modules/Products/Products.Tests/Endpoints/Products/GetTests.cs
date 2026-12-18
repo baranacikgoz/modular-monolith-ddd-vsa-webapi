@@ -2,9 +2,14 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Common.Domain.StronglyTypedIds;
+using Common.InterModuleRequests.Inventory;
 using Common.Tests;
 using Common.Tests.Helpers;
+using Fault = MassTransit.Fault;
+using RequestFaultException = MassTransit.RequestFaultException;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
 using Products.Domain.Products;
@@ -17,8 +22,11 @@ namespace Products.Tests.Endpoints.Products;
 [Collection("IntegrationTestCollection")]
 public class GetTests : BaseIntegrationTest
 {
+    private readonly IntegrationTestWebAppFactory _factory;
+
     public GetTests(IntegrationTestWebAppFactory factory) : base(factory)
     {
+        _factory = factory;
     }
 
     [Fact]
@@ -60,6 +68,43 @@ public class GetTests : BaseIntegrationTest
         Assert.Equal("My Product", result.Name);
         Assert.Equal(10, result.Quantity);
         Assert.Equal(99.99m, result.Price);
+    }
+
+    [Fact]
+    public async Task Get_WhenInventoryFails_ReturnsTheProductWithNothingAvailable()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
+
+        var store = Store.Create(new ApplicationUserId(TestIds.Next()), TestData.CompanyName(), TestData.Sentence(), TestData.FullAddress());
+        var template = ProductTemplate.Create(TestData.CompanyName(), TestData.ProductName(), TestData.Color());
+        var product = Product.Create(store.Id, template.Id, "Faulted Product", "My Desc", 10, 99.99m);
+        store.AddProduct(product);
+        db.Stores.Add(store);
+        db.ProductTemplates.Add(template);
+        await db.SaveChangesAsync();
+
+        var fault = Substitute.For<Fault>();
+        fault.Exceptions.Returns([]);
+        var failure = new RequestFaultException(nameof(GetStockLevelRequest), fault);
+        _factory.StockLevelClient
+            .SendAsync(Arg.Is<GetStockLevelRequest>(r => r.ProductId == product.Id.Value), Arg.Any<CancellationToken>())
+            .ThrowsAsync(failure);
+
+        var client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("TestScheme");
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await client.GetAsync(new Uri($"/v1/products/{product.Id}", UriKind.Relative));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var result = await response.Content.ReadFromJsonAsync<Response>(JsonSerializerOptions);
+        Assert.NotNull(result);
+        Assert.Equal("Faulted Product", result.Name);
+        Assert.Equal(0, result.AvailableQuantity);
     }
 
     [Fact]

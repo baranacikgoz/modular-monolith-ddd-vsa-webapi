@@ -66,6 +66,64 @@ public class VirtualCallTests
     }
 
     [Fact]
+    public void Trace_PlatformBaseThatCallsBackIntoTheClass_ListsWhatTheOverridesDoAndNothingOfItsOwn()
+    {
+        const string platform = """
+            namespace Common.Lib
+            {
+                public static class LibErrors
+                {
+                    public static readonly Error Own = new("own");
+                }
+
+                public abstract class Reconciliation
+                {
+                    protected Error? Run()
+                    {
+                        _ = LibErrors.Own;
+                        return Page();
+                    }
+
+                    private Error? Page() => Apply();
+
+                    protected abstract Error? Apply();
+                }
+            }
+            """;
+        const string app = """
+            global using Platform;
+
+            namespace Fixture
+            {
+                using Common.Lib;
+
+                public static class JobErrors
+                {
+                    public static readonly Error Applied = new("applied");
+                }
+
+                public sealed class Job : Reconciliation
+                {
+                    public Error? Reconcile() => Run();
+
+                    protected override Error? Apply() => JobErrors.Applied;
+                }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/run", Handle);
+
+                    private static Error? Handle(Job job) => job.Reconcile();
+                }
+            }
+            """;
+
+        var (cards, _) = Fixture.Trace([("Common.Lib", platform), ("App", app)]);
+
+        Assert.Equal(["Refuses JobErrors.Applied"], Fixture.Lines(Fixture.CardOf(cards, "Endpoint.Handle")));
+    }
+
+    [Fact]
     public void Trace_ReceiverOfAnOpenBaseClass_LeavesTheVirtualCallUndecided()
     {
         Assert.Equal(

@@ -169,12 +169,8 @@
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenTheSaveReturnsAConflict_DeletesTheJustCreatedOwner",
       "status": 409,
       "errorKey": "ViolatesUniqueConstraint",
-      "rows": [
-        "Store Added: Status=PendingApproval"
-      ],
-      "domainEvents": [
-        "Store:V1StoreApplicationSubmittedDomainEvent"
-      ],
+      "rows": [],
+      "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [],
       "requests": [

@@ -39,11 +39,9 @@
       "status": 204,
       "rows": [
         "StockReservation Modified: ProviderReference, Status=Committed",
-        "StockReservation Modified: ProviderReference, Status=Committed",
         "StockReservation Modified: Status=RequiresReconciliation"
       ],
       "domainEvents": [
-        "StockReservation:V1StockReservationCommittedDomainEvent",
         "StockReservation:V1StockReservationCommittedDomainEvent",
         "StockReservation:V1StockReservationCommitConflictDetectedDomainEvent"
       ],
@@ -56,11 +54,9 @@
       "test": "Inventory.Tests.Endpoints.StockReservations.CommitTests.Commit_WebhookConfirmsTheSameReferenceJustBeforeTheSave_ReloadsAndSucceedsWithOneEvent",
       "status": 204,
       "rows": [
-        "StockReservation Modified: ProviderReference, Status=Committed",
         "StockReservation Modified: ProviderReference, Status=Committed"
       ],
       "domainEvents": [
-        "StockReservation:V1StockReservationCommittedDomainEvent",
         "StockReservation:V1StockReservationCommittedDomainEvent"
       ],
       "integrationEvents": [

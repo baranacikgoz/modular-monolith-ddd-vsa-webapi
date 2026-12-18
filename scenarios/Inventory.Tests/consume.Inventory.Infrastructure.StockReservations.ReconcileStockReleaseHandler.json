@@ -8,6 +8,10 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "NotFound",
+        "ReservationReadOnly"
       ]
     },
     {
@@ -17,6 +21,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "CannotRelease"
       ]
     },
     {
@@ -24,14 +31,20 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "WarehouseCredentialUnreadable"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_DummyConnectionOnAProductionHost_KeepsTheMarker",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "WarehouseDummyProviderNotAllowedInProduction"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_OpenCircuitOfTheConnection_SendsNothingAndKeepsTheMarker",
@@ -40,6 +53,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayCircuitOpen"
       ]
     },
     {
@@ -74,14 +90,20 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "NotFound"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_ReservationWithoutAReleaseAttempt_AsksTheWarehouseNothing",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "NoReleaseAttempt"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseAddressRefusedAtConnect_KeepsTheMarker",
@@ -90,6 +112,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayAddressNotAllowed"
       ]
     },
     {
@@ -99,6 +124,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayCallFailed"
       ]
     },
     {
@@ -108,6 +136,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayEndpointNotFound"
       ]
     },
     {
@@ -117,6 +148,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayMalformedResponse"
       ]
     },
     {
@@ -126,6 +160,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayThrottled"
       ]
     },
     {
@@ -135,6 +172,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayOutcomeUnknown"
       ]
     },
     {
@@ -148,6 +188,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.ReconcileReleaseAsync"
+      ],
+      "refusals": [
+        "NotFound"
       ]
     }
   ]

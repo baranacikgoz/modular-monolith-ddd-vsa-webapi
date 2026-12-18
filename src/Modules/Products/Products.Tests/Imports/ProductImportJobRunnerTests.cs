@@ -11,18 +11,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using NSubstitute;
 using Products.Application.Imports;
 using Products.Application.Persistence;
 using Products.Domain.Stores;
 using Products.Infrastructure.Imports;
+using Products.Tests.Stores;
 using Products.Tests.Support;
 using Xunit;
 
 namespace Products.Tests.Imports;
 
-/// <summary>Slice tests run with the outbox processor off, so these run the job the way the queue consumer would, in a DI
-/// scope of their own, against a workbook held by the in-memory object store.</summary>
+/// <summary>The acts deliver the queue message to the consumer the host builds, against a workbook held by the in-memory object
+/// store. A test that bends an option runs a runner of its own instead and is no act.</summary>
 public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) : ProductsIntegrationTest(factory)
 {
     private static readonly ApplicationUserId Requester = new(DefaultIdType.Parse("018f2a00-0000-7000-8000-00000000000b"));
@@ -50,17 +50,21 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         return (job, seeded);
     }
 
-    /// <summary>One consumer message: a fresh DI scope, the way a queue delivery gets one. Options default to the host's own.</summary>
+    private Task DeliverAsync(ProductImportJobId jobId)
+    {
+        return ConsumerHarness.DeliverAsync<RunProductImportJobHandler, ProductImportRequestedIntegrationEvent>(
+            Factory.Services, new ProductImportRequestedIntegrationEvent(jobId.Value));
+    }
+
+    /// <summary>One run of a runner with options of its own, in a fresh DI scope, the way a queue delivery gets one.</summary>
     private async Task RunMessageAsync(
-        ProductImportJobId jobId, IOptions<ProductsOptions>? products = null, IOptions<BulkImportOptions>? bulkImport = null,
-        IPrivateObjectStore? objectStore = null, Func<IProductsDbContext, IProductsDbContext>? wrapDbContext = null)
+        ProductImportJobId jobId, IOptions<ProductsOptions>? products = null, IOptions<BulkImportOptions>? bulkImport = null)
     {
         using var scope = Factory.Services.CreateScope();
         var services = scope.ServiceProvider;
-        var dbContext = services.GetRequiredService<IProductsDbContext>();
         var runner = new ProductImportJobRunner(
-            wrapDbContext?.Invoke(dbContext) ?? dbContext,
-            objectStore ?? PrivateStore,
+            services.GetRequiredService<IProductsDbContext>(),
+            PrivateStore,
             services.GetRequiredService<IIntegrationEventOutbox>(),
             products ?? TestOptions.Products(),
             bulkImport ?? TestOptions.BulkImport(),
@@ -70,6 +74,8 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
 
         await runner.RunAsync(jobId, CancellationToken.None);
     }
+
+    private T Option<T>() where T : class => Scope.ServiceProvider.GetRequiredService<IOptions<T>>().Value;
 
     private async Task<ProductImportJob> ReadJobAsync(ProductImportJobId jobId)
     {
@@ -93,7 +99,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
             ["Office chair", "Mesh", 2, 120m],
             ["Bookshelf", "Oak", 1, 300m]));
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);
@@ -133,7 +142,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
                 ["Table", "", 4, 30m]),
             "Desk lamp", "Sofa");
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);
@@ -160,7 +172,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     {
         var (job, seeded) = await QueueJobAsync(uiCulture, Workbooks.Build(["Desk lamp", "LED", 5, 49.9m], ["Office chair", "Mesh", 2, 120m]));
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var products = await ProductsOfAsync(seeded.Store.Id);
         Assert.Equal(2, products.Count);
@@ -178,44 +193,46 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         Assert.Equal(before, CultureInfo.CurrentUICulture);
     }
 
-    [Fact]
-    public async Task Run_StoreNotActive_RejectsEveryNewProductRowWithTheStoreStatusKey()
+    [Theory]
+    [MemberData(nameof(StoreStatusGuardTests.NonActiveStatuses), MemberType = typeof(StoreStatusGuardTests))]
+    public async Task Run_StoreNotActive_RejectsEveryNewProductRowWithTheStoreStatusKey(StoreStatus status, string expectedKey)
     {
         var (job, seeded) = await QueueJobAsync(Workbooks.Build(["Desk lamp", "LED", 5, 49.9m], ["Chair", "", 1, 5m]));
-        var store = await Db.Stores.SingleAsync(s => s.Id == seeded.Store.Id);
-        store.Suspend();
-        await Db.SaveChangesAsync();
-        Db.ChangeTracker.Clear();
+        await Db.Stores.Where(s => s.Id == seeded.Store.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, status));
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);
         Assert.Equal(0, finished.ProductsCreated);
         Assert.Equal(2, finished.RowsRejected);
-        Assert.All(finished.RowErrors, e => Assert.Equal("StoreIsSuspended", e.Reason));
+        Assert.All(finished.RowErrors, e => Assert.Equal(expectedKey, e.Reason));
         Assert.Empty(await ProductsOfAsync(seeded.Store.Id));
     }
 
-    [Fact]
-    public async Task Run_StoreNotActive_RejectsRowsThatWouldUpdateAnExistingProductAndChangesNothing()
+    [Theory]
+    [MemberData(nameof(StoreStatusGuardTests.NonActiveStatuses), MemberType = typeof(StoreStatusGuardTests))]
+    public async Task Run_StoreNotActive_RejectsRowsThatWouldUpdateAnExistingProductAndChangesNothing(StoreStatus status, string expectedKey)
     {
         var (job, seeded) = await QueueJobAsync(
             Workbooks.Build(["Desk lamp", "New description", 9, 99m], ["Chair", "", 1, 5m]),
             "Desk lamp");
-        var store = await Db.Stores.SingleAsync(s => s.Id == seeded.Store.Id);
-        store.Suspend();
-        await Db.SaveChangesAsync();
-        Db.ChangeTracker.Clear();
+        await Db.Stores.Where(s => s.Id == seeded.Store.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, status));
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);
         Assert.Equal(0, finished.ProductsCreated);
         Assert.Equal(0, finished.ProductsUpdated);
         Assert.Equal(2, finished.RowsRejected);
-        Assert.All(finished.RowErrors, e => Assert.Equal("StoreIsSuspended", e.Reason));
+        Assert.All(finished.RowErrors, e => Assert.Equal(expectedKey, e.Reason));
         var lamp = Assert.Single(await ProductsOfAsync(seeded.Store.Id));
         Assert.Equal(("Description", 5, 10m), (lamp.Description, lamp.Quantity, lamp.Price));
     }
@@ -257,6 +274,118 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     }
 
     [Fact]
+    public async Task Run_FirstMessageOfAFileBiggerThanOneMessage_ImportsItsShareStoresTheCursorAndQueuesItself()
+    {
+        // One message takes ImportBatchesPerMessage batches of SaveChunkSize rows: the last row here is one row beyond that.
+        var perMessage = Option<ProductsOptions>().ImportBatchesPerMessage * Option<BulkImportOptions>().SaveChunkSize;
+        object[][] rows = [["First", "", 1, 5m], .. Enumerable.Repeat(new object[] { "", "no name", 1, 5m }, perMessage - 1), ["Last", "", 1, 5m]];
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(rows));
+
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
+
+        var stored = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Queued, stored.Status);
+        Assert.Equal((perMessage + 1, perMessage + 1, perMessage), (stored.TotalRows, stored.LastProcessedRow, stored.Progress));
+        Assert.Equal(["First"], (await ProductsOfAsync(seeded.Store.Id)).Select(p => p.Name));
+        Assert.Single((await OutboxEventsAsync()).OfType<ProductImportRequestedIntegrationEvent>(), e => e.JobId == job.Id.Value);
+        Assert.Single(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Run_LastMessageOfABiggerFile_ImportsOnlyTheRowsAfterTheCursorAndSucceedsTheJob()
+    {
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m], ["P2", "", 1, 5m], ["P3", "", 1, 5m]));
+        await Db.ImportJobs.Where(j => j.Id == job.Id).ExecuteUpdateAsync(s => s
+            .SetProperty(j => j.TotalRows, 3)
+            .SetProperty(j => j.LastProcessedRow, 3)
+            .SetProperty(j => j.Progress, 2)
+            .SetProperty(j => j.ProductsCreated, 2));
+
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal((3, 3), (finished.Progress, finished.ProductsCreated));
+        Assert.Equal(["P3"], (await ProductsOfAsync(seeded.Store.Id)).Select(p => p.Name));
+        Assert.Empty((await OutboxEventsAsync()).OfType<ProductImportRequestedIntegrationEvent>());
+        Assert.Empty(PrivateStore.Keys);
+    }
+
+    [Theory]
+    [InlineData("MissingName")]
+    [InlineData("NameTooLong")]
+    [InlineData("DescriptionTooLong")]
+    [InlineData("SkuTooLong")]
+    [InlineData("InvalidQuantity")]
+    [InlineData("InvalidPrice")]
+    public async Task Run_RowThatCannotBeRead_IsRejectedWithItsReasonAndTheOtherRowsAreImported(string reason)
+    {
+        object[] bad = reason switch
+        {
+            "MissingName" => ["", "no name", 1, 5m],
+            "NameTooLong" => [new string('n', Domain.Products.Constants.NameMaxLength + 1), "", 1, 5m],
+            "DescriptionTooLong" => ["Lamp", new string('d', Domain.Products.Constants.DescriptionMaxLength + 1), 1, 5m],
+            "SkuTooLong" => ["Lamp", "", 1, 5m, new string('s', Domain.Products.Constants.SkuMaxLength + 1)],
+            "InvalidQuantity" => ["Lamp", "", 0, 5m],
+            "InvalidPrice" => ["Lamp", "", 1, "12,5"],
+            _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null)
+        };
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(bad, ["Good", "", 1, 5m]));
+
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal([new ProductImportRowError(2, reason)], finished.RowErrors);
+        Assert.Equal(1, finished.ProductsCreated);
+        Assert.Equal(["Good"], (await ProductsOfAsync(seeded.Store.Id)).Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task Run_UploadThatCannotBeDownloaded_FailsTheJobWithUnexpectedErrorAndDeletesTheUpload()
+    {
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m]));
+        PrivateStore.OnNextDownload(() => throw new InvalidOperationException("storage down"));
+
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Failed, finished.Status);
+        Assert.Equal(ProductImportErrors.UnexpectedError, finished.FailureKey);
+        Assert.Empty(await ProductsOfAsync(seeded.Store.Id));
+        Assert.Empty(PrivateStore.Keys);
+    }
+
+    [Fact]
+    public async Task Run_UploadThatCannotBeDeleted_SucceedsTheJobAndKeepsTheKeyForHousekeeping()
+    {
+        var (job, _) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m]));
+        PrivateStore.OnNextDelete(() => throw new InvalidOperationException("storage down"));
+
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
+
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal(job.ObjectKey, finished.ObjectKey);
+        Assert.Equal([job.ObjectKey], PrivateStore.Keys);
+    }
+
+    [Fact]
     public async Task Run_MoreRejectedRowsThanTheStoredCap_KeepsTheFirstOnesAndCountsAll()
     {
         var (job, _) = await QueueJobAsync(Workbooks.Build(["", "", 1, 5m], ["", "", 1, 5m], ["", "", 1, 5m], ["", "", 1, 5m]));
@@ -271,9 +400,13 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     [Fact]
     public async Task Run_FileOverTheRowCap_FailsWithTooManyRowsAndImportsNothing()
     {
-        var (job, seeded) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m], ["P2", "", 1, 5m], ["P3", "", 1, 5m]));
+        var overTheCap = Enumerable.Repeat(new object[] { "P" }, Option<BulkImportOptions>().MaxRows + 1).ToArray();
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(overTheCap));
 
-        await RunMessageAsync(job.Id, bulkImport: TestOptions.BulkImport(o => o.MaxRows = 2));
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Failed, finished.Status);
@@ -287,7 +420,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     {
         var (job, _) = await QueueJobAsync("this is not a workbook"u8.ToArray());
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Failed, finished.Status);
@@ -300,7 +436,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         var (job, seeded) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m]));
         await Db.Stores.Where(s => s.Id == seeded.Store.Id).ExecuteDeleteAsync();
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Failed, finished.Status);
@@ -310,30 +449,26 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     [Fact]
     public async Task Run_ConcurrentWriterOnTheStoreDuringABatch_RejectsThatBatchsRowsAndGoesOnWithTheNext()
     {
-        var (job, seeded) = await QueueJobAsync(Workbooks.Build(
-            ["P1", "", 1, 5m], ["P2", "", 1, 5m], ["P3", "", 1, 5m]));
+        // The first batch is exactly SaveChunkSize rows, so the last row is the next batch.
+        var chunk = Option<BulkImportOptions>().SaveChunkSize;
+        object[][] rows =
+            [["P1", "", 1, 5m], ["P2", "", 1, 5m], .. Enumerable.Repeat(new object[] { "", "no name", 1, 5m }, chunk - 2), ["P3", "", 1, 5m]];
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(rows));
         var storeId = seeded.Store.Id;
 
         // Another request edits the store between the runner's read and its first save.
-        async Task ConcurrentWriteAsync()
-        {
-            using var other = Factory.Services.CreateScope();
-            await other.ServiceProvider.GetRequiredService<IProductsDbContext>().Stores
-                .Where(s => s.Id == storeId)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Version, x => x.Version + 1));
-        }
+        ConcurrentWriter.BeforeSaveOf<Domain.Products.Product>(
+            () => WriteAsAnotherProcessAsync($"""UPDATE "Products"."Stores" SET "Version" = "Version" + 1 WHERE "Id" = {storeId.Value}"""));
 
-        await RunMessageAsync(
-            job.Id,
-            bulkImport: TestOptions.BulkImport(o => o.SaveChunkSize = 2),
-            wrapDbContext: inner => new ConflictingProductsDbContext(inner, ConcurrentWriteAsync));
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);
-        Assert.Equal(2, finished.RowsRejected);
-        Assert.Equal(
-            [new ProductImportRowError(2, ProductImportErrors.ConcurrentUpdate.Key), new ProductImportRowError(3, ProductImportErrors.ConcurrentUpdate.Key)],
-            finished.RowErrors);
+        Assert.Equal(chunk, finished.RowsRejected);
+        Assert.All(finished.RowErrors, e => Assert.Equal(ProductImportErrors.ConcurrentUpdate.Key, e.Reason));
         Assert.Equal(1, finished.ProductsCreated);
         Assert.Equal(["P3"], (await ProductsOfAsync(storeId)).Select(p => p.Name));
     }
@@ -344,7 +479,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         var (job, seeded) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m]));
         await Db.ImportJobs.Where(j => j.Id == job.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.Status, JobStatus.Running));
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         Assert.Equal(JobStatus.Running, (await ReadJobAsync(job.Id)).Status);
         Assert.Empty(await ProductsOfAsync(seeded.Store.Id));
@@ -354,10 +492,12 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     public async Task Run_CancelledMidFile_HandsTheJobBackWithAMessageOfItsOwnAndRethrows()
     {
         var (job, _) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m]));
-        var cancelling = Substitute.For<IPrivateObjectStore>();
-        cancelling.DownloadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns<Task<Stream>>(_ => throw new OperationCanceledException());
+        PrivateStore.OnNextDownload(() => throw new OperationCanceledException());
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => RunMessageAsync(job.Id, objectStore: cancelling));
+        using (Act())
+        {
+            await Assert.ThrowsAsync<OperationCanceledException>(() => DeliverAsync(job.Id));
+        }
 
         Assert.Equal(JobStatus.Queued, (await ReadJobAsync(job.Id)).Status);
         Assert.Single((await OutboxEventsAsync()).OfType<ProductImportRequestedIntegrationEvent>(), e => e.JobId == job.Id.Value);
@@ -370,7 +510,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
             ["Desk lamp", "", 5, 49.9m, "SKU-1"],
             ["Office chair", "", 2, 120m, ""]));
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var products = await ProductsOfAsync(seeded.Store.Id);
         Assert.Equal("SKU-1", products.Single(p => p.Name == "Desk lamp").Sku);
@@ -391,7 +534,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);
@@ -411,7 +557,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         await Db.SaveChangesAsync();
         Db.ChangeTracker.Clear();
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal([new ProductImportRowError(2, "SkuDiffers")], finished.RowErrors);
@@ -426,7 +575,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
             Workbooks.Build(["Lamp", "new description", 9, 12m], ["Chair", "", 1, 5m]),
             "Lamp", "Lamp");
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);
@@ -449,7 +601,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         await AddProductAsync(seeded, "Lamp", "SKU-A");
         await AddProductAsync(seeded, "Lamp", "SKU-B");
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Empty(finished.RowErrors);
@@ -470,7 +625,10 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
         await AddProductAsync(seeded, "Lamp", "SKU-A");
         await AddProductAsync(seeded, "Lamp", "SKU-B");
 
-        await RunMessageAsync(job.Id);
+        using (Act())
+        {
+            await DeliverAsync(job.Id);
+        }
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal([new ProductImportRowError(2, "AmbiguousProductName")], finished.RowErrors);
@@ -487,20 +645,19 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     [Fact]
     public async Task Run_ConcurrentWriterTakesASkuDuringABatch_RejectsThatBatchInsteadOfFailingTheJob()
     {
-        var (job, seeded) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m, "SKU-1"], ["P2", "", 1, 5m, "SKU-2"]));
+        var (job, seeded) = await QueueJobAsync(
+            Workbooks.Build(["P1", "", 1, 5m, "SKU-1"], ["P2", "", 1, 5m, "SKU-2"]), "Concurrent");
         var storeId = seeded.Store.Id;
-        var templateId = seeded.Template.Id;
+        var otherId = seeded.Products[0].Id;
 
-        // Another request adds a product with the same SKU between the runner's read and its save.
-        async Task ConcurrentWriteAsync()
+        // Another request gives a product of the store the same SKU between the runner's read and its save.
+        ConcurrentWriter.BeforeSaveOf<Domain.Products.Product>(
+            () => WriteAsAnotherProcessAsync($"""UPDATE "Products"."Products" SET "Sku" = 'SKU-1' WHERE "Id" = {otherId.Value}"""));
+
+        using (Act())
         {
-            using var other = Factory.Services.CreateScope();
-            var otherDb = other.ServiceProvider.GetRequiredService<IProductsDbContext>();
-            otherDb.Products.Add(Domain.Products.Product.Create(storeId, templateId, "Concurrent", "d", 1, 5m, "SKU-1"));
-            await otherDb.SaveChangesAsync();
+            await DeliverAsync(job.Id);
         }
-
-        await RunMessageAsync(job.Id, wrapDbContext: inner => new ConflictingProductsDbContext(inner, ConcurrentWriteAsync));
 
         var finished = await ReadJobAsync(job.Id);
         Assert.Equal(JobStatus.Succeeded, finished.Status);

@@ -5,6 +5,7 @@ using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Domain.Products;
 using Products.Domain.Products.DomainEvents.v1;
+using Products.Domain.Products.Errors;
 using Products.Tests.Support;
 using Xunit;
 using MyGetResponse = Products.Endpoints.Products.v1.My.Get.Response;
@@ -56,6 +57,24 @@ public class MySetPackageDimensionsTests(IntegrationTestWebAppFactory factory) :
         }
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var stored = await Db.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id);
+        Assert.Null(stored.PackageDimensions);
+    }
+
+    [Fact]
+    public async Task MySetPackageDimensions_WithASideThatRoundsToZero_ReturnsInvalidPackageDimensionsAndStoresNothing()
+    {
+        var product = await SeedProductAsync();
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            // Above zero, so the request passes validation, and zero at the two decimals that are stored.
+            response = await AuthorizedClient().PutAsJsonAsync(Route(product), Body(width: 0.001m));
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains(ProductErrors.InvalidPackageDimensions.Key, await response.Content.ReadAsStringAsync(), StringComparison.Ordinal);
         var stored = await Db.Products.AsNoTracking().SingleAsync(p => p.Id == product.Id);
         Assert.Null(stored.PackageDimensions);
     }

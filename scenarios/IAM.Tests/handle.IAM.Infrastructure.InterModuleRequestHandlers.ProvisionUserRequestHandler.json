@@ -8,6 +8,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.CreateUserAsync"
+      ],
+      "refusals": [
+        "EmailAlreadyRegistered"
       ]
     },
     {
@@ -17,6 +20,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.CreateUserAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
       ]
     },
     {
@@ -26,6 +32,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.CreateUserAsync"
+      ],
+      "refusals": [
+        "IdentityProviderRejectedUser"
       ]
     },
     {
@@ -35,6 +44,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.CreateUserAsync"
+      ],
+      "refusals": [
+        "PhoneNumberAlreadyRegistered"
       ]
     },
     {
@@ -46,6 +58,9 @@
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
         "IKeycloakAdminClient.DeleteUserAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
       ]
     },
     {

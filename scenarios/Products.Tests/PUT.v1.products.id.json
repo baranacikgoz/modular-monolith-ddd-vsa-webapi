@@ -42,6 +42,18 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Products.UpdateTests.Update_WithANewDescription_ChangesOnlyTheDescriptionAndRecordsItsEvent",
+      "status": 204,
+      "rows": [
+        "Product Modified: Description"
+      ],
+      "domainEvents": [
+        "Product:V1ProductDescriptionUpdatedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.UpdateTests.Update_WithNonExistentId_ReturnsNotFound",
       "status": 404,
       "errorKey": "NotFound",

@@ -3,14 +3,18 @@
   "scenarios": [
     {
       "test": "Inventory.Tests.BulkAdjustments.StockJobRequeueServiceTests.Sweep_JobAlreadyRequeuedAsOftenAsAllowed_IsFailedAsAbandonedInsteadOfQueuedAgain",
-      "rows": [],
+      "rows": [
+        "StockBulkAdjustJob Modified: FailureKey, FinishedOn, Status=Failed"
+      ],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
     },
     {
       "test": "Inventory.Tests.BulkAdjustments.StockJobRequeueServiceTests.Sweep_JobRunningPastTheLease_GoesBackToQueuedWithAFreshMessage",
-      "rows": [],
+      "rows": [
+        "StockBulkAdjustJob Modified: RequeueCount, StartedOn, Status=Queued"
+      ],
       "domainEvents": [],
       "integrationEvents": [
         "StockBulkAdjustRequestedIntegrationEvent"

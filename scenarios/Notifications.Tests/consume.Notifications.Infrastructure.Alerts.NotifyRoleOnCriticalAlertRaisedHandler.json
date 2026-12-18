@@ -39,6 +39,9 @@
         "IEmailGateway.SendAsync",
         "IEmailGateway.SendAsync",
         "INotificationDispatcher.SendToGroupAsync"
+      ],
+      "refusals": [
+        "Throttled"
       ]
     },
     {

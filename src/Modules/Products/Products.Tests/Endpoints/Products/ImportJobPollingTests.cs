@@ -68,8 +68,13 @@ public class ImportJobPollingTests(IntegrationTestWebAppFactory factory) : Produ
         await AddJobAsync(new ApplicationUserId(TestIds.Next()), Now.AddHours(3), "request-4");
         var client = AuthorizedClient();
 
-        var first = await client.GetFromJsonAsync<PaginationResponse<ImportResponse>>(
-            new Uri("/v1/products/imports?PageNumber=1&PageSize=2&IncludeTotal=false", UriKind.Relative), JsonSerializerOptions);
+        PaginationResponse<ImportResponse>? first;
+        using (Act())
+        {
+            first = await client.GetFromJsonAsync<PaginationResponse<ImportResponse>>(
+                new Uri("/v1/products/imports?PageNumber=1&PageSize=2&IncludeTotal=false", UriKind.Relative), JsonSerializerOptions);
+        }
+
         Assert.NotNull(first);
         Assert.NotNull(first.NextCursor);
 

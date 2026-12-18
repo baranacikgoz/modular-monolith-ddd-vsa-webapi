@@ -27,9 +27,26 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Stores.AddProductParentGoneTests.AddProduct_TemplateDeletedBeforeTheSave_ReturnsConflictAndAddsNothing",
+      "status": 409,
+      "errorKey": "ParentNoLongerExists",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Endpoints.Stores.AddProductSkuTests.AddProduct_WithASkuTheStoreAlreadyUses_ReturnsConflict",
       "status": 409,
       "errorKey": "SkuAlreadyExists",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.AddProductSkuTests.AddProduct_WithSku_StoresItTrimmed",
+      "status": 200,
       "rows": [
         "Product Added"
       ],
@@ -38,7 +55,10 @@
         "Product:V1ProductSkuAssignedDomainEvent",
         "Store:V1ProductAddedToStoreDomainEvent"
       ],
-      "integrationEvents": [],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
       "outboundCalls": []
     },
     {

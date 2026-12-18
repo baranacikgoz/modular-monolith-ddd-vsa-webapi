@@ -98,6 +98,21 @@ public class AddProductSkuTests(IntegrationTestWebAppFactory factory) : Products
     }
 
     [Fact]
+    public async Task AddProduct_WithSku_StoresItTrimmed()
+    {
+        var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await AuthorizedClient().PostAsJsonAsync(new Uri($"/v1/stores/{seeded.Store.Id}/products", UriKind.Relative), Body(seeded.Template, " SKU-1 "));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("SKU-1", await SkuOfAsync("Lamp", seeded.Store.Id));
+    }
+
+    [Fact]
     public async Task AddProduct_WithASkuTheStoreAlreadyUses_ReturnsConflict()
     {
         var seeded = await ProductsSeed.StoreWithProductsAsync(Db, DefaultUser);

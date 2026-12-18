@@ -1,11 +1,13 @@
 using System.Globalization;
+using BehaviorTracer.Model;
+using Microsoft.CodeAnalysis;
 
 namespace BehaviorTracer.Analysis;
 
 /// <summary>
-///     What the tracer knows about an expression at one call site. A value is either decided (a constant or an
-///     object built right there) or <see cref="Unknown" />. A decision is never guessed: anything the tracer cannot
-///     follow stays unknown, so it can only ever keep a branch open, never close one.
+///     What the tracer knows about an expression at one call site. A value is either decided (a constant, an object
+///     built right there, or one of several such objects) or <see cref="Unknown" />. A decision is never guessed:
+///     anything the tracer cannot follow stays unknown, so it can only ever keep a branch open, never close one.
 /// </summary>
 internal abstract record Value
 {
@@ -38,4 +40,9 @@ internal sealed record ConstantValue(object? Content, string TypeName) : Value
 }
 
 /// <summary>An object built at the call site: a record or class created with its constructor arguments and initializer.</summary>
-internal sealed record ObjectValue(string TypeName, IReadOnlyDictionary<string, Value> Properties, bool MaybeNull) : Value;
+internal sealed record ObjectValue(ITypeSymbol Type, IReadOnlyDictionary<string, Value> Properties, bool MaybeNull) : Value;
+
+/// <summary>An object of one of several types, each with the condition that picks it.</summary>
+internal sealed record ChoiceValue(IReadOnlyList<Choice> Choices) : Value;
+
+internal sealed record Choice(ObjectValue Object, IReadOnlyList<Condition> When);

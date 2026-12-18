@@ -36,6 +36,9 @@
       "outboundCalls": [
         "IEmailGateway.SendAsync",
         "IOtpService.StoreAsync"
+      ],
+      "refusals": [
+        "Throttled"
       ]
     },
     {
@@ -46,6 +49,9 @@
       "outboundCalls": [
         "IEmailGateway.SendAsync",
         "IOtpService.StoreAsync"
+      ],
+      "refusals": [
+        "ProviderUnavailable"
       ]
     },
     {

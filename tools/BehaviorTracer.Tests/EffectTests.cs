@@ -204,8 +204,10 @@ public class EffectTests
         Assert.Contains("GatedSender.SendAsync", send.Via[^1], StringComparison.Ordinal);
     }
 
+    // The recorder puts its stand-in around every listed registration and passes the call on, so it sees the listed calls
+    // the class behind a listed interface makes itself.
     [Fact]
-    public void Trace_ImplementationOfAListedInterface_IsWalkedOnlyForItsRefusals()
+    public void Trace_ImplementationOfAListedInterface_ListsWhatItDoesBesideTheListedCall()
     {
         var source = """
             namespace Fixture
@@ -250,7 +252,9 @@ public class EffectTests
 
         var card = Fixture.CardOf(Fixture.Trace(source, list), "Endpoint.Handle");
 
-        Assert.Equal(["Sends ISender.SendAsync", "Refuses SendErrors.Rejected when text.Length == 0"], Fixture.Lines(card));
+        Assert.Equal(
+            ["Sends ISender.SendAsync", "Sends IAudit.SendAsync", "Refuses SendErrors.Rejected when text.Length == 0"],
+            Fixture.Lines(card));
     }
 
     [Fact]
@@ -421,5 +425,68 @@ public class EffectTests
         var (cards, _) = Fixture.Trace([("Common.Lib", library), ("App", app)]);
 
         Assert.Empty(Fixture.CardOf(cards, "Endpoint.Handle").Effects);
+    }
+
+    [Fact]
+    public void Trace_Refusal_CarriesTheKeyItsErrorAnswersWith()
+    {
+        const string source = """
+            namespace Fixture
+            {
+                public sealed class Error
+                {
+                    public required string Key { get; init; }
+
+                    public static Error NotFound(string name) => new() { Key = nameof(NotFound) };
+                }
+
+                public static class ShopErrors
+                {
+                    public static readonly Error AlreadyExists = new() { Key = "ShopAlreadyExists" };
+
+                    public static readonly Error Closed = new() { Key = nameof(Closed) };
+
+                    public static Error Missing(string id) => Error.NotFound(id);
+                }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/do", Handle);
+
+                    private static Error Handle(int n) =>
+                        n switch { 1 => ShopErrors.AlreadyExists, 2 => ShopErrors.Closed, _ => ShopErrors.Missing("x") };
+                }
+            }
+            """;
+
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
+
+        Assert.Equal(["ShopAlreadyExists", "Closed", "NotFound"], card.Effects.Select(e => e.ErrorKey));
+    }
+
+    [Theory]
+    [InlineData("nameof(ShopErrors.Closed).Length > 0")]
+    [InlineData("error == ShopErrors.Closed")]
+    [InlineData("error.Code is nameof(ShopErrors.Closed)")]
+    public void Trace_ErrorThatIsOnlyNamedOrCompared_IsNoRefusal(string expression)
+    {
+        var source = $$"""
+            namespace Fixture
+            {
+                public static class ShopErrors
+                {
+                    public static readonly Error Closed = new(nameof(Closed));
+                }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/do", Handle);
+
+                    private static bool Handle(Error error) => {{expression}};
+                }
+            }
+            """;
+
+        Assert.Empty(Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle").Effects);
     }
 }

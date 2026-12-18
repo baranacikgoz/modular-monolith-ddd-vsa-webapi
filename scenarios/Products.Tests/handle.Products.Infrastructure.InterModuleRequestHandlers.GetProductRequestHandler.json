@@ -1,0 +1,26 @@
+{
+  "entry": "handle Products.Infrastructure.InterModuleRequestHandlers.GetProductRequestHandler",
+  "scenarios": [
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.GetProductRequestHandlerTests.HandleAsync_ProductOfASuspendedStore_ReturnsItsNameAndThatTheStoreIsNotActive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.GetProductRequestHandlerTests.HandleAsync_ProductOfAnActiveStore_ReturnsItsNameAndThatTheStoreIsActive",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.GetProductRequestHandlerTests.HandleAsync_UnknownProduct_ReturnsAnEmptyNameAndAnInactiveStoreInsteadOfThrowing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

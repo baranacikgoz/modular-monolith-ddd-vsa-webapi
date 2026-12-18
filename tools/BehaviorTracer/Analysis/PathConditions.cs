@@ -31,6 +31,47 @@ internal static class PathConditions
         }
     }
 
+    /// <summary>
+    ///     Whether an assignment runs only while the member it writes is null: <c>??=</c>, or a condition on its way that
+    ///     holds for null alone.
+    /// </summary>
+    public static bool RequiresNull(SyntaxNode assignment, SyntaxNode root, ExpressionSyntax member) =>
+        assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression)
+        || Of(assignment, root).Any(c => c.Expression is not null && MeansNull(c.Expression, c.Want, member));
+
+    // Whether the condition being as wanted tells that the member is null.
+    private static bool MeansNull(ExpressionSyntax condition, bool want, ExpressionSyntax member) => condition switch
+    {
+        ParenthesizedExpressionSyntax parenthesized => MeansNull(parenthesized.Expression, want, member),
+        PrefixUnaryExpressionSyntax not when not.IsKind(SyntaxKind.LogicalNotExpression) => MeansNull(not.Operand, !want, member),
+        BinaryExpressionSyntax both when both.IsKind(want ? SyntaxKind.LogicalAndExpression : SyntaxKind.LogicalOrExpression) =>
+            MeansNull(both.Left, want, member) || MeansNull(both.Right, want, member),
+        BinaryExpressionSyntax equals when equals.IsKind(SyntaxKind.EqualsExpression) =>
+            want && ComparesWithNull(equals, member),
+        BinaryExpressionSyntax differs when differs.IsKind(SyntaxKind.NotEqualsExpression) =>
+            !want && ComparesWithNull(differs, member),
+        IsPatternExpressionSyntax test when SameMember(test.Expression, member) => test.Pattern switch
+        {
+            ConstantPatternSyntax constant => want && constant.Expression.IsKind(SyntaxKind.NullLiteralExpression),
+            UnaryPatternSyntax { Pattern: ConstantPatternSyntax constant } =>
+                !want && constant.Expression.IsKind(SyntaxKind.NullLiteralExpression),
+            RecursivePatternSyntax { Type: null, PropertyPatternClause.Subpatterns.Count: 0 } => !want,
+            _ => false
+        },
+        _ => false
+    };
+
+    private static bool ComparesWithNull(BinaryExpressionSyntax comparison, ExpressionSyntax member) =>
+        comparison.Right.IsKind(SyntaxKind.NullLiteralExpression) && SameMember(comparison.Left, member);
+
+    private static bool SameMember(ExpressionSyntax read, ExpressionSyntax written)
+    {
+        return SyntaxFactory.AreEquivalent(Plain(read), Plain(written));
+
+        static ExpressionSyntax Plain(ExpressionSyntax member) =>
+            member is MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } own ? own.Name : member;
+    }
+
     private static IEnumerable<PathCondition> Around(SyntaxNode parent, SyntaxNode child)
     {
         switch (parent)

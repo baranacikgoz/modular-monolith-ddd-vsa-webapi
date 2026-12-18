@@ -3,7 +3,9 @@
   "scenarios": [
     {
       "test": "Inventory.Tests.Webhooks.WebhookDeliveryRetentionTests.PurgeAsync_DeletesDeliveriesOlderThanTheRetentionAndKeepsTheRest",
-      "rows": [],
+      "rows": [
+        "WebhookDelivery Deleted"
+      ],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []

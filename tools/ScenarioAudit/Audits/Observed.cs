@@ -10,7 +10,8 @@ internal sealed partial record ObservedRow(string Text, string Entity, string St
     {
         var match = RowText().Match(text);
         var properties = match.Groups[3].Success
-            ? match.Groups[3].Value.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=')[0]).ToList()
+            // A value inside a property (Profile.IsOpen=True) is a change of that property.
+            ? match.Groups[3].Value.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split('=')[0].Split('.')[0]).ToList()
             : [];
         return new ObservedRow(text, match.Groups[1].Value, match.Groups[2].Value, properties);
     }
@@ -42,6 +43,8 @@ internal sealed class Observed
         {
             ErrorKeys.Add(scenario.ErrorKey);
         }
+
+        ErrorKeys.UnionWith(scenario.Refusals ?? []);
 
         foreach (var row in scenario.Rows)
         {

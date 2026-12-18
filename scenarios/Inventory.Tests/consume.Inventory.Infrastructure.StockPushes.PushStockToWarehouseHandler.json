@@ -6,14 +6,20 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "WarehouseCredentialUnreadable"
+      ]
     },
     {
       "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_DeactivatedConnection_SendsNothingAndKeepsTheMarkUncounted",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "WarehouseConnectionNotActive"
+      ]
     },
     {
       "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_DueEvent_PushesTheStoresMarksOnceEvenWhenDeliveredAgain",
@@ -27,7 +33,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "WarehouseDummyProviderNotAllowedInProduction"
+      ]
     },
     {
       "test": "Inventory.Tests.StockPushes.PushStockToWarehouseHandlerTests.Consume_MarkedStock_PushesItsQuantityToTheWarehouseAndClearsTheMark",
@@ -45,6 +54,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayCircuitOpen"
       ]
     },
     {
@@ -65,6 +77,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayAddressNotAllowed"
       ]
     },
     {
@@ -74,6 +89,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayOutcomeUnknown"
       ]
     },
     {
@@ -83,6 +101,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayCallFailed"
       ]
     },
     {
@@ -92,6 +113,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayCallFailed"
       ]
     },
     {
@@ -101,6 +125,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayEndpointNotFound"
       ]
     },
     {
@@ -110,6 +137,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayMalformedResponse"
       ]
     },
     {
@@ -119,6 +149,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IWarehouseGateway.PushStockAsync"
+      ],
+      "refusals": [
+        "WarehouseGatewayThrottled"
       ]
     },
     {

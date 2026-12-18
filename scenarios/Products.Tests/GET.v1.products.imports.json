@@ -1,0 +1,14 @@
+{
+  "entry": "GET /v1/products/imports",
+  "handler": "Products.Endpoints.Products.v1.ListImports.Endpoint.ListImportsAsync",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportJobPollingTests.ListImports_WalkingTheCursor_ReturnsMyJobsNewestFirstAndNeverAnotherUsers",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

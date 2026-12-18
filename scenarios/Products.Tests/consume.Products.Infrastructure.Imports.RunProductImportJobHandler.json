@@ -1,0 +1,747 @@
+{
+  "entry": "consume Products.Infrastructure.Imports.RunProductImportJobHandler",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_CancelledMidFile_HandsTheJobBackWithAMessageOfItsOwnAndRethrows",
+      "rows": [
+        "ProductImportJob Modified: StartedOn, Status=Queued",
+        "ProductImportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [
+        "ProductImportRequestedIntegrationEvent"
+      ],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_ConcurrentWriterOnTheStoreDuringABatch_RejectsThatBatchsRowsAndGoesOnWithTheNext",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "ConcurrentUpdate",
+        "MissingName"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_ConcurrentWriterTakesASkuDuringABatch_RejectsThatBatchInsteadOfFailingTheJob",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "ConcurrentUpdate"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_FileOverTheRowCap_FailsWithTooManyRowsAndImportsNothing",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Failed",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "TooManyRows"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_FileThatIsNotAWorkbook_FailsWithFileUnreadable",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Failed",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "FileUnreadable"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_FirstMessageOfAFileBiggerThanOneMessage_ImportsItsShareStoresTheCursorAndQueuesItself",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: StartedOn, Status=Queued",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductImportRequestedIntegrationEvent"
+      ],
+      "outboundCalls": [],
+      "refusals": [
+        "MissingName"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_JobThatIsNotQueued_DoesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_LastMessageOfABiggerFile_ImportsOnlyTheRowsAfterTheCursorAndSucceedsTheJob",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_MixedRows_UpsertsByNameAndReportsTheRejectedRowsWithoutStoppingTheFile",
+      "rows": [
+        "Product Added",
+        "Product Modified: Quantity",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductQuantityIncreasedDomainEvent",
+        "Product:V1ProductQuantityIncreasedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "InvalidPrice",
+        "InvalidQuantity",
+        "MissingName"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_NameSharedByTwoProducts_RejectsTheRowAsAmbiguousInsteadOfPickingOne",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "AmbiguousProductName"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_NewProducts_CarryTheSearchLanguageOfTheUploaderNotOfTheConsumerProcess(uiCulture: \"\", expectedConfig: \"simple_unaccent\")",
+      "rows": [
+        "Product Added",
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_NewProducts_CarryTheSearchLanguageOfTheUploaderNotOfTheConsumerProcess(uiCulture: \"en\", expectedConfig: \"english_unaccent\")",
+      "rows": [
+        "Product Added",
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_NewProducts_CarryTheSearchLanguageOfTheUploaderNotOfTheConsumerProcess(uiCulture: \"tr\", expectedConfig: \"turkish_unaccent\")",
+      "rows": [
+        "Product Added",
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_NewRows_CreatesTheProductsAttributedToTheRequesterAndDeletesTheUpload",
+      "rows": [
+        "Product Added",
+        "Product Added",
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowNamingADifferentSkuForAnExistingProduct_RejectsTheRow",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "SkuDiffers"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowThatCannotBeRead_IsRejectedWithItsReasonAndTheOtherRowsAreImported(reason: \"DescriptionTooLong\")",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "DescriptionTooLong"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowThatCannotBeRead_IsRejectedWithItsReasonAndTheOtherRowsAreImported(reason: \"InvalidPrice\")",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "InvalidPrice"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowThatCannotBeRead_IsRejectedWithItsReasonAndTheOtherRowsAreImported(reason: \"InvalidQuantity\")",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "InvalidQuantity"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowThatCannotBeRead_IsRejectedWithItsReasonAndTheOtherRowsAreImported(reason: \"MissingName\")",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "MissingName"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowThatCannotBeRead_IsRejectedWithItsReasonAndTheOtherRowsAreImported(reason: \"NameTooLong\")",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "NameTooLong"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowThatCannotBeRead_IsRejectedWithItsReasonAndTheOtherRowsAreImported(reason: \"SkuTooLong\")",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "SkuTooLong"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowWithASkuOfOneOfTwoSameNamedProducts_UpdatesThatProduct",
+      "rows": [
+        "Product Modified: Description, Price, Quantity",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductDescriptionUpdatedDomainEvent",
+        "Product:V1ProductQuantityIncreasedDomainEvent",
+        "Product:V1ProductPriceIncreasedDomainEvent"
+      ],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_RowWithAnUnknownSkuAndANameSharedByTwoProducts_RejectsTheRowAsAmbiguous",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "AmbiguousProductName"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_SkuAlreadyUsedInTheStoreOrEarlierInTheFile_RejectsOnlyThoseRows",
+      "rows": [
+        "Product Added",
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductSkuAssignedDomainEvent",
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductSkuAssignedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "SkuAlreadyExists"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_SkuColumn_CreatesProductsThatCarryTheirSku",
+      "rows": [
+        "Product Added",
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Product:V1ProductSkuAssignedDomainEvent",
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent",
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_StoreNotActive_RejectsEveryNewProductRowWithTheStoreStatusKey(status: Inactive, expectedKey: \"StoreIsInactive\")",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "StoreIsInactive"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_StoreNotActive_RejectsEveryNewProductRowWithTheStoreStatusKey(status: PendingApproval, expectedKey: \"StoreIsPendingApproval\")",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "StoreIsPendingApproval"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_StoreNotActive_RejectsEveryNewProductRowWithTheStoreStatusKey(status: Suspended, expectedKey: \"StoreIsSuspended\")",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "StoreIsSuspended"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_StoreNotActive_RejectsRowsThatWouldUpdateAnExistingProductAndChangesNothing(status: Inactive, expectedKey: \"StoreIsInactive\")",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "StoreIsInactive"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_StoreNotActive_RejectsRowsThatWouldUpdateAnExistingProductAndChangesNothing(status: PendingApproval, expectedKey: \"StoreIsPendingApproval\")",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "StoreIsPendingApproval"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_StoreNotActive_RejectsRowsThatWouldUpdateAnExistingProductAndChangesNothing(status: Suspended, expectedKey: \"StoreIsSuspended\")",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "StoreIsSuspended"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_StoreThatNoLongerExists_FailsWithNotFound",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Failed",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ],
+      "refusals": [
+        "NotFound"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_UploadThatCannotBeDeleted_SucceedsTheJobAndKeepsTheKeyForHousekeeping",
+      "rows": [
+        "Product Added",
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Succeeded",
+        "ProductImportJob Modified: LastProcessedRow, ProductsCreated, ProductsUpdated, Progress, RowErrors, RowsRejected",
+        "ProductImportJob Modified: StartedOn, Status=Running",
+        "ProductImportJob Modified: TotalRows"
+      ],
+      "domainEvents": [
+        "Product:V1ProductCreatedDomainEvent",
+        "Store:V1ProductAddedToStoreDomainEvent"
+      ],
+      "integrationEvents": [
+        "ProductCreatedIntegrationEvent",
+        "ProductChangedIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_UploadThatCannotBeDownloaded_FailsTheJobWithUnexpectedErrorAndDeletesTheUpload",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Failed",
+        "ProductImportJob Modified: ObjectKey",
+        "ProductImportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "entry": "consume Products.Infrastructure.Exports.RunProductExportJobHandler",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_CancelledMidExport_HandsTheJobBackToTheQueueAndRethrows",
+      "rows": [
+        "ProductExportJob Modified: Progress",
+        "ProductExportJob Modified: StartedOn, Status=Queued",
+        "ProductExportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_Header_StartsWithTheColumnsTheImportReadsInTheImportsOrder",
+      "rows": [
+        "ProductExportJob Modified: FileName, FinishedOn, ObjectKey, Progress, Status=Succeeded",
+        "ProductExportJob Modified: Progress",
+        "ProductExportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_JobThatIsNotQueued_DoesNothing",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_MoreProductsThanTheRowLimit_FailsWithRowLimitExceededAndWritesNoFile",
+      "rows": [
+        "ProductExportJob Modified: FailureKey, FinishedOn, Status=Failed",
+        "ProductExportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "refusals": [
+        "RowLimitExceeded"
+      ]
+    },
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_ProductWithASku_WritesItInTheSkuColumn",
+      "rows": [
+        "ProductExportJob Modified: FileName, FinishedOn, ObjectKey, Progress, Status=Succeeded",
+        "ProductExportJob Modified: Progress",
+        "ProductExportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_ProductsAddedAfterTheJobWasQueued_AreNotInTheFile",
+      "rows": [
+        "ProductExportJob Modified: FileName, FinishedOn, ObjectKey, Progress, Status=Succeeded",
+        "ProductExportJob Modified: Progress",
+        "ProductExportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_StoreFilter_WritesOnlyThatStoresProductsWithCorrectEscaping",
+      "rows": [
+        "ProductExportJob Modified: FileName, FinishedOn, ObjectKey, Progress, Status=Succeeded",
+        "ProductExportJob Modified: Progress",
+        "ProductExportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Exports.ProductExportJobRunnerTests.Run_StoreThatFailsToUpload_FailsTheJobInsteadOfThrowing",
+      "rows": [
+        "ProductExportJob Modified: FailureKey, FinishedOn, Status=Failed",
+        "ProductExportJob Modified: Progress",
+        "ProductExportJob Modified: StartedOn, Status=Running"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    }
+  ]
+}

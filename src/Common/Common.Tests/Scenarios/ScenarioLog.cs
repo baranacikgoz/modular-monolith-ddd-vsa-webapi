@@ -35,6 +35,20 @@ internal sealed class ActState(string project, string test)
     /// <summary>The integration events that the entry point put straight on the bus, by event type.</summary>
     public List<string> PublishedEvents { get; } = [];
 
+    /// <summary>The keys of the failed results made while the act was open, and of the errors it stored as data.</summary>
+    public SortedSet<string> Refusals { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Adds what the database now holds.</summary>
+    public void Keep(Written written)
+    {
+        lock (Gate)
+        {
+            Rows.AddRange(written.Rows);
+            DomainEvents.AddRange(written.DomainEvents);
+            Refusals.UnionWith(written.Refusals);
+        }
+    }
+
     private int _running;
 
     /// <summary>
@@ -81,8 +95,18 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
     private readonly HashSet<(string Project, string Entry, string Test)> _recorded = [];
     private ActState? _current;
 
-    /// <summary>The open act, null while a test arranges or asserts.</summary>
-    public ActState? Current => Volatile.Read(ref _current);
+    private readonly AsyncLocal<bool> _aside = new();
+
+    /// <summary>The open act, null while a test arranges or asserts, and for what runs aside from it.</summary>
+    public ActState? Current => _aside.Value ? null : Volatile.Read(ref _current);
+
+    /// <summary>Until the returned scope ends, what runs on this flow of execution is no part of the act.</summary>
+    public IDisposable Aside()
+    {
+        var before = _aside.Value;
+        _aside.Value = true;
+        return new SteppedAside(_aside, before);
+    }
 
     public IDisposable Begin(string project, string test)
     {
@@ -93,7 +117,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             return NoAct.Instance;
         }
 
-        return new Scope(this, act, OutboxMark());
+        return new Scope(this, act, OutboxMark(), ScenarioRefusals.Follow(this));
     }
 
     /// <summary>A request reached an endpoint.</summary>
@@ -140,13 +164,13 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         }
 
         act.Reach(entry);
-        return new Running(act);
+        return new Running(act, ScenarioRefusals.Follow(this));
     }
 
     /// <summary>A request is being answered by an endpoint: a request the code sends until it ends belongs to the endpoint.</summary>
     public IDisposable EnterRequest()
     {
-        return Current is { } act ? new Running(act) : NoAct.Instance;
+        return Current is { } act ? new Running(act, ScenarioRefusals.Follow(this)) : NoAct.Instance;
     }
 
     /// <summary>
@@ -174,7 +198,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             if (handlerEntry() is { } entry)
             {
                 act.Reach(entry);
-                return new Running(act);
+                return new Running(act, null);
             }
         }
 
@@ -192,6 +216,20 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         lock (act.Gate)
         {
             act.PublishedEvents.Add(eventType);
+        }
+    }
+
+    /// <summary>A failed result was made (<see cref="ScenarioRefusals" />).</summary>
+    public void NoteRefusal(string errorKey)
+    {
+        if (Current is not { } act)
+        {
+            return;
+        }
+
+        lock (act.Gate)
+        {
+            act.Refusals.Add(errorKey);
         }
     }
 
@@ -257,13 +295,21 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             [.. act.DomainEvents],
             [.. ReadOutbox(outboxMark), .. act.PublishedEvents.Order(StringComparer.Ordinal)],
             [.. act.OutboundCalls.Order(StringComparer.Ordinal)],
-            act.Requests.Count == 0 ? null : [.. act.Requests.Order(StringComparer.Ordinal)]);
+            act.Requests.Count == 0 ? null : [.. act.Requests.Order(StringComparer.Ordinal)],
+            RefusalsBeside(act));
 
         var problem = store.Record(act.Project, entry, record, act.Handler);
         if (problem is not null)
         {
             _violations.Enqueue(problem);
         }
+    }
+
+    // The answer of a refused request says its key already.
+    private static List<string>? RefusalsBeside(ActState act)
+    {
+        var refusals = act.Refusals.Where(key => key != act.ErrorKey).ToList();
+        return refusals.Count == 0 ? null : refusals;
     }
 
     private long? OutboxMark()
@@ -318,10 +364,11 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         return name?[(name.LastIndexOf('.') + 1)..] ?? "(unnamed event)";
     }
 
-    private sealed class Scope(ScenarioLog log, ActState act, long? outboxMark) : IDisposable
+    private sealed class Scope(ScenarioLog log, ActState act, long? outboxMark, IDisposable refusals) : IDisposable
     {
         public void Dispose()
         {
+            refusals.Dispose();
             log.End(act, outboxMark);
         }
     }
@@ -330,11 +377,13 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
     private sealed class Running : IDisposable
     {
         private readonly ActState _act;
+        private readonly IDisposable? _refusals;
         private int _left;
 
-        public Running(ActState act)
+        public Running(ActState act, IDisposable? refusals)
         {
             _act = act;
+            _refusals = refusals;
             act.Enter();
         }
 
@@ -342,8 +391,17 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         {
             if (Interlocked.Exchange(ref _left, 1) == 0)
             {
+                _refusals?.Dispose();
                 _act.Leave();
             }
+        }
+    }
+
+    private sealed class SteppedAside(AsyncLocal<bool> aside, bool before) : IDisposable
+    {
+        public void Dispose()
+        {
+            aside.Value = before;
         }
     }
 

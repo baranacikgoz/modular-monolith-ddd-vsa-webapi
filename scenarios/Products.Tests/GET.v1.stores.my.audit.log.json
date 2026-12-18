@@ -1,0 +1,23 @@
+{
+  "entry": "GET /v1/stores/my/audit-log",
+  "handler": "Products.Endpoints.Stores.v1.My.AuditLog.Endpoint.GetMyStoreAuditLogAsync",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyAuditLogTests.MyAuditLog_OfMyStore_ReturnsItsHistoryNewestFirstAndNotAnotherStores",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Endpoints.Stores.MyAuditLogTests.MyAuditLog_WithoutAStore_Returns404",
+      "status": 404,
+      "errorKey": "NotFound",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

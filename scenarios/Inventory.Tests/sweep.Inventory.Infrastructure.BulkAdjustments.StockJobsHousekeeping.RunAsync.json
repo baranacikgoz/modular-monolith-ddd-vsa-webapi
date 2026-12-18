@@ -3,7 +3,10 @@
   "scenarios": [
     {
       "test": "Inventory.Tests.BulkAdjustments.StockJobsHousekeepingTests.RunAsync_ExpiredFinishedJobs_DeletesTheirFilesAndRowsAndKeepsRecentOnes",
-      "rows": [],
+      "rows": [
+        "StockBulkAdjustJob Deleted",
+        "StockBulkAdjustJob Modified: ObjectKey"
+      ],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
@@ -12,7 +15,9 @@
     },
     {
       "test": "Inventory.Tests.BulkAdjustments.StockJobsHousekeepingTests.RunAsync_JobWhoseWorkerDied_IsFailedAsStaleAndItsUploadIsKeptForTheRetentionWindow",
-      "rows": [],
+      "rows": [
+        "StockBulkAdjustJob Modified: FailureKey, FinishedOn, Status=Failed"
+      ],
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []

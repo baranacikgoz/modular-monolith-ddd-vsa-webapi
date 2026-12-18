@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Common.Domain.ResultMonad;
 using Xunit;
 
 namespace Common.Tests.Scenarios;
@@ -45,6 +47,44 @@ public sealed class ScenarioLogTests : IDisposable
         log.Begin("Shop.Tests", "T").Dispose();
 
         Assert.Contains("reached no entry point", Assert.Single(log.Drain()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Act_ThatMadeAFailedResult_RecordsItsKeyAsARefusal()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "T"))
+        using (log.EnterEntry("sweep Shop"))
+        {
+            _ = Result.Failure(new Error { Key = "ShopClosed" });
+            _ = Result<int>.Failure(new Error { Key = "ShopClosed" });
+            _ = Result<int>.Failure(new Error { Key = "ShopGone" });
+        }
+
+        _ = Result.Failure(new Error { Key = "AfterTheAct" });
+
+        Assert.Empty(log.Drain());
+        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(_root, "Shop.Tests", ScenarioStore.FileName("sweep Shop"))));
+        var refusals = file.RootElement.GetProperty("scenarios")[0].GetProperty("refusals");
+        Assert.Equal(["ShopClosed", "ShopGone"], refusals.EnumerateArray().Select(r => r.GetString()));
+    }
+
+    [Fact]
+    public void Act_OneRefusedRequest_DoesNotRepeatItsErrorKeyAsARefusal()
+    {
+        var log = Log();
+
+        using (log.Begin("Shop.Tests", "T"))
+        using (log.EnterRequest())
+        {
+            _ = Result.Failure(new Error { Key = "ShopClosed" });
+            log.NoteRequest(Entry, 409, "ShopClosed");
+        }
+
+        Assert.Empty(log.Drain());
+        Assert.DoesNotContain(
+            "refusals", File.ReadAllText(Path.Combine(_root, "Shop.Tests", ScenarioStore.FileName(Entry))), StringComparison.Ordinal);
     }
 
     [Fact]

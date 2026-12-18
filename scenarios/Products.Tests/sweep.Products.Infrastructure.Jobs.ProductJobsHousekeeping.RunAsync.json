@@ -1,0 +1,36 @@
+{
+  "entry": "sweep Products.Infrastructure.Jobs.ProductJobsHousekeeping.RunAsync",
+  "scenarios": [
+    {
+      "test": "Products.Tests.Jobs.ProductJobsHousekeepingTests.RunAsync_ExpiredFinishedJobs_DeletesTheirFilesAndRowsAndKeepsRecentOnes",
+      "rows": [
+        "ProductExportJob Deleted",
+        "ProductExportJob Modified: ObjectKey",
+        "ProductImportJob Deleted",
+        "ProductImportJob Modified: ObjectKey"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteManyAsync",
+        "IPrivateObjectStore.DeleteManyAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Jobs.ProductJobsHousekeepingTests.RunAsync_ImportWhoseWorkerDied_IsFailedAsStaleAndItsUploadIsKeptForTheRetentionWindow",
+      "rows": [
+        "ProductImportJob Modified: FailureKey, FinishedOn, Status=Failed"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.Jobs.ProductJobsHousekeepingTests.RunAsync_NothingExpired_DeletesNoFileAndNoRow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

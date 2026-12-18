@@ -20,6 +20,32 @@
       "outboundCalls": []
     },
     {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_LosingTheRaceToAJobThatFinishesMeanwhile_ReturnsConflictAlreadyQueuedAndKeepsNoUpload",
+      "status": 409,
+      "errorKey": "AlreadyQueued",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.UploadAsync"
+      ]
+    },
+    {
+      "test": "Products.Tests.Endpoints.Products.ImportTests.Import_LosingTheRaceToAnotherUpload_ReturnsThatJobDeletesItsOwnUploadAndQueuesNothing",
+      "status": 202,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.UploadAsync"
+      ],
+      "refusals": [
+        "AlreadyQueued"
+      ]
+    },
+    {
       "test": "Products.Tests.Endpoints.Products.ImportTests.Import_RepeatedClientRequestId_ReturnsTheFirstJobAndQueuesNothingNew",
       "status": 202,
       "rows": [],

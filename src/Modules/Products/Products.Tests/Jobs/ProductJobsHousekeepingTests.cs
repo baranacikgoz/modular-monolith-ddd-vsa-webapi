@@ -2,6 +2,7 @@ using Common.Application.Jobs;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests.Helpers;
+using Common.Tests.Scenarios;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Products.Application.Exports;
@@ -24,6 +25,11 @@ public class ProductJobsHousekeepingTests(IntegrationTestWebAppFactory factory) 
     {
         using var content = new MemoryStream([1, 2, 3]);
         await PrivateStore.UploadAsync(new UploadObjectRequest(key, content, "application/octet-stream"), CancellationToken.None);
+    }
+
+    private Task SweepAsync()
+    {
+        return ScenarioActs.SweepAsync<ProductJobsHousekeeping>(Factory.Services, jobs => jobs.RunAsync(CancellationToken.None));
     }
 
     private ProductImportJob NewImportJob(string objectKey)
@@ -54,14 +60,34 @@ public class ProductJobsHousekeepingTests(IntegrationTestWebAppFactory factory) 
             await PutAsync(key);
         }
 
-        using var scope = Factory.Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<ProductJobsHousekeeping>().RunAsync();
+        using (Act())
+        {
+            await SweepAsync();
+        }
 
         Assert.Equal(["products/exports/recent.csv", "products/imports/recent.xlsx"], PrivateStore.Keys.Order());
         using var checkScope = Factory.Services.CreateScope();
         var db = checkScope.ServiceProvider.GetRequiredService<IProductsDbContext>();
         Assert.Equal([recentImport.Id], await db.ImportJobs.AsNoTracking().Select(j => j.Id).ToListAsync());
         Assert.Equal([recentExport.Id], await db.ExportJobs.AsNoTracking().Select(j => j.Id).ToListAsync());
+    }
+
+    [Fact]
+    public async Task RunAsync_NothingExpired_DeletesNoFileAndNoRow()
+    {
+        var recent = NewImportJob("products/imports/recent.xlsx");
+        recent.MarkSucceeded(HostNow.AddHours(-1));
+        Db.ImportJobs.Add(recent);
+        await Db.SaveChangesAsync();
+        await PutAsync("products/imports/recent.xlsx");
+
+        using (Act())
+        {
+            await SweepAsync();
+        }
+
+        Assert.Single(PrivateStore.Keys);
+        Assert.Equal(1, await Db.ImportJobs.CountAsync());
     }
 
     [Fact]
@@ -73,8 +99,10 @@ public class ProductJobsHousekeepingTests(IntegrationTestWebAppFactory factory) 
         await Db.SaveChangesAsync();
         await PutAsync("products/imports/stale.xlsx");
 
-        using var scope = Factory.Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<ProductJobsHousekeeping>().RunAsync();
+        using (Act())
+        {
+            await SweepAsync();
+        }
 
         using var checkScope = Factory.Services.CreateScope();
         var job = await checkScope.ServiceProvider.GetRequiredService<IProductsDbContext>().ImportJobs

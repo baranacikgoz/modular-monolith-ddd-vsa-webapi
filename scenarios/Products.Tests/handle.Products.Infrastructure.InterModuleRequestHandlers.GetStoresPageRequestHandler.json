@@ -1,0 +1,12 @@
+{
+  "entry": "handle Products.Infrastructure.InterModuleRequestHandlers.GetStoresPageRequestHandler",
+  "scenarios": [
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.GetStoresPageRequestHandlerTests.HandleAsync_EveryStatus_IsActiveOnlyForAnActiveStoreAndCarriesTheAggregateVersion",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

@@ -33,35 +33,50 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "QuantityMustBePositive"
+      ]
     },
     {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_MoreThanOnHand_IsAcknowledgedWithoutEffect",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "InsufficientStock"
+      ]
     },
     {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_NoStockLevelForTheProduct_IsAcknowledgedWithoutEffect",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "NotFound"
+      ]
     },
     {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_SameEventTwiceWithCacheEvicted_DeductsOnce",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "ReservationAlreadyDeducted"
+      ]
     },
     {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_SameReservationUnderTwoMessageIds_DeductsOnce",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "ReservationAlreadyDeducted"
+      ]
     },
     {
       "test": "Inventory.Tests.IntegrationEventHandlers.DeductStockOnReservationCommittedTests.Deduct_StoreWithAWarehouseConnection_QueuesAPushOfItsStock",

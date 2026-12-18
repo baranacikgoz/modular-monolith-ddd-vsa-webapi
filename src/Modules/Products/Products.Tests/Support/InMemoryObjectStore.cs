@@ -10,10 +10,29 @@ namespace Products.Tests.Support;
 public sealed class InMemoryObjectStore : IPublicObjectStore, IPrivateObjectStore
 {
     private readonly ConcurrentDictionary<string, StoredObject> _objects = new(StringComparer.Ordinal);
+    private Func<Task>? _onNextUpload;
+    private Func<Task>? _onNextDownload;
+    private Func<Task>? _onNextDelete;
 
     public IReadOnlyCollection<string> Keys => _objects.Keys.ToList();
 
-    public void Clear() => _objects.Clear();
+    public void Clear()
+    {
+        _objects.Clear();
+        _onNextUpload = null;
+        _onNextDownload = null;
+        _onNextDelete = null;
+    }
+
+    /// <summary>Runs <paramref name="action" /> inside the next upload, before the object is stored: what another request does
+    /// meanwhile, or, when it throws, the storage failing.</summary>
+    public void OnNextUpload(Func<Task> action) => _onNextUpload = action;
+
+    /// <summary>The same as <see cref="OnNextUpload" />, inside the next download.</summary>
+    public void OnNextDownload(Func<Task> action) => _onNextDownload = action;
+
+    /// <summary>The same as <see cref="OnNextUpload" />, inside the next delete of one object.</summary>
+    public void OnNextDelete(Func<Task> action) => _onNextDelete = action;
 
     public byte[] Read(string key) => _objects[key].Content;
 
@@ -21,14 +40,16 @@ public sealed class InMemoryObjectStore : IPublicObjectStore, IPrivateObjectStor
 
     public async Task UploadAsync(UploadObjectRequest request, CancellationToken cancellationToken)
     {
+        await RunOnceAsync(ref _onNextUpload);
         using var buffer = new MemoryStream();
         await request.Content.CopyToAsync(buffer, cancellationToken);
         _objects[request.Key] = new StoredObject(buffer.ToArray(), request.ContentType);
     }
 
-    public Task<Stream> DownloadAsync(string key, CancellationToken cancellationToken)
+    public async Task<Stream> DownloadAsync(string key, CancellationToken cancellationToken)
     {
-        return Task.FromResult<Stream>(new MemoryStream(_objects[key].Content, writable: false));
+        await RunOnceAsync(ref _onNextDownload);
+        return new MemoryStream(_objects[key].Content, writable: false);
     }
 
     public Uri GetPublicUrl(string key) => new($"https://objects.test/{key}");
@@ -42,10 +63,10 @@ public sealed class InMemoryObjectStore : IPublicObjectStore, IPrivateObjectStor
             : null);
     }
 
-    public Task DeleteAsync(string key, CancellationToken cancellationToken)
+    public async Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
+        await RunOnceAsync(ref _onNextDelete);
         _objects.TryRemove(key, out _);
-        return Task.CompletedTask;
     }
 
     public Task DeleteManyAsync(IReadOnlyCollection<string> keys, CancellationToken cancellationToken)
@@ -70,6 +91,11 @@ public sealed class InMemoryObjectStore : IPublicObjectStore, IPrivateObjectStor
     public Uri CreatePresignedUploadUrl(string key, string contentType) => throw new NotSupportedException();
 
     public Uri CreatePresignedDownloadUrl(string key) => throw new NotSupportedException();
+
+    private static Task RunOnceAsync(ref Func<Task>? hook)
+    {
+        return Interlocked.Exchange(ref hook, null)?.Invoke() ?? Task.CompletedTask;
+    }
 
     private sealed record StoredObject(byte[] Content, string ContentType);
 }

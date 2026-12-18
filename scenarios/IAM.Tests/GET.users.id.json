@@ -8,9 +8,7 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [
-        "IKeycloakTokenClient.ClientCredentialsAsync"
-      ]
+      "outboundCalls": []
     },
     {
       "test": "IAM.Tests.Endpoints.Users.GetTests.GetUser_AsBasicUser_Returns403",

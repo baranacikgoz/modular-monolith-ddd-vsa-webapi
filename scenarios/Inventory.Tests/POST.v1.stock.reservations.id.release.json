@@ -242,12 +242,10 @@
       "status": 204,
       "rows": [
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
-        "StockReservation Modified: Status=Released",
         "StockReservation Modified: Status=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
-        "StockReservation:V1StockReservationReleasedDomainEvent",
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
@@ -261,13 +259,11 @@
       "rows": [
         "StockReservation Modified: IsReadOnly=True, ProviderStatus=Unknown",
         "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference",
-        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, ProviderStatus=Released",
-        "StockReservation Modified: Status=Released"
+        "StockReservation Modified: LastReleaseAttemptOn, LastReleaseAttemptReference, ProviderStatus=Released"
       ],
       "domainEvents": [
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent",
         "StockReservation:V1StockReservationProviderStatusUnrecognizedDomainEvent",
-        "StockReservation:V1StockReservationReleasedDomainEvent",
         "StockReservation:V1StockReservationReleaseAttemptConfirmedDomainEvent",
         "StockReservation:V1StockReservationProviderStatusMirroredDomainEvent"
       ],

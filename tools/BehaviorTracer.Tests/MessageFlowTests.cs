@@ -65,6 +65,89 @@ public class MessageFlowTests
         Assert.Equal(reaches ? 1 : 0, card.Effects.Count(e => e.Via.Any(v => v.Contains("ConsumerOnlyHandler", StringComparison.Ordinal))));
     }
 
+    private const string Changes = """
+        namespace Fixture
+        {
+            public abstract record Changed;
+
+            public sealed record Grew : Changed;
+
+            public sealed record Shrank : Changed;
+
+            public static class MessageErrors
+            {
+                public static readonly Error Unreachable = new("unreachable");
+            }
+
+            public sealed class GrewHandler : DomainEventHandlerBase<Grew>
+            {
+                public override Task HandleAsync(Grew @event, CancellationToken cancellationToken) =>
+                    throw new InvalidOperationException(MessageErrors.Unreachable.Code);
+            }
+
+            public sealed class Item : Aggregate
+            {
+                public void Resize(int by)
+                {
+                    var @event = by > 0 ? new Grew() : (Changed)new Shrank();
+                    RaiseEvent(@event);
+                }
+
+                public void CrossLimit(int quantity)
+                {
+                    var crossed = quantity < 5 ? new Grew() : null;
+                    RaiseWhenNotNull(crossed);
+                }
+
+                private void RaiseWhenNotNull(Changed? @event)
+                {
+                    if (@event is not null)
+                    {
+                        RaiseEvent(@event);
+                    }
+                }
+            }
+        }
+        """;
+
+    private static BehaviorCard ChangeCard(string call)
+    {
+        var source = $$"""
+            {{Changes}}
+            namespace Fixture
+            {
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/change", Handle);
+
+                    private static void Handle(Item item, int by) => item.{{call}};
+                }
+            }
+            """;
+
+        return Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
+    }
+
+    [Fact]
+    public void Trace_RaisedEventThatIsOneOfTwo_IsBothUnderTheConditionThatPicksIt()
+    {
+        var card = ChangeCard("Resize(by)");
+
+        Assert.Equal(
+            ["Raises Grew when by > 0", "Refuses MessageErrors.Unreachable when by > 0", "Raises Shrank when !(by > 0)"],
+            Fixture.Lines(card));
+    }
+
+    [Fact]
+    public void Trace_RaisedEventBehindAParameterOfABaseType_IsNamedByWhatTheCallerPasses()
+    {
+        var card = ChangeCard("CrossLimit(by)");
+
+        Assert.Equal(
+            ["Raises Grew when @event is not null", "Refuses MessageErrors.Unreachable when @event is not null"],
+            Fixture.Lines(card));
+    }
+
     [Fact]
     public void Find_HandlerOnAHandlerBase_IsAnEntryOfItsKindEvenWhenNothingCallsIt()
     {

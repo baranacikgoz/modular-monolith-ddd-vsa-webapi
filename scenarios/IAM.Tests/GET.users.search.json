@@ -18,9 +18,7 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [
-        "IKeycloakTokenClient.ClientCredentialsAsync"
-      ]
+      "outboundCalls": []
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.UnknownKey_Returns401(unknown: \"ak_not-a-key\")",
@@ -38,9 +36,7 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [
-        "IKeycloakTokenClient.ClientCredentialsAsync"
-      ]
+      "outboundCalls": []
     },
     {
       "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.ProtectedEndpoint_DeniedPermissionIsAbsentFromTheCachedSet_NoSecondKeycloakCall",

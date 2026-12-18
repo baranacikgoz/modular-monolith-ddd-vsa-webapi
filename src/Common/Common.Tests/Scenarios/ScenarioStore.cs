@@ -10,7 +10,10 @@ namespace Common.Tests.Scenarios;
 /// <param name="Test">Display name of the test. It states the condition of the scenario.</param>
 /// <param name="Status">HTTP status of the request, null where the entry point is not a request.</param>
 /// <param name="ErrorKey">The refusal key of a failed request.</param>
-/// <param name="Rows">Entity, state and the changed properties of every row the save wrote.</param>
+/// <param name="Rows">
+///     Entity, state and the changed properties of every row the act wrote and the database kept, by a save or by a set-based
+///     statement. A value the entity owns or holds as a complex property is a property of its row.
+/// </param>
 /// <param name="DomainEvents">Domain events raised, in the order they were raised.</param>
 /// <param name="IntegrationEvents">
 ///     Integration events written to the outbox, then the ones the entry point put straight on the bus (a module without a
@@ -24,6 +27,10 @@ namespace Common.Tests.Scenarios;
 ///     Requests to other modules that the entry point sent through the request client, by request type, sorted. Null when it
 ///     sent none, so a record that never had the field stays as it was committed.
 /// </param>
+/// <param name="Refusals">
+///     The keys of the failed results made on the way and of the errors the act stored as data, <paramref name="ErrorKey" />
+///     left out, sorted. A consumer, a job or a handler refuses without answering with a key. Null when there is none.
+/// </param>
 internal sealed record ScenarioRecord(
     string Test,
     int? Status,
@@ -32,7 +39,8 @@ internal sealed record ScenarioRecord(
     IReadOnlyList<string> DomainEvents,
     IReadOnlyList<string> IntegrationEvents,
     IReadOnlyList<string> OutboundCalls,
-    IReadOnlyList<string>? Requests = null);
+    IReadOnlyList<string>? Requests = null,
+    IReadOnlyList<string>? Refusals = null);
 
 /// <summary>The committed file of one entry point.</summary>
 /// <param name="Entry">Verb and path of a request, the kind and the type of the other entry points.</param>

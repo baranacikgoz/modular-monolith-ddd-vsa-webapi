@@ -44,7 +44,11 @@ internal sealed record Effect(
     string Target,
     string? Value,
     IReadOnlyList<Condition> When,
-    IReadOnlyList<string> Via);
+    IReadOnlyList<string> Via)
+{
+    /// <summary>The key a refusal answers with, where its declaration settles on one.</summary>
+    public string? ErrorKey { get; init; }
+}
 
 /// <summary>An effect that exists in the code but cannot happen for this entry point, with the decided condition that closes it.</summary>
 internal sealed record SuppressedEffect(EffectKind Kind, string Target, string Because, string In);

@@ -6,7 +6,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "refusals": [
+        "NotFound"
+      ]
     },
     {
       "test": "Inventory.Tests.StockPushes.InitialStockPushTests.Consume_RequestDeliveredTwice_LeavesOneMarkPerStockLevel",

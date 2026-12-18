@@ -1,0 +1,184 @@
+[
+  {
+    "kind": "raises",
+    "target": "V1ProductNameUpdatedDomainEvent",
+    "reason": "ProductImportJobRunner.Update (src/Modules/Products/Products.Infrastructure/Imports/ProductImportJobRunner.cs) is the only update path of the import and calls Store.UpdateProduct with name: null, and Product.Update calls UpdateName only for a non-empty name. Product.Create never raises the event.",
+    "entryPoints": [
+      "Products.Infrastructure.Imports.RunProductImportJobHandler.ProcessAsync"
+    ]
+  },
+  {
+    "kind": "raises",
+    "target": "V1StockReservationCommitConflictDetectedDomainEvent",
+    "reason": "StockReservation.ResolveReadOnly calls Commit (through MoveTo) only when the target differs from Status, so Commit never meets an already Committed reservation there.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.ResolveReadOnly.Endpoint.ResolveReadOnlyStockReservationAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "EmailErrors.Rejected",
+    "reason": "SendEmailOtpRequestHandler.HandleAsync answers EmailOtpDispatchOutcome.ProviderUnavailable for every gateway failure other than EmailErrors.Throttled, and EmailOtpDispatchErrors.ToResult (SendEmailOtp.cs) gives the route no Rejected error.",
+    "entryPoints": [
+      "IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Endpoint.SendOtp"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "EmailErrors.Throttled",
+    "reason": "SendEmailOtpRequestHandler.HandleAsync turns EmailErrors.Throttled into EmailOtpDispatchOutcome.Throttled, and EmailOtpDispatchErrors.ToResult (SendEmailOtp.cs) answers it as EmailOtpDispatchErrors.Throttled, whose key is TooManyRequests.",
+    "entryPoints": [
+      "IAM.Endpoints.Otp.VersionNeutral.SendForEmail.Endpoint.SendOtp"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "IdentityErrors.EmailAlreadyRegistered",
+    "reason": "The route is mapped only under IdentityScheme.PhoneNumber (Users/VersionNeutral/Setup.cs) and SelfRegister.Endpoint sends no email, so KeycloakAdminClient.MapConflict cannot see an email collision and answers PhoneNumberAlreadyRegistered.",
+    "entryPoints": [
+      "IAM.Endpoints.Users.VersionNeutral.SelfRegister.Endpoint.RegisterAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "IdentityErrors.IdentityProviderRejectedUserField()",
+    "reason": "KeycloakAdminClient.NameServiceAccountAsync (KeycloakAdminClient.ApiKeys.cs) turns every failure of UpdateUserAsync into an HttpRequestException, so the rejection never reaches the caller of CreateAsync or UpdateAsync.",
+    "entryPoints": [
+      "IAM.Endpoints.ApiKeys.v1.Create.Endpoint.CreateApiKeyAsync",
+      "IAM.Endpoints.ApiKeys.v1.Update.Endpoint.UpdateApiKeyAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "IdentityErrors.PhoneNumberAlreadyRegistered",
+    "reason": "The route is mapped only under IdentityScheme.Email (Users/VersionNeutral/Setup.cs), where KeycloakAdminClient.MapConflict answers EmailAlreadyRegistered for every conflict.",
+    "entryPoints": [
+      "IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail.Endpoint.RegisterAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "SmsErrors.Rejected",
+    "reason": "SendPhoneOtpRequestHandler.HandleAsync answers SmsOtpDispatchOutcome.ProviderUnavailable for every gateway failure other than SmsErrors.Throttled, and OtpDispatchErrors.ToResult (SendPhoneOtp.cs) gives the route no Rejected error.",
+    "entryPoints": [
+      "IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Endpoint.SendOtp",
+      "IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Endpoint.SendOtp"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "SmsErrors.Throttled",
+    "reason": "SendPhoneOtpRequestHandler.HandleAsync turns SmsErrors.Throttled into SmsOtpDispatchOutcome.Throttled, and OtpDispatchErrors.ToResult (SendPhoneOtp.cs) answers it as OtpDispatchErrors.Throttled, whose key is TooManyRequests.",
+    "entryPoints": [
+      "IAM.Endpoints.Otp.VersionNeutral.SendForLogin.Endpoint.SendOtp",
+      "IAM.Endpoints.Otp.VersionNeutral.SendForRegistration.Endpoint.SendOtp"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockLevelErrors.AdjustmentCannotBeZero",
+    "reason": "Adjust/Request.cs, RequestBodyValidator: Quantity NotEqual(0) refuses the request before the endpoint calls StockLevel.Adjust.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockLevels.v1.Adjust.Endpoint.AdjustStockAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockLevelErrors.AdjustmentCannotBeZero",
+    "reason": "RowParser.Parse rejects quantity 0 as InvalidQuantity, so StockBulkAdjustJobRunner.Apply never calls StockLevel.Adjust with 0.",
+    "entryPoints": [
+      "Inventory.Infrastructure.BulkAdjustments.RunStockBulkAdjustJobHandler.ProcessAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockLevelErrors.LowStockThresholdCannotBeNegative",
+    "reason": "ChangeLowStockThreshold/Request.cs, request body validator: InclusiveBetween(0, max) refuses a negative threshold before StockLevel.ChangeLowStockThreshold is called.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockLevels.v1.ChangeLowStockThreshold.Endpoint.ChangeLowStockThresholdAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockLevelErrors.QuantityMustBePositive",
+    "reason": "Receive/Request.cs, RequestBodyValidator: Quantity InclusiveBetween(1, max) refuses the request before StockLevel.Receive is called.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockLevels.v1.Receive.Endpoint.ReceiveStockAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockLevelErrors.ReasonRequired",
+    "reason": "Adjust/Request.cs, RequestBodyValidator: Reason NotEmpty (which also refuses whitespace) refuses the request before the endpoint calls StockLevel.Adjust.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockLevels.v1.Adjust.Endpoint.AdjustStockAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockReservationErrors.CannotRelease",
+    "reason": "StockReservation.ResolveReadOnly reaches Release only after CanMoveTo(Released) passed, the check Release itself makes.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.ResolveReadOnly.Endpoint.ResolveReadOnlyStockReservationAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockReservationErrors.NotReserved",
+    "reason": "StockReservation.ResolveReadOnly reaches Commit only after CanMoveTo(Committed) passed, the check Commit itself makes.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.ResolveReadOnly.Endpoint.ResolveReadOnlyStockReservationAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockReservationErrors.ProviderReferenceRequired",
+    "reason": "WebhookCallback/Request.cs, RequestValidator: ProviderReference NotEmpty whenever the status word resolves to Committed (ConfirmsTheReservation), the only status for which StockReservation.ApplyProviderStatus asks for it.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.WebhookCallback.Endpoint.HandleWarehouseWebhookAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockReservationErrors.ReservationReadOnly",
+    "reason": "StockReservation.ApplyProviderStatus only mirrors the status of a read-only reservation, so Commit, Release and Expire run for writable ones alone.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.WebhookCallback.Endpoint.HandleWarehouseWebhookAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockReservationErrors.ReservationReadOnly",
+    "reason": "StockReservation.ResolveReadOnly sets IsReadOnly to false before MoveTo calls Commit, Release or Expire.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.ResolveReadOnly.Endpoint.ResolveReadOnlyStockReservationAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "StockReservationErrors.ReservationReadOnly",
+    "reason": "StockReservationExpirySweepService.SweepAsync loads only reservations with IsReadOnly false and calls Expire on that loaded instance.",
+    "entryPoints": [
+      "Inventory.Infrastructure.StockReservations.StockReservationExpirySweepService.SweepAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "WarehouseConnectionErrors.NotActive",
+    "reason": "WarehouseConnectionQueries.ActiveConnectionOfProduct returns only connections with Status Active, and WarehouseGatewayFactory.Create checks the status of that same loaded object.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.ReconcileRelease.Endpoint.ReconcileReleaseAsync",
+      "Inventory.Endpoints.StockReservations.v1.Release.Endpoint.ReleaseStockReservationAsync",
+      "Inventory.Infrastructure.StockReservations.ReconcileStockReleaseHandler.ProcessAsync"
+    ]
+  },
+  {
+    "kind": "refuses",
+    "target": "WarehouseGatewayErrors.ReferenceNotFound",
+    "reason": "StockReleaseReconciler.AskTheWarehouseAsync returns false (no release there) for an error keyed NotFound, the key Error.NotFound gives WarehouseGatewayErrors.ReferenceNotFound, and never returns it as a failure.",
+    "entryPoints": [
+      "Inventory.Endpoints.StockReservations.v1.ReconcileRelease.Endpoint.ReconcileReleaseAsync",
+      "Inventory.Infrastructure.StockReservations.ReconcileStockReleaseHandler.ProcessAsync"
+    ]
+  }
+]

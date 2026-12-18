@@ -57,6 +57,9 @@
       ],
       "requests": [
         "SendEmailOtpRequest"
+      ],
+      "refusals": [
+        "Throttled"
       ]
     },
     {
