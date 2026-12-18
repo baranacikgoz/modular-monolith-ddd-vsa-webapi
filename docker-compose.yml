@@ -62,7 +62,8 @@ services:
 
   mm.postgres:
     container_name: mm.postgres
-    image: postgres:latest
+    # A new major cannot read the data directory of the old one, so the major is pinned.
+    image: postgres:17
     restart: "no"
     volumes:
       - ./.containers/mm.postgres:/var/lib/postgresql/data

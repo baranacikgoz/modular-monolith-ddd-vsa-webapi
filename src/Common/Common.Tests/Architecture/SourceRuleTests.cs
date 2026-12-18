@@ -53,6 +53,20 @@ public sealed partial class SourceRuleTests
         Assert.DoesNotContain("Mapster", packages, StringComparison.OrdinalIgnoreCase);
     }
 
+    // A new major of the database cannot read the data directory the old one left, so the tag never moves by itself.
+    [Fact]
+    public void LocalPostgres_PinsItsMajorVersion()
+    {
+        var images = Directory.GetFiles(TestPaths.RepositoryRoot, "docker-compose*.yml")
+            .SelectMany(File.ReadAllLines)
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith("image: postgres", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(images);
+        Assert.All(images, image => Assert.Matches("^image: postgres:[0-9]+", image));
+    }
+
     [Fact]
     public void ServiceProvider_IsNeverBuiltDuringRegistration()
     {
