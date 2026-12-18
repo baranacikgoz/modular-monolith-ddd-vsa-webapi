@@ -59,7 +59,15 @@ curl -s -X POST http://localhost:5001/v1/warehouse-connections -H "$AUTH" -H "$J
 # the answer carries the webhookSecret (shown once) and the webhookPath to sign deliveries for
 ```
 
-The system administrator may connect any store. A store owner connects their own active store with `POST /v1/warehouse-connections/my`, with a token issued after the store was approved (the route needs the `store-owner` role, which is granted asynchronously on approval). The `Dummy` provider is refused in Production. To exercise the HTTP providers, point a connection at an HTTPS server that answers the provider's wire shape; the address is checked, so a stub on your own machine needs `InventoryOptions.AllowPrivateWarehouseAddresses` set to `true` in the Development configuration (the validator rejects it in Production) and a certificate the host trusts. The steps, the wire shapes and the address policy are in [`modules.md`](modules.md#inventory).
+The system administrator may connect any store. A store owner connects their own active store with `POST /v1/warehouse-connections/my`, with a token issued after the store was approved (the route needs the `store-owner` role, which is granted asynchronously on approval). The `Dummy` provider is refused in Production. To exercise the HTTP providers, point a connection at an HTTPS server that answers the provider's wire shape; the address is checked, so a stub on your own machine needs `InventoryOptions.AllowPrivateWarehouseAddresses` set to `true` in the Development configuration (the validator rejects it in Production) and a certificate the host trusts. The wire shapes are the ones `JsonApiWarehouseGateway` and `FormApiWarehouseGateway` speak (`src/Modules/Inventory/Inventory.Infrastructure/Gateway/`), and the address policy is `WarehouseAddressPolicy`.
+
+With the connection made, release a reservation of a product of that store, or change its stock, and the Dummy warehouse answers. To play the warehouse's webhook, sign the raw body with the `webhookSecret` (HMAC-SHA256, hex or base64, header `X-Warehouse-Signature`) and `POST` it to `webhookPath`:
+
+```json
+{ "deliveryId": "...", "reservationId": "<reservation id>", "status": "confirmed", "occurredOn": "<ISO 8601 time>", "providerReference": "..." }
+```
+
+`status` and `occurredOn` are optional (a body without a status is a confirmation), and `providerReference` is required only when the status confirms the reservation.
 
 ## Troubleshooting
 

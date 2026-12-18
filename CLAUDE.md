@@ -19,5 +19,5 @@ Rules live in `.claude/rules/`. The number in a file name is its section: a cita
 - Local containers: `mm.postgres`, `mm.rabbitmq`, `mm.redis`, `mm.keycloak`, `mm.aspire-dashboard`.
 - The IAM module has no database. `IdentitySchemeOptions.Scheme` is a one-time setup choice.
 - `graphify query "<question>"`, `graphify path "<A>" "<B>"` and `graphify explain "<concept>"` search the knowledge graph in `graphify-out/`.
-- What each module and platform service does: `docs/modules.md`, `docs/platform.md`.
+- What a module or a platform service does is stated by the names of its tests, and recorded per entry point under `scenarios/`. Why it is built that way: `docs/ARCHITECTURE.md`.
 - Who may call what, what can be set, what each event and request is called by the business, and who produces, consumes, handles and schedules what: generated from the code by `make reference-docs` into `build/knowledge/`. `tools/ReferenceGenerators/ReferenceRun.cs` lists the generators.

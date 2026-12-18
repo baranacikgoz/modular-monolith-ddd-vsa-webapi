@@ -153,7 +153,7 @@ The second call returns `accessToken`, `refreshToken` and their expiry times. Pa
 | **Outbox** | Transactional outbox processor, cleanup, lag metrics and the inbox cleanup job. Loads on every instance. | Schema `Outbox` |
 | **BackgroundJobs** | Hangfire server, dashboard, job metrics and the no-overlap filter. Loads on every instance. | Schema `BackgroundJobs`, created by Hangfire itself |
 
-Routes, scopes, events, requests, jobs and configuration for each module are in [`docs/modules.md`](docs/modules.md).
+Routes, scopes, events, requests, jobs and settings are written from the code by `make reference-docs` into `build/knowledge/`, and what each module does is stated by the names of its tests.
 
 ## What is in the box
 
@@ -341,8 +341,6 @@ None of it is required: the code is ordinary .NET and works with any editor.
 | :-- | :-- |
 | [`docs/getting-started.md`](docs/getting-started.md) | Try the API after the Quick start and fix the usual start-up problems |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Understand why the architecture looks the way it does |
-| [`docs/modules.md`](docs/modules.md) | See every module's routes, scopes, events, requests, jobs and settings |
-| [`docs/platform.md`](docs/platform.md) | See how the shared building blocks work and when to use each |
 | [`docs/full-text-search.md`](docs/full-text-search.md) | Understand why search is multilingual, accent-insensitive and ranked, and what it does not do |
 | [`keycloak/README.md`](keycloak/README.md) | Edit the realm, understand the permission model, rotate secrets |
 | [`src/Host/Host/Configurations/README.md`](src/Host/Host/Configurations/README.md) | Configure an environment and deploy |

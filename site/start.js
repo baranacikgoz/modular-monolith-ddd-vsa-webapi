@@ -57,8 +57,6 @@
   var DOCS = [
     { f: 'docs/getting-started.md', t: { en: 'Getting started', tr: 'Başlangıç' }, d: { en: 'Try the API after the Quick start and fix the usual start-up problems.', tr: 'Hızlı başlangıçtan sonra API\'yi dene ve sık görülen başlangıç sorunlarını gider.' } },
     { f: 'docs/ARCHITECTURE.md', t: { en: 'Architecture', tr: 'Mimari' }, d: { en: 'Understand why the architecture looks the way it does.', tr: 'Mimarinin neden bu şekilde olduğunu anla.' } },
-    { f: 'docs/modules.md', t: { en: 'Modules', tr: 'Modüller' }, d: { en: 'Every module\'s routes, scopes, events, requests, jobs and settings.', tr: 'Her modülün rotaları, scope\'ları, olayları, istekleri, işleri ve ayarları.' } },
-    { f: 'docs/platform.md', t: { en: 'Platform', tr: 'Platform' }, d: { en: 'How the shared building blocks work and when to use each.', tr: 'Ortak yapı taşlarının nasıl çalıştığı ve hangisinin ne zaman kullanılacağı.' } },
     { f: 'docs/full-text-search.md', t: { en: 'Full-text search', tr: 'Tam metin arama' }, d: { en: 'Why search is multilingual, accent-insensitive and ranked, and what it does not do.', tr: 'Aramanın neden çok dilli, aksan duyarsız ve sıralı olduğu ve neyi yapmadığı.' } },
     { f: 'keycloak/README.md', t: { en: 'Keycloak realm', tr: 'Keycloak realm\'i' }, d: { en: 'Edit the realm, understand the permission model, rotate secrets.', tr: 'Realm\'i düzenle, izin modelini anla, sırları yenile.' } }
   ];

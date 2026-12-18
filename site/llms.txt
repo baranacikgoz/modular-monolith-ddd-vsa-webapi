@@ -10,8 +10,6 @@
 
 ## Reference
 
-- [Modules](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/modules.md)
-- [Platform building blocks](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/platform.md)
 - [Full-text search](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/docs/full-text-search.md)
 - [Keycloak realm as code](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/keycloak/README.md)
 - [Configuration and deployment](https://raw.githubusercontent.com/baranacikgoz/modular-monolith-ddd-vsa-webapi/main/src/Host/Host/Configurations/README.md)
