@@ -16,7 +16,7 @@ namespace Common.Tests.Scenarios;
 internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioPending pending) : DbCommandInterceptor
 {
     // What the database will delete along with the rows of a delete, asked before the statement runs.
-    private readonly ConditionalWeakTable<DbCommand, IReadOnlyList<string>> _cascades = [];
+    private readonly ConditionalWeakTable<DbCommand, IReadOnlyList<ScenarioCandidates>> _cascades = [];
 
     public override InterceptionResult<int> NonQueryExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<int> result)
     {
@@ -71,7 +71,7 @@ internal sealed partial class ScenarioBulkInterceptor(ScenarioLog log, ScenarioP
 
         if (WrittenBy(command, context.Model, eventData.CommandSource) is { } written)
         {
-            var cascaded = _cascades.TryGetValue(command, out var lines) ? lines : [];
+            var cascaded = _cascades.TryGetValue(command, out var candidates) ? ScenarioCascades.Gone(context, candidates) : [];
             var all = written with { Rows = [.. written.Rows, .. cascaded.Except(written.Rows)] };
             pending.Write(context, () => act.Keep(all));
         }

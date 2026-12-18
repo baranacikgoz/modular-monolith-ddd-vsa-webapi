@@ -52,7 +52,7 @@ internal sealed class ScenarioPending
 /// <summary>Reads each save while an act is open and records it once the save has succeeded.</summary>
 internal sealed class ScenarioSaveInterceptor(ScenarioLog log, ScenarioPending pending) : SaveChangesInterceptor
 {
-    private readonly ConditionalWeakTable<DbContext, Action> _saving = [];
+    private readonly ConditionalWeakTable<DbContext, Func<Action>> _saving = [];
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -100,17 +100,22 @@ internal sealed class ScenarioSaveInterceptor(ScenarioLog log, ScenarioPending p
             return;
         }
 
-        var read = ScenarioRows.Read(context.ChangeTracker);
-        var written = read with { Rows = [.. read.Rows, .. ScenarioCascades.OfSave(context).Except(read.Rows)] };
-        _saving.AddOrUpdate(context, () => act.Keep(written));
+        var written = ScenarioRows.Read(context.ChangeTracker);
+        var cascades = ScenarioCascades.OfSave(context);
+        _saving.AddOrUpdate(context, () =>
+        {
+            // Asked once the statements have run, and kept only when the transaction commits.
+            var all = written with { Rows = [.. written.Rows, .. ScenarioCascades.Gone(context, cascades).Except(written.Rows)] };
+            return () => act.Keep(all);
+        });
     }
 
     private void Keep(DbContext? context)
     {
-        if (context is not null && _saving.TryGetValue(context, out var keep))
+        if (context is not null && _saving.TryGetValue(context, out var saved))
         {
             _saving.Remove(context);
-            pending.Write(context, keep);
+            pending.Write(context, saved());
         }
     }
 

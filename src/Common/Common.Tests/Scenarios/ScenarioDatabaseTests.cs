@@ -124,6 +124,24 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
         Assert.Equal(expected, rows.OrderBy(r => r, StringComparer.Ordinal));
     }
 
+    [Fact]
+    public async Task Save_ThatMovesADependentAwayFromARemovedRow_DoesNotRecordItAsDeleted()
+    {
+        var id = await StockShopAsync(shelf: true, crate: true);
+        var other = await OpenShopAsync();
+
+        var rows = await RowsOfAsync(async context =>
+        {
+            (await context.Shelves.SingleAsync(s => s.ShopId == id)).ShopId = other;
+            context.Remove(await context.Shops.SingleAsync(s => s.Id == id));
+            await context.SaveChangesAsync();
+        });
+
+        Assert.Equal(
+            ["Shelf Modified: ShopId", "Shop Deleted: Front.IsLit=False, Status=Open"],
+            rows.OrderBy(r => r, StringComparer.Ordinal));
+    }
+
     // A tag puts a comment in front of the statement, and a list of ids is one parameter that holds them all.
     [Fact]
     public async Task BulkDelete_TaggedAndOverAListOfIds_AlsoRecordsTheRowsTheDatabaseDeletesWithIt()

@@ -7,18 +7,21 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Common.Tests.Scenarios;
 
+/// <summary>The rows of one dependent that point at a row about to be deleted, by their keys written as text.</summary>
+internal sealed record ScenarioCandidates(string Entity, string From, string Key, string[] Keys);
+
 /// <summary>
-///     The rows the database deletes along with the rows a delete names. The change tracker never holds them, and once the
-///     statement has run they are gone, so the database is asked before it runs: for every dependent whose relationship
-///     cascades, whether a row points at one of the deleted rows, and then the same one level further down. A
-///     relationship of more than one column is not followed.
+///     The rows the database deletes along with the rows a delete names. The change tracker never holds them, so the
+///     database is asked twice: before the delete runs, which rows point at the deleted ones, level by level, and after
+///     it, which of those are gone. A row that the same save pointed somewhere else is still there and is not listed.
+///     A relationship of more than one column is not followed.
 /// </summary>
 internal static class ScenarioCascades
 {
-    /// <summary>The rows that go with the tracked rows a save deletes, named like the rows of a record.</summary>
-    public static IReadOnlyList<string> OfSave(DbContext context)
+    /// <summary>What may go with the tracked rows a save deletes.</summary>
+    public static IReadOnlyList<ScenarioCandidates> OfSave(DbContext context)
     {
-        var lines = new SortedSet<string>(StringComparer.Ordinal);
+        var found = new List<ScenarioCandidates>();
         var deleted = context.ChangeTracker.Entries()
             .Where(e => e.State == EntityState.Deleted && !e.Metadata.IsOwned())
             .GroupBy(e => e.Metadata);
@@ -26,33 +29,37 @@ internal static class ScenarioCascades
         foreach (var group in deleted)
         {
             var entries = group.ToList();
-            lines.UnionWith(Of(context, group.Key, key => KeysOf(key, entries), null));
+            Follow(context, group.Key, key => KeysOf(key, entries), null, found, [group.Key]);
         }
 
-        return [.. lines];
+        return found;
     }
 
-    /// <summary>The rows that go with the rows of one set-based delete, which names them by its own text.</summary>
-    public static IReadOnlyList<string> OfStatement(DbContext context, DbCommand command, IEntityType principal, string target, string rest)
+    /// <summary>What may go with the rows of one set-based delete, which names them by its own text.</summary>
+    public static IReadOnlyList<ScenarioCandidates> OfStatement(
+        DbContext context, DbCommand command, IEntityType principal, string target, string rest)
     {
+        var found = new List<ScenarioCandidates>();
         var alias = Alias(target);
-        return Of(
-            context, principal,
-            key => $"SELECT {alias}.{Delimit(context, ColumnOf(key, principal))} FROM {target} {rest}",
-            command);
+        Follow(
+            context, principal, key => $"SELECT {alias}.{Delimit(context, ColumnOf(key, principal))} FROM {target} {rest}",
+            command, found, [principal]);
+        return found;
     }
 
-    private static List<string> Of(DbContext context, IEntityType principal, Func<IProperty, string?> keysOf, DbCommand? parametersFrom)
+    /// <summary>After the delete has run: a record line for every dependent that lost a row.</summary>
+    public static IReadOnlyList<string> Gone(DbContext context, IReadOnlyList<ScenarioCandidates> candidates)
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
-        context.Database.OpenConnection();
-        try
+        foreach (var candidate in candidates)
         {
-            Follow(context, principal, keysOf, parametersFrom, names, [principal]);
-        }
-        finally
-        {
-            context.Database.CloseConnection();
+            var left = Query(
+                context, $"SELECT {candidate.Key} FROM {candidate.From} AS d WHERE {candidate.Key} = ANY (@keys)",
+                null, candidate.Keys);
+            if (left.Count < candidate.Keys.Length)
+            {
+                names.Add(candidate.Entity);
+            }
         }
 
         return [.. names.Select(n => ScenarioRows.Line(n, EntityState.Deleted, []))];
@@ -63,7 +70,7 @@ internal static class ScenarioCascades
         IEntityType principal,
         Func<IProperty, string?> keysOf,
         DbCommand? parametersFrom,
-        SortedSet<string> names,
+        List<ScenarioCandidates> found,
         HashSet<IEntityType> seen)
     {
         var cascading = principal.GetReferencingForeignKeys()
@@ -73,6 +80,7 @@ internal static class ScenarioCascades
         {
             var dependent = foreignKey.DeclaringEntityType;
             if (dependent.GetTableName() is not { } table
+                || dependent.FindPrimaryKey() is not { } primaryKey
                 || keysOf(foreignKey.PrincipalKey.Properties[0]) is not { } keys
                 || !seen.Add(dependent))
             {
@@ -82,32 +90,59 @@ internal static class ScenarioCascades
             var from = Delimit(context, table, dependent.GetSchema());
             var column = Delimit(context, ColumnOf(foreignKey.Properties[0], dependent));
             var holders = $"{from} AS d WHERE d.{column} IN ({keys})";
-            if (!Exists(context, $"SELECT 1 FROM {holders} LIMIT 1", parametersFrom))
+            var parts = primaryKey.Properties.Select(p => "d." + Delimit(context, ColumnOf(p, dependent)));
+            var key = $"CONCAT_WS('|', {string.Join(", ", parts)})";
+            var rows = Query(context, $"SELECT {key} FROM {holders}", parametersFrom, null);
+            if (rows.Count == 0)
             {
                 continue;
             }
 
-            names.Add(dependent.ClrType.Name);
+            found.Add(new ScenarioCandidates(dependent.ClrType.Name, from, key, [.. rows]));
             Follow(
-                context, dependent, key => $"SELECT d.{Delimit(context, ColumnOf(key, dependent))} FROM {holders}",
-                parametersFrom, names, seen);
+                context, dependent, p => $"SELECT d.{Delimit(context, ColumnOf(p, dependent))} FROM {holders}",
+                parametersFrom, found, seen);
         }
     }
 
-    private static bool Exists(DbContext context, string sql, DbCommand? parametersFrom)
+    // One column of text, on the connection and in the transaction of the context.
+    private static List<string> Query(DbContext context, string sql, DbCommand? parametersFrom, string[]? keys)
     {
-        using var command = context.Database.GetDbConnection().CreateCommand();
-#pragma warning disable CA2100 // The text is built from the names of the model and from the keys of the rows a test deletes, never from input.
-        command.CommandText = sql;
-#pragma warning restore CA2100
-        command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction() ?? parametersFrom?.Transaction;
-        // A copy of the driver's own parameter keeps its type, which a list of ids would otherwise lose.
-        foreach (var parameter in parametersFrom?.Parameters.OfType<ICloneable>() ?? [])
+        context.Database.OpenConnection();
+        try
         {
-            command.Parameters.Add(parameter.Clone());
-        }
+            using var command = context.Database.GetDbConnection().CreateCommand();
+#pragma warning disable CA2100 // The text is built from the names of the model and from the keys of the rows a test deletes, never from input.
+            command.CommandText = sql;
+#pragma warning restore CA2100
+            command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
+            // A copy of the driver's own parameter keeps its type, which a list of ids would otherwise lose.
+            foreach (var parameter in parametersFrom?.Parameters.OfType<ICloneable>() ?? [])
+            {
+                command.Parameters.Add(parameter.Clone());
+            }
 
-        return command.ExecuteScalar() is not null;
+            if (keys is not null)
+            {
+                var parameter = command.CreateParameter();
+                parameter.ParameterName = "keys";
+                parameter.Value = keys;
+                command.Parameters.Add(parameter);
+            }
+
+            using var reader = command.ExecuteReader();
+            var values = new List<string>();
+            while (reader.Read())
+            {
+                values.Add(reader.GetString(0));
+            }
+
+            return values;
+        }
+        finally
+        {
+            context.Database.CloseConnection();
+        }
     }
 
     // The values of one key column of the deleted rows, as a query that selects them.
