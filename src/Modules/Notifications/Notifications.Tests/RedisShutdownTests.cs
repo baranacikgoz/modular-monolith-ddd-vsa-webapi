@@ -52,7 +52,7 @@ public sealed class RedisShutdownTests(RedisContainerFixture redis) : IClassFixt
             var cache = provider.GetRequiredService<IFusionCache>();
             // The cache subscribes in the background and a running application has long finished. A write before
             // that logs a warning which says nothing about the order of closing.
-            await redis.WaitForSubscriberAsync($"{channel}*", ct);
+            await redis.WaitForSubscriberAsync($"*{channel}*", ct);
             await cache.SetAsync("shutdown-probe-fusion", 1, token: ct);
         }
 

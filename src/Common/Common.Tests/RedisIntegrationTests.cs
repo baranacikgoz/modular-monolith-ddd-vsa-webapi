@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Threading.RateLimiting;
+using Common.Infrastructure.Caching;
 using Common.Infrastructure.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,8 +25,20 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
 
     private ServiceProvider BuildInstance()
     {
+        return BuildInstance(redis.CachingConfiguration());
+    }
+
+    private ServiceProvider BuildApplication(string appName)
+    {
+        var settings = redis.CachingConfiguration();
+        settings["CachingOptions:Redis:AppName"] = appName;
+        return BuildInstance(settings);
+    }
+
+    private ServiceProvider BuildInstance(Dictionary<string, string?> settings)
+    {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(redis.CachingConfiguration())
+            .AddInMemoryCollection(settings)
             .Build();
 
         var services = new ServiceCollection();
@@ -87,7 +100,7 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
         var ct = TestContext.Current.CancellationToken;
         await using var instance = BuildInstance();
         var cache = instance.GetRequiredService<IFusionCache>();
-        await redis.WaitForSubscriberAsync($"{_channel}*", ct);
+        await redis.WaitForSubscriberAsync($"*{_channel}*", ct);
         var key = $"told:{Guid.NewGuid():N}";
         await cache.SetAsync(key, "one", token: ct);
 
@@ -143,5 +156,59 @@ public sealed class RedisIntegrationTests(RedisContainerFixture redis) : IClassF
             .CheckHealthAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(HealthStatus.Healthy, report.Status);
+    }
+
+    [Fact]
+    public async Task TwoApplications_OnOneRedis_DoNotShareARateLimit()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var first = BuildApplication("first-app:");
+        await using var second = BuildApplication("second-app:");
+        var key = $"limit:{Guid.NewGuid():N}";
+        await using var firstLimiter = OnePermit(first, key);
+        await using var secondLimiter = OnePermit(second, key);
+
+        using var spentByTheFirst = await firstLimiter.AcquireAsync(1, ct);
+        using var askedByTheSecond = await secondLimiter.AcquireAsync(1, ct);
+
+        Assert.True(spentByTheFirst.IsAcquired);
+        Assert.True(askedByTheSecond.IsAcquired);
+    }
+
+    [Fact]
+    public async Task TwoApplications_OnOneRedis_DoNotHearEachOther()
+    {
+        await using var first = BuildApplication("first-app:");
+        await using var second = BuildApplication("second-app:");
+        var channel = RedisChannel.Literal($"news:{Guid.NewGuid():N}");
+        // Connections of their own, as a library that closes its connection opens them (the SignalR backplane).
+        await using var speaker = await first.GetRequiredService<OpenRedisConnection>()(null);
+        await using var sibling = await first.GetRequiredService<OpenRedisConnection>()(null);
+        await using var stranger = await second.GetRequiredService<OpenRedisConnection>()(null);
+        await stranger.GetSubscriber().SubscribeAsync(channel);
+
+        var heardByTheStranger = await speaker.GetSubscriber().PublishAsync(channel, "hello");
+        await sibling.GetSubscriber().SubscribeAsync(channel);
+        var heardByTheSibling = await speaker.GetSubscriber().PublishAsync(channel, "hello");
+
+        Assert.Equal(0, heardByTheStranger);
+        Assert.Equal(1, heardByTheSibling);
+    }
+
+    [Fact]
+    public async Task FusionCache_Backplane_ListensOnTheApplicationsOwnChannel()
+    {
+        await using var instance = BuildApplication("first-app:");
+
+        instance.GetRequiredService<IFusionCache>();
+
+        await redis.WaitForSubscriberAsync($"first-app:{_channel}*", TestContext.Current.CancellationToken);
+    }
+
+    private static RedisFixedWindowRateLimiter OnePermit(ServiceProvider application, string key)
+    {
+        return new RedisFixedWindowRateLimiter(
+            application.GetRequiredService<IConnectionMultiplexer>(), key, permitLimit: 1, TimeSpan.FromMinutes(1),
+            failOpen: false, NullLogger.Instance);
     }
 }

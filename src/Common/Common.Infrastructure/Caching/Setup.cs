@@ -64,13 +64,18 @@ public static class Setup
             // Boot even if Redis is briefly unreachable: the multiplexer reconnects in the background and
             // FusionCache's fail-safe serves from L1 in the meantime, so a Redis blip never takes the app down.
             configurationOptions.AbortOnConnectFail = false;
+            // One server can serve several applications. Every channel of every connection made from these options
+            // carries the application's name, and so does every key written through a connection handed out below.
+            configurationOptions.ChannelPrefix = RedisChannel.Literal(redis.AppName);
 
             // The shared multiplexer is for application code (health check, rate limiter, one-time codes), and the
             // container disposes it after its users. A library that closes its connection gets one of its own.
             var multiplexer = ConnectionMultiplexer.Connect(configurationOptions);
-            services.AddSingleton<IConnectionMultiplexer>(_ => multiplexer);
+            services.AddSingleton<IConnectionMultiplexer>(_ =>
+                NamespacedConnectionMultiplexer.Over(multiplexer, redis.AppName));
             services.AddSingleton<OpenRedisConnection>(_ =>
-                async log => await ConnectionMultiplexer.ConnectAsync(configurationOptions.Clone(), log));
+                async log => NamespacedConnectionMultiplexer.Over(
+                    await ConnectionMultiplexer.ConnectAsync(configurationOptions.Clone(), log), redis.AppName));
 
             services.AddStackExchangeRedisCache(o =>
             {

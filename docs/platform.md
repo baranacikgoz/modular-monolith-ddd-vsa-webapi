@@ -235,6 +235,8 @@ Both support exists, metadata, delete, batch delete (1000 keys per request) and 
 
 FusionCache with a memory L1 bounded by `MemoryCacheSizeLimit` entries. Set `CachingOptions.UseRedis` to add a distributed L2 and a backplane; Production refuses an in-memory-only cache unless `AllowInMemoryOnlyInProduction` is set. `EntryDefaults` configures durations, fail-safe and factory timeouts. Idempotency keys use `IdempotencyL1Duration` in memory and `IdempotencyKeyDuration` in Redis.
 
+One Redis server can serve several applications: every key and every channel (cache, backplanes, rate limit counters, one-time codes) starts with `CachingOptions.Redis.AppName`, so end it with a separator such as `:`. The connection the application hands out does the naming, so a new caller cannot forget it.
+
 ## Options and configuration
 
 Every setting is an `{Name}Options` class in `Common.Application/Options` with a `{Name}OptionsValidator` in the same file, bound from `src/Host/Host/Configurations/{name}.json` (top-level key is the class name). `AddCommonOptions` binds and validates all of them at startup, and a bad value stops the host. Inject `IOptions<{Name}Options>`.

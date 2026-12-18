@@ -6,6 +6,11 @@ namespace Common.Application.Options;
 public class SignalROptions
 {
     public required bool UseRedisBackplane { get; set; }
+
+    /// <summary>
+    ///     Used only when the cache has no Redis of its own to lend. A server that other applications share needs
+    ///     <c>channelPrefix=</c> here: a channel otherwise carries only the hub's type name.
+    /// </summary>
     [SecretSetting]
     public required string RedisConnectionString { get; set; }
 
