@@ -228,20 +228,23 @@ reference-docs:
 # The baselines of the scenario audit: the template's own, and a product's beside the Makefile (the way a product lists its
 # effect paths). Only a baseline that exists is named, because a baseline is deleted once it is empty.
 SCENARIO_AUDIT_BASELINES = $(foreach file,tools/ScenarioAudit/baseline.json scenario-audit-baseline.json,$(wildcard $(file)))
+# The effects no request can bring about, each with the check that rules it out, the template's and a product's likewise.
+SCENARIO_AUDIT_UNREACHABLE = $(foreach file,tools/ScenarioAudit/unreachable.json scenario-audit-unreachable.json,$(wildcard $(file)))
 
 # Compares the behavior cards (made first) with the committed scenarios and the test sources and writes
 # build/knowledge/scenario-audit.json. Fails on a scenario whose test is gone, on an entry point that has no scenario file, on an
 # effect a scenario saw and no card lists (the tracer is incomplete) and on an effect of a card that no scenario saw (a test is
-# missing or the card is a false alarm), unless a baseline carries it. A baseline only shrinks: `make scenario-audit shrink=1`
-# removes the lines whose gap is closed. The per module counts it prints are how far the recording of the entry points is.
+# missing or the card is a false alarm), unless a baseline carries it or an unreachable list explains it. A baseline only
+# shrinks: `make scenario-audit shrink=1` removes the lines whose gap is closed. The per module counts it prints are how far
+# the recording of the entry points is.
 scenario-audit: behavior-cards
-	dotnet run --project tools/ScenarioAudit -- $(foreach file,$(SCENARIO_AUDIT_BASELINES),--baseline $(file)) $(if $(shrink),--shrink)
+	dotnet run --project tools/ScenarioAudit -- $(foreach file,$(SCENARIO_AUDIT_BASELINES),--baseline $(file)) $(foreach file,$(SCENARIO_AUDIT_UNREACHABLE),--unreachable $(file)) $(if $(shrink),--shrink)
 
 # Writes a new baseline of the gaps that the existing baselines do not carry, once, for a repository that has modules of its own:
 # `make scenario-audit-seed file=scenario-audit-baseline.json`. A file that exists is never overwritten.
 scenario-audit-seed: behavior-cards
 	@test -n "$(file)" || { echo "usage: make scenario-audit-seed file=<new baseline>"; exit 2; }
-	dotnet run --project tools/ScenarioAudit -- $(foreach existing,$(SCENARIO_AUDIT_BASELINES),--baseline $(existing)) --seed $(file)
+	dotnet run --project tools/ScenarioAudit -- $(foreach existing,$(SCENARIO_AUDIT_BASELINES),--baseline $(existing)) $(foreach existing,$(SCENARIO_AUDIT_UNREACHABLE),--unreachable $(existing)) --seed $(file)
 
 # ── Performance / Load Testing ───────────────────────────────────────────────
 # Requires: docker network create local_shared_network  (once, if not already present)

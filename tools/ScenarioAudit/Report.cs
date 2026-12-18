@@ -17,7 +17,11 @@ internal static class Report
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    public static string ToText(AuditResult result, IReadOnlyList<SectionDifference> differences, IReadOnlyList<Baseline> baselines)
+    public static string ToText(
+        AuditResult result,
+        IReadOnlyList<SectionDifference> differences,
+        IReadOnlyList<Baseline> baselines,
+        Unreachable unreachable)
     {
         var text = new StringBuilder();
         var entryPoints = result.Modules.Sum(m => m.EntryPoints);
@@ -39,6 +43,7 @@ internal static class Report
         var findings = result.Findings;
         text.AppendLine(CultureInfo.InvariantCulture, $"Effects a card lists and no scenario saw (unproven): {findings.UnprovenEffects.Count}.");
         text.AppendLine(CultureInfo.InvariantCulture, $"Effects a scenario saw and no card lists (tracer gaps): {findings.TracerGaps.Count}.");
+        text.AppendLine(CultureInfo.InvariantCulture, $"Effects listed as unreachable: {unreachable.Count}.");
         text.AppendLine(CultureInfo.InvariantCulture, $"Baselines: {baselines.Sum(b => b.Count)} lines in {baselines.Count} files.");
 
         Section("Problems", findings.Problems, text);

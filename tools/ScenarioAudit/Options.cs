@@ -2,9 +2,10 @@ namespace ScenarioAudit;
 
 /// <summary>
 ///     <c>ScenarioAudit [--cards file] [--scenarios folder] [--sources folder] [--out file]
-///     [--baseline file]... [--shrink] [--seed file]</c>. A baseline file that does not exist is an error, the make target names
-///     only the files that exist. <c>--shrink</c> rewrites the baselines without the gaps that are closed, <c>--seed</c> writes a
-///     new baseline of the gaps that are not in the others and refuses to overwrite a file.
+///     [--baseline file]... [--unreachable file]... [--shrink] [--seed file]</c>. A baseline or unreachable file that does not
+///     exist is an error, the make target names only the files that exist. <c>--shrink</c> rewrites the baselines without the
+///     gaps that are closed, <c>--seed</c> writes a new baseline of the gaps that are not in the others and refuses to
+///     overwrite a file.
 /// </summary>
 internal sealed record Options(
     string Cards,
@@ -12,13 +13,15 @@ internal sealed record Options(
     string Sources,
     string Report,
     IReadOnlyList<string> Baselines,
+    IReadOnlyList<string> Unreachable,
     bool Shrink,
     string? Seed)
 {
     public const string Usage =
-        "usage: ScenarioAudit [--cards <file>] [--scenarios <folder>] [--sources <folder>] [--out <file>] [--baseline <file>]... [--shrink] [--seed <file>]";
+        "usage: ScenarioAudit [--cards <file>] [--scenarios <folder>] [--sources <folder>] [--out <file>] [--baseline <file>]... [--unreachable <file>]... [--shrink] [--seed <file>]";
 
-    private static readonly string[] ValueOptions = ["--cards", "--scenarios", "--sources", "--out", "--baseline", "--seed"];
+    private static readonly string[] ValueOptions =
+        ["--cards", "--scenarios", "--sources", "--out", "--baseline", "--unreachable", "--seed"];
 
     public static Options? Parse(IReadOnlyList<string> args, out string? error)
     {
@@ -30,6 +33,7 @@ internal sealed record Options(
             ["--out"] = "build/knowledge/scenario-audit.json"
         };
         var baselines = new List<string>();
+        var unreachable = new List<string>();
         var shrink = false;
         string? seed = null;
 
@@ -60,6 +64,9 @@ internal sealed record Options(
                 case "--baseline":
                     baselines.Add(value);
                     break;
+                case "--unreachable":
+                    unreachable.Add(value);
+                    break;
                 case "--seed":
                     seed = value;
                     break;
@@ -69,10 +76,10 @@ internal sealed record Options(
             }
         }
 
-        var missing = baselines.Find(file => !File.Exists(file));
+        var missing = baselines.Concat(unreachable).FirstOrDefault(file => !File.Exists(file));
         if (missing is not null)
         {
-            error = $"the baseline {missing} does not exist.";
+            error = $"{missing} does not exist.";
             return null;
         }
 
@@ -89,6 +96,7 @@ internal sealed record Options(
         }
 
         error = null;
-        return new Options(values["--cards"], values["--scenarios"], values["--sources"], values["--out"], baselines, shrink, seed);
+        return new Options(
+            values["--cards"], values["--scenarios"], values["--sources"], values["--out"], baselines, unreachable, shrink, seed);
     }
 }

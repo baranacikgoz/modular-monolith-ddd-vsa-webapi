@@ -16,10 +16,12 @@ if (options is null)
 try
 {
     var records = RecordFiles.ReadAll(options.Scenarios);
-    var result = AuditRun.Run(new AuditInput(
+    var audited = AuditRun.Run(new AuditInput(
         CardsFile.Read(options.Cards),
         records,
         TestCatalog.Load(options.Sources)));
+    var unreachable = Unreachable.Read(options.Unreachable);
+    var result = audited with { Findings = unreachable.Apply(audited.Findings) };
 
     var baselines = options.Baselines.Select(Baseline.Read).ToList();
 
@@ -44,7 +46,7 @@ try
     await File.WriteAllTextAsync(options.Report, Report.ToJson(result) + "\n");
 
     var failed = Gate.Fails(result.Findings, differences);
-    Console.Write(Report.ToText(result, differences, baselines));
+    Console.Write(Report.ToText(result, differences, baselines, unreachable));
     if (failed)
     {
         await Console.Error.WriteLineAsync("scenario audit failed.");
