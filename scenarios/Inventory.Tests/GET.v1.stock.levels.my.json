@@ -23,7 +23,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "SearchProductsByTermRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.MyStockLevelsSearchTests.GetMine_StockLevelWhoseProductIsNotProjectedYet_IsNotListed",

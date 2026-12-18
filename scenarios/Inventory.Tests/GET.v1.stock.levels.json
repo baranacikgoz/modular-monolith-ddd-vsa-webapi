@@ -32,7 +32,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "SearchProductsByTermRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_ProductNameFilter_ListsAMatchedProductThatIsNotProjectedYet",
@@ -40,7 +43,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "SearchProductsByTermRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_ProductNameMatchesNothing_ReturnsAnEmptyPageNotEveryStockLevel",
@@ -48,7 +54,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "SearchProductsByTermRequest"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockLevels.SearchTests.Search_StockLevelWithoutProductCopy_IsListedWithANullName",

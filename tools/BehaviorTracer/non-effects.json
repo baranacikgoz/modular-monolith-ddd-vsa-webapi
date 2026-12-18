@@ -1,10 +1,8 @@
 {
   "nonEffects": [
     { "type": "IInboxStore", "reason": "The transactional inbox of a module's own database. Its row is saved with the handler's own changes, so it is part of the platform's replay guard and nothing leaves the system." },
-    { "type": "IInterModuleRequestClient", "reason": "The tracer reads a request sent through it as the request of the handler that answers it, so the call is followed to its effects." },
     { "type": "IKeycloakPermissionClient", "reason": "Asks Keycloak whether the caller may do what a route asks. Only the authorization handler and the granted permission reader call it, so it is the gate in front of a route and not something the route does." },
     { "type": "INotificationsClient", "reason": "The typed client of the SignalR hub. Only SignalRNotificationDispatcher and the hub use it, and the dispatcher's calls are the listed INotificationDispatcher effect." },
-    { "type": "ServiceAccountTokenProvider", "reason": "Fetches and caches the service account token that KeycloakAdminClient sends with its own calls. Only that class asks for it, and its calls are the listed IKeycloakAdminClient effect." },
-    { "type": "WarehouseGatewayFactory", "reason": "Builds the gateway of a warehouse connection and makes no call itself. The calls go through IWarehouseGateway, which is on the effect path list." }
+    { "type": "ServiceAccountTokenProvider", "reason": "Fetches and caches the service account token that KeycloakAdminClient sends with its own calls. Only that class asks for it, and its calls are the listed IKeycloakAdminClient effect." }
   ]
 }

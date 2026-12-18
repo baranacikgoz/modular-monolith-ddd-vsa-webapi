@@ -22,6 +22,7 @@ internal sealed class ProgramIndex
 {
     private readonly Dictionary<string, MethodBody> _bodies = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<HandlerEntry>> _handlers = new(StringComparer.Ordinal);
+    private readonly List<HandlerEntry> _hubMethods = [];
     private readonly Dictionary<string, List<Implementation>> _implementations = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Dictionary<string, string>> _typeMethods = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _baseOf = new(StringComparer.Ordinal);
@@ -35,6 +36,9 @@ internal sealed class ProgramIndex
     public IReadOnlyDictionary<string, MethodBody> Bodies => _bodies;
 
     public IEnumerable<HandlerEntry> AllHandlers => _handlers.Values.SelectMany(list => list);
+
+    /// <summary>The methods a client of a SignalR hub can reach: the hub's connect and disconnect and the public methods it declares.</summary>
+    public IReadOnlyList<HandlerEntry> HubMethods => _hubMethods;
 
     public static string Key(ISymbol symbol) =>
         symbol.OriginalDefinition.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
@@ -150,8 +154,48 @@ internal sealed class ProgramIndex
         }
 
         AddHandlers(type);
+        AddHubMethods(type);
         AddImplementations(type);
     }
+
+    // A client reaches every public method a hub declares, the ones of a base class of its own included, and the platform
+    // calls OnConnectedAsync and OnDisconnectedAsync on it. The base class Hub declares none of them with a body the tracer reads.
+    private void AddHubMethods(INamedTypeSymbol type)
+    {
+        if (!IsHub(type))
+        {
+            return;
+        }
+
+        for (var owner = type; owner is not null && !IsHubBase(owner); owner = owner.BaseType)
+        {
+            foreach (var method in owner.GetMembers().OfType<IMethodSymbol>())
+            {
+                if (method is { MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Public, IsStatic: false, IsAbstract: false }
+                    && method.DeclaringSyntaxReferences.Length > 0
+                    && !_hubMethods.Exists(h => h.MethodKey == Key(method) && h.ConcreteType == Key(type)))
+                {
+                    _hubMethods.Add(new HandlerEntry(Key(method), Key(type), EntryKind.Hub));
+                }
+            }
+        }
+    }
+
+    private static bool IsHub(INamedTypeSymbol type)
+    {
+        for (var parent = type.BaseType; parent is not null; parent = parent.BaseType)
+        {
+            if (IsHubBase(parent))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsHubBase(INamedTypeSymbol type) =>
+        type.Name == Conventions.HubBase && type.ContainingNamespace?.ToDisplayString() == Conventions.HubNamespace;
 
     private static bool WrapsItsOwnInterface(INamedTypeSymbol type)
     {

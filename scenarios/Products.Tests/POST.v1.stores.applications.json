@@ -8,7 +8,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_TokenIssuedForAnAddressThatAlreadyHasAUser_ReturnsEmailAlreadyRegisteredAndTouchesNothing",
@@ -17,7 +20,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyEmailOtpRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_TokenNeitherPurposeAccepts_ReturnsInvalidEmailVerificationTokenAfterTryingBoth",
@@ -26,7 +33,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyEmailOtpRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_ValidRequest_ChecksTheEmailVerificationTokenOfTheNormalizedAddress",
@@ -38,7 +49,11 @@
         "Store:V1StoreApplicationSubmittedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_ValidRequest_ProvisionsTheOwnerAndSavesAPendingStore",
@@ -50,7 +65,11 @@
         "Store:V1StoreApplicationSubmittedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_ValidRequest_SendsThePasswordEncryptedAndNeverInClear",
@@ -62,7 +81,11 @@
         "Store:V1StoreApplicationSubmittedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: EmailAlreadyRegistered, expectedStatus: Conflict, expectedKey: \"EmailAlreadyRegistered\")",
@@ -71,7 +94,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: IdentityProviderUnavailable, expectedStatus: BadGateway, expectedKey: \"IdentityProviderUnavailable\")",
@@ -80,7 +107,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: PhoneNumberAlreadyRegistered, expectedStatus: Conflict, expectedKey: \"PhoneNumberAlreadyRegistered\")",
@@ -89,7 +120,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenProvisioningFails_ReturnsTheErrorOfThatReasonAndSavesNothing(reason: Rejected, expectedStatus: BadRequest, expectedKey: \"IdentityProviderRejectedUser\")",
@@ -98,7 +133,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenTheEmailVerificationTokenIsRefused_ReturnsTheErrorOfThatReasonAndTouchesNothing(reason: InvalidOtp, expectedKey: \"InvalidEmailVerificationToken\")",
@@ -107,7 +146,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyEmailOtpRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenTheEmailVerificationTokenIsRefused_ReturnsTheErrorOfThatReasonAndTouchesNothing(reason: TooManyAttempts, expectedKey: \"TooManyEmailVerificationAttempts\")",
@@ -116,7 +159,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WhenTheSaveReturnsAConflict_DeletesTheJustCreatedOwner",
@@ -129,7 +175,12 @@
         "Store:V1StoreApplicationSubmittedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "DeprovisionUserRequest",
+        "ProvisionUserRequest",
+        "VerifyEmailOtpRequest"
+      ]
     },
     {
       "test": "Products.Tests.Endpoints.Stores.ApplyTests.Apply_WithAnInvalidEmail_ReturnsBadRequestAndNeverProvisions",

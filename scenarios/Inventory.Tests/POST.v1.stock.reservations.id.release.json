@@ -30,7 +30,9 @@
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_ActiveReservation_ReleasesThroughTheJsonProviderOfTheProductsStore",
@@ -44,7 +46,9 @@
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_AlreadyReleased_IsAnIdempotentNoOpWithoutASecondWarehouseCall",
@@ -74,7 +78,9 @@
         "StockReservation:V1StockReservationReleaseAttemptStartedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_ProductOfAStoreOnTheOtherProvider_UsesThatProvidersWire",
@@ -88,7 +94,9 @@
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_StoreWithoutAnActiveConnection_ReturnsNotFoundAndLeavesNoAttemptMarker",
@@ -112,7 +120,9 @@
         "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_WarehouseThrottles_ReturnsTooManyRequestsAndAbandonsTheMarker",
@@ -127,7 +137,9 @@
         "StockReservation:V1StockReservationReleaseAttemptAbandonedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_WebhookAlreadyReleasedTheReservationWhileTheProviderReleases_SucceedsWithoutReleasingTwice",
@@ -143,7 +155,9 @@
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReleaseTests.Release_WebhookTurnsTheReservationReadOnlyWhileTheProviderReleases_MirrorsTheReleaseAndSucceeds",
@@ -162,7 +176,9 @@
         "StockReservation:V1StockReservationProviderStatusMirroredDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.WarehouseConnections.DummyProviderTests.Release_StoreWithADummyConnection_ReleasesWithoutAnyNetworkCall",
@@ -176,7 +192,9 @@
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.RequestReleaseAsync"
+      ]
     }
   ]
 }

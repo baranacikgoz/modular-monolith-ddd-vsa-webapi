@@ -16,7 +16,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetDeviceSessionsRequest"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.List_TwoRegistrationsOnOneSession_Returns200WithSingleEntry",
@@ -24,7 +27,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [],
+      "requests": [
+        "GetDeviceSessionsRequest"
+      ]
     }
   ]
 }

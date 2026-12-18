@@ -9,6 +9,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync"
+      ],
+      "requests": [
+        "SendEmailOtpRequest"
       ]
     },
     {
@@ -38,6 +41,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync"
+      ],
+      "requests": [
+        "SendEmailOtpRequest"
       ]
     }
   ]

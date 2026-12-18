@@ -34,6 +34,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -51,6 +54,10 @@
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
         "IKeycloakTokenClient.TrustedLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -63,6 +70,9 @@
       "outboundCalls": [
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.CreateUserAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -77,6 +87,9 @@
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
         "IKeycloakAdminClient.DeleteUserAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -89,6 +102,9 @@
       "outboundCalls": [
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.CreateUserAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -101,6 +117,9 @@
       "outboundCalls": [
         "ICaptchaService.ValidateAsync",
         "IKeycloakAdminClient.CreateUserAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -118,6 +137,10 @@
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
         "IKeycloakTokenClient.TrustedLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -135,6 +158,10 @@
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
         "IKeycloakTokenClient.TrustedLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
       ]
     },
     {
@@ -152,6 +179,10 @@
         "IKeycloakAdminClient.AssignRealmRoleAsync",
         "IKeycloakAdminClient.CreateUserAsync",
         "IKeycloakTokenClient.TrustedLoginAsync"
+      ],
+      "requests": [
+        "BindDeviceSessionRequest",
+        "VerifyEmailOtpRequest"
       ]
     }
   ]

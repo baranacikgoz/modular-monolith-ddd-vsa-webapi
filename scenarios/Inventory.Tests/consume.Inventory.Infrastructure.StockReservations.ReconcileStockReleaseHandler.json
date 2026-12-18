@@ -10,14 +10,18 @@
         "StockReservation:V1StockReservationReleasedDomainEvent"
       ],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.Endpoints.StockReservations.ReconcileReleaseTests.Consume_WarehouseDoesNotAnswer_DoesNotThrowAndKeepsTheMarker",
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IWarehouseGateway.ReconcileReleaseAsync"
+      ]
     }
   ]
 }

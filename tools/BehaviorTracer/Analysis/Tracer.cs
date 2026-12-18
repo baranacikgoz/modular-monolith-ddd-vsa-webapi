@@ -166,7 +166,7 @@ internal sealed class Tracer
         }
 
         var shown = target.ReducedFrom ?? target;
-        if (RefusalByFactory(scope, call, shown) || PublishMessage(scope, call, shown, depth) || RequestFromOtherModule(scope, call, shown, depth))
+        if (RefusalByFactory(scope, call, shown) || PublishMessage(scope, call, shown, depth) || ListedMessage(scope, call, target, shown, depth))
         {
             return;
         }
@@ -205,36 +205,57 @@ internal sealed class Tracer
         }
 
         var raised = shown.Name == Conventions.RaiseMethod;
-        FollowMessage(scope, call, raised ? EffectKind.Raises : EffectKind.Publishes, raised ? "raises" : "publishes", depth);
+        var argument = call.ArgumentList.Arguments[0].Expression;
+        FollowMessage(
+            scope, call, raised ? EffectKind.Raises : EffectKind.Publishes, raised ? "raises" : "publishes",
+            scope.Body.Model.GetTypeInfo(argument).Type, argument, depth);
         return true;
     }
 
-    private bool RequestFromOtherModule(Scope scope, InvocationExpressionSyntax call, IMethodSymbol shown, int depth)
+    // A listed call that carries a message (a publish on the bus, a request to another module) is an effect named after the
+    // message, and the handlers of the message are walked with it as it is built here.
+    private bool ListedMessage(Scope scope, InvocationExpressionSyntax call, IMethodSymbol target, IMethodSymbol shown, int depth)
     {
-        if (shown.Name != Conventions.RequestSendMethod
-            || shown.ContainingType.Name != Conventions.RequestClientType
-            || call.ArgumentList.Arguments.Count == 0)
+        if (!_effectPaths.TryGet(shown.ContainingType.Name, shown.Name, out var path)
+            || path.Kind is not (EffectKind.Publishes or EffectKind.Requests)
+            || call.ArgumentList.Arguments.Count == 0
+            || shown.Parameters.Length == 0)
         {
             return false;
         }
 
-        FollowMessage(scope, call, EffectKind.Requests, "requests", depth);
+        var verb = path.Kind == EffectKind.Publishes ? "publishes" : "requests";
+
+        // Publish<T>(object values) names the message by its type argument: the argument only carries what fills it.
+        if (target.IsGenericMethod && shown.Parameters[0].Type.SpecialType == SpecialType.System_Object)
+        {
+            FollowMessage(scope, call, path.Kind, verb, target.TypeArguments[0], null, depth);
+            return true;
+        }
+
+        var argument = call.ArgumentList.Arguments[0].Expression;
+        FollowMessage(scope, call, path.Kind, verb, scope.Body.Model.GetTypeInfo(argument).Type, argument, depth);
         return true;
     }
 
     // The effect itself, then every handler of the message, walked with the message exactly as it is built here.
-    private void FollowMessage(Scope scope, InvocationExpressionSyntax call, EffectKind kind, string verb, int depth)
+    private void FollowMessage(
+        Scope scope,
+        InvocationExpressionSyntax call,
+        EffectKind kind,
+        string verb,
+        ITypeSymbol? messageType,
+        ExpressionSyntax? argument,
+        int depth)
     {
         var model = scope.Body.Model;
-        var argument = call.ArgumentList.Arguments[0].Expression;
-        var messageType = model.GetTypeInfo(argument).Type;
         var when = Emit(scope, call, kind, messageType?.Name ?? "?", null);
         if (when is null || messageType is null)
         {
             return;
         }
 
-        var message = _evaluator.Evaluate(argument, model, scope.Frame);
+        var message = argument is null ? Value.Unknown : _evaluator.Evaluate(argument, model, scope.Frame);
         foreach (var handler in _index.HandlersOf(ProgramIndex.Key(messageType)))
         {
             Walk(scope.Run, handler.MethodKey, [message, Value.Unknown], handler.ConcreteType, Hop(scope, $"{verb} {messageType.Name}"), when, depth + 1, scope.RefusalsOnly);

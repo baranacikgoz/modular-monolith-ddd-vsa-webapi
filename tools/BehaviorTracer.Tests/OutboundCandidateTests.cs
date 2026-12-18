@@ -349,4 +349,134 @@ public class OutboundCandidateTests
         string project = "App",
         string[]? names = null) =>
         new(type, project, kind, onAnEffectPath, names ?? [type]);
+
+    private const string GatewayList = """
+        { "effectPaths": [ { "type": "IGateway", "kind": "calls", "methods": [ "SendAsync" ] } ] }
+        """;
+
+    private const string GatewaySource = """
+        public interface IGateway { Task SendAsync(); }
+
+        public sealed class Gateway : IGateway
+        {
+            public Task SendAsync() => Task.CompletedTask;
+        }
+        """;
+
+    [Fact]
+    public void Find_TypeWhoseMethodBuildsAListedObject_IsACandidateUntilItIsMarkedAsAFactory()
+    {
+        var source = GatewaySource + """
+
+            public sealed class GatewayMaker
+            {
+                public IGateway Make() => new Gateway();
+            }
+            """;
+
+        var candidate = Assert.Single(Fixture.Candidates(source, GatewayList), c => c.Type == "GatewayMaker");
+
+        Assert.Equal(CandidateKind.MakerOfListedObjects, candidate.Kind);
+        Assert.False(candidate.OnAnEffectPath);
+    }
+
+    [Fact]
+    public void Find_TypeWhoseAsyncMethodBuildsAListedObjectInAResult_IsACandidate()
+    {
+        var source = GatewaySource + """
+
+            public sealed class GatewayMaker
+            {
+                public Task<IGateway> MakeAsync() => Task.FromResult<IGateway>(new Gateway());
+            }
+            """;
+
+        var candidate = Assert.Single(Fixture.Candidates(source, GatewayList), c => c.Type == "GatewayMaker");
+
+        Assert.Equal(CandidateKind.MakerOfListedObjects, candidate.Kind);
+    }
+
+    [Fact]
+    public void Find_MakerMarkedAsAFactory_IsOnAnEffectPath()
+    {
+        var source = GatewaySource + """
+
+            public interface IGatewayMaker { IGateway Make(); }
+
+            public sealed class GatewayMaker : IGatewayMaker
+            {
+                public IGateway Make() => new Gateway();
+            }
+            """;
+        var list = """
+            { "effectPaths": [
+              { "type": "IGateway", "kind": "calls", "methods": [ "SendAsync" ] },
+              { "type": "IGatewayMaker", "kind": "creates", "methods": [ "Make" ] } ] }
+            """;
+
+        var candidate = Assert.Single(Fixture.Candidates(source, list), c => c.Type == "GatewayMaker");
+
+        Assert.True(candidate.OnAnEffectPath);
+    }
+
+    [Fact]
+    public void Find_MethodThatOnlyPassesOnAnObjectAMarkedFactoryBuilt_IsNotACandidate()
+    {
+        var source = GatewaySource + """
+
+            public interface IGatewayMaker { IGateway Make(); }
+
+            public sealed class GatewayMaker : IGatewayMaker
+            {
+                public IGateway Make() => new Gateway();
+            }
+
+            public sealed class Caller(IGatewayMaker maker)
+            {
+                public IGateway Resolve() => maker.Make();
+            }
+            """;
+        var list = """
+            { "effectPaths": [
+              { "type": "IGateway", "kind": "calls", "methods": [ "SendAsync" ] },
+              { "type": "IGatewayMaker", "kind": "creates", "methods": [ "Make" ] } ] }
+            """;
+
+        Assert.DoesNotContain(Fixture.Candidates(source, list), c => c.Type == "Caller");
+    }
+
+    [Fact]
+    public void Find_MethodThatBuildsAnObjectNoListedInterfaceCovers_IsNotACandidate()
+    {
+        var source = GatewaySource + """
+
+            public interface IPlain { }
+
+            public sealed class Plain : IPlain { }
+
+            public sealed class PlainMaker
+            {
+                public IPlain Make() => new Plain();
+            }
+            """;
+
+        Assert.DoesNotContain(Fixture.Candidates(source, GatewayList), c => c.Type == "PlainMaker");
+    }
+
+    [Fact]
+    public void Problems_MakerNoListCovers_NamesWhatItBuilds()
+    {
+        var source = GatewaySource + """
+
+            public sealed class GatewayMaker
+            {
+                public IGateway Make() => new Gateway();
+            }
+            """;
+
+        var problems = OutboundCandidates.Problems(Fixture.Candidates(source, GatewayList), NonEffectList.Parse(NoNonEffects));
+
+        Assert.Contains(problems, p => p.StartsWith("GatewayMaker", StringComparison.Ordinal)
+                                       && p.Contains("builds an object of a listed interface", StringComparison.Ordinal));
+    }
 }

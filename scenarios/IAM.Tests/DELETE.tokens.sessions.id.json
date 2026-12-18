@@ -11,6 +11,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync"
+      ],
+      "requests": [
+        "DeactivateDeviceSessionsRequest"
       ]
     },
     {
@@ -23,6 +26,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteSessionAsync"
+      ],
+      "requests": [
+        "DeactivateDeviceSessionsRequest"
       ]
     },
     {

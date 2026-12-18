@@ -28,6 +28,9 @@
       "integrationEvents": [],
       "outboundCalls": [
         "ICaptchaService.ValidateAsync"
+      ],
+      "requests": [
+        "SendPhoneOtpRequest"
       ]
     }
   ]

@@ -41,9 +41,10 @@ internal static class Conventions
 
     public const string CollectMethod = "Collect";
 
-    public const string RequestClientType = "IInterModuleRequestClient";
+    /// <summary>A class derived from this one, in this namespace, is a SignalR hub: each public method it declares can be called by a client.</summary>
+    public const string HubBase = "Hub";
 
-    public const string RequestSendMethod = "SendAsync";
+    public const string HubNamespace = "Microsoft.AspNetCore.SignalR";
 
     public const string DbSetType = "DbSet";
 

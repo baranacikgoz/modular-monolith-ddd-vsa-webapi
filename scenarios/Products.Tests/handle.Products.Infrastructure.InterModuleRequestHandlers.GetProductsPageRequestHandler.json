@@ -1,0 +1,19 @@
+{
+  "entry": "handle Products.Infrastructure.InterModuleRequestHandlers.GetProductsPageRequestHandler",
+  "scenarios": [
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.GetProductsPageRequestScenarioTests.RequestHandlerAsync_OfTheHandlerTheContainerBuilds_ReturnsTheNewestProductsAndIsTheCallOfTheProductsPageHandler",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Products.Tests.InterModuleRequestHandlers.GetProductsPageRequestScenarioTests.SendAsync_ThroughTheRequestClient_ReturnsTheNewestProductsAndIsTheCallOfTheProductsPageHandler",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}
