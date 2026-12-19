@@ -225,8 +225,8 @@ reference-docs:
 	dotnet build src/Host/Host/Host.csproj --configuration $(CONFIGURATION)
 	dotnet run --project tools/ReferenceGenerators --configuration $(CONFIGURATION) -- --host-bin src/Host/Host/bin/$(CONFIGURATION)/net10.0
 
-# The baselines of the scenario audit: the template's own, and a product's beside the Makefile (the way a product lists its
-# effect paths). Only a baseline that exists is named, because a baseline is deleted once it is empty.
+# The baselines of the scenario audit: the template's own, and a product's beside the Makefile (the way a product lists what
+# is no way out). Only a baseline that exists is named, because a baseline is deleted once it is empty.
 SCENARIO_AUDIT_BASELINES = $(foreach file,tools/ScenarioAudit/baseline.json scenario-audit-baseline.json,$(wildcard $(file)))
 # The effects no request can bring about, each with the check that rules it out, the template's and a product's likewise.
 SCENARIO_AUDIT_UNREACHABLE = $(foreach file,tools/ScenarioAudit/unreachable.json scenario-audit-unreachable.json,$(wildcard $(file)))

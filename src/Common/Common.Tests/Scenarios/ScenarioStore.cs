@@ -20,7 +20,7 @@ namespace Common.Tests.Scenarios;
 ///     database has no outbox), the second part sorted.
 /// </param>
 /// <param name="OutboundCalls">
-///     Calls that left the system through an interface on an effect path list, <c>Interface.Method</c> each, sorted, one
+///     Calls that left the system through an interface marked <c>[Outbound]</c>, <c>Interface.Method</c> each, sorted, one
 ///     entry per call. Never their arguments: a phone number or a message text is personal data.
 /// </param>
 /// <param name="Requests">
