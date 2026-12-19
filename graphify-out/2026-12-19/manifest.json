@@ -5424,9 +5424,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Conventions.cs": {
-    "mtime": 1797634443.2799242,
-    "seen": 1797634514.946826,
-    "ast_hash": "094aeb37ee50a409b165186da249ff17",
+    "mtime": 1797635616.5129364,
+    "seen": 1797635727.5873122,
+    "ast_hash": "e65087f94c5a25813683c7c47cbe7b8e",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/EffectPathList.cs": {
@@ -5490,9 +5490,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Tracer.cs": {
-    "mtime": 1797634447.744504,
-    "seen": 1797634514.946836,
-    "ast_hash": "0af0d8ec168366dc75fb7258dfc6cf75",
+    "mtime": 1797635636.999551,
+    "seen": 1797635727.587326,
+    "ast_hash": "6bbb6e806f18e1d9a038939d7474eb56",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Value.cs": {
@@ -5901,6 +5901,36 @@
     "mtime": 1797602091.9056387,
     "seen": 1797602151.0889442,
     "ast_hash": "2fcc4cd126c695f3a684f4718d7b2495",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/EffectLog.cs": {
+    "mtime": 1797635616.5119417,
+    "seen": 1797635727.587313,
+    "ast_hash": "eddf1b5d425cbf6c9e48c1c95f2a97a5",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/PlatformWalk.cs": {
+    "mtime": 1797635616.5117774,
+    "seen": 1797635727.587321,
+    "ast_hash": "6bd0d271d0eb37981fc5960d690b0434",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/StateWrites.cs": {
+    "mtime": 1797635616.511658,
+    "seen": 1797635727.587324,
+    "ast_hash": "684f3ee24de51fc03323888587a39950",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/Subjects.cs": {
+    "mtime": 1797635616.5100257,
+    "seen": 1797635727.5873249,
+    "ast_hash": "e1477ccb848d4783abe21242f63e2285",
+    "semantic_hash": ""
+  },
+  "tools/BehaviorTracer/Analysis/TraceScope.cs": {
+    "mtime": 1797635616.511992,
+    "seen": 1797635727.5873249,
+    "ast_hash": "dedf1abd68a90c19fd5ebb65a5c8b95a",
     "semantic_hash": ""
   }
 }
