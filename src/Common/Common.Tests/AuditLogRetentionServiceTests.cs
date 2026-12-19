@@ -1,5 +1,6 @@
 using Common.Application.Options;
 using Common.Infrastructure.Persistence.AuditLog;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -66,7 +67,20 @@ public class AuditLogRetentionServiceTests(IntegrationTestFactory factory) : Bas
         Assert.Equal(0, await CountRowsAsync());
     }
 
-    private AuditLogRetentionService CreateService(int purgeBatchSize, Dictionary<string, int>? perSchemaRetentionDays = null)
+    [Fact]
+    public async Task PurgeExpiredEntries_AgeIsMeasuredByTheApplicationsClock()
+    {
+        await SeedRowsAsync(count: 2, createdOn: TestClock.Start.AddDays(-91));
+        await SeedRowsAsync(count: 1, createdOn: TestClock.Start.AddDays(-89));
+
+        var service = CreateService(purgeBatchSize: 5, timeProvider: new TestClock());
+        await service.PurgeExpiredEntriesAsync();
+
+        Assert.Equal(1, await CountRowsAsync());
+    }
+
+    private AuditLogRetentionService CreateService(int purgeBatchSize, Dictionary<string, int>? perSchemaRetentionDays = null,
+        TimeProvider? timeProvider = null)
     {
         var dataSource = Scope.ServiceProvider.GetRequiredService<NpgsqlDataSource>();
         var options = Options.Create(new AuditLogOptions
@@ -76,7 +90,8 @@ public class AuditLogRetentionServiceTests(IntegrationTestFactory factory) : Bas
             RetentionCron = "0 2 * * *",
             PerSchemaRetentionDays = perSchemaRetentionDays ?? []
         });
-        return new AuditLogRetentionService(dataSource, options, NullLogger<AuditLogRetentionService>.Instance);
+        return new AuditLogRetentionService(dataSource, options, timeProvider ?? TimeProvider.System,
+            NullLogger<AuditLogRetentionService>.Instance);
     }
 
     private async Task SeedRowsAsync(int count, DateTimeOffset createdOn)

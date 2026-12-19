@@ -8,6 +8,7 @@ namespace Common.Infrastructure.Persistence.AuditLog;
 public sealed partial class AuditLogRetentionService(
     NpgsqlDataSource dataSource,
     IOptions<AuditLogOptions> auditLogOptions,
+    TimeProvider timeProvider,
     ILogger<AuditLogRetentionService> logger)
 {
     public async Task PurgeExpiredEntriesAsync(CancellationToken cancellationToken = default)
@@ -52,7 +53,7 @@ public sealed partial class AuditLogRetentionService(
         foreach (var schema in schemas)
         {
             var retentionDays = auditLogOptions.Value.PerSchemaRetentionDays.GetValueOrDefault(schema, defaultRetentionDays);
-            var cutoffDate = DateTimeOffset.UtcNow.AddDays(-retentionDays);
+            var cutoffDate = timeProvider.GetUtcNow().AddDays(-retentionDays);
 
             // Schema names are sourced from information_schema (trusted), not user input.
             // Using string interpolation for the schema identifier is safe here.
