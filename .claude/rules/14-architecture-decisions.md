@@ -17,7 +17,7 @@ The question names the owner of each fact, the flow from trigger to effect, the 
 ### General code stays general
 
 - Code that serves many callers never learns about one of them: no parameter, flag, enum case, null check or type check for a single module, capability or customer type.
-- What varies gets its own type. Decorators in this repository: `ThrottledSmsGateway`, `ThrottledEmailGateway`, `CachedCaptchaService`.
+- What varies gets its own type. Decorators in this repository: `ThrottledSmsGateway`, `ThrottledEmailGateway`.
 
 ### One owner per fact
 
