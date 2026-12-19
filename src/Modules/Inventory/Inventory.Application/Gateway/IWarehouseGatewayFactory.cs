@@ -1,8 +1,10 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 using Inventory.Domain.WarehouseConnections;
 
 namespace Inventory.Application.Gateway;
 
+[OutboundFactory]
 public interface IWarehouseGatewayFactory
 {
     /// <summary>

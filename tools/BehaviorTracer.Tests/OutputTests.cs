@@ -7,7 +7,7 @@ using Xunit;
 
 namespace BehaviorTracer.Tests;
 
-/// <summary>The JSON document the references are built from, the effect path list and the command line.</summary>
+/// <summary>The JSON document the references are built from, the package list and the command line.</summary>
 public class OutputTests
 {
     [Fact]
@@ -62,60 +62,56 @@ public class OutputTests
     }
 
     [Fact]
-    public void Load_TheTemplatesOwnEffectPathList_ListsTheCallsThatLeaveTheSystem()
+    public void Parse_Packages_ReadsWhatEachSaysOfLeavingTheSystem()
     {
-        var list = EffectPathList.Load([Path.Combine(AppContext.BaseDirectory, Options.TemplateEffectPathFile)]);
+        var packages = PackageList.Parse("""
+            <Project>
+              <ItemGroup>
+                <PackageVersion Include="Some.Bus" Version="1.0.0" LeavesSystem="true" />
+                <PackageVersion Include="Some.Parser" Version="1.0.0" LeavesSystem="false" />
+                <PackageVersion Include="Some.Newcomer" Version="1.0.0" />
+                <TransitivePackage Include="Some.Core" LeavesSystem="true" />
+              </ItemGroup>
+            </Project>
+            """);
 
-        Assert.True(list.TryGet("ISmsGateway", "SendAsync", out var sms));
-        Assert.Equal(EffectKind.Sends, sms.Kind);
-        Assert.True(list.TryGet("ProjectionUpsertExtensions", "UpsertIfNewerAsync", out var upsert));
-        Assert.True(upsert.TargetFromTypeArgument);
-        Assert.False(list.TryGet("ISmsGateway", "Anything", out _));
+        Assert.True(packages.LeavesSystem("some.bus"));
+        Assert.True(packages.LeavesSystem("Some.Core"));
+        Assert.False(packages.LeavesSystem("Some.Parser"));
+        Assert.True(packages.Lists("Some.Parser"));
+        Assert.True(packages.Lists("Some.Newcomer"));
+        Assert.False(packages.Lists("Some.Other"));
+        Assert.Equal(["Some.Newcomer"], packages.Unclassified);
     }
 
     [Fact]
-    public void Parse_KindThatIsNotAnEffectPathKind_Throws()
+    public void Parse_Packages_AnAnswerThatIsNeitherTrueNorFalse_IsRefusedByName()
     {
-        var error = Assert.Throws<InvalidDataException>(() =>
-            EffectPathList.Parse("""{ "effectPaths": [ { "type": "I", "kind": "writes", "methods": [ "M" ] } ] }"""));
+        var error = Assert.Throws<InvalidDataException>(() => PackageList.Parse(
+            """<Project><ItemGroup><PackageVersion Include="Some.Bus" LeavesSystem="maybe" /></ItemGroup></Project>"""));
 
-        Assert.Contains("writes", error.Message, StringComparison.Ordinal);
+        Assert.Contains("Some.Bus", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Parse_SameCallListedWithTwoMeanings_Throws()
-    {
-        Assert.Throws<InvalidDataException>(() => EffectPathList.Parse("""
-            { "effectPaths": [
-                { "type": "I", "kind": "sends", "methods": [ "M" ] },
-                { "type": "I", "kind": "stores", "methods": [ "M" ] } ] }
-            """));
-    }
-
-    [Fact]
-    public void Parse_Options_ReadsProjectAndRepeatedEffectPathLists()
+    public void Parse_Options_ReadsProjectAndRepeatedNonEffectLists()
     {
         var directory = Directory.CreateTempSubdirectory();
         try
         {
-            var template = Path.Combine(directory.FullName, Options.TemplateEffectPathFile);
-            var product = Path.Combine(directory.FullName, "product.json");
             var templateNonEffects = Path.Combine(directory.FullName, Options.TemplateNonEffectFile);
             var productNonEffects = Path.Combine(directory.FullName, "product-non-effects.json");
-            File.WriteAllText(template, "{}");
-            File.WriteAllText(product, "{}");
             File.WriteAllText(templateNonEffects, "{}");
             File.WriteAllText(productNonEffects, "{}");
 
             var options = Options.Parse(
-                ["Host.csproj", "--effect-paths", product, "--non-effects", productNonEffects, "--out", "o.json", "--entry", "Cancel"],
+                ["Host.csproj", "--non-effects", productNonEffects, "--out", "o.json", "--entry", "Cancel"],
                 directory.FullName,
                 out var error);
 
             Assert.Null(error);
             Assert.NotNull(options);
             Assert.Equal("Host.csproj", options.ProjectPath);
-            Assert.Equal([template, product], options.EffectPathFiles);
             Assert.Equal([templateNonEffects, productNonEffects], options.NonEffectFiles);
             Assert.Equal("o.json", options.OutputFile);
             Assert.Equal("Cancel", options.EntryFilter);
@@ -135,7 +131,6 @@ public class OutputTests
         var directory = Directory.CreateTempSubdirectory();
         try
         {
-            File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateEffectPathFile), "{}");
             File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateNonEffectFile), "{}");
 
             var options = Options.Parse(["Host.csproj", argument], directory.FullName, out var error);
@@ -155,7 +150,6 @@ public class OutputTests
         var directory = Directory.CreateTempSubdirectory();
         try
         {
-            File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateEffectPathFile), "{}");
             File.WriteAllText(Path.Combine(directory.FullName, Options.TemplateNonEffectFile), "{}");
             var missing = Path.Combine(directory.FullName, "missing.json");
 

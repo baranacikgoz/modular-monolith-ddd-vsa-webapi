@@ -1,8 +1,10 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 
 namespace IAM.Application.Keycloak;
 
 /// <summary>Keycloak token endpoint. Failures come back as <see cref="Result" /> errors, never exceptions.</summary>
+[Outbound(OutboundKind.Calls)]
 public interface IKeycloakTokenClient
 {
     /// <summary>

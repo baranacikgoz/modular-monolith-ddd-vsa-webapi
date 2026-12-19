@@ -6,13 +6,9 @@ using Xunit;
 
 namespace BehaviorTracer.Tests;
 
-/// <summary>The kinds of effect the tracer lists, and the one list that says which calls leave the system.</summary>
+/// <summary>The kinds of effect the tracer lists, and the marks that say which calls leave the system.</summary>
 public class EffectTests
 {
-    private const string SenderList = """
-        { "effectPaths": [ { "type": "ISender", "kind": "sends", "methods": [ "SendAsync" ] } ] }
-        """;
-
     [Fact]
     public void Trace_PropertyWriteOnADomainType_IsAWriteWithItsConstantValue()
     {
@@ -105,11 +101,12 @@ public class EffectTests
     }
 
     [Fact]
-    public void Trace_CallOnTheEffectPathList_IsAnEffectOfTheListedKind()
+    public void Trace_CallOnAMarkedInterface_IsAnEffectOfItsKind()
     {
         var source = """
             namespace Fixture
             {
+                [Outbound(OutboundKind.Sends)]
                 public interface ISender
                 {
                     Task SendAsync(string text, CancellationToken cancellationToken);
@@ -124,13 +121,13 @@ public class EffectTests
             }
             """;
 
-        var card = Fixture.CardOf(Fixture.Trace(source, SenderList), "Endpoint.Handle");
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
 
         Assert.Equal(["Sends ISender.SendAsync"], Fixture.Lines(card));
     }
 
     [Fact]
-    public void Trace_CallThatIsNotOnTheEffectPathList_IsNotAnEffect()
+    public void Trace_CallOnAnUnmarkedInterface_IsNotAnEffect()
     {
         var source = """
             namespace Fixture
@@ -155,11 +152,41 @@ public class EffectTests
     }
 
     [Fact]
-    public void Trace_DecoratedListedInterface_ShowsTheSendOnceWithTheGatesCondition()
+    public void Trace_CallOnAMethodThatStaysInTheProcess_IsNotAnEffect()
     {
         var source = """
             namespace Fixture
             {
+                [Outbound(OutboundKind.Stores)]
+                public interface IStore
+                {
+                    [StaysInProcess("Builds an address.")]
+                    string UrlOf(string key);
+
+                    Task DeleteAsync(string key, CancellationToken cancellationToken);
+                }
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/drop", Handle);
+
+                    private static Task Handle(IStore store, CancellationToken ct) => store.DeleteAsync(store.UrlOf("a"), ct);
+                }
+            }
+            """;
+
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
+
+        Assert.Equal(["Stores IStore.DeleteAsync"], Fixture.Lines(card));
+    }
+
+    [Fact]
+    public void Trace_DecoratedMarkedInterface_ShowsTheSendOnceWithTheGatesCondition()
+    {
+        var source = """
+            namespace Fixture
+            {
+                [Outbound(OutboundKind.Sends)]
                 public interface ISender
                 {
                     Task SendAsync(string text, CancellationToken cancellationToken);
@@ -197,17 +224,17 @@ public class EffectTests
             }
             """;
 
-        var card = Fixture.CardOf(Fixture.Trace(source, SenderList), "Endpoint.Handle");
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
 
         var send = Assert.Single(card.Effects);
         Assert.Equal("Sends ISender.SendAsync when !(!gate.Allows())", Fixture.Describe(send));
         Assert.Contains("GatedSender.SendAsync", send.Via[^1], StringComparison.Ordinal);
     }
 
-    // The recorder puts its stand-in around every listed registration and passes the call on, so it sees the listed calls
-    // the class behind a listed interface makes itself.
+    // The recorder puts its stand-in around every marked registration and passes the call on, so it sees the marked calls
+    // the class behind a marked interface makes itself.
     [Fact]
-    public void Trace_ImplementationOfAListedInterface_ListsWhatItDoesBesideTheListedCall()
+    public void Trace_ImplementationOfAMarkedInterface_ListsWhatItDoesBesideTheMarkedCall()
     {
         var source = """
             namespace Fixture
@@ -217,11 +244,13 @@ public class EffectTests
                     public static readonly Error Rejected = new("rejected");
                 }
 
+                [Outbound(OutboundKind.Sends)]
                 public interface ISender
                 {
                     Task<Error?> SendAsync(string text, CancellationToken cancellationToken);
                 }
 
+                [Outbound(OutboundKind.Sends)]
                 public interface IAudit
                 {
                     Task SendAsync(string note);
@@ -244,13 +273,7 @@ public class EffectTests
                 }
             }
             """;
-        const string list = """
-            { "effectPaths": [
-                { "type": "ISender", "kind": "sends", "methods": [ "SendAsync" ] },
-                { "type": "IAudit", "kind": "sends", "methods": [ "SendAsync" ] } ] }
-            """;
-
-        var card = Fixture.CardOf(Fixture.Trace(source, list), "Endpoint.Handle");
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
 
         Assert.Equal(
             ["Sends ISender.SendAsync", "Sends IAudit.SendAsync", "Refuses SendErrors.Rejected when text.Length == 0"],
@@ -267,6 +290,7 @@ public class EffectTests
                 {
                 }
 
+                [Outbound(OutboundKind.Upserts)]
                 public static class UpsertExtensions
                 {
                     public static Task UpsertAsync<T>(this List<T> rows, long version) => Task.CompletedTask;
@@ -280,11 +304,7 @@ public class EffectTests
                 }
             }
             """;
-        const string list = """
-            { "effectPaths": [ { "type": "UpsertExtensions", "kind": "upserts", "targetFromTypeArgument": true, "methods": [ "UpsertAsync" ] } ] }
-            """;
-
-        var card = Fixture.CardOf(Fixture.Trace(source, list), "Endpoint.Handle");
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
 
         Assert.Equal(["Upserts Summary"], Fixture.Lines(card));
     }

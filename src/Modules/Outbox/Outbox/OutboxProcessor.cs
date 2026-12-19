@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Common.Application.Options;
 using Common.Application.Persistence.Outbox;
+using Common.Domain.Outbound;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,6 +10,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Outbox.Persistence;
 using Outbox.Telemetry;
+
+// Declared here, with the one component that puts messages on the bus: what goes to the bus leaves the system.
+[assembly: OutboundLibraryType(typeof(IPublishEndpoint), OutboundKind.Publishes)]
 
 namespace Outbox;
 

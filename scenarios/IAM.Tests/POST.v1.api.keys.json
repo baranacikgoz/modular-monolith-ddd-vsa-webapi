@@ -9,7 +9,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync",
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ],
       "refusals": [
         "NotFound"
       ]
@@ -21,7 +24,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IKeycloakApiKeyStore.CreateAsync"
+        "IKeycloakApiKeyStore.CreateAsync",
+        "IKeycloakApiKeyStore.ListScopesAsync"
       ]
     },
     {
@@ -31,7 +35,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"hangfire:manage\", actsForUser: False)",
@@ -40,7 +46,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"nothing:at-all\", actsForUser: False)",
@@ -49,7 +57,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"stores:view-own\", actsForUser: False)",
@@ -58,7 +68,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"users:view\", actsForUser: True)",
@@ -67,7 +79,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Create_WithAScopeTheModeMayNotHold_IsRefused(scope: \"users:view-own\", actsForUser: True)",
@@ -76,7 +90,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Key_PassesItsOwnScopes_AndNothingElse",
@@ -94,7 +110,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync",
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     }
   ]
 }

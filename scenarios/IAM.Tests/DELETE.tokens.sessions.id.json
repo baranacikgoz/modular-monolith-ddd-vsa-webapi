@@ -11,7 +11,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IKeycloakAdminClient.DeleteSessionAsync"
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakAdminClient.GetUserSessionsAsync"
       ],
       "requests": [
         "DeactivateDeviceSessionsRequest"
@@ -26,7 +27,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IKeycloakAdminClient.DeleteSessionAsync"
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakAdminClient.GetUserSessionsAsync"
       ],
       "requests": [
         "DeactivateDeviceSessionsRequest"
@@ -39,7 +41,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserSessionsAsync"
+      ]
     }
   ]
 }

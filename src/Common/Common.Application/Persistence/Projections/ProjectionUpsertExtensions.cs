@@ -1,9 +1,11 @@
+using Common.Domain.Outbound;
 using EntityFramework.Exceptions.Common;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 
 namespace Common.Application.Persistence.Projections;
 
+[Outbound(OutboundKind.Upserts)]
 public static class ProjectionUpsertExtensions
 {
     /// <summary>

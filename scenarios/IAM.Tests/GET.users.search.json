@@ -62,7 +62,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.SearchUsersAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Users.SearchTests.Search_Paginates",
@@ -70,7 +72,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.SearchUsersAsync"
+      ]
     }
   ]
 }

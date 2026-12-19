@@ -1,10 +1,11 @@
 using System.Reflection;
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 
 namespace Common.Tests.Scenarios;
 
 /// <summary>
-///     Stands in for a factory that an effect path list marks (kind <c>creates</c>): what its listed methods return is stood
+///     Stands in for a factory that is marked <c>[OutboundFactory]</c>: what its methods return is stood
 ///     in for exactly as a registration of the same interface would be, so the calls of an object that no registration names,
 ///     because the factory builds it when it is asked, are in the scenarios too. The factory itself is unchanged.
 /// </summary>
@@ -14,19 +15,17 @@ internal class FactoryProxy : DispatchProxy, IStandIn
 {
     private object _target = null!;
     private ScenarioLog _log = null!;
-    private OutboundCallList _list = null!;
-    private HashSet<string> _methods = null!;
+    private OutboundTypes _types = null!;
 
     /// <summary>The factory the proxy passes its calls on to.</summary>
     public object Target => _target;
 
-    public static object Wrap(Type serviceType, object target, ScenarioLog log, OutboundCallList list, HashSet<string> methods)
+    public static object Wrap(Type serviceType, object target, ScenarioLog log, OutboundTypes types)
     {
         var proxy = (FactoryProxy)Create(serviceType, typeof(FactoryProxy));
         proxy._target = target;
         proxy._log = log;
-        proxy._list = list;
-        proxy._methods = methods;
+        proxy._types = types;
         return proxy;
     }
 
@@ -35,9 +34,9 @@ internal class FactoryProxy : DispatchProxy, IStandIn
         ArgumentNullException.ThrowIfNull(targetMethod);
 
         var result = StandIns.Pass(targetMethod, _target, args);
-        return _methods.Contains(targetMethod.Name)
-            ? ResultShape.Rewrap(targetMethod.ReturnType, result, (type, built) => StandIns.Wrap(type, built, _log, _list))
-            : result;
+        return targetMethod.IsDefined(typeof(StaysInProcessAttribute), inherit: false)
+            ? result
+            : ResultShape.Rewrap(targetMethod.ReturnType, result, (type, built) => StandIns.Wrap(type, built, _log, _types));
     }
 }
 
@@ -51,9 +50,9 @@ internal abstract class ResultShape
     private static readonly ResultShape[] _shapes = [new TaskShape(), new ResultOfShape()];
 
     /// <summary>
-    ///     <paramref name="value" /> as the factory returned it, with the interfaces the lists name inside it stood in for.
+    ///     <paramref name="value" /> as the factory returned it, with the marked interfaces inside it stood in for.
     ///     <paramref name="stand" /> turns a built object of an interface type into its stand-in, or hands it back unchanged
-    ///     when the lists do not name the interface.
+    ///     when the interface is not marked.
     /// </summary>
     public static object? Rewrap(Type type, object? value, Func<Type, object, object> stand)
     {
@@ -119,7 +118,7 @@ internal abstract class ResultShape
             var built = type.GetProperty(nameof(Result<object>.Value))!.GetValue(value);
             var standIn = Rewrap(held, built, stand);
 
-            // Nothing was stood in for (the held type is no listed interface): the result stays the object the factory built.
+            // Nothing was stood in for (the held type is no marked interface): the result stays the object the factory built.
             return ReferenceEquals(standIn, built)
                 ? value
                 : type.GetMethod(nameof(Result<object>.Success), [held])!.Invoke(null, [standIn])!;

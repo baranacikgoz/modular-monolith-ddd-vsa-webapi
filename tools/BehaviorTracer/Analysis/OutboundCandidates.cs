@@ -6,39 +6,54 @@ namespace BehaviorTracer.Analysis;
 internal enum CandidateKind
 {
     GatewayLikeInterface,
-    HttpClientUser,
-    MakerOfListedObjects
+    WayOutTypeUser,
+    MakerOfMarkedObjects
 }
 
 /// <summary>
-///     A type that may be a way out of the system. <paramref name="OnAnEffectPath" /> is true when an effect path list
-///     already names it, or names an interface or base class it gets. <paramref name="Names" /> is the name of the type and
-///     the names of the base classes and interfaces it gets: a list that names any of them speaks for the type.
+///     A type that may be a way out of the system. <paramref name="BehindAMark" /> is true when the type, or an interface or
+///     base class it gets, is marked as one. <paramref name="Names" /> is the full name of the type and of the base classes
+///     and interfaces it gets: the non-effects list speaks for the type when it names any of them.
+///     <paramref name="Uses" /> says what a user of a way out type uses.
 /// </summary>
-internal sealed record OutboundCandidate(string Type, string Project, CandidateKind Kind, bool OnAnEffectPath, IReadOnlyList<string> Names)
+internal sealed record OutboundCandidate(
+    string Type,
+    string Project,
+    CandidateKind Kind,
+    bool BehindAMark,
+    IReadOnlyList<string> Names,
+    string? Uses = null)
 {
     public string Why => Kind switch
     {
         CandidateKind.GatewayLikeInterface => "an interface named like a gateway",
-        CandidateKind.HttpClientUser => "a class that uses HttpClient",
-        _ => "a type with a method that builds an object of a listed interface"
+        CandidateKind.WayOutTypeUser => $"a class that uses {Uses}",
+        _ => "a type with a method that builds an object of a marked interface"
     };
 }
 
+/// <summary>What the check saw: the candidates, and the packages whose types the code uses without listing them.</summary>
+internal sealed record OutboundScan(IReadOnlyList<OutboundCandidate> Candidates, IReadOnlyDictionary<string, string> UnlistedPackages);
+
 /// <summary>
-///     Finds the types that look like a way out of the system, so a new one cannot be added without an effect path list
-///     naming it or the non-effects list saying why it is not one. Three signatures count: an interface named like a gateway
-///     (<see cref="Conventions.GatewayInterfaceSuffixes" />), a class that holds an <c>HttpClient</c> or an
-///     <c>IHttpClientFactory</c> as a constructor parameter, a field or a property, or that creates an <c>HttpClient</c>,
-///     and a type with a method that builds and returns an object of an interface an effect path list names (a factory that
-///     makes the gateway at call time, so no registration names the object). A method that only receives an <c>HttpClient</c>
-///     does not count: the class that owns it does. A factory is covered by listing it with the kind <c>creates</c>.
+///     Finds the types that look like a way out of the system, so a new one cannot be added without being marked or the
+///     non-effects list saying why it is not one. Three signatures count: an interface named like a gateway
+///     (<see cref="Conventions.GatewayInterfaceSuffixes" />); a class that holds, creates or calls a type that reaches
+///     outside, which is a network type of the framework (<see cref="Conventions.NetworkTypes" />) or a type of a package
+///     that says <c>LeavesSystem="true"</c>; and a type with a method that builds and returns an object of a marked
+///     interface (a factory that makes the gateway at call time, so no registration names the object). A factory is covered
+///     by marking it <c>[OutboundFactory]</c>.
+///     <para>
+///         A call on a marked type is no such use: the call itself is an effect. An extension method is how a package is
+///         set up and not how a class holds a way out, so it does not count either; the object it is called on does.
+///     </para>
 /// </summary>
-internal static class OutboundCandidates
+internal sealed class OutboundCandidates(OutboundMarks marks, PackageList packages, PackageOfAssembly packageOf)
 {
-    public static IReadOnlyList<OutboundCandidate> Find(IEnumerable<ProjectCompilation> projects, EffectPathList effectPaths)
+    public OutboundScan Find(IEnumerable<ProjectCompilation> projects)
     {
-        var found = new Dictionary<string, OutboundCandidate>(StringComparer.Ordinal);
+        var found = new Dictionary<(string Type, CandidateKind Kind), OutboundCandidate>();
+        var unlisted = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var project in projects)
         {
             foreach (var tree in project.Compilation.SyntaxTrees.Where(ProgramIndex.IsAnalyzed))
@@ -49,124 +64,190 @@ internal static class OutboundCandidates
                     switch (node)
                     {
                         case InterfaceDeclarationSyntax when model.GetDeclaredSymbol(node) is INamedTypeSymbol type && HasGatewayName(type):
-                            Add(found, project.Name, type, CandidateKind.GatewayLikeInterface, effectPaths);
+                            Add(found, project.Name, type, CandidateKind.GatewayLikeInterface);
                             break;
-                        case TypeDeclarationSyntax and not InterfaceDeclarationSyntax when model.GetDeclaredSymbol(node) is INamedTypeSymbol type && HoldsHttpClient(type):
-                            Add(found, project.Name, type, CandidateKind.HttpClientUser, effectPaths);
-                            break;
-                        case MethodDeclarationSyntax method when BuildsListedObject(method, model, effectPaths):
+                        case MethodDeclarationSyntax method when BuildsMarkedObject(method, model):
                             if (OwnerOf(method, model) is { } maker)
                             {
-                                Add(found, project.Name, maker, CandidateKind.MakerOfListedObjects, effectPaths);
+                                Add(found, project.Name, maker, CandidateKind.MakerOfMarkedObjects);
                             }
 
                             break;
-                        case BaseObjectCreationExpressionSyntax creation when IsHttpType(model.GetTypeInfo(creation).Type):
-                            if (OwnerOf(creation, model) is { } owner)
-                            {
-                                Add(found, project.Name, owner, CandidateKind.HttpClientUser, effectPaths);
-                            }
+                    }
 
-                            break;
+                    foreach (var used in UsedBy(node, model))
+                    {
+                        if (OwnerOf(node, model) is not { } owner || owner.TypeKind == TypeKind.Interface)
+                        {
+                            continue;
+                        }
+
+                        if (packageOf(project.Compilation, used.ContainingAssembly) is { } package && !packages.Lists(package))
+                        {
+                            unlisted.TryAdd(package, $"{FullName(used)} in {FullName(owner)}");
+                        }
+
+                        if (WayOutUsedAs(project.Compilation, used) is { } what)
+                        {
+                            Add(found, project.Name, owner, CandidateKind.WayOutTypeUser, what);
+                        }
                     }
                 }
             }
         }
 
-        return [.. found.Values];
+        return new OutboundScan([.. found.Values], unlisted);
     }
 
     /// <summary>
-    ///     What stops the run: a candidate that no list covers, and an entry of the non-effects list the check does not need
-    ///     (it names nothing that looks like a way out, or a type an effect path list already covers). A type of the same
-    ///     name in the same project is reported once, whatever its type arguments.
+    ///     What stops the run: a candidate that is neither behind a mark nor in the non-effects list, an entry of that list
+    ///     the check does not need, and a package that does not say whether it leaves the system.
     /// </summary>
-    public static IReadOnlyList<string> Problems(IReadOnlyList<OutboundCandidate> candidates, NonEffectList nonEffects)
+    public IReadOnlyList<string> Problems(OutboundScan scan, NonEffectList nonEffects)
     {
-        var problems = new List<string>();
-        var open = candidates.Where(c => !c.OnAnEffectPath).ToList();
+        var problems = packages.Unclassified
+            .Order(StringComparer.Ordinal)
+            .Select(package => $"The package {package} does not say whether it leaves the system. Set LeavesSystem on its line of {PackageList.FileName}.")
+            .ToList();
 
+        problems.AddRange(scan.UnlistedPackages.Select(p =>
+            $"The code uses {p.Value}, of the package {p.Key}, which {PackageList.FileName} does not list. List it there and set LeavesSystem."));
+
+        var open = scan.Candidates.Where(c => !c.BehindAMark).ToList();
         foreach (var candidate in open
                      .Where(c => !c.Names.Any(nonEffects.Contains))
-                     .DistinctBy(c => (c.Project, c.Type, c.Kind))
+                     .DistinctBy(c => (c.Project, c.Names[0], c.Kind))
                      .OrderBy(c => c.Project, StringComparer.Ordinal)
                      .ThenBy(c => c.Type, StringComparer.Ordinal))
         {
             problems.Add(
-                $"{candidate.Type} ({candidate.Project}) is {candidate.Why} and is neither on an effect path list nor in the non-effects list. "
-                + "List the calls that leave the system in an effect path list, or add the type to the non-effects list with the reason it does not.");
+                $"{candidate.Names[0]} ({candidate.Project}) is {candidate.Why} and is neither behind an interface marked [Outbound] nor in the non-effects list. "
+                + "Mark the interface it is reached through, or add the type to the non-effects list with the reason it does not leave the system.");
         }
 
         var needed = open.SelectMany(c => c.Names).ToHashSet(StringComparer.Ordinal);
-        var covered = candidates.Where(c => c.OnAnEffectPath).SelectMany(c => c.Names).ToHashSet(StringComparer.Ordinal);
+        var covered = scan.Candidates.Where(c => c.BehindAMark).SelectMany(c => c.Names).ToHashSet(StringComparer.Ordinal);
         foreach (var entry in nonEffects.Entries.Where(e => !needed.Contains(e.Type)).OrderBy(e => e.Type, StringComparer.Ordinal))
         {
             problems.Add(covered.Contains(entry.Type)
-                ? $"The non-effects entry {entry.Type} is already covered by an effect path list. Remove it from the non-effects list."
-                : $"The non-effects entry {entry.Type} matches no interface named like a gateway, no class that uses HttpClient and no type that builds a listed object. Remove it.");
+                ? $"The non-effects entry {entry.Type} is already behind a mark. Remove it from the non-effects list."
+                : $"The non-effects entry {entry.Type} matches no interface named like a gateway, no user of a way out type and no type that builds a marked object. Remove it.");
         }
 
         return problems;
     }
 
-    private static void Add(
-        Dictionary<string, OutboundCandidate> found,
+    // The types a node holds (a field, a property, a constructor parameter), creates or calls, their type arguments included.
+    private static IEnumerable<INamedTypeSymbol> UsedBy(SyntaxNode node, SemanticModel model)
+    {
+        ITypeSymbol? used = node switch
+        {
+            FieldDeclarationSyntax field => model.GetTypeInfo(field.Declaration.Type).Type,
+            PropertyDeclarationSyntax property => model.GetTypeInfo(property.Type).Type,
+            ParameterSyntax { Type: { } type, Parent.Parent: ConstructorDeclarationSyntax or TypeDeclarationSyntax } => model.GetTypeInfo(type).Type,
+            BaseObjectCreationExpressionSyntax creation => model.GetTypeInfo(creation).Type,
+            InvocationExpressionSyntax call when model.GetSymbolInfo(call).Symbol is IMethodSymbol { ReducedFrom: null } method => method.ContainingType,
+            _ => null
+        };
+
+        return used is null ? [] : Parts(used);
+    }
+
+    private static IEnumerable<INamedTypeSymbol> Parts(ITypeSymbol type) =>
+        type is INamedTypeSymbol named ? named.TypeArguments.SelectMany(Parts).Prepend(named) : [];
+
+    // What the type is as a way out, null when it is none: an exception, an enum or an attribute carries nothing anywhere,
+    // and a marked type shows its own calls.
+    private string? WayOutUsedAs(Compilation compilation, INamedTypeSymbol type)
+    {
+        if (type.TypeKind == TypeKind.Enum || IsDerivedFrom(type, "Exception") || IsDerivedFrom(type, "Attribute") || marks.IsMarked(type))
+        {
+            return null;
+        }
+
+        var space = type.ContainingNamespace?.ToDisplayString();
+        if (space is not null && Conventions.NetworkTypes.Contains($"{space}.{type.Name}"))
+        {
+            return $"{space}.{type.Name}";
+        }
+
+        return packageOf(compilation, type.ContainingAssembly) is { } package && packages.LeavesSystem(package)
+            ? $"{type.Name} of the package {package}"
+            : null;
+    }
+
+    private static bool IsDerivedFrom(INamedTypeSymbol type, string name)
+    {
+        for (var current = type.BaseType; current is not null; current = current.BaseType)
+        {
+            if (current.Name == name && current.ContainingNamespace?.ToDisplayString() == "System")
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void Add(
+        Dictionary<(string Type, CandidateKind Kind), OutboundCandidate> found,
         string project,
         INamedTypeSymbol type,
         CandidateKind kind,
-        EffectPathList effectPaths) =>
-        found.TryAdd(ProgramIndex.Key(type), new OutboundCandidate(type.Name, project, kind, IsOnAnEffectPath(type, effectPaths), NamesOf(type)));
+        string? uses = null) =>
+        found.TryAdd(
+            (ProgramIndex.Key(type), kind),
+            new OutboundCandidate(type.Name, project, kind, IsBehindAMark(type), NamesOf(type), uses));
 
     private static bool HasGatewayName(INamedTypeSymbol type) =>
         Conventions.GatewayInterfaceSuffixes.Any(suffix => type.Name.EndsWith(suffix, StringComparison.Ordinal));
 
-    private static bool HoldsHttpClient(INamedTypeSymbol type) =>
-        type.Constructors.Any(constructor => constructor.Parameters.Any(parameter => IsHttpType(parameter.Type)))
-        || type.GetMembers().Any(member => member switch
-        {
-            IFieldSymbol field => IsHttpType(field.Type),
-            IPropertySymbol property => IsHttpType(property.Type),
-            _ => false
-        });
-
     /// <summary>
-    ///     A method that returns a listed object and creates one itself. A method that only passes on what a marked factory
+    ///     A method that returns a marked object and creates one itself. A method that only passes on what a marked factory
     ///     built does not count: its object already has a stand-in around it.
     /// </summary>
-    private static bool BuildsListedObject(MethodDeclarationSyntax method, SemanticModel model, EffectPathList effectPaths) =>
+    private bool BuildsMarkedObject(MethodDeclarationSyntax method, SemanticModel model) =>
         model.GetDeclaredSymbol(method) is IMethodSymbol symbol
-        && IsListedObject(symbol.ReturnType, effectPaths)
+        && IsMarkedObject(symbol.ReturnType)
         && method.DescendantNodes().OfType<BaseObjectCreationExpressionSyntax>().Any(creation =>
-            model.GetTypeInfo(creation).Type is INamedTypeSymbol created
-            && created.AllInterfaces.Any(type => effectPaths.ListsType(type.Name) && !effectPaths.IsFactory(type.Name)));
+            model.GetTypeInfo(creation).Type is INamedTypeSymbol created && created.AllInterfaces.Any(marks.IsMarked));
 
-    /// <summary>Whether the type is a listed interface (not a factory), or wraps one as a type argument: a task of it, a result of it.</summary>
-    private static bool IsListedObject(ITypeSymbol type, EffectPathList effectPaths) =>
+    /// <summary>Whether the type is a marked interface, or wraps one as a type argument: a task of it, a result of it.</summary>
+    private bool IsMarkedObject(ITypeSymbol type) =>
         type is INamedTypeSymbol named
-        && ((named.TypeKind == TypeKind.Interface && effectPaths.ListsType(named.Name) && !effectPaths.IsFactory(named.Name))
-            || named.TypeArguments.Any(argument => IsListedObject(argument, effectPaths)));
+        && ((named.TypeKind == TypeKind.Interface && marks.IsMarked(named)) || named.TypeArguments.Any(IsMarkedObject));
 
-    private static bool IsHttpType(ITypeSymbol? type) =>
-        type is { ContainingNamespace: { } ns }
-        && Conventions.HttpClientTypes.Contains(type.Name)
-        && ns.ToDisplayString() == Conventions.HttpNamespace;
-
-    private static INamedTypeSymbol? OwnerOf(SyntaxNode creation, SemanticModel model) =>
-        creation.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault() is { } declaration
+    private static INamedTypeSymbol? OwnerOf(SyntaxNode node, SemanticModel model) =>
+        node.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().FirstOrDefault() is { } declaration
             ? model.GetDeclaredSymbol(declaration) as INamedTypeSymbol
             : null;
 
-    private static bool IsOnAnEffectPath(INamedTypeSymbol type, EffectPathList effectPaths) => NamesOf(type).Any(effectPaths.ListsType);
+    private bool IsBehindAMark(INamedTypeSymbol type) =>
+        Lineage(type).Any(t => marks.IsMarked(t) || OutboundMarks.IsFactory(t));
 
-    private static List<string> NamesOf(INamedTypeSymbol type)
+    private static List<string> NamesOf(INamedTypeSymbol type) => Lineage(type).Select(FullName).ToList();
+
+    private static IEnumerable<INamedTypeSymbol> Lineage(INamedTypeSymbol type)
     {
-        var names = new List<string>();
         for (var current = type; current is { SpecialType: not SpecialType.System_Object }; current = current.BaseType)
         {
-            names.Add(current.Name);
+            yield return current;
         }
 
-        names.AddRange(type.AllInterfaces.Select(i => i.Name));
-        return names;
+        foreach (var contract in type.AllInterfaces)
+        {
+            yield return contract;
+        }
+    }
+
+    // The namespace and the name, without type parameters.
+    private static string FullName(INamedTypeSymbol type)
+    {
+        if (type.ContainingType is { } outer)
+        {
+            return $"{FullName(outer)}.{type.Name}";
+        }
+
+        return type.ContainingNamespace is { IsGlobalNamespace: false } space ? $"{space.ToDisplayString()}.{type.Name}" : type.Name;
     }
 }

@@ -129,8 +129,23 @@ internal static class Conventions
     public static readonly IReadOnlyList<string> GatewayInterfaceSuffixes =
         ["Sender", "Gateway", "Client", "Store", "Dispatcher", "Publisher", "Notifier", "Uploader", "Mailer"];
 
-    /// <summary>A class that holds one of these types calls over the network.</summary>
-    public const string HttpNamespace = "System.Net.Http";
+    /// <summary>The types of the framework that call over the network or push to a client.</summary>
+    public static readonly IReadOnlySet<string> NetworkTypes = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "System.Net.Http.HttpClient", "System.Net.Http.HttpMessageInvoker", "System.Net.Http.IHttpClientFactory",
+        "System.Net.Sockets.Socket", "System.Net.Sockets.TcpClient", "System.Net.Sockets.UdpClient",
+        "System.Net.WebSockets.ClientWebSocket", "System.Net.Mail.SmtpClient", "System.Net.WebRequest",
+        "System.Net.WebClient", "System.Net.Dns",
+        "Microsoft.AspNetCore.SignalR.IHubContext", "Microsoft.AspNetCore.SignalR.IHubClients",
+        "Microsoft.AspNetCore.SignalR.IHubCallerClients"
+    };
 
-    public static readonly IReadOnlySet<string> HttpClientTypes = new HashSet<string>(StringComparer.Ordinal) { "HttpClient", "IHttpClientFactory" };
+    /// <summary>The marks of <c>Common.Domain.Outbound</c>, by the name of their attribute class.</summary>
+    public const string MarkAttribute = "OutboundAttribute";
+
+    public const string FactoryMarkAttribute = "OutboundFactoryAttribute";
+
+    public const string StaysInProcessAttribute = "StaysInProcessAttribute";
+
+    public const string LibraryMarkAttribute = "OutboundLibraryTypeAttribute";
 }

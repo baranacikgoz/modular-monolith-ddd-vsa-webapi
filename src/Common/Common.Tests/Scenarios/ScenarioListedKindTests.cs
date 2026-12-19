@@ -1,4 +1,9 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
+using Common.InterModuleRequests.Contracts;
+using Inventory.Application.Gateway;
+using MassTransit;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -7,19 +12,12 @@ namespace Common.Tests.Scenarios;
 #pragma warning disable CA1707 // Remove the underscores from member name
 
 /// <summary>
-///     The kinds of an effect path list entry besides a plain call: a message put straight on the bus, and a factory whose
-///     products are recorded as the interfaces they are.
+///     The kinds of a mark besides a plain call: a message put straight on the bus, and a factory whose products are
+///     recorded as the interfaces they are.
 /// </summary>
 public sealed class ScenarioListedKindTests : IDisposable
 {
     private const string Entry = "POST /v1/bookings/{bookingItemId}/cancel";
-
-    private const string List = """
-        { "effectPaths": [
-          { "type": "IShopBus", "kind": "publishes", "methods": [ "Publish" ] },
-          { "type": "IShopGateway", "kind": "calls", "methods": [ "SendAsync" ] },
-          { "type": "IShopGatewayFactory", "kind": "creates", "methods": [ "Build", "BuildLater", "Make" ] } ] }
-        """;
 
     private readonly string _root = Path.Combine(Path.GetTempPath(), "scenario-kinds-" + Guid.NewGuid().ToString("N"), "scenarios");
 
@@ -32,6 +30,7 @@ public sealed class ScenarioListedKindTests : IDisposable
         }
     }
 
+    [Outbound(OutboundKind.Publishes)]
     public interface IShopBus
     {
         Task Publish(object message, CancellationToken cancellationToken);
@@ -42,6 +41,7 @@ public sealed class ScenarioListedKindTests : IDisposable
         Task Publish<T>(object values, CancellationToken cancellationToken)
             where T : class;
 
+        [StaysInProcess("Answers from what the fake holds.")]
         int Count();
     }
 
@@ -79,10 +79,12 @@ public sealed class ScenarioListedKindTests : IDisposable
         }
     }
 
+    [Outbound(OutboundKind.Calls)]
     public interface IShopGateway
     {
         Task SendAsync(string to);
 
+        [StaysInProcess("Answers from what the fake holds.")]
         Task<int> CountAsync();
     }
 
@@ -102,6 +104,7 @@ public sealed class ScenarioListedKindTests : IDisposable
         }
     }
 
+    [OutboundFactory]
     public interface IShopGatewayFactory
     {
         IShopGateway Build();
@@ -110,6 +113,7 @@ public sealed class ScenarioListedKindTests : IDisposable
 
         Result<IShopGateway> Make(bool fail);
 
+        [StaysInProcess("Answers from what the fake holds.")]
         IShopGateway Other();
     }
 
@@ -142,7 +146,7 @@ public sealed class ScenarioListedKindTests : IDisposable
         var services = new ServiceCollection();
         services.AddSingleton(log);
         register(services);
-        OutboundRecording.Wrap(services, OutboundCallList.Parse(List));
+        OutboundRecording.Wrap(services, OutboundTypes.Read());
         return (log, services.BuildServiceProvider());
     }
 
@@ -153,35 +157,32 @@ public sealed class ScenarioListedKindTests : IDisposable
     }
 
     [Fact]
-    public void List_WithAKindNobodyKnows_IsRefused()
+    public void Of_EveryKindOfMark_HasARecorderKind()
     {
-        var exception = Assert.Throws<InvalidDataException>(() => OutboundCallList.Parse(
-            """{ "effectPaths": [ { "type": "IFoo", "kind": "teleports", "methods": [ "Go" ] } ] }"""));
+        Assert.All(Enum.GetValues<OutboundKind>(), kind => Assert.NotNull(MarkedKind.Of(kind)));
+    }
 
-        Assert.Contains("teleports", exception.Message, StringComparison.Ordinal);
+    [Theory]
+    [InlineData(typeof(IPublishEndpoint), "NotedCalls")]
+    [InlineData(typeof(IGroupManager), "NotedCalls")]
+    [InlineData(typeof(IInterModuleRequestClient<,>), "RequestClientKind")]
+    [InlineData(typeof(IWarehouseGatewayFactory), "FactoryKind")]
+    [InlineData(typeof(IWarehouseGateway), "NotedCalls")]
+    public void Read_MarksOfTheRepository_GiveEachWayOutItsKind(Type type, string kind)
+    {
+        Assert.True(OutboundTypes.Read().TryGet(type, out var marked));
+        Assert.Equal(kind, marked.ToString());
     }
 
     [Fact]
-    public void List_WhereATypeIsListedAsTwoKinds_IsRefused()
+    public void Read_TheBus_IsAPublishAndTheGroupsAreACall()
     {
-        Assert.Throws<InvalidDataException>(() => OutboundCallList.Parse(
-            """{ "effectPaths": [ { "type": "IFoo", "kind": "sends", "methods": [ "Go" ] } ] }""",
-            """{ "effectPaths": [ { "type": "IFoo", "kind": "publishes", "methods": [ "Go" ] } ] }"""));
-    }
+        var types = OutboundTypes.Read();
 
-    [Fact]
-    public void List_OfTheRepository_NamesTheBusTheRequestClientAndTheWarehouseFactoryWithTheirKinds()
-    {
-        var list = OutboundCallList.OfRepository;
-
-        Assert.True(list.TryGet("IPublishEndpoint", out var bus));
-        Assert.Equal(ListedKind.Publish, bus.Kind);
-        Assert.True(list.TryGet("IInterModuleRequestClient", out var client));
-        Assert.Equal(ListedKind.Request, client.Kind);
-        Assert.True(list.TryGet("IWarehouseGatewayFactory", out var factory));
-        Assert.Equal(ListedKind.Factory, factory.Kind);
-        Assert.True(list.TryGet("IWarehouseGateway", out var gateway));
-        Assert.Equal(ListedKind.Call, gateway.Kind);
+        Assert.True(types.TryGet(typeof(IPublishEndpoint), out var bus));
+        Assert.Same(MarkedKind.Publish, bus);
+        Assert.True(types.TryGet(typeof(IGroupManager), out var groups));
+        Assert.Same(MarkedKind.Call, groups);
     }
 
     [Fact]
@@ -262,7 +263,7 @@ public sealed class ScenarioListedKindTests : IDisposable
     }
 
     [Fact]
-    public async Task Factory_ProductOfAListedMethod_IsRecordedAsTheListedInterface()
+    public async Task Factory_ProductOfAMethod_IsRecordedAsTheMarkedInterface()
     {
         var gateway = new ShopGateway();
         var (log, provider) = Host(s =>
@@ -282,7 +283,7 @@ public sealed class ScenarioListedKindTests : IDisposable
     }
 
     [Fact]
-    public async Task Factory_ProductInsideATask_IsRecordedAsTheListedInterface()
+    public async Task Factory_ProductInsideATask_IsRecordedAsTheMarkedInterface()
     {
         var (log, provider) = Host(s =>
         {
@@ -301,7 +302,7 @@ public sealed class ScenarioListedKindTests : IDisposable
     }
 
     [Fact]
-    public async Task Factory_ProductInsideASuccessfulResult_IsRecordedAsTheListedInterface()
+    public async Task Factory_ProductInsideASuccessfulResult_IsRecordedAsTheMarkedInterface()
     {
         var (log, provider) = Host(s =>
         {
@@ -336,7 +337,7 @@ public sealed class ScenarioListedKindTests : IDisposable
     }
 
     [Fact]
-    public async Task Factory_MethodTheListDoesNotName_HandsBackTheObjectAsItIs()
+    public async Task Factory_MethodThatStaysInTheProcess_HandsBackTheObjectAsItIs()
     {
         var gateway = new ShopGateway();
         var (log, provider) = Host(s =>

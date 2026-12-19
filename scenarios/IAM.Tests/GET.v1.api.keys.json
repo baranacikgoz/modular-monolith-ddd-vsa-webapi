@@ -19,6 +19,16 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.List_ShowsEveryKey_RevokedOnesIncluded",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListAsync"
+      ]
     }
   ]
 }

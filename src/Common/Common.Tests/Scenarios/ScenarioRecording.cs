@@ -169,7 +169,7 @@ internal static class ScenarioRecording
         services.AddSingleton<ScenarioDatabaseRecorder>();
         services.AddSingleton<IStartupFilter, ScenarioStartupFilter>();
         services.AddSingleton<HubLifecycle>();
-        services.AddSingleton(OutboundCallList.OfRepository);
+        services.AddSingleton(_ => OutboundTypes.Read());
         services.Configure<HubOptions>(options => options.AddFilter<ScenarioHubFilter>());
         ScenarioAuthentication.Wrap(services);
 
@@ -187,14 +187,14 @@ internal static class ScenarioRecording
     }
 
     /// <summary>
-    ///     Puts the recorder around every type on an effect path list (<see cref="OutboundCallList" />): the interfaces whose
-    ///     calls leave the system, the bus that events are put on, the request client and the factories that build such
-    ///     objects. Call it once every registration of the host is made, a derived factory's included, because a
-    ///     registration added or replaced later is not wrapped.
+    ///     Puts the recorder around every marked type (<see cref="OutboundTypes" />): the interfaces whose calls leave the
+    ///     system, the bus that events are put on, the request client and the factories that build such objects. Call it once
+    ///     every registration of the host is made, a derived factory's included, because a registration added or replaced
+    ///     later is not wrapped.
     /// </summary>
     public static void WrapOutbound(IServiceCollection services)
     {
-        OutboundRecording.Wrap(services, OutboundCallList.OfRepository);
+        OutboundRecording.Wrap(services, OutboundTypes.Read());
     }
 
     private static void AttachTo<TContext>(IServiceCollection services) where TContext : DbContext
@@ -261,7 +261,7 @@ public static class ScenarioActs
 
     /// <summary>
     ///     The service behind the recorder's stand-in. A test that needs the fake it registered (to queue an answer or read
-    ///     what it was sent) takes it from here, because the container hands out the stand-in for a listed interface.
+    ///     what it was sent) takes it from here, because the container hands out the stand-in for a marked interface.
     ///     A service that is not a stand-in comes back as it is.
     /// </summary>
     public static T Unwrap<T>(T service) where T : class

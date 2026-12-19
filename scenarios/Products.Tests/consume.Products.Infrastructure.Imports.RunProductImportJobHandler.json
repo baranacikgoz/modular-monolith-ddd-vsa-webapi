@@ -11,7 +11,9 @@
       "integrationEvents": [
         "ProductImportRequestedIntegrationEvent"
       ],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IPrivateObjectStore.DownloadAsync"
+      ]
     },
     {
       "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_ConcurrentWriterOnTheStoreDuringABatch_RejectsThatBatchsRowsAndGoesOnWithTheNext",
@@ -33,7 +35,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "ConcurrentUpdate",
@@ -52,7 +55,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "ConcurrentUpdate"
@@ -68,7 +72,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "TooManyRows"
@@ -84,7 +89,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "FileUnreadable"
@@ -117,7 +123,9 @@
         "ProductChangedIntegrationEvent",
         "ProductImportRequestedIntegrationEvent"
       ],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DownloadAsync"
+      ],
       "refusals": [
         "MissingName"
       ]
@@ -147,7 +155,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -172,7 +181,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "InvalidPrice",
@@ -199,7 +209,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "AmbiguousProductName"
@@ -229,7 +240,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -256,7 +268,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -283,7 +296,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -315,7 +329,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -330,7 +345,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "SkuDiffers"
@@ -355,7 +371,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "DescriptionTooLong"
@@ -380,7 +397,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "InvalidPrice"
@@ -405,7 +423,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "InvalidQuantity"
@@ -430,7 +449,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "MissingName"
@@ -455,7 +475,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "NameTooLong"
@@ -480,7 +501,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "SkuTooLong"
@@ -502,7 +524,8 @@
       ],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -522,7 +545,8 @@
       ],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -537,7 +561,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "AmbiguousProductName"
@@ -569,7 +594,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "SkuAlreadyExists"
@@ -600,7 +626,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -615,7 +642,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "StoreIsInactive"
@@ -633,7 +661,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "StoreIsPendingApproval"
@@ -651,7 +680,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "StoreIsSuspended"
@@ -669,7 +699,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "StoreIsInactive"
@@ -687,7 +718,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "StoreIsPendingApproval"
@@ -705,7 +737,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "StoreIsSuspended"
@@ -722,7 +755,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "NotFound"
@@ -746,7 +780,8 @@
         "ProductChangedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -759,7 +794,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     }
   ]

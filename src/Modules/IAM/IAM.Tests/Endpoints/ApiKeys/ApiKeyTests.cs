@@ -21,6 +21,8 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         string Id, string Name, string Mode, Guid? ActsForUserId, List<string> Scopes, DateTimeOffset? ExpiresAt,
         DateTimeOffset? LastUsedAt, bool Revoked);
 
+    private sealed record ListedPage(List<Listed> Data);
+
     private sealed record CatalogEndpoint(string Method, string Route);
 
     private sealed record CatalogScope(string Name, string Mode, string Description, List<CatalogEndpoint> Endpoints);
@@ -46,6 +48,24 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         Assert.Equal([KeycloakScopes.Users.View], key.Scopes);
         Assert.False(key.Revoked);
         Assert.Null(key.LastUsedAt);
+    }
+
+    [Fact]
+    public async Task List_ShowsEveryKey_RevokedOnesIncluded()
+    {
+        var admin = await AdminClientAsync();
+        var revoked = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+        var live = await CreateAsync(admin, [KeycloakScopes.Users.View]);
+        using var revoke = await admin.DeleteAsync(KeyUri(revoked.Id));
+
+        ListedPage? page;
+        using (Act())
+        {
+            page = await admin.GetFromJsonAsync<ListedPage>(new Uri("/v1/api-keys?pageNumber=1&pageSize=200", UriKind.Relative));
+        }
+
+        Assert.False(page!.Data.Single(k => k.Id == live.Id).Revoked);
+        Assert.True(page.Data.Single(k => k.Id == revoked.Id).Revoked);
     }
 
     [Fact]

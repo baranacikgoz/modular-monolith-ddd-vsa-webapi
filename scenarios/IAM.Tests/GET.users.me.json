@@ -8,7 +8,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.ProtectedEndpoint_GrantedPermissionSetIsCachedPerToken",
@@ -16,7 +18,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Users.MeGetTests.GetMe_Anonymous_Returns401",
@@ -33,7 +37,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Users.MeGetTests.GetMe_SystemAdmin_HoldsStaffRoleThroughComposite",
@@ -41,7 +47,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Users.MeGetTests.GetMe_TamperedToken_Returns401",

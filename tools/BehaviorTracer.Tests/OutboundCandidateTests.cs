@@ -7,13 +7,14 @@ using Xunit;
 namespace BehaviorTracer.Tests;
 
 /// <summary>
-///     The check that every way out of the system is either on an effect path list or said not to be one: an interface
-///     named like a gateway, and a class that holds an <c>HttpClient</c>.
+///     The check that every way out of the system is either behind a mark or said not to be one: an interface named like a
+///     gateway, a class that uses a way out type and a type that builds marked objects.
 /// </summary>
 public class OutboundCandidateTests
 {
-    private const string SenderList = """
-        { "effectPaths": [ { "type": "ISender", "kind": "sends", "methods": [ "SendAsync" ] } ] }
+    private const string Sender = """
+        [Outbound(OutboundKind.Sends)]
+        public interface ISender { Task SendAsync(); }
         """;
 
     private const string HttpClientFactory = """
@@ -43,7 +44,7 @@ public class OutboundCandidateTests
         var candidate = Assert.Single(candidates, c => c.Type == $"IFoo{suffix}");
         Assert.Equal(CandidateKind.GatewayLikeInterface, candidate.Kind);
         Assert.Equal("App", candidate.Project);
-        Assert.False(candidate.OnAnEffectPath);
+        Assert.False(candidate.BehindAMark);
     }
 
     [Theory]
@@ -58,24 +59,25 @@ public class OutboundCandidateTests
     }
 
     [Fact]
-    public void Find_InterfaceOnAnEffectPathList_IsOnAnEffectPath()
+    public void Find_InterfaceMarkedAsAWayOut_IsBehindAMark()
     {
-        var candidates = Fixture.Candidates("public interface ISender { Task SendAsync(); }", SenderList);
+        var candidates = Fixture.Candidates(Sender);
 
-        Assert.True(Assert.Single(candidates, c => c.Type == "ISender").OnAnEffectPath);
+        Assert.True(Assert.Single(candidates, c => c.Type == "ISender").BehindAMark);
     }
 
     [Fact]
-    public void Find_InterfaceThatExtendsAListedInterface_IsOnAnEffectPath()
+    public void Find_InterfaceThatExtendsAMarkedInterface_IsBehindAMark()
     {
         var source = """
+            [Outbound(OutboundKind.Sends)]
             public interface ISender { Task SendAsync(); }
             public interface IBulkSender : ISender { }
             """;
 
-        var candidates = Fixture.Candidates(source, SenderList);
+        var candidates = Fixture.Candidates(source);
 
-        Assert.True(Assert.Single(candidates, c => c.Type == "IBulkSender").OnAnEffectPath);
+        Assert.True(Assert.Single(candidates, c => c.Type == "IBulkSender").BehindAMark);
     }
 
     [Theory]
@@ -93,8 +95,8 @@ public class OutboundCandidateTests
         var candidates = Fixture.Candidates(declaration + "\n" + HttpClientFactory);
 
         var candidate = Assert.Single(candidates, c => c.Type == "Poster");
-        Assert.Equal(CandidateKind.HttpClientUser, candidate.Kind);
-        Assert.False(candidate.OnAnEffectPath);
+        Assert.Equal(CandidateKind.WayOutTypeUser, candidate.Kind);
+        Assert.False(candidate.BehindAMark);
     }
 
     [Fact]
@@ -114,7 +116,7 @@ public class OutboundCandidateTests
 
         var candidates = Fixture.Candidates(source);
 
-        Assert.Equal(CandidateKind.HttpClientUser, Assert.Single(candidates, c => c.Type == "Poster").Kind);
+        Assert.Equal(CandidateKind.WayOutTypeUser, Assert.Single(candidates, c => c.Type == "Poster").Kind);
     }
 
     [Fact]
@@ -156,9 +158,10 @@ public class OutboundCandidateTests
     }
 
     [Fact]
-    public void Find_ClassThatImplementsAListedInterface_IsOnAnEffectPath()
+    public void Find_ClassThatImplementsAMarkedInterface_IsBehindAMark()
     {
         var source = """
+            [Outbound(OutboundKind.Sends)]
             public interface ISender { Task SendAsync(); }
             public sealed class Poster(System.Net.Http.HttpClient client) : ISender
             {
@@ -166,15 +169,16 @@ public class OutboundCandidateTests
             }
             """;
 
-        var candidates = Fixture.Candidates(source, SenderList);
+        var candidates = Fixture.Candidates(source);
 
-        Assert.True(Assert.Single(candidates, c => c.Type == "Poster").OnAnEffectPath);
+        Assert.True(Assert.Single(candidates, c => c.Type == "Poster").BehindAMark);
     }
 
     [Fact]
-    public void Find_ClassThatGetsAListedInterfaceFromItsBaseClass_IsOnAnEffectPath()
+    public void Find_ClassThatGetsAMarkedInterfaceFromItsBaseClass_IsBehindAMark()
     {
         var source = """
+            [Outbound(OutboundKind.Sends)]
             public interface ISender { Task SendAsync(); }
             public abstract class PosterBase(System.Net.Http.HttpClient client) : ISender
             {
@@ -183,14 +187,14 @@ public class OutboundCandidateTests
             public sealed class JsonPoster(System.Net.Http.HttpClient client) : PosterBase(client) { }
             """;
 
-        var candidates = Fixture.Candidates(source, SenderList);
+        var candidates = Fixture.Candidates(source);
 
-        Assert.True(Assert.Single(candidates, c => c.Type == "PosterBase").OnAnEffectPath);
-        Assert.True(Assert.Single(candidates, c => c.Type == "JsonPoster").OnAnEffectPath);
+        Assert.True(Assert.Single(candidates, c => c.Type == "PosterBase").BehindAMark);
+        Assert.True(Assert.Single(candidates, c => c.Type == "JsonPoster").BehindAMark);
     }
 
     [Fact]
-    public void Find_ClassThatImplementsOnlyAnUnlistedInterface_IsNotOnAnEffectPath()
+    public void Find_ClassThatImplementsOnlyAnUnmarkedInterface_IsNotBehindAMark()
     {
         var source = """
             public interface IReader { Task ReadAsync(); }
@@ -200,21 +204,17 @@ public class OutboundCandidateTests
             }
             """;
 
-        var candidates = Fixture.Candidates(source, SenderList);
+        var candidates = Fixture.Candidates(source);
 
-        Assert.False(Assert.Single(candidates, c => c.Type == "Poster").OnAnEffectPath);
+        Assert.False(Assert.Single(candidates, c => c.Type == "Poster").BehindAMark);
     }
 
     [Fact]
-    public void Find_ClassThatIsItselfOnAnEffectPathList_IsOnAnEffectPath()
+    public void Find_ClassThatIsItselfMarkedAsAWayOut_IsBehindAMark()
     {
-        const string list = """
-            { "effectPaths": [ { "type": "Poster", "kind": "calls", "methods": [ "PostAsync" ] } ] }
-            """;
+        var candidates = Fixture.Candidates("[Outbound(OutboundKind.Calls)] public sealed class Poster(System.Net.Http.HttpClient client) { }");
 
-        var candidates = Fixture.Candidates("public sealed class Poster(System.Net.Http.HttpClient client) { }", list);
-
-        Assert.True(Assert.Single(candidates, c => c.Type == "Poster").OnAnEffectPath);
+        Assert.True(Assert.Single(candidates, c => c.Type == "Poster").BehindAMark);
     }
 
     [Fact]
@@ -246,10 +246,10 @@ public class OutboundCandidateTests
     }
 
     [Fact]
-    public void Problems_CandidateOnNoList_NamesTheTypeTheProjectAndWhyItIsOne()
+    public void Problems_CandidateOnNeitherSide_NamesTheTypeTheProjectAndWhyItIsOne()
     {
-        var problems = OutboundCandidates.Problems(
-            [Candidate("IFooSender"), Candidate("Poster", CandidateKind.HttpClientUser, project: "Lib")],
+        var problems = Problems(
+            [Candidate("IFooSender"), Candidate("Poster", CandidateKind.WayOutTypeUser, project: "Lib")],
             NonEffectList.Parse(NoNonEffects));
 
         Assert.Equal(2, problems.Count);
@@ -258,13 +258,13 @@ public class OutboundCandidateTests
                                        && p.Contains("an interface named like a gateway", StringComparison.Ordinal));
         Assert.Contains(problems, p => p.Contains("Poster", StringComparison.Ordinal)
                                        && p.Contains("Lib", StringComparison.Ordinal)
-                                       && p.Contains("a class that uses HttpClient", StringComparison.Ordinal));
+                                       && p.Contains("a class that uses a way out", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Problems_CandidatesAreReportedInTheOrderOfProjectThenType()
     {
-        var problems = OutboundCandidates.Problems(
+        var problems = Problems(
             [Candidate("IZSender", project: "A"), Candidate("IBSender", project: "B"), Candidate("IASender", project: "B")],
             NonEffectList.Parse(NoNonEffects));
 
@@ -276,7 +276,7 @@ public class OutboundCandidateTests
     [Fact]
     public void Problems_TypesOfTheSameNameInOneProject_AreReportedOnce()
     {
-        var problems = OutboundCandidates.Problems([Candidate("IInboxStore"), Candidate("IInboxStore")], NonEffectList.Parse(NoNonEffects));
+        var problems = Problems([Candidate("IInboxStore"), Candidate("IInboxStore")], NonEffectList.Parse(NoNonEffects));
 
         Assert.Single(problems);
     }
@@ -284,9 +284,9 @@ public class OutboundCandidateTests
     [Fact]
     public void Problems_ClassThatImplementsAnInterfaceOfTheNonEffectList_IsAcknowledged()
     {
-        var poster = Candidate("Poster", CandidateKind.HttpClientUser, names: ["Poster", "IPermissionClient"]);
+        var poster = Candidate("Poster", CandidateKind.WayOutTypeUser, names: ["Poster", "IPermissionClient"]);
 
-        var problems = OutboundCandidates.Problems([Candidate("IPermissionClient"), poster], NonEffectList.Parse(NonEffectsOf("IPermissionClient")));
+        var problems = Problems([Candidate("IPermissionClient"), poster], NonEffectList.Parse(NonEffectsOf("IPermissionClient")));
 
         Assert.Empty(problems);
     }
@@ -294,17 +294,17 @@ public class OutboundCandidateTests
     [Fact]
     public void Problems_NonEffectEntryThatOnlyAnImplementationNeeds_IsNeeded()
     {
-        var poster = Candidate("Poster", CandidateKind.HttpClientUser, names: ["Poster", "IPoster"]);
+        var poster = Candidate("Poster", CandidateKind.WayOutTypeUser, names: ["Poster", "IPoster"]);
 
-        var problems = OutboundCandidates.Problems([poster], NonEffectList.Parse(NonEffectsOf("IPoster")));
+        var problems = Problems([poster], NonEffectList.Parse(NonEffectsOf("IPoster")));
 
         Assert.Empty(problems);
     }
 
     [Fact]
-    public void Problems_CandidateOnAnEffectPath_NeedsNothing()
+    public void Problems_CandidateBehindAMark_NeedsNothing()
     {
-        var problems = OutboundCandidates.Problems([Candidate("ISender", onAnEffectPath: true)], NonEffectList.Parse(NoNonEffects));
+        var problems = Problems([Candidate("ISender", behindAMark: true)], NonEffectList.Parse(NoNonEffects));
 
         Assert.Empty(problems);
     }
@@ -312,7 +312,7 @@ public class OutboundCandidateTests
     [Fact]
     public void Problems_CandidateInTheNonEffectList_IsAcknowledged()
     {
-        var problems = OutboundCandidates.Problems([Candidate("IInboxStore")], NonEffectList.Parse(NonEffectsOf("IInboxStore")));
+        var problems = Problems([Candidate("IInboxStore")], NonEffectList.Parse(NonEffectsOf("IInboxStore")));
 
         Assert.Empty(problems);
     }
@@ -320,7 +320,7 @@ public class OutboundCandidateTests
     [Fact]
     public void Problems_NonEffectEntryThatMatchesNoCandidate_IsReported()
     {
-        var problems = OutboundCandidates.Problems([], NonEffectList.Parse(NonEffectsOf("IGoneStore")));
+        var problems = Problems([], NonEffectList.Parse(NonEffectsOf("IGoneStore")));
 
         var problem = Assert.Single(problems);
         Assert.Contains("IGoneStore", problem, StringComparison.Ordinal);
@@ -328,13 +328,107 @@ public class OutboundCandidateTests
     }
 
     [Fact]
-    public void Problems_NonEffectEntryForATypeThatIsOnAnEffectPath_IsReported()
+    public void Problems_NonEffectEntryForATypeThatIsBehindAMark_IsReported()
     {
-        var problems = OutboundCandidates.Problems([Candidate("ISender", onAnEffectPath: true)], NonEffectList.Parse(NonEffectsOf("ISender")));
+        var problems = Problems([Candidate("ISender", behindAMark: true)], NonEffectList.Parse(NonEffectsOf("ISender")));
 
         var problem = Assert.Single(problems);
         Assert.Contains("ISender", problem, StringComparison.Ordinal);
-        Assert.Contains("effect path list", problem, StringComparison.Ordinal);
+        Assert.Contains("behind a mark", problem, StringComparison.Ordinal);
+    }
+
+    private const string Bus = """
+        namespace Bus
+        {
+            public interface IBusClient { Task SendAsync(); }
+            public sealed class BusClient : IBusClient { public Task SendAsync() => Task.CompletedTask; public static BusClient Create() => new(); }
+            public sealed class BusFailure : System.Exception { }
+            public static class BusSetup { public static void AddBus(this object services) { } }
+        }
+        """;
+
+    private const string BusPackage = """<Project><ItemGroup><PackageVersion Include="Some.Bus" LeavesSystem="true" /></ItemGroup></Project>""";
+
+    private static readonly Dictionary<string, string> BusLibrary = new() { ["Lib"] = "Some.Bus" };
+
+    private static OutboundScan ScanWithBus(string source, string packages = BusPackage) =>
+        Fixture.Scan([("Lib", Bus), ("App", source)], packages, BusLibrary).Scan;
+
+    [Theory]
+    [InlineData("public sealed class Poster(Bus.IBusClient bus) { }")]
+    [InlineData("public sealed class Poster { private readonly Bus.BusClient? _bus; }")]
+    [InlineData("public sealed class Poster { public void Post() { var bus = new Bus.BusClient(); } }")]
+    [InlineData("public sealed class Poster { public void Post() { Bus.BusClient.Create(); } }")]
+    [InlineData("public sealed class Poster { public System.Threading.Tasks.Task Post(object o) => ((Bus.IBusClient)o).SendAsync(); }")]
+    public void Find_ClassThatUsesATypeOfAPackageThatLeavesTheSystem_IsACandidate(string declaration)
+    {
+        var candidate = Assert.Single(ScanWithBus(declaration).Candidates, c => c.Type == "Poster" && c.Kind == CandidateKind.WayOutTypeUser);
+
+        Assert.Contains("Some.Bus", candidate.Why, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("public sealed class Poster { public void Set(object services) => Bus.BusSetup.AddBus(null!); }")]
+    [InlineData("public sealed class Poster { public void Set(object services) { Bus.BusSetup.AddBus(services); } }")]
+    public void Find_StaticCallOfAPackageWrittenInFull_IsAUse(string declaration)
+    {
+        Assert.Contains(ScanWithBus(declaration).Candidates, c => c.Type == "Poster");
+    }
+
+    [Theory]
+    [InlineData("using Bus; public sealed class Poster { public void Set(object services) => services.AddBus(); }")]
+    [InlineData("public sealed class Poster { public void Post() { try { } catch (Bus.BusFailure) { throw new Bus.BusFailure(); } } }")]
+    public void Find_ExtensionCallOrExceptionOfAPackage_IsNoUse(string declaration)
+    {
+        Assert.DoesNotContain(ScanWithBus(declaration).Candidates, c => c.Type == "Poster");
+    }
+
+    [Fact]
+    public void Find_PackageThatStaysInTheSystem_MakesNoCandidate()
+    {
+        var scan = ScanWithBus(
+            "public sealed class Poster(Bus.IBusClient bus) { }",
+            """<Project><ItemGroup><PackageVersion Include="Some.Bus" LeavesSystem="false" /></ItemGroup></Project>""");
+
+        Assert.DoesNotContain(scan.Candidates, c => c.Type == "Poster");
+        Assert.Empty(scan.UnlistedPackages);
+    }
+
+    [Fact]
+    public void Find_UseOfAPackageTheListDoesNotHave_IsReportedWithTheUser()
+    {
+        var scan = ScanWithBus("public sealed class Poster(Bus.IBusClient bus) { }", Fixture.NoPackages);
+
+        var unlisted = Assert.Single(scan.UnlistedPackages);
+        Assert.Equal("Some.Bus", unlisted.Key);
+        Assert.Contains("Poster", unlisted.Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Problems_PackageThatDoesNotSayWhetherItLeaves_IsReportedByName()
+    {
+        var (check, scan) = Fixture.Scan(
+            [("App", "")], """<Project><ItemGroup><PackageVersion Include="Some.Newcomer" Version="1" /></ItemGroup></Project>""");
+
+        var problems = check.Problems(scan, NonEffectList.Parse(NoNonEffects));
+
+        Assert.Contains(problems, p => p.Contains("Some.Newcomer", StringComparison.Ordinal) && p.Contains("LeavesSystem", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("public sealed class Poster(System.Net.Sockets.Socket socket) { }")]
+    [InlineData("public sealed class Poster { public void Post() { System.Net.Dns.GetHostName(); } }")]
+    public void Find_ClassThatUsesANetworkTypeOfTheFramework_IsACandidate(string declaration)
+    {
+        Assert.Contains(Fixture.Candidates(declaration), c => c.Type == "Poster" && c.Kind == CandidateKind.WayOutTypeUser);
+    }
+
+    [Fact]
+    public void Find_Candidate_IsNamedByItsFullName()
+    {
+        var candidates = Fixture.Candidates("namespace Shop.Posting { public sealed class Poster(System.Net.Http.HttpClient client) { } }");
+
+        Assert.Equal("Shop.Posting.Poster", Assert.Single(candidates, c => c.Type == "Poster").Names[0]);
     }
 
     private const string NoNonEffects = """{ "nonEffects": [] }""";
@@ -345,16 +439,18 @@ public class OutboundCandidateTests
     private static OutboundCandidate Candidate(
         string type,
         CandidateKind kind = CandidateKind.GatewayLikeInterface,
-        bool onAnEffectPath = false,
+        bool behindAMark = false,
         string project = "App",
         string[]? names = null) =>
-        new(type, project, kind, onAnEffectPath, names ?? [type]);
+        new(type, project, kind, behindAMark, names ?? [type], kind == CandidateKind.WayOutTypeUser ? "a way out" : null);
 
-    private const string GatewayList = """
-        { "effectPaths": [ { "type": "IGateway", "kind": "calls", "methods": [ "SendAsync" ] } ] }
-        """;
+    private static IReadOnlyList<string> Problems(IReadOnlyList<OutboundCandidate> candidates, NonEffectList nonEffects) =>
+        Check.Problems(new OutboundScan(candidates, new Dictionary<string, string>()), nonEffects);
+
+    private static OutboundCandidates Check => Fixture.Scan([("App", "")]).Check;
 
     private const string GatewaySource = """
+        [Outbound(OutboundKind.Calls)]
         public interface IGateway { Task SendAsync(); }
 
         public sealed class Gateway : IGateway
@@ -374,10 +470,10 @@ public class OutboundCandidateTests
             }
             """;
 
-        var candidate = Assert.Single(Fixture.Candidates(source, GatewayList), c => c.Type == "GatewayMaker");
+        var candidate = Assert.Single(Fixture.Candidates(source), c => c.Type == "GatewayMaker");
 
-        Assert.Equal(CandidateKind.MakerOfListedObjects, candidate.Kind);
-        Assert.False(candidate.OnAnEffectPath);
+        Assert.Equal(CandidateKind.MakerOfMarkedObjects, candidate.Kind);
+        Assert.False(candidate.BehindAMark);
     }
 
     [Fact]
@@ -391,16 +487,17 @@ public class OutboundCandidateTests
             }
             """;
 
-        var candidate = Assert.Single(Fixture.Candidates(source, GatewayList), c => c.Type == "GatewayMaker");
+        var candidate = Assert.Single(Fixture.Candidates(source), c => c.Type == "GatewayMaker");
 
-        Assert.Equal(CandidateKind.MakerOfListedObjects, candidate.Kind);
+        Assert.Equal(CandidateKind.MakerOfMarkedObjects, candidate.Kind);
     }
 
     [Fact]
-    public void Find_MakerMarkedAsAFactory_IsOnAnEffectPath()
+    public void Find_MakerMarkedAsAFactory_IsBehindAMark()
     {
         var source = GatewaySource + """
 
+            [OutboundFactory]
             public interface IGatewayMaker { IGateway Make(); }
 
             public sealed class GatewayMaker : IGatewayMaker
@@ -408,15 +505,10 @@ public class OutboundCandidateTests
                 public IGateway Make() => new Gateway();
             }
             """;
-        var list = """
-            { "effectPaths": [
-              { "type": "IGateway", "kind": "calls", "methods": [ "SendAsync" ] },
-              { "type": "IGatewayMaker", "kind": "creates", "methods": [ "Make" ] } ] }
-            """;
 
-        var candidate = Assert.Single(Fixture.Candidates(source, list), c => c.Type == "GatewayMaker");
+        var candidate = Assert.Single(Fixture.Candidates(source), c => c.Type == "GatewayMaker");
 
-        Assert.True(candidate.OnAnEffectPath);
+        Assert.True(candidate.BehindAMark);
     }
 
     [Fact]
@@ -424,6 +516,7 @@ public class OutboundCandidateTests
     {
         var source = GatewaySource + """
 
+            [OutboundFactory]
             public interface IGatewayMaker { IGateway Make(); }
 
             public sealed class GatewayMaker : IGatewayMaker
@@ -436,17 +529,12 @@ public class OutboundCandidateTests
                 public IGateway Resolve() => maker.Make();
             }
             """;
-        var list = """
-            { "effectPaths": [
-              { "type": "IGateway", "kind": "calls", "methods": [ "SendAsync" ] },
-              { "type": "IGatewayMaker", "kind": "creates", "methods": [ "Make" ] } ] }
-            """;
 
-        Assert.DoesNotContain(Fixture.Candidates(source, list), c => c.Type == "Caller");
+        Assert.DoesNotContain(Fixture.Candidates(source), c => c.Type == "Caller");
     }
 
     [Fact]
-    public void Find_MethodThatBuildsAnObjectNoListedInterfaceCovers_IsNotACandidate()
+    public void Find_MethodThatBuildsAnObjectNoMarkedInterfaceCovers_IsNotACandidate()
     {
         var source = GatewaySource + """
 
@@ -460,11 +548,11 @@ public class OutboundCandidateTests
             }
             """;
 
-        Assert.DoesNotContain(Fixture.Candidates(source, GatewayList), c => c.Type == "PlainMaker");
+        Assert.DoesNotContain(Fixture.Candidates(source), c => c.Type == "PlainMaker");
     }
 
     [Fact]
-    public void Problems_MakerNoListCovers_NamesWhatItBuilds()
+    public void Problems_MakerNothingCovers_NamesWhatItBuilds()
     {
         var source = GatewaySource + """
 
@@ -474,9 +562,9 @@ public class OutboundCandidateTests
             }
             """;
 
-        var problems = OutboundCandidates.Problems(Fixture.Candidates(source, GatewayList), NonEffectList.Parse(NoNonEffects));
+        var problems = Problems(Fixture.Candidates(source), NonEffectList.Parse(NoNonEffects));
 
         Assert.Contains(problems, p => p.StartsWith("GatewayMaker", StringComparison.Ordinal)
-                                       && p.Contains("builds an object of a listed interface", StringComparison.Ordinal));
+                                       && p.Contains("builds an object of a marked interface", StringComparison.Ordinal));
     }
 }

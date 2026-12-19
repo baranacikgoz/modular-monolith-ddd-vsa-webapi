@@ -6,7 +6,11 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetRolesContainingAsync",
+        "IKeycloakAdminClient.GetUsersInGroupsHoldingRolesAsync",
+        "IKeycloakAdminClient.GetUsersInRoleAsync"
+      ]
     }
   ]
 }

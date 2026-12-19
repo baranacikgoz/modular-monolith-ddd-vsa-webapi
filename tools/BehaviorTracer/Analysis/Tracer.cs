@@ -9,7 +9,7 @@ namespace BehaviorTracer.Analysis;
 /// <summary>
 ///     Walks an entry point down through everything it calls and lists what can happen: a refusal, a write, a raised
 ///     or published message and what its handlers do, a cross-module request, a database change and the rows that
-///     follow from it by the persistence model, a call on the effect path list. Every effect carries the full condition from the entry point down to it. An effect whose
+///     follow from it by the persistence model, a call on a way out of the system. Every effect carries the full condition from the entry point down to it. An effect whose
 ///     condition the call site has already decided false is not listed as an effect; it is listed as suppressed with
 ///     the condition that closed it.
 /// </summary>
@@ -19,7 +19,7 @@ internal sealed class Tracer
     private const int MaxVisits = 40_000;
 
     private readonly ProgramIndex _index;
-    private readonly EffectPathList _effectPaths;
+    private readonly OutboundMarks _marks;
     private readonly MethodResolver _resolver;
     private readonly Evaluator _evaluator;
     private readonly Subjects _subjects;
@@ -27,10 +27,10 @@ internal sealed class Tracer
     private readonly StateWrites _writes;
     private readonly PlatformWalk _platform;
 
-    public Tracer(ProgramIndex index, EffectPathList effectPaths)
+    public Tracer(ProgramIndex index, OutboundMarks marks)
     {
         _index = index;
-        _effectPaths = effectPaths;
+        _marks = marks;
         _resolver = new MethodResolver(index);
         _evaluator = new Evaluator(index, _resolver);
         _subjects = new Subjects(index, new Newness(index));
@@ -204,7 +204,7 @@ internal sealed class Tracer
 
         // A listed helper (a static class) is the effect itself and is not walked. A listed interface is walked through its
         // outermost decorator, so a gate in front of the effect still shows.
-        if (EffectPathCall(scope, call, target, shown) && shown.ContainingType.TypeKind != TypeKind.Interface)
+        if (OutboundCall(scope, call, target, shown) && shown.ContainingType.TypeKind != TypeKind.Interface)
         {
             return;
         }
@@ -244,25 +244,25 @@ internal sealed class Tracer
     // message, and the handlers of the message are walked with it as it is built here.
     private bool ListedMessage(TraceScope scope, InvocationExpressionSyntax call, IMethodSymbol target, IMethodSymbol shown, int depth)
     {
-        if (!_effectPaths.TryGet(shown.ContainingType.Name, shown.Name, out var path)
-            || path.Kind is not (EffectKind.Publishes or EffectKind.Requests)
+        if (!_marks.TryGet(shown, out var kind)
+            || kind is not (EffectKind.Publishes or EffectKind.Requests)
             || call.ArgumentList.Arguments.Count == 0
             || shown.Parameters.Length == 0)
         {
             return false;
         }
 
-        var verb = path.Kind == EffectKind.Publishes ? "publishes" : "requests";
+        var verb = kind == EffectKind.Publishes ? "publishes" : "requests";
 
         // Publish<T>(object values) names the message by its type argument: the argument only carries what fills it.
         if (target.IsGenericMethod && shown.Parameters[0].Type.SpecialType == SpecialType.System_Object)
         {
-            FollowMessage(scope, call, path.Kind, verb, target.TypeArguments[0], null, depth);
+            FollowMessage(scope, call, kind, verb, target.TypeArguments[0], null, depth);
             return true;
         }
 
         var argument = call.ArgumentList.Arguments[0].Expression;
-        FollowMessage(scope, call, path.Kind, verb, scope.Body.Model.GetTypeInfo(argument).Type, argument, depth);
+        FollowMessage(scope, call, kind, verb, scope.Body.Model.GetTypeInfo(argument).Type, argument, depth);
         return true;
     }
 
@@ -323,9 +323,9 @@ internal sealed class Tracer
         };
     }
 
-    private bool EffectPathCall(TraceScope scope, InvocationExpressionSyntax call, IMethodSymbol target, IMethodSymbol shown)
+    private bool OutboundCall(TraceScope scope, InvocationExpressionSyntax call, IMethodSymbol target, IMethodSymbol shown)
     {
-        if (!_effectPaths.TryGet(shown.ContainingType.Name, shown.Name, out var path))
+        if (!_marks.TryGet(shown, out var kind))
         {
             return false;
         }
@@ -336,10 +336,10 @@ internal sealed class Tracer
             return true;
         }
 
-        var name = path.TargetFromTypeArgument && target.TypeArguments.Length > 0
+        var name = kind == EffectKind.Upserts && target.TypeArguments.Length > 0
             ? target.TypeArguments[0].Name
             : $"{shown.ContainingType.Name}.{shown.Name}";
-        _log.Emit(scope, call, path.Kind, name, null);
+        _log.Emit(scope, call, kind, name, null);
         return true;
     }
 

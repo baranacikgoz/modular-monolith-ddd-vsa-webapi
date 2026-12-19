@@ -1,3 +1,5 @@
+using Common.Domain.Outbound;
+
 namespace Notifications.Application.Otp;
 
 public enum OtpVerificationOutcome
@@ -7,8 +9,10 @@ public enum OtpVerificationOutcome
     TooManyAttempts
 }
 
+[Outbound(OutboundKind.Stores)]
 public interface IOtpService
 {
+    [StaysInProcess("Draws a random code in the process, nothing is kept.")]
     string Generate();
 
     Task StoreAsync(string phoneNumber, string otp, string purpose, TimeSpan duration, string? contextId,

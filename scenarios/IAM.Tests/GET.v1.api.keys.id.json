@@ -8,7 +8,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.GetAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.Get_UnknownKey_Returns404",
@@ -17,7 +19,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.GetAsync"
+      ]
     }
   ]
 }

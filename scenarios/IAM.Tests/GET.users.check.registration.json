@@ -8,7 +8,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByUsernameAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Users.CheckRegistrationTests.CheckRegistration_UnknownPhone_ReturnsFalse",
@@ -16,7 +18,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByUsernameAsync"
+      ]
     }
   ]
 }

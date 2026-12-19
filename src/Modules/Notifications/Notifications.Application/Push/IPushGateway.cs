@@ -1,3 +1,4 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 
 namespace Notifications.Application.Push;
@@ -10,6 +11,7 @@ public sealed record PushMessage(
     string Body,
     IReadOnlyDictionary<string, string>? Data = null);
 
+[Outbound(OutboundKind.Sends)]
 public interface IPushGateway
 {
     Task<Result> SendAsync(PushMessage message, CancellationToken cancellationToken);

@@ -9,7 +9,7 @@ namespace Common.Tests.Scenarios;
 ///     A hub has no pipeline that announces it, so the hub filter of the host is the one place that sees where a connect, a
 ///     disconnect or a call of a hub method starts and ends. A request a hub method sends, and a group it joins, belong to it.
 /// </summary>
-internal sealed class ScenarioHubFilter(ScenarioLog log, HubLifecycle lifecycle, OutboundCallList list) : IHubFilter
+internal sealed class ScenarioHubFilter(ScenarioLog log, HubLifecycle lifecycle, OutboundTypes types) : IHubFilter
 {
     public async ValueTask<object?> InvokeMethodAsync(
         HubInvocationContext invocationContext, Func<HubInvocationContext, ValueTask<object?>> next)
@@ -50,11 +50,11 @@ internal sealed class ScenarioHubFilter(ScenarioLog log, HubLifecycle lifecycle,
 
     /// <summary>
     ///     The groups of a hub come from SignalR and not from the container, so they are wrapped here as a registration of the
-    ///     same interface is: a group the hub joins or leaves is noted as the list says.
+    ///     same interface is: a group the hub joins or leaves is noted as its mark says.
     /// </summary>
     private void Record(Hub hub)
     {
-        hub.Groups = (IGroupManager)StandIns.Wrap(typeof(IGroupManager), hub.Groups, log, list);
+        hub.Groups = (IGroupManager)StandIns.Wrap(typeof(IGroupManager), hub.Groups, log, types);
     }
 }
 

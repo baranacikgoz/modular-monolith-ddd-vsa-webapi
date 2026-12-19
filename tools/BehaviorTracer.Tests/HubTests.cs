@@ -10,9 +10,8 @@ namespace BehaviorTracer.Tests;
 /// <summary>The methods of a SignalR hub as entry points, and what they do to the groups of a connection.</summary>
 public class HubTests
 {
-    private const string GroupList = """
-        { "effectPaths": [ { "type": "IGroupManager", "kind": "stores", "methods": [ "AddToGroupAsync", "RemoveFromGroupAsync" ] } ] }
-        """;
+    private const string GroupMark =
+        "[assembly: Platform.OutboundLibraryType(typeof(Microsoft.AspNetCore.SignalR.IGroupManager), Platform.OutboundKind.Stores)]";
 
     private const string SignalR = """
         namespace Microsoft.AspNetCore.SignalR
@@ -143,7 +142,7 @@ public class HubTests
             }
             """;
 
-        var card = Fixture.CardOf(Fixture.Trace(source, GroupList), "RoomHub.OnConnectedAsync");
+        var card = Fixture.CardOf(Fixture.Trace(source, GroupMark), "RoomHub.OnConnectedAsync");
 
         Assert.Equal(EntryKind.Hub, card.Kind);
         Assert.Equal(

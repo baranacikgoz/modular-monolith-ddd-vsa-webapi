@@ -159,10 +159,6 @@ public class MessageFlowTests
         Assert.Single(cards);
     }
 
-    private const string RequestClientList = """
-        { "effectPaths": [ { "type": "IInterModuleRequestClient", "kind": "requests", "methods": [ "SendAsync" ] } ] }
-        """;
-
     private const string LookupEndpoint = """
         public static class Endpoint
         {
@@ -203,7 +199,7 @@ public class MessageFlowTests
             }
             """;
 
-        var card = Fixture.CardOf(Fixture.Trace(source, RequestClientList), "Endpoint.Handle");
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
 
         Assert.Equal(["Requests LookupRequest", "Raises Looked"], Fixture.Lines(card));
         Assert.Contains("requests LookupRequest", card.Effects[1].Via, StringComparer.Ordinal);
@@ -243,7 +239,7 @@ public class MessageFlowTests
     {
         var source = LookupWithRefusal("public sealed record LookupResponse(string Value);");
 
-        var cards = Fixture.Trace(source, RequestClientList);
+        var cards = Fixture.Trace(source);
 
         Assert.Equal(["Requests LookupRequest"], Fixture.Lines(Fixture.CardOf(cards, "Endpoint.Handle")));
         Assert.Equal(
@@ -256,7 +252,7 @@ public class MessageFlowTests
     {
         var source = LookupWithRefusal("public sealed record LookupResponse(string Value, Error? Failure = null);");
 
-        var card = Fixture.CardOf(Fixture.Trace(source, RequestClientList), "Endpoint.Handle");
+        var card = Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle");
 
         Assert.Equal(
             ["Requests LookupRequest", "Refuses LookupErrors.Missing when request.Key.Length == 0"],

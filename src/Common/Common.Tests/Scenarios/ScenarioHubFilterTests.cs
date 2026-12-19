@@ -11,15 +11,11 @@ namespace Common.Tests.Scenarios;
 
 /// <summary>
 ///     The hub filter of the recorder: the hub method that runs is the entry point of the open act, the groups it uses are
-///     recorded as the effect path list says, and a test that drives a connection is told when the hub has finished.
+///     recorded as their mark says, and a test that drives a connection is told when the hub has finished.
 /// </summary>
 public sealed class ScenarioHubFilterTests : IDisposable
 {
     private const string Project = "Shop.Tests";
-
-    private const string List = """
-        { "effectPaths": [ { "type": "IGroupManager", "kind": "stores", "methods": [ "AddToGroupAsync", "RemoveFromGroupAsync" ] } ] }
-        """;
 
     private readonly string _root = Path.Combine(Path.GetTempPath(), "scenario-hubs-" + Guid.NewGuid().ToString("N"), "scenarios");
     private readonly ScenarioLog _log;
@@ -30,7 +26,7 @@ public sealed class ScenarioHubFilterTests : IDisposable
     public ScenarioHubFilterTests()
     {
         _log = new ScenarioLog(connectionString: null, new ScenarioStore(_root, update: true));
-        _filter = new ScenarioHubFilter(_log, _lifecycle, OutboundCallList.Parse(List));
+        _filter = new ScenarioHubFilter(_log, _lifecycle, OutboundTypes.Read());
     }
 
     public void Dispose()

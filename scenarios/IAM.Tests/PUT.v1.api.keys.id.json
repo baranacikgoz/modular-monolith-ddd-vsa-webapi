@@ -10,6 +10,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakApiKeyStore.GetAsync",
+        "IKeycloakApiKeyStore.ListScopesAsync",
         "IKeycloakApiKeyStore.UpdateAsync"
       ]
     },
@@ -20,7 +22,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.GetAsync",
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     }
   ]
 }

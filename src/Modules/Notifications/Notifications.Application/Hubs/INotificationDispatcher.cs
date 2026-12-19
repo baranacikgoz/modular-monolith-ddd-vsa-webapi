@@ -1,7 +1,9 @@
+using Common.Domain.Outbound;
 using Common.Domain.StronglyTypedIds;
 
 namespace Notifications.Application.Hubs;
 
+[Outbound(OutboundKind.Sends)]
 public interface INotificationDispatcher
 {
     Task SendToUserAsync(ApplicationUserId userId, NotificationPayload payload, CancellationToken cancellationToken);

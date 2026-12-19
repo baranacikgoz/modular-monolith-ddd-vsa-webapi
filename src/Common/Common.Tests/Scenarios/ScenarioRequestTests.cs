@@ -15,10 +15,6 @@ public sealed class ScenarioRequestTests : IDisposable
     private const string Project = "Shop.Tests";
     private const string Entry = "POST /v1/bookings/{bookingItemId}/cancel";
 
-    private const string List = """
-        { "effectPaths": [ { "type": "IInterModuleRequestClient", "kind": "requests", "methods": [ "SendAsync" ] } ] }
-        """;
-
     private readonly string _root = Path.Combine(Path.GetTempPath(), "scenario-requests-" + Guid.NewGuid().ToString("N"), "scenarios");
 
     public void Dispose()
@@ -84,7 +80,7 @@ public sealed class ScenarioRequestTests : IDisposable
         services.AddScoped<NoticeHandler>();
         services.AddTransient(typeof(IInterModuleRequestClient<,>), typeof(Bus<,>));
         register?.Invoke(services);
-        OutboundRecording.Wrap(services, OutboundCallList.Parse(List));
+        OutboundRecording.Wrap(services, OutboundTypes.Read());
         return (log, services.BuildServiceProvider());
     }
 
@@ -261,20 +257,9 @@ public sealed class ScenarioRequestTests : IDisposable
     {
         var services = new ServiceCollection();
 
-        OutboundRecording.Wrap(services, OutboundCallList.Parse(List));
+        OutboundRecording.Wrap(services, OutboundTypes.Read());
 
         Assert.Empty(services);
-    }
-
-    [Fact]
-    public void Wrap_WhenTheListsDoNotNameTheClient_LeavesTheHostAsItIs()
-    {
-        var services = new ServiceCollection();
-        services.AddTransient(typeof(IInterModuleRequestClient<,>), typeof(Bus<,>));
-
-        OutboundRecording.Wrap(services, OutboundCallList.Parse("""{ "effectPaths": [] }"""));
-
-        Assert.Single(services);
     }
 
     private sealed class Answering<TRequest, TResponse>(TResponse response) : IInterModuleRequestClient<TRequest, TResponse>

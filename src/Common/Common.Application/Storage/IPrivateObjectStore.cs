@@ -1,3 +1,5 @@
+using Common.Domain.Outbound;
+
 namespace Common.Application.Storage;
 
 /// <summary>
@@ -6,6 +8,7 @@ namespace Common.Application.Storage;
 ///     tool for this class of object, not a workaround, since they deliberately sit off the public CDN-cached
 ///     read path <see cref="IPublicObjectStore" /> is built for.
 /// </summary>
+[Outbound(OutboundKind.Stores)]
 public interface IPrivateObjectStore
 {
     /// <summary>Server-side upload, for content the backend itself produces (a generated report, an export).</summary>
@@ -28,8 +31,10 @@ public interface IPrivateObjectStore
 
     /// <summary>A client (browser, mobile, another service) uploads directly to storage; the bytes never pass
     /// through our API.</summary>
+    [StaysInProcess("Signs an address with the configured key, the store is not asked.")]
     Uri CreatePresignedUploadUrl(string key, string contentType);
 
     /// <summary>A client downloads directly from storage; the bytes never pass through our API.</summary>
+    [StaysInProcess("Signs an address with the configured key, the store is not asked.")]
     Uri CreatePresignedDownloadUrl(string key);
 }

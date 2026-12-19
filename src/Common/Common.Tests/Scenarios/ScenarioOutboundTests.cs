@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Common.Application.Storage;
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -12,16 +13,10 @@ namespace Common.Tests.Scenarios;
 
 #pragma warning disable CA1707 // Remove the underscores from member name
 
-/// <summary>The stand-in the scenario recorder puts in front of the interfaces an effect path list names.</summary>
+/// <summary>The stand-in the scenario recorder puts in front of the marked interfaces.</summary>
 public sealed class ScenarioOutboundTests : IDisposable
 {
     private const string Entry = "POST /v1/bookings/{bookingItemId}/cancel";
-
-    private const string List = """
-        { "effectPaths": [
-            { "type": "IShopSender", "kind": "sends", "methods": [ "SendAsync" ] },
-            { "type": "IShopGateway", "kind": "calls", "methods": [ "AskAsync" ] } ] }
-        """;
 
     private readonly string _root = Path.Combine(Path.GetTempPath(), "scenario-outbound-" + Guid.NewGuid().ToString("N"), "scenarios");
 
@@ -34,14 +29,17 @@ public sealed class ScenarioOutboundTests : IDisposable
         }
     }
 
+    [Outbound(OutboundKind.Sends)]
     public interface IShopSender
     {
         Task SendAsync(string to);
+        [StaysInProcess("Answers from what the fake holds.")]
         Task<int> CountAsync();
         void Fail();
     }
 
     /// <summary>A gateway that answers what the caller hands it, as a test's fake answers what the test arranged.</summary>
+    [Outbound(OutboundKind.Calls)]
     public interface IShopGateway
     {
         Result Judge(Result answer);
@@ -91,12 +89,12 @@ public sealed class ScenarioOutboundTests : IDisposable
         var services = new ServiceCollection();
         services.AddSingleton(log);
         register(services);
-        OutboundRecording.Wrap(services, OutboundCallList.Parse(List));
+        OutboundRecording.Wrap(services, OutboundTypes.Read());
         return (log, services.BuildServiceProvider());
     }
 
     [Fact]
-    public async Task Call_OfAListedMethodInsideAnAct_IsNotedAndPassedOn()
+    public async Task Call_OfAMethodThatLeavesInsideAnAct_IsNotedAndPassedOn()
     {
         var sender = new ShopSender();
         var (log, provider) = Host(s => s.AddSingleton<IShopSender>(sender));
@@ -112,7 +110,7 @@ public sealed class ScenarioOutboundTests : IDisposable
     }
 
     [Fact]
-    public async Task Call_OfAMethodTheListDoesNotName_IsPassedOnAndNotNoted()
+    public async Task Call_OfAMethodThatStaysInTheProcess_IsPassedOnAndNotNoted()
     {
         var sender = new ShopSender();
         var (log, provider) = Host(s => s.AddSingleton<IShopSender>(sender));
@@ -206,7 +204,7 @@ public sealed class ScenarioOutboundTests : IDisposable
     }
 
     [Fact]
-    public void Registration_OfAnUnlistedInterface_IsLeftAsItIs()
+    public void Registration_OfAnUnmarkedInterface_IsLeftAsItIs()
     {
         var (_, provider) = Host(s => s.AddSingleton<IDisposable, Unlisted2>());
 
@@ -282,31 +280,19 @@ public sealed class ScenarioOutboundTests : IDisposable
     }
 
     [Fact]
-    public void List_OfSeveralDocuments_JoinsTheMethodsOfATypeTheyShare()
+    public void Leaves_MethodOfAMarkedInterface_IsTrueUnlessItSaysItStays()
     {
-        var list = OutboundCallList.Parse(
-            """{ "effectPaths": [ { "type": "IShopSender", "kind": "sends", "methods": [ "SendAsync" ] } ] }""",
-            """{ "effectPaths": [ { "type": "IShopSender", "kind": "sends", "methods": [ "FlushAsync" ] } ] }""");
+        var types = OutboundTypes.Read();
 
-        Assert.True(list.TryGetMethods("IShopSender", out var methods));
-        Assert.Equal(["FlushAsync", "SendAsync"], methods.Order(StringComparer.Ordinal));
-        Assert.False(list.TryGetMethods("IOther", out _));
-    }
-
-    [Fact]
-    public void List_OfTheRepository_NamesTheInterfacesOfTheTemplate()
-    {
-        var list = OutboundCallList.OfRepository;
-
-        Assert.True(list.TryGetMethods("ISmsGateway", out var methods));
-        Assert.Contains("SendAsync", methods);
+        Assert.True(types.Leaves(typeof(IPublicObjectStore).GetMethod(nameof(IPublicObjectStore.UploadAsync))!));
+        Assert.False(types.Leaves(typeof(IPublicObjectStore).GetMethod(nameof(IPublicObjectStore.GetPublicUrl))!));
     }
 
     private sealed class Unlisted2 : IDisposable
     {
         public void Dispose()
         {
-            // Nothing to release: the class only stands for a registration the lists do not name.
+            // Nothing to release: the class only stands for a registration that carries no mark.
         }
     }
 }

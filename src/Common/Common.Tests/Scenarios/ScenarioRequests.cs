@@ -34,7 +34,7 @@ internal static class EntryNames
 ///     Puts the recorder in front of the request client. A request that code sends inside an entry point is one of that
 ///     entry point's effects and goes into its record; a request that the test itself sends as its act is the call of the
 ///     handler that answers it, and that handler is the entry point (<see cref="ScenarioLog.NoteSent" />). The kind of the
-///     listed request client calls it (<see cref="ListedKind.Request" />).
+///     marked request client calls it (<see cref="MarkedKind.Request" />).
 /// </summary>
 internal static class RequestRecording
 {

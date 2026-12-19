@@ -1,3 +1,5 @@
+using Common.Domain.Outbound;
+
 namespace Common.Application.Storage;
 
 /// <summary>
@@ -8,11 +10,13 @@ namespace Common.Application.Storage;
 ///     per signature means every request misses cache); anything needing a presigned URL belongs in
 ///     <see cref="IPrivateObjectStore" /> instead.
 /// </summary>
+[Outbound(OutboundKind.Stores)]
 public interface IPublicObjectStore
 {
     Task UploadAsync(UploadObjectRequest request, CancellationToken cancellationToken);
 
     /// <summary>Deterministic public URL: no signing, no network call.</summary>
+    [StaysInProcess("Builds the address from the configured base, the store is not asked.")]
     Uri GetPublicUrl(string key);
 
     Task<bool> ExistsAsync(string key, CancellationToken cancellationToken);

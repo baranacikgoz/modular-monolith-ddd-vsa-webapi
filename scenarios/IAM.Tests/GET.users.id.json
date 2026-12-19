@@ -8,7 +8,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Users.GetTests.GetUser_AsBasicUser_Returns403",
@@ -25,7 +27,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     },
     {
       "test": "IAM.Tests.Endpoints.Users.GetTests.GetUser_UnknownId_Returns404",
@@ -34,7 +38,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     }
   ]
 }

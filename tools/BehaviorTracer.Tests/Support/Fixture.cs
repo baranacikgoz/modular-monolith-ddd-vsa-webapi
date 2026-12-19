@@ -11,7 +11,7 @@ namespace BehaviorTracer.Tests.Support;
 /// </summary>
 internal static class Fixture
 {
-    public const string NoEffectPaths = """{ "effectPaths": [] }""";
+    public const string NoPackages = "<Project />";
 
     /// <summary>The stand-ins for the template's platform types, in the names the tracer's conventions look for.</summary>
     private const string Prelude = """
@@ -24,6 +24,29 @@ internal static class Fixture
         namespace Platform
         {
             public sealed record Error(string Code);
+
+            public enum OutboundKind { Sends, Stores, Calls, Upserts, Publishes, Requests }
+
+            [AttributeUsage(AttributeTargets.Interface | AttributeTargets.Class)]
+            public sealed class OutboundAttribute(OutboundKind kind) : Attribute
+            {
+                public OutboundKind Kind { get; } = kind;
+            }
+
+            public sealed class OutboundFactoryAttribute : Attribute;
+
+            public sealed class StaysInProcessAttribute(string reason) : Attribute
+            {
+                public string Reason { get; } = reason;
+            }
+
+            [AttributeUsage(AttributeTargets.Assembly, AllowMultiple = true)]
+            public sealed class OutboundLibraryTypeAttribute(Type type, OutboundKind kind) : Attribute
+            {
+                public Type Type { get; } = type;
+
+                public OutboundKind Kind { get; } = kind;
+            }
 
             public abstract class DomainEventHandlerBase<TEvent>
             {
@@ -44,6 +67,7 @@ internal static class Fixture
             {
             }
 
+            [Outbound(OutboundKind.Requests)]
             public interface IInterModuleRequestClient
             {
                 Task<TResponse> SendAsync<TRequest, TResponse>(TRequest request, CancellationToken cancellationToken);
@@ -89,33 +113,54 @@ internal static class Fixture
         .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
         .ToList());
 
-    public static IReadOnlyList<BehaviorCard> Trace(string source, string effectPaths = NoEffectPaths) =>
-        Trace([("App", source)], effectPaths).Cards;
+    /// <summary><paramref name="libraryMarks" /> holds the assembly attributes that mark types the program did not write.</summary>
+    public static IReadOnlyList<BehaviorCard> Trace(string source, string libraryMarks = "") =>
+        Trace([("App", source)], libraryMarks).Cards;
 
     public static (IReadOnlyList<BehaviorCard> Cards, DiscoveredEntries Found) Trace(
         IReadOnlyList<(string Project, string Source)> projects,
-        string effectPaths = NoEffectPaths)
+        string libraryMarks = "")
     {
-        var index = ProgramIndex.Build(Compilations(projects));
+        var compilations = Compilations(projects, libraryMarks);
+        var index = ProgramIndex.Build(compilations);
         var found = EntryDiscovery.Find(index);
-        var tracer = new Tracer(index, EffectPathList.Parse(effectPaths));
+        var tracer = new Tracer(index, OutboundMarks.Read(compilations));
         return (found.Entries.Select(tracer.Trace).ToList(), found);
     }
 
     /// <summary>The ways out of the system the program has, as the tool's check sees them. The stand-ins of the prelude are among them.</summary>
-    public static IReadOnlyList<OutboundCandidate> Candidates(string source, string effectPaths = NoEffectPaths) =>
-        Candidates([("App", source)], effectPaths);
+    public static IReadOnlyList<OutboundCandidate> Candidates(string source) => Candidates([("App", source)]);
 
-    public static IReadOnlyList<OutboundCandidate> Candidates(IReadOnlyList<(string Project, string Source)> projects, string effectPaths = NoEffectPaths) =>
-        OutboundCandidates.Find(Compilations(projects), EffectPathList.Parse(effectPaths));
+    public static IReadOnlyList<OutboundCandidate> Candidates(IReadOnlyList<(string Project, string Source)> projects) =>
+        Scan(projects).Scan.Candidates;
 
-    private static List<ProjectCompilation> Compilations(IReadOnlyList<(string Project, string Source)> projects)
+    /// <summary>
+    ///     The check over the programs. A library of a test is a project of its own, and <paramref name="libraries" /> says
+    ///     which of them a package brings in.
+    /// </summary>
+    public static (OutboundCandidates Check, OutboundScan Scan) Scan(
+        IReadOnlyList<(string Project, string Source)> projects,
+        string packages = NoPackages,
+        IReadOnlyDictionary<string, string>? libraries = null)
+    {
+        var compilations = Compilations(projects, "");
+        var check = new OutboundCandidates(
+            OutboundMarks.Read(compilations),
+            PackageList.Parse(packages),
+            (_, assembly) => libraries?.GetValueOrDefault(assembly.Name));
+        var analyzed = compilations.Where(c => libraries?.ContainsKey(c.Name) != true);
+        return (check, check.Find(analyzed));
+    }
+
+    // The programs compile one after another, each against the ones before it. The first one carries the prelude.
+    private static List<ProjectCompilation> Compilations(IReadOnlyList<(string Project, string Source)> projects, string libraryMarks)
     {
         var compilations = new List<ProjectCompilation>();
         var references = new List<MetadataReference>(References.Value);
         foreach (var (name, source) in projects)
         {
-            var compilation = Compile(name, name == projects[0].Project ? Prelude + "\n" + source : source, references);
+            var first = name == projects[0].Project;
+            var compilation = Compile(name, first ? Prelude + "\n" + source : source, first ? libraryMarks : "", references);
             compilations.Add(new ProjectCompilation(name, compilation));
             references.Add(compilation.ToMetadataReference());
         }
@@ -144,12 +189,14 @@ internal static class Fixture
             : $"{line} when {string.Join(" && ", effect.When.Select(c => c.Negated ? $"!({c.Text})" : c.Text))}";
     }
 
-    private static CSharpCompilation Compile(string name, string source, IReadOnlyList<MetadataReference> references)
+    private static CSharpCompilation Compile(string name, string source, string libraryMarks, IReadOnlyList<MetadataReference> references)
     {
-        var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview), path: $"/fixture/{name}/Program.cs");
+        var options = new CSharpParseOptions(LanguageVersion.Preview);
+        var tree = CSharpSyntaxTree.ParseText(source, options, path: $"/fixture/{name}/Program.cs");
+        var marks = CSharpSyntaxTree.ParseText(libraryMarks, options, path: $"/fixture/{name}/Marks.cs");
         var compilation = CSharpCompilation.Create(
             name,
-            [tree],
+            [tree, marks],
             references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 

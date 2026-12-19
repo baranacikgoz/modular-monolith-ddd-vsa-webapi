@@ -6,7 +6,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserSessionsAsync",
+        "IKeycloakAdminClient.GetUserSessionsAsync"
+      ]
     }
   ]
 }

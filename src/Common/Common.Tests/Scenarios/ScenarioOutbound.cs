@@ -1,179 +1,169 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Runtime.ExceptionServices;
-using System.Text.Json;
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Common.Tests.Scenarios;
 
 /// <summary>
-///     What a listed type is to the recorder: how the recorder gets in front of its objects and what it writes of a call on
+///     What a marked type is to the recorder: how the recorder gets in front of its objects and what it writes of a call on
 ///     them. Every kind is its own type, so the recorder asks the kind and never branches on it.
 /// </summary>
-internal abstract class ListedKind
+internal abstract class MarkedKind
 {
     /// <summary>A call that leaves the system or changes another system: written as <c>Interface.Method</c>.</summary>
-    public static readonly ListedKind Call = new NotedCalls(OutboundCallNote.Instance);
+    public static readonly MarkedKind Call = new NotedCalls(OutboundCallNote.Instance);
 
     /// <summary>A message put straight on the bus: its type is written among the integration events.</summary>
-    public static readonly ListedKind Publish = new NotedCalls(PublishedEventNote.Instance);
+    public static readonly MarkedKind Publish = new NotedCalls(PublishedEventNote.Instance);
 
     /// <summary>The request client: the request is written, or the handler it reaches is the entry point.</summary>
-    public static readonly ListedKind Request = new RequestClientKind();
+    public static readonly MarkedKind Request = new RequestClientKind();
 
     /// <summary>
-    ///     A type that builds objects of listed interfaces when it is asked, which no registration names: what its listed
-    ///     methods return is recorded as the listed interface is.
+    ///     A type that builds objects of marked interfaces when it is asked, which no registration names: what its methods
+    ///     return is recorded as the marked interface is.
     /// </summary>
-    public static readonly ListedKind Factory = new FactoryKind();
+    public static readonly MarkedKind Factory = new FactoryKind();
 
-    /// <summary>Puts the recorder in front of the registrations of the listed type called <paramref name="typeName" />.</summary>
-    public virtual void Record(IServiceCollection services, string typeName, OutboundCallList list)
+    private static readonly Dictionary<OutboundKind, MarkedKind> _ofMarks = new()
     {
-        OutboundRecording.WrapRegistrations(services, typeName, list);
+        [OutboundKind.Sends] = Call,
+        [OutboundKind.Stores] = Call,
+        [OutboundKind.Calls] = Call,
+        [OutboundKind.Upserts] = Call,
+        [OutboundKind.Publishes] = Publish,
+        [OutboundKind.Requests] = Request
+    };
+
+    public static MarkedKind Of(OutboundKind kind)
+    {
+        return _ofMarks[kind];
     }
 
-    /// <summary>The stand-in of an object of the listed type, which is the object itself when the kind needs none.</summary>
-    public abstract object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed);
+    /// <summary>Puts the recorder in front of the registrations of the marked types of this kind.</summary>
+    public virtual void Record(IServiceCollection services, IReadOnlyCollection<Type> marked, OutboundTypes types)
+    {
+        OutboundRecording.WrapRegistrations(services, marked, types);
+    }
+
+    /// <summary>The stand-in of an object of the marked type, which is the object itself when the kind needs none.</summary>
+    public abstract object StandIn(Type serviceType, object target, ScenarioLog log, OutboundTypes types);
 
     public override string ToString()
     {
         return GetType().Name;
     }
 
-    /// <summary>A kind whose objects get a stand-in that notes each listed call in the way <paramref name="note" /> says.</summary>
-    private sealed class NotedCalls(CallNote note) : ListedKind
+    /// <summary>A kind whose objects get a stand-in that notes each call that leaves in the way <paramref name="note" /> says.</summary>
+    private sealed class NotedCalls(CallNote note) : MarkedKind
     {
-        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed)
+        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundTypes types)
         {
-            return OutboundProxy.Wrap(serviceType, target, log, listed.Methods, note);
+            return OutboundProxy.Wrap(serviceType, target, log, note);
         }
     }
 
     /// <summary>The request client is generic and has its own recorder (<see cref="RequestRecording" />) instead of a stand-in.</summary>
-    private sealed class RequestClientKind : ListedKind
+    private sealed class RequestClientKind : MarkedKind
     {
-        public override void Record(IServiceCollection services, string typeName, OutboundCallList list)
+        public override void Record(IServiceCollection services, IReadOnlyCollection<Type> marked, OutboundTypes types)
         {
             RequestRecording.Wrap(services);
         }
 
-        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed)
+        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundTypes types)
         {
             return target;
         }
     }
 
-    private sealed class FactoryKind : ListedKind
+    private sealed class FactoryKind : MarkedKind
     {
-        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundCallList list, ListedType listed)
+        public override object StandIn(Type serviceType, object target, ScenarioLog log, OutboundTypes types)
         {
-            return FactoryProxy.Wrap(serviceType, target, log, list, listed.Methods);
+            return FactoryProxy.Wrap(serviceType, target, log, types);
         }
     }
 }
 
-internal sealed record ListedType(ListedKind Kind, HashSet<string> Methods);
-
 /// <summary>
-///     The types whose calls leave the system, and the calls of each that count. It reads the lists the behavior tracer
-///     reads (<c>tools/BehaviorTracer/effect-paths.json</c> and, beside the solution, a product's
-///     <c>behavior-effect-paths.json</c>), so one list decides what a way out is. A static helper on a list is not an
-///     interface and is not wrapped: what it writes shows as rows.
+///     The types whose calls leave the system, read from the marks in the code (<c>Common.Domain.Outbound</c>), the same
+///     marks the behavior tracer reads. A static helper that is marked is not an interface and is not wrapped: what it
+///     writes shows as rows.
 /// </summary>
-internal sealed class OutboundCallList
+internal sealed class OutboundTypes
 {
-    private const string TemplateFile = "tools/BehaviorTracer/effect-paths.json";
-    private const string ProductFile = "behavior-effect-paths.json";
+    private readonly Dictionary<Type, OutboundKind> _ofLibraries;
 
-    private static readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true };
-    private static readonly Lazy<OutboundCallList> _ofRepository = new(ReadRepository);
-
-    private readonly Dictionary<string, ListedType> _types = new(StringComparer.Ordinal);
-
-    /// <summary>The lists of the repository checkout.</summary>
-    public static OutboundCallList OfRepository => _ofRepository.Value;
-
-    public static OutboundCallList Parse(params string[] documents)
+    private OutboundTypes(Dictionary<Type, OutboundKind> ofLibraries)
     {
-        var list = new OutboundCallList();
-        foreach (var document in documents)
+        _ofLibraries = ofLibraries;
+    }
+
+    /// <summary>The marks of the application's assemblies.</summary>
+    public static OutboundTypes Read()
+    {
+        var ofLibraries = new Dictionary<Type, OutboundKind>();
+        foreach (var mark in ApplicationAssemblies().SelectMany(a => a.GetCustomAttributes<OutboundLibraryTypeAttribute>()))
         {
-            var parsed = JsonSerializer.Deserialize<Document>(document, _options)
-                         ?? throw new InvalidDataException("An effect path list is empty.");
-            foreach (var item in parsed.EffectPaths)
-            {
-                list.Add(item);
-            }
+            ofLibraries[mark.Type] = mark.Kind;
         }
 
-        return list;
+        return new OutboundTypes(ofLibraries);
     }
 
-    /// <summary>The listed methods of the type with this simple name, false when the lists do not name it.</summary>
-    public bool TryGetMethods(string typeName, out HashSet<string> methods)
+    public bool TryGet(Type type, [NotNullWhen(true)] out MarkedKind? kind)
     {
-        var found = TryGet(typeName, out var listed);
-        methods = found ? listed.Methods : [];
-        return found;
-    }
-
-    public bool TryGet(string typeName, out ListedType listed)
-    {
-        return _types.TryGetValue(typeName, out listed!);
-    }
-
-    /// <summary>Every listed type by its simple name.</summary>
-    public IEnumerable<KeyValuePair<string, ListedType>> Listed => _types;
-
-    private static readonly Dictionary<string, ListedKind> _kinds = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["sends"] = ListedKind.Call,
-        ["stores"] = ListedKind.Call,
-        ["calls"] = ListedKind.Call,
-        ["upserts"] = ListedKind.Call,
-        ["publishes"] = ListedKind.Publish,
-        ["requests"] = ListedKind.Request,
-        ["creates"] = ListedKind.Factory
-    };
-
-    private static ListedKind KindOf(Item item)
-    {
-        return item.Kind is not null && _kinds.TryGetValue(item.Kind, out var kind)
-            ? kind
-            : throw new InvalidDataException($"The kind '{item.Kind}' of {item.Type} is not one the recorder knows.");
-    }
-
-    private void Add(Item item)
-    {
-        var kind = KindOf(item);
-        if (!_types.TryGetValue(item.Type, out var listed))
+        var definition = type.IsGenericType ? type.GetGenericTypeDefinition() : type;
+        if (definition.IsDefined(typeof(OutboundFactoryAttribute), inherit: false))
         {
-            _types[item.Type] = listed = new ListedType(kind, []);
-        }
-        else if (listed.Kind != kind)
-        {
-            throw new InvalidDataException($"{item.Type} is listed as {listed.Kind} and as {kind}.");
+            kind = MarkedKind.Factory;
+            return true;
         }
 
-        listed.Methods.UnionWith(item.Methods);
-    }
-
-    private static OutboundCallList ReadRepository()
-    {
-        var documents = new List<string> { File.ReadAllText(Path.Combine(TestPaths.RepositoryRoot, TemplateFile)) };
-        var product = Path.Combine(TestPaths.RepositoryRoot, ProductFile);
-        if (File.Exists(product))
+        var declared = definition.GetCustomAttribute<OutboundAttribute>(inherit: false)?.Kind;
+        if (declared is null && _ofLibraries.TryGetValue(definition, out var ofLibrary))
         {
-            documents.Add(File.ReadAllText(product));
+            declared = ofLibrary;
         }
 
-        return Parse([.. documents]);
+        kind = declared is { } mark ? MarkedKind.Of(mark) : null;
+        return kind is not null;
     }
 
-    private sealed record Document(List<Item> EffectPaths);
+    /// <summary>Whether a call of the method leaves the system: its type is marked and the method does not say otherwise.</summary>
+    public bool Leaves(MethodInfo method)
+    {
+        return TryGet(method.DeclaringType!, out _) && !method.IsDefined(typeof(StaysInProcessAttribute), inherit: false);
+    }
 
-    private sealed record Item(string Type, string? Kind, List<string> Methods);
+    // Read from the files beside the application, as the host finds its modules: nothing names a module in code, so
+    // which of them are loaded depends on what ran before. A mark can only sit in an assembly that refers to the one
+    // that declares the marks.
+    private static IEnumerable<Assembly> ApplicationAssemblies()
+    {
+        var marks = typeof(OutboundAttribute).Assembly.GetName().Name!;
+        return Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")
+            .Where(file => RefersTo(file, marks))
+            .Select(file => Assembly.Load(AssemblyName.GetAssemblyName(file)));
+    }
+
+    private static bool RefersTo(string file, string assembly)
+    {
+        using var image = new PEReader(File.OpenRead(file));
+        if (!image.HasMetadata)
+        {
+            return false;
+        }
+
+        var metadata = image.GetMetadataReader();
+        return metadata.AssemblyReferences.Any(r => metadata.StringComparer.Equals(metadata.GetAssemblyReference(r).Name, assembly));
+    }
 }
 
 /// <summary>The object a stand-in of the recorder passes its calls on to.</summary>
@@ -185,32 +175,41 @@ internal interface IStandIn
 internal static class OutboundRecording
 {
     /// <summary>
-    ///     Puts the recorder around every registration of a listed type, in the way the kind of the type says
-    ///     (<see cref="ListedKind" />). Call it after every other registration, the ones a derived factory adds included: a
+    ///     Puts the recorder around every registration of a marked interface, in the way the kind of its mark says
+    ///     (<see cref="MarkedKind" />). Call it after every other registration, the ones a derived factory adds included: a
     ///     registration added later would not be wrapped, and one that replaces a wrapped service would remove the wrapper.
     /// </summary>
-    public static void Wrap(IServiceCollection services, OutboundCallList list)
+    public static void Wrap(IServiceCollection services, OutboundTypes types)
     {
-        foreach (var (typeName, listed) in list.Listed)
+        var marked = new List<(Type Type, MarkedKind Kind)>();
+        foreach (var type in services.Select(d => d.ServiceType).Where(t => t.IsInterface).Distinct())
         {
-            listed.Kind.Record(services, typeName, list);
+            if (types.TryGet(type, out var kind))
+            {
+                marked.Add((type, kind));
+            }
+        }
+
+        foreach (var ofKind in marked.GroupBy(m => m.Kind, m => m.Type))
+        {
+            ofKind.Key.Record(services, [.. ofKind], types);
         }
     }
 
     /// <summary>
-    ///     Puts a stand-in around every registration of the interface called <paramref name="typeName" />, so a call made while
-    ///     an act is open is noted as the kind of the type says (<see cref="CallNote" />). The registration it replaces moves
-    ///     to a key of its own, so the container still builds the service with the lifetime, constructor and disposal it had.
-    ///     A service that is asked for by a key is not wrapped: the calls made on it directly are not in the scenarios.
+    ///     Puts a stand-in around every registration of the interfaces, so a call made while an act is open is noted as the
+    ///     kind of the mark says (<see cref="CallNote" />). The registration it replaces moves to a key of its own, so the
+    ///     container still builds the service with the lifetime, constructor and disposal it had. A service that is asked for
+    ///     by a key is not wrapped: the calls made on it directly are not in the scenarios.
     /// </summary>
-    public static void WrapRegistrations(IServiceCollection services, string typeName, OutboundCallList list)
+    public static void WrapRegistrations(IServiceCollection services, IReadOnlyCollection<Type> marked, OutboundTypes types)
     {
         var registered = services.Count;
         for (var i = 0; i < registered; i++)
         {
             var descriptor = services[i];
             var type = descriptor.ServiceType;
-            if (!type.IsInterface || type.Name != typeName)
+            if (!marked.Contains(type))
             {
                 continue;
             }
@@ -226,7 +225,7 @@ internal static class OutboundRecording
             services.Add(Moved(descriptor, key));
             services[i] = new ServiceDescriptor(
                 type,
-                provider => StandIns.Wrap(type, provider.GetRequiredKeyedService(type, key), provider.GetRequiredService<ScenarioLog>(), list),
+                provider => StandIns.Wrap(type, provider.GetRequiredKeyedService(type, key), provider.GetRequiredService<ScenarioLog>(), types),
                 descriptor.Lifetime);
         }
     }
@@ -251,21 +250,16 @@ internal static class OutboundRecording
     private sealed class InnerKey;
 }
 
-/// <summary>Gives an object the stand-in its listed type's kind makes.</summary>
+/// <summary>Gives an object the stand-in the kind of its type's mark makes.</summary>
 internal static class StandIns
 {
     /// <summary>
-    ///     The stand-in of <paramref name="target" />, which is the object itself when the lists do not name its type. A
-    ///     factory's stand-in also stands in for what the factory returns, through this same choice.
+    ///     The stand-in of <paramref name="target" />, which is the object itself when its type is not marked. A factory's
+    ///     stand-in also stands in for what the factory returns, through this same choice.
     /// </summary>
-    public static object Wrap(Type serviceType, object target, ScenarioLog log, OutboundCallList list)
+    public static object Wrap(Type serviceType, object target, ScenarioLog log, OutboundTypes types)
     {
-        if (!list.TryGet(serviceType.Name, out var listed))
-        {
-            return target;
-        }
-
-        return listed.Kind.StandIn(serviceType, target, log, list, listed);
+        return types.TryGet(serviceType, out var kind) ? kind.StandIn(serviceType, target, log, types) : target;
     }
 
     /// <summary>Calls <paramref name="target" /> as the caller did: what it throws is what the caller sees.</summary>
@@ -283,7 +277,7 @@ internal static class StandIns
     }
 }
 
-/// <summary>What the recorder writes of a call on a listed type: the kind of the type chooses the note.</summary>
+/// <summary>What the recorder writes of a call on a marked type: the kind of the mark chooses the note.</summary>
 internal abstract class CallNote
 {
     public abstract void Note(ScenarioLog log, string typeName, MethodInfo method, object?[]? args);
@@ -315,27 +309,25 @@ internal sealed class PublishedEventNote : CallNote
     }
 }
 
-/// <summary>Stands in for a listed interface: it notes each listed call while an act is open and passes every call on.</summary>
+/// <summary>Stands in for a marked interface: it notes each call that leaves while an act is open and passes every call on.</summary>
 #pragma warning disable CA1852 // The proxy type that DispatchProxy builds derives from this one.
 internal class OutboundProxy : DispatchProxy, IStandIn
 #pragma warning restore CA1852
 {
     private object _target = null!;
     private ScenarioLog _log = null!;
-    private string _type = null!;
-    private HashSet<string> _methods = null!;
+    private Type _type = null!;
     private CallNote _note = null!;
 
     /// <summary>The service the proxy passes its calls on to.</summary>
     public object Target => _target;
 
-    public static object Wrap(Type serviceType, object target, ScenarioLog log, HashSet<string> methods, CallNote note)
+    public static object Wrap(Type serviceType, object target, ScenarioLog log, CallNote note)
     {
         var proxy = (OutboundProxy)Create(serviceType, typeof(OutboundProxy));
         proxy._target = target;
         proxy._log = log;
-        proxy._type = serviceType.Name;
-        proxy._methods = methods;
+        proxy._type = serviceType;
         proxy._note = note;
         return proxy;
     }
@@ -344,9 +336,10 @@ internal class OutboundProxy : DispatchProxy, IStandIn
     {
         ArgumentNullException.ThrowIfNull(targetMethod);
 
-        if (_methods.Contains(targetMethod.Name))
+        // A method the type inherits from another interface is not a call the mark speaks of.
+        if (targetMethod.DeclaringType == _type && !targetMethod.IsDefined(typeof(StaysInProcessAttribute), inherit: false))
         {
-            _note.Note(_log, _type, targetMethod, args);
+            _note.Note(_log, _type.Name, targetMethod, args);
         }
 
         return HeardAnswers.Hear(StandIns.Pass(targetMethod, _target, args), targetMethod.ReturnType, _log);

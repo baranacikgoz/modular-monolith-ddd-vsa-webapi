@@ -17,7 +17,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserSessionsAsync"
+      ],
       "requests": [
         "GetDeviceSessionsRequest"
       ]
@@ -28,7 +30,9 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserSessionsAsync"
+      ],
       "requests": [
         "GetDeviceSessionsRequest"
       ]

@@ -1,3 +1,4 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using IAM.Domain.ApiKeys;
@@ -8,6 +9,7 @@ namespace IAM.Application.Keycloak;
 ///     API keys as Keycloak holds them: one client per key, its scopes the client roles of the resource client assigned to
 ///     the key's service account. Nothing about a key is stored anywhere else.
 /// </summary>
+[Outbound(OutboundKind.Calls)]
 public interface IKeycloakApiKeyStore
 {
     /// <summary>The scopes a key may hold: the client roles of the resource client that name a mode.</summary>

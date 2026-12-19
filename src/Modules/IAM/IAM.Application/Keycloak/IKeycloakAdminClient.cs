@@ -1,9 +1,11 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 
 namespace IAM.Application.Keycloak;
 
 /// <summary>Keycloak Admin REST API, authenticated with the resource client's service account.</summary>
+[Outbound(OutboundKind.Calls)]
 public interface IKeycloakAdminClient
 {
     Task<Result<ApplicationUserId>> CreateUserAsync(CreateKeycloakUser user, CancellationToken cancellationToken);

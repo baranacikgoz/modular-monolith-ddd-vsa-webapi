@@ -207,14 +207,14 @@ scenarios:
 
 # Writes artifacts/behavior/behavior-cards.json: for every endpoint, message handler and recurring job, what it can
 # refuse, write, raise, publish or send, and under which conditions. Fails when a route or recurring job registration
-# has no handler the tool can read, and when an interface named like a gateway, a class that holds an HttpClient or a method
-# that builds an object of a listed interface (a factory) is on no effect path list and not in the non-effects list
-# (tools/BehaviorTracer/non-effects.json, which holds the format). A factory is listed with the kind creates.
-# A product lists the calls of its own that leave the system in behavior-effect-paths.json, and the types it has judged not
-# to be a way out in behavior-non-effects.json, both at the repository root.
+# has no handler the tool can read, when a package in Directory.Packages.props does not say whether it LeavesSystem, and
+# when an interface named like a gateway, a class that uses a network type or a type of such a package, or a type that
+# builds a marked object is neither behind a mark (Common.Domain.Outbound) nor in the non-effects list
+# (tools/BehaviorTracer/non-effects.json, which holds the format). A product lists the types it has judged not to be a
+# way out in behavior-non-effects.json at the repository root.
 behavior-cards:
 	dotnet build src/Host/Host/Host.csproj
-	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-effect-paths.json),--effect-paths $(file)) $(foreach file,$(wildcard behavior-non-effects.json),--non-effects $(file))
+	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-non-effects.json),--non-effects $(file))
 
 # Writes the references the code says about itself under build/knowledge/ (git-ignored, never committed). The generators
 # are listed in tools/ReferenceGenerators/ReferenceRun.cs and the arguments in tools/ReferenceGenerators/Options.cs. Fails

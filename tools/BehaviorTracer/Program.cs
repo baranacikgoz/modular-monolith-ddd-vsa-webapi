@@ -17,9 +17,9 @@ var clock = Stopwatch.StartNew();
 var loaded = await WorkspaceLoader.LoadAsync(options.ProjectPath, CancellationToken.None);
 var index = ProgramIndex.Build(loaded.Projects);
 var found = EntryDiscovery.Find(index);
-var effectPaths = EffectPathList.Load(options.EffectPathFiles);
+var marks = OutboundMarks.Read(loaded.Projects);
 var nonEffects = NonEffectList.Load(options.NonEffectFiles);
-var tracer = new Tracer(index, effectPaths);
+var tracer = new Tracer(index, marks);
 
 var cards = found.Entries
     .Where(e => options.EntryFilter is null || e.Id.Contains(options.EntryFilter, StringComparison.Ordinal))
@@ -50,7 +50,8 @@ foreach (var registration in found.UnresolvedRegistrations)
     await Console.Error.WriteLineAsync($"registration without a readable handler: {registration.Registration}: {registration.Reason}");
 }
 
-var outboundProblems = OutboundCandidates.Problems(OutboundCandidates.Find(loaded.Projects, effectPaths), nonEffects);
+var check = new OutboundCandidates(marks, PackageList.Above(options.ProjectPath), NuGetFolder.PackageOf);
+var outboundProblems = check.Problems(check.Find(loaded.Projects), nonEffects);
 foreach (var problem in outboundProblems)
 {
     await Console.Error.WriteLineAsync($"outbound check: {problem}");

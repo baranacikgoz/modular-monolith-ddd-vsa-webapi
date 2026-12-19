@@ -1,3 +1,4 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 using Inventory.Domain.StockReservations;
 
@@ -20,6 +21,7 @@ namespace Inventory.Application.Gateway;
 ///         after an unknown outcome the caller simply sends the then current quantities again.
 ///     </para>
 /// </summary>
+[Outbound(OutboundKind.Calls)]
 public interface IWarehouseGateway
 {
     /// <summary>

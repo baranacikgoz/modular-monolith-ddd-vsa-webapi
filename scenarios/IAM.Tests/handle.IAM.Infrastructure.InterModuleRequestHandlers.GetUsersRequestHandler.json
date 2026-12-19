@@ -6,7 +6,10 @@
       "rows": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync",
+        "IKeycloakAdminClient.GetUserAsync"
+      ],
       "refusals": [
         "NotFound"
       ]

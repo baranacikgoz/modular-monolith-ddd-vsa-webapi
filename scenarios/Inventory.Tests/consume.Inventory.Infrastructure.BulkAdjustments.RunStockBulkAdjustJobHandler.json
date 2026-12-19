@@ -11,7 +11,9 @@
       "integrationEvents": [
         "StockBulkAdjustRequestedIntegrationEvent"
       ],
-      "outboundCalls": []
+      "outboundCalls": [
+        "IPrivateObjectStore.DownloadAsync"
+      ]
     },
     {
       "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_ConcurrentWriterDuringTheBatch_RejectsItsRowsAsConcurrentUpdateAndFinishesTheJob",
@@ -25,7 +27,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "ConcurrentUpdate"
@@ -52,7 +55,9 @@
       "integrationEvents": [
         "StockBulkAdjustRequestedIntegrationEvent"
       ],
-      "outboundCalls": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DownloadAsync"
+      ],
       "refusals": [
         "InvalidProductId"
       ]
@@ -67,7 +72,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "TooManyRows"
@@ -83,7 +89,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "FileUnreadable"
@@ -101,7 +108,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "ReasonRequired"
@@ -133,7 +141,8 @@
         "StockLowThresholdRecoveredIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -152,7 +161,8 @@
       ],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "QuantityLimitExceeded"
@@ -177,7 +187,8 @@
         "StockLowThresholdCrossedIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -198,7 +209,8 @@
         "StockPushDueIntegrationEvent"
       ],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     },
     {
@@ -213,7 +225,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ],
       "refusals": [
         "InsufficientStock",
@@ -233,7 +246,8 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
-        "IPrivateObjectStore.DeleteAsync"
+        "IPrivateObjectStore.DeleteAsync",
+        "IPrivateObjectStore.DownloadAsync"
       ]
     }
   ]

@@ -1,3 +1,4 @@
+using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
 
 namespace Notifications.Application.Sms;
@@ -17,6 +18,7 @@ public enum SmsCategory
 
 public sealed record SmsMessage(string PhoneNumber, string Text, SmsCategory Category);
 
+[Outbound(OutboundKind.Sends)]
 public interface ISmsGateway
 {
     Task<Result> SendAsync(SmsMessage message, CancellationToken cancellationToken);

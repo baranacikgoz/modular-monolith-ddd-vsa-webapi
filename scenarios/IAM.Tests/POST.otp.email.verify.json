@@ -9,6 +9,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.StoreAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
@@ -24,6 +25,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.StoreAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
@@ -39,6 +41,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.StoreAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
@@ -54,6 +57,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.StoreAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
@@ -69,6 +73,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.StoreAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
@@ -85,6 +90,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
@@ -99,6 +105,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [
@@ -113,6 +120,7 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync",
         "IOtpService.VerifyThenRemoveAsync"
       ],
       "requests": [

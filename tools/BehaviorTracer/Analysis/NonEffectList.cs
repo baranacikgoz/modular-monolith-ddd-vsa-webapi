@@ -6,8 +6,8 @@ namespace BehaviorTracer.Analysis;
 internal sealed record NonEffect(string Type, string Reason);
 
 /// <summary>
-///     The types the check for ways out of the system has been told to leave alone. An interface named like a gateway or
-///     a class that holds an <c>HttpClient</c> is either on an effect path list or here. Every entry carries its reason, and
+///     The types the check for ways out of the system has been told to leave alone, each by its full name. An interface
+///     named like a gateway or a user of a way out type is either behind a mark or here. Every entry carries its reason, and
 ///     an entry the check no longer needs is an error, so the list says exactly what the code needs said.
 /// </summary>
 internal sealed class NonEffectList
