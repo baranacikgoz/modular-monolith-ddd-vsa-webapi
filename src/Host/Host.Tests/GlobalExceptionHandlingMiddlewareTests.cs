@@ -67,9 +67,11 @@ public class GlobalExceptionHandlingMiddlewareTests
         using var document = JsonDocument.Parse(content);
         var problem = document.RootElement;
         var traceId = problem.GetProperty("traceId").GetString();
-        Assert.False(string.IsNullOrEmpty(traceId));
+        // The id of the trace, under which the logs and spans of the request are found.
+        Assert.Matches("^[0-9a-f]{32}$", traceId);
         Assert.Equal(500, problem.GetProperty("status").GetInt32());
         Assert.StartsWith("Beklenmeyen bir hata oluştu.", problem.GetProperty("title").GetString(), StringComparison.Ordinal);
+        Assert.Contains(traceId!, problem.GetProperty("title").GetString(), StringComparison.Ordinal);
         Assert.Equal("InternalServerError", problem.GetProperty("errorKey").GetString());
         Assert.Equal(JsonValueKind.Object, problem.GetProperty("errors").ValueKind);
         Assert.Equal(factory.Services.GetRequiredService<IHostEnvironment>().EnvironmentName,

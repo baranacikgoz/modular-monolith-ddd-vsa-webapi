@@ -1,12 +1,13 @@
+using AspNetResult = Microsoft.AspNetCore.Http.IResult;
 using Common.Application.Extensions;
 using Common.Application.Localization.Resources;
+using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
-using AspNetResult = Microsoft.AspNetCore.Http.IResult;
 
 namespace Common.Application.EndpointFilters;
 
@@ -116,7 +117,7 @@ internal static class ProblemResponse
             problemDetails.Extensions.TryAdd("detail", error.Value);
         }
 
-        problemDetails.Extensions.TryAdd("traceId", context.HttpContext.TraceIdentifier);
+        problemDetails.Extensions.TryAdd("traceId", RequestTraceId.Of(context.HttpContext));
         problemDetails.Extensions.TryAdd("environment", env.EnvironmentName);
 
         return Results.Problem(problemDetails);

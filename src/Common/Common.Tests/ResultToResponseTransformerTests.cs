@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Common.Application.EndpointFilters;
 using Common.Application.Localization.Resources;
 using Common.Domain.ResultMonad;
@@ -124,6 +125,24 @@ public sealed class ResultToResponseTransformerTests
         Assert.Equal("Staging", problem.Extensions["environment"]);
         var errors = Assert.IsType<Dictionary<string, string[]>>(problem.Extensions["errors"]);
         Assert.Equal(["Product"], errors.Keys);
+    }
+
+    [Fact]
+    public async Task ResultToResponseTransformerOfT_FailureOfATracedRequest_CarriesTheTraceIdItsLogsAndSpansCarry()
+    {
+        using var activity = new Activity("request");
+        activity.Start();
+        var serviceProvider = Substitute.For<IServiceProvider>();
+        serviceProvider.GetService(typeof(IStringLocalizer<ResxLocalizer>)).Returns(Substitute.For<IStringLocalizer<ResxLocalizer>>());
+        var filter = new ResultToResponseTransformer<string>(serviceProvider, Substitute.For<IWebHostEnvironment>());
+        var context = CreateContext();
+        context.HttpContext.TraceIdentifier = "connection-1:00000001";
+        EndpointFilterDelegate next = _ => ValueTask.FromResult<object?>(Result<string>.Failure(Error.NotFound("Product")));
+
+        var result = await filter.InvokeAsync(context, next);
+
+        var problem = Assert.IsType<ProblemHttpResult>(result).ProblemDetails;
+        Assert.Equal(activity.TraceId.ToHexString(), problem.Extensions["traceId"]);
     }
 
     private static TestEndpointFilterInvocationContext CreateContext()

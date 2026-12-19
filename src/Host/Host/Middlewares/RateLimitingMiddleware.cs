@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Common.Application.Auth;
 using Common.Application.Extensions;
 using Common.Application.Localization.Resources;
+using Common.Application.Logging;
 using Common.Application.Options;
 using Common.Infrastructure.Extensions;
 using Common.Infrastructure.RateLimiting;
@@ -112,7 +113,7 @@ internal static class RateLimitingMiddleware
 
             problemDetails.AddErrorKey(nameof(HttpStatusCode.TooManyRequests));
             problemDetails.AddErrors(parameterName: null, []);
-            problemDetails.Extensions.TryAdd("traceId", httpContext.TraceIdentifier);
+            problemDetails.Extensions.TryAdd("traceId", RequestTraceId.Of(httpContext));
             problemDetails.Extensions.TryAdd("environment", env.EnvironmentName);
 
             httpContext.Response.StatusCode = (int)HttpStatusCode.TooManyRequests;

@@ -2,6 +2,8 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using Common.Application.JsonConverters;
+using Common.Application.Localization.Resources;
+using Common.Application.Logging;
 using Common.Application.Options;
 using Common.Endpoints.Versioning;
 using Common.Endpoints.Webhooks;
@@ -15,7 +17,6 @@ using Common.Infrastructure.Resiliency;
 using Common.Infrastructure.Security;
 using Common.Infrastructure.Storage;
 using Common.InterModuleRequests;
-using Common.Application.Localization.Resources;
 using FluentValidation;
 using Host.Middlewares;
 using Microsoft.AspNetCore.Authentication;
@@ -163,7 +164,7 @@ internal static partial class Setup
                 context.ProblemDetails.Instance =
                     $"{context.HttpContext.Request.Method} {context.HttpContext.Request.Path.Value}";
 
-                context.ProblemDetails.Extensions.TryAdd("traceId", context.HttpContext.TraceIdentifier);
+                context.ProblemDetails.Extensions["traceId"] = RequestTraceId.Of(context.HttpContext);
                 context.ProblemDetails.Extensions.TryAdd("environment", env.EnvironmentName);
 
                 if (context.ProblemDetails is HttpValidationProblemDetails)

@@ -3,10 +3,11 @@ using System.Diagnostics.Metrics;
 using System.Globalization;
 using Common.Application.Auth;
 using Common.Application.Localization.Resources;
+using Common.Application.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.FeatureManagement;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.FeatureManagement;
 
 namespace Common.Application.FeatureManagement;
 
@@ -53,7 +54,7 @@ internal sealed class RequireFeatureFilter(string featureName) : IEndpointFilter
                 Instance = $"{httpContext.Request.Method} {httpContext.Request.Path.Value}"
             };
 
-            problemDetails.Extensions.TryAdd("traceId", httpContext.TraceIdentifier);
+            problemDetails.Extensions.TryAdd("traceId", RequestTraceId.Of(httpContext));
 
             return Results.Problem(problemDetails);
         }

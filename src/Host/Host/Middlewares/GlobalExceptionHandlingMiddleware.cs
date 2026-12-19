@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using Common.Application.Extensions;
 using Common.Application.Localization.Resources;
+using Common.Application.Logging;
 using Common.Application.Options;
 using EntityFramework.Exceptions.Common;
 using MassTransit;
@@ -180,7 +181,7 @@ internal sealed partial class GlobalExceptionHandlingMiddleware(
             return;
         }
 
-        var formattedTitle = string.Format(CultureInfo.CurrentCulture, title, context.TraceIdentifier);
+        var formattedTitle = string.Format(CultureInfo.CurrentCulture, title, RequestTraceId.Of(context));
         var details = new ProblemDetails { Status = statusCode, Title = formattedTitle };
 
         // Same envelope as a failed Result (ResultToResponseTransformer): a client never branches on error source.
