@@ -15,9 +15,10 @@ public class OpenApiOptions
 
     public required string ContactEmail { get; set; }
 
-    public required string LicenseName { get; set; }
+    /// <summary>The name of the license the API declares. It comes with <see cref="LicenseUrl" />, or neither is set.</summary>
+    public string? LicenseName { get; set; }
 
-    public required string LicenseUrl { get; set; }
+    public string? LicenseUrl { get; set; }
 }
 
 public class OpenApiOptionsValidator : CustomValidator<OpenApiOptions>
@@ -40,14 +41,17 @@ public class OpenApiOptionsValidator : CustomValidator<OpenApiOptions>
             .NotEmpty()
             .WithMessage("ContactEmail must not be empty.");
 
-        RuleFor(o => o.LicenseName)
-            .NotEmpty()
-            .WithMessage("LicenseName must not be empty.");
+        When(o => o.LicenseName is not null || o.LicenseUrl is not null, () =>
+        {
+            RuleFor(o => o.LicenseName)
+                .NotEmpty()
+                .WithMessage("LicenseName must not be empty when a license is declared.");
 
-        RuleFor(o => o.LicenseUrl)
-            .NotEmpty()
-            .WithMessage("LicenseUrl must not be empty.")
-            .Must(url => Uri.TryCreate(url, UriKind.Absolute, out _))
-            .WithMessage("LicenseUrl must be a valid URL.");
+            RuleFor(o => o.LicenseUrl)
+                .NotEmpty()
+                .WithMessage("LicenseUrl must not be empty when a license is declared.")
+                .Must(url => Uri.TryCreate(url, UriKind.Absolute, out _))
+                .WithMessage("LicenseUrl must be a valid URL.");
+        });
     }
 }
