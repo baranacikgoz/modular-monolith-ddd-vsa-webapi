@@ -39,13 +39,11 @@ jobs:
       - name: Migration drift check (model migrations must all have committed SQL)
         run: make check-migration-drift
 
-      - name: Behavior cards (every route and recurring job registration must resolve to a handler the tracer can read)
-        run: make behavior-cards
-
       - name: Reference documents (a setting named like a secret must say whether it is one)
         run: make reference-docs CONFIGURATION=Release
-      - name: Scenario audit (every scenario has its test, every entry point its scenario, cards and scenarios agree)
-        run: make scenario-audit
+      # Makes the behavior cards first and fails on a route or recurring job registration the tracer cannot read.
+      - name: Behavior cards and scenario audit (every scenario has its test, every entry point its scenario, both agree)
+        run: make scenario-audit CONFIGURATION=Release
 
       # The deploy job publishes this image; building it here catches an SDK or Dockerfile mismatch before merge.
       - name: Docker image build

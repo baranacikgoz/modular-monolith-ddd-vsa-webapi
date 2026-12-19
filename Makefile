@@ -211,16 +211,17 @@ scenarios:
 # when an interface named like a gateway, a class that uses a network type or a type of such a package, or a type that
 # builds a marked object is neither behind a mark (Common.Domain.Outbound) nor in the non-effects list
 # (tools/BehaviorTracer/non-effects.json, which holds the format). A product lists the types it has judged not to be a
-# way out in behavior-non-effects.json at the repository root.
+# way out in behavior-non-effects.json at the repository root. CONFIGURATION is the build the tool runs from, so a caller
+# that has built the code already passes that build; the cards are read from the sources and are the same for each.
+CONFIGURATION ?= Debug
 behavior-cards:
-	dotnet build src/Host/Host/Host.csproj
-	dotnet run --project tools/BehaviorTracer -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-non-effects.json),--non-effects $(file))
+	dotnet build src/Host/Host/Host.csproj --configuration $(CONFIGURATION)
+	dotnet run --project tools/BehaviorTracer --configuration $(CONFIGURATION) -- src/Host/Host/Host.csproj $(foreach file,$(wildcard behavior-non-effects.json),--non-effects $(file))
 
 # Writes the references the code says about itself under build/knowledge/ (git-ignored, never committed). The generators
 # are listed in tools/ReferenceGenerators/ReferenceRun.cs and the arguments in tools/ReferenceGenerators/Options.cs. Fails
 # when a setting named like a secret carries neither [SecretSetting] nor [PublicSetting("reason")]. CONFIGURATION is the
 # build the compiled host is read from.
-CONFIGURATION ?= Debug
 reference-docs:
 	dotnet build src/Host/Host/Host.csproj --configuration $(CONFIGURATION)
 	dotnet run --project tools/ReferenceGenerators --configuration $(CONFIGURATION) -- --host-bin src/Host/Host/bin/$(CONFIGURATION)/net10.0
@@ -238,13 +239,13 @@ SCENARIO_AUDIT_UNREACHABLE = $(foreach file,tools/ScenarioAudit/unreachable.json
 # shrinks: `make scenario-audit shrink=1` removes the lines whose gap is closed. The per module counts it prints are how far
 # the recording of the entry points is.
 scenario-audit: behavior-cards
-	dotnet run --project tools/ScenarioAudit -- $(foreach file,$(SCENARIO_AUDIT_BASELINES),--baseline $(file)) $(foreach file,$(SCENARIO_AUDIT_UNREACHABLE),--unreachable $(file)) $(if $(shrink),--shrink)
+	dotnet run --project tools/ScenarioAudit --configuration $(CONFIGURATION) -- $(foreach file,$(SCENARIO_AUDIT_BASELINES),--baseline $(file)) $(foreach file,$(SCENARIO_AUDIT_UNREACHABLE),--unreachable $(file)) $(if $(shrink),--shrink)
 
 # Writes a new baseline of the gaps that the existing baselines do not carry, once, for a repository that has modules of its own:
 # `make scenario-audit-seed file=scenario-audit-baseline.json`. A file that exists is never overwritten.
 scenario-audit-seed: behavior-cards
 	@test -n "$(file)" || { echo "usage: make scenario-audit-seed file=<new baseline>"; exit 2; }
-	dotnet run --project tools/ScenarioAudit -- $(foreach existing,$(SCENARIO_AUDIT_BASELINES),--baseline $(existing)) $(foreach existing,$(SCENARIO_AUDIT_UNREACHABLE),--unreachable $(existing)) --seed $(file)
+	dotnet run --project tools/ScenarioAudit --configuration $(CONFIGURATION) -- $(foreach existing,$(SCENARIO_AUDIT_BASELINES),--baseline $(existing)) $(foreach existing,$(SCENARIO_AUDIT_UNREACHABLE),--unreachable $(existing)) --seed $(file)
 
 # ── Performance / Load Testing ───────────────────────────────────────────────
 # Requires: docker network create local_shared_network  (once, if not already present)
