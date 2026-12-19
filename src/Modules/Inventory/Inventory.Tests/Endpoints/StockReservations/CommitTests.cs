@@ -38,7 +38,7 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
         var committed = Assert.Single(queued, e => e.ReservationId == reservation.Id.Value);
         Assert.Equal(productId, committed.ProductId);
         Assert.Equal(4, committed.Quantity);
@@ -86,7 +86,7 @@ public class CommitTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
         Assert.Equal(ReservationStatus.Committed, reloaded.Status);
         Assert.Equal("WH-1", reloaded.ProviderReference);
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
         Assert.Single(queued, e => e.ReservationId == reservation.Id.Value);
     }
 

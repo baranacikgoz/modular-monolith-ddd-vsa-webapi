@@ -54,7 +54,7 @@ public class ReprotectWarehouseSecretsHandlerTests(IntegrationTestWebAppFactory 
             services.GetRequiredService<IInboxStore<IInventoryDbContext>>(),
             _logger);
 
-        await ConsumerHarness.DeliverAsync(handler, new WarehouseSecretsReprotectRequestedIntegrationEvent(connectionIds));
+        await ConsumerHarness.DeliverToAsync(handler, new WarehouseSecretsReprotectRequestedIntegrationEvent(connectionIds));
     }
 
     // As the host builds it: its keys are the ones after the rotation, see IntegrationTestWebAppFactory.

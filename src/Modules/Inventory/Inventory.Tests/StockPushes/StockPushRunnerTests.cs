@@ -108,7 +108,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
 
     private async Task<HashSet<DefaultIdType>> QueuedDueEventIdsAsync()
     {
-        return (await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root)).Select(e => e.Id).ToHashSet();
+        return (await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root)).Select(e => e.Id).ToHashSet();
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
         Assert.Equal(2, Warehouse.Requests.Count);
         Assert.Single(await StockPushTestData.DirtyItemsAsync(Root));
         var continuation = Assert.Single(
-            await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root), e => !before.Contains(e.Id));
+            await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root), e => !before.Contains(e.Id));
         Assert.Equal(store.Connection.Id.Value, continuation.ConnectionId);
     }
 
@@ -241,7 +241,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
 
         await RunAsync(store.Connection!.Id);
 
-        Assert.All(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root), e => Assert.Contains(e.Id, before));
+        Assert.All(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root), e => Assert.Contains(e.Id, before));
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
         var survivor = Assert.Single(await StockPushTestData.DirtyItemsAsync(Root));
         Assert.True(survivor.MarkVersion > markBefore.MarkVersion);
         // One due event is the mid-push change's own, the other is the run asking for another pass over what it left.
-        var queuedSince = (await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root)).Where(e => !before.Contains(e.Id));
+        var queuedSince = (await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root)).Where(e => !before.Contains(e.Id));
         Assert.Equal(2, queuedSince.Count());
 
         Warehouse.Reset();
@@ -343,7 +343,7 @@ public class StockPushRunnerTests(IntegrationTestWebAppFactory factory) : BaseIn
 
         Assert.Single(Warehouse.Requests);
         Assert.Equal(2, (await StockPushTestData.DirtyItemsAsync(Root)).Count);
-        Assert.All(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root), e => Assert.Contains(e.Id, before));
+        Assert.All(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root), e => Assert.Contains(e.Id, before));
     }
 
     [Fact]

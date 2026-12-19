@@ -378,7 +378,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
         using (Act())
         {
             ScenarioActs.Consumer(Factory.Services, typeof(ReconcileStockReleaseHandler));
-            await ConsumerHarness.DeliverAsync(handler, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
+            await ConsumerHarness.DeliverToAsync(handler, new StockReleaseReconcileRequestedIntegrationEvent(reservation.Id.Value));
         }
 
         var entry = Assert.Single(logger.Entries, e => e.Message.Contains("was not reconciled", StringComparison.Ordinal));

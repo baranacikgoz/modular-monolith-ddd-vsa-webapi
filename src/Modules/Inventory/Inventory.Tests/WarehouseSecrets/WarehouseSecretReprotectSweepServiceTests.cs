@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using System.Linq.Expressions;
 using Common.Application.BackgroundJobs;
 using Common.Application.Options;
@@ -62,7 +63,7 @@ public class WarehouseSecretReprotectSweepServiceTests(IntegrationTestWebAppFact
 
     private Task<List<WarehouseSecretsReprotectRequestedIntegrationEvent>> QueuedAsync()
     {
-        return StockLevelTestData.QueuedEventsAsync<WarehouseSecretsReprotectRequestedIntegrationEvent>(Root);
+        return OutboxQueue.QueuedEventsAsync<WarehouseSecretsReprotectRequestedIntegrationEvent>(Root);
     }
 
     [Fact]

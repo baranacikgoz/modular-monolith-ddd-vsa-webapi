@@ -190,7 +190,7 @@ public class ReadOnlyReservationTests(IntegrationTestWebAppFactory factory) : Ba
         Assert.Equal(ReservationStatus.Committed, reloaded.Status);
         Assert.Equal("WH-7", reloaded.ProviderReference);
         Assert.False(reloaded.IsReadOnly);
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
         Assert.Single(queued, e => e.ReservationId == reservation.Id.Value);
     }
 

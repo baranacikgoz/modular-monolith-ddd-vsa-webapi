@@ -47,7 +47,7 @@ public class AdjustTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Factory.Services);
         var crossed = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
         Assert.Equal(4, crossed.QuantityOnHand);
         Assert.Equal(5, crossed.LowStockThreshold);
@@ -66,7 +66,7 @@ public class AdjustTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Factory.Services);
         var recovered = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
         Assert.Equal(5, recovered.QuantityOnHand);
         Assert.Equal(5, recovered.LowStockThreshold);
@@ -152,7 +152,7 @@ public class AdjustTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Factory.Services));
+        var due = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Factory.Services));
         Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
     }
 }

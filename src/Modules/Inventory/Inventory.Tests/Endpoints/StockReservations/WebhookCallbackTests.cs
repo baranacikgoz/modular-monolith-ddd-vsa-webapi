@@ -50,7 +50,7 @@ public class WebhookCallbackTests(IntegrationTestWebAppFactory factory) : BaseIn
 
     private async Task<int> CountCommittedEventsAsync(StockReservation reservation)
     {
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
         return queued.Count(e => e.ReservationId == reservation.Id.Value);
     }
 

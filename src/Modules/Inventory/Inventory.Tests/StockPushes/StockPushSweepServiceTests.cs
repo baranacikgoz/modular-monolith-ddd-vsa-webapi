@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using System.Linq.Expressions;
 using System.Net;
 using Common.Application.BackgroundJobs;
@@ -59,7 +60,7 @@ public class StockPushSweepServiceTests(IntegrationTestWebAppFactory factory) : 
 
     private async Task<List<StockPushDueIntegrationEvent>> DueEventsAsync()
     {
-        return await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root);
+        return await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root);
     }
 
     [Fact]

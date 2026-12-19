@@ -76,7 +76,7 @@ public class StockReleaseReconcileSweepTests(IntegrationTestWebAppFactory factor
 
     private async Task<List<DefaultIdType>> QueuedReservationIdsAsync()
     {
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockReleaseReconcileRequestedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockReleaseReconcileRequestedIntegrationEvent>(Factory.Services);
         return [.. queued.Select(e => e.ReservationId)];
     }
 

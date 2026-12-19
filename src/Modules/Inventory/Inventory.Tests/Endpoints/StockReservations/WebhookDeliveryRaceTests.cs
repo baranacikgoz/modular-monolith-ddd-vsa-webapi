@@ -116,7 +116,7 @@ public class WebhookDeliveryRaceTests(IntegrationTestWebAppFactory factory) : Ba
         var reloaded = await WarehouseConnectionTestData.ReloadReservationAsync(Factory.Services, reservation.Id);
         Assert.Equal(ReservationStatus.Committed, reloaded.Status);
         Assert.Equal(1, await CountDeliveriesAsync(connection.Id));
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
         Assert.Single(queued, e => e.ReservationId == reservation.Id.Value);
     }
 
@@ -143,7 +143,7 @@ public class WebhookDeliveryRaceTests(IntegrationTestWebAppFactory factory) : Ba
 
         Assert.Equal(WebhookDeliveryOutcome.Duplicate, result.Value);
         Assert.Equal(1, await CountDeliveriesAsync(connection.Id));
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockReservationCommittedIntegrationEvent>(Factory.Services);
         Assert.Single(queued, e => e.ReservationId == reservation.Id.Value);
     }
 

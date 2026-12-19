@@ -67,7 +67,7 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
 
         var (connection, _) = await WarehouseConnectionTestData.SeedAsync(Root, store.StoreId);
 
-        var requested = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushInitialMarkRequestedIntegrationEvent>(Root));
+        var requested = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushInitialMarkRequestedIntegrationEvent>(Root));
         Assert.Equal(connection.Id.Value, requested.ConnectionId);
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
     }
@@ -88,7 +88,7 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         Assert.Equal(store.StockLevels.Select(s => s.Id.Value).Order(), marks.Select(m => m.StockLevelId.Value).Order());
         Assert.All(marks, mark => Assert.Equal(store.StoreId, mark.StoreId));
         Assert.DoesNotContain(marks, mark => other.StockLevels.Any(s => s.Id == mark.StockLevelId));
-        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        var due = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
         Assert.Equal(connection.Id.Value, due.ConnectionId);
     }
 
@@ -142,7 +142,7 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         }
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
-        Assert.Empty(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        Assert.Empty(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public class InitialStockPushTests(IntegrationTestWebAppFactory factory) : BaseI
         }
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
-        Assert.Empty(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        Assert.Empty(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
     }
 
     /// <summary>The consumer is picked up by the Host's assembly scan; this is the check that a rename or a moved namespace does not silently drop its queue.</summary>

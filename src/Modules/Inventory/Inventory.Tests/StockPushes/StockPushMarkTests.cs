@@ -1,5 +1,6 @@
 using Common.IntegrationEvents;
 using Common.Tests;
+using Common.Tests.Helpers;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
 using Inventory.Tests.Support;
@@ -33,7 +34,7 @@ public class StockPushMarkTests(IntegrationTestWebAppFactory factory) : BaseInte
         Assert.True(mark.MarkVersion > 0);
         Assert.NotEqual(default, mark.MarkedOn);
 
-        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        var due = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
         Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
     }
 
@@ -45,7 +46,7 @@ public class StockPushMarkTests(IntegrationTestWebAppFactory factory) : BaseInte
         await StockPushTestData.ReceiveAsync(Root, store.StockLevels.Single().Id, 5);
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
-        Assert.Empty(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        Assert.Empty(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
     }
 
     [Fact]
@@ -56,7 +57,7 @@ public class StockPushMarkTests(IntegrationTestWebAppFactory factory) : BaseInte
         await StockPushTestData.ReceiveAsync(Root, store.StockLevels.Single().Id, 5);
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
-        Assert.Empty(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        Assert.Empty(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
     }
 
     [Fact]
@@ -92,7 +93,7 @@ public class StockPushMarkTests(IntegrationTestWebAppFactory factory) : BaseInte
         }
 
         Assert.Equal(5, (await StockPushTestData.DirtyItemsAsync(Root)).Count);
-        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        var due = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
         Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
     }
 
@@ -114,7 +115,7 @@ public class StockPushMarkTests(IntegrationTestWebAppFactory factory) : BaseInte
             await db.SaveChangesAsync();
         }
 
-        var due = await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root);
+        var due = await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root);
         Assert.Equal(
             new[] { first.Connection!.Id.Value, second.Connection!.Id.Value }.Order(),
             due.Select(e => e.ConnectionId).Order());
@@ -139,7 +140,7 @@ public class StockPushMarkTests(IntegrationTestWebAppFactory factory) : BaseInte
         }
 
         Assert.Empty(await StockPushTestData.DirtyItemsAsync(Root));
-        Assert.Empty(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        Assert.Empty(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
         Assert.Equal(10, (await StockLevelTestData.ReloadStockLevelAsync(Root, stockLevel.Id)).QuantityOnHand);
     }
 }

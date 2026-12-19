@@ -67,7 +67,7 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
             CancellationToken.None);
 
         var queued = Assert.Single(
-            await ConsumerHarness.QueuedEventsAsync<UserSignedInIntegrationEvent>(Factory.Services),
+            await OutboxQueue.QueuedEventsAsync<UserSignedInIntegrationEvent>(Factory.Services),
             e => e.UserId == userId);
         Assert.Equal("sid-1", queued.SessionId);
         Assert.Equal(deviceId, queued.DeviceId);
@@ -87,7 +87,7 @@ public sealed class DeviceRegistrationTests(NotificationsTestFactory factory) : 
             new BindDeviceSessionRequest(userId, "sid-new", deviceId, "mobile-app-1", DeviceName: null, PushToken: null),
             CancellationToken.None);
 
-        var queued = (await ConsumerHarness.QueuedEventsAsync<UserSignedInIntegrationEvent>(Factory.Services))
+        var queued = (await OutboxQueue.QueuedEventsAsync<UserSignedInIntegrationEvent>(Factory.Services))
             .Where(e => e.UserId == userId)
             .Select(e => e.SessionId)
             .Order()

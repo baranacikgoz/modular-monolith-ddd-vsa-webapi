@@ -166,7 +166,7 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
             await DeliverAsync(Committed(stockLevel.ProductId, 6));
         }
 
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Root);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Root);
         var crossed = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
         Assert.Equal(4, crossed.QuantityOnHand);
     }
@@ -181,7 +181,7 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
             await DeliverAsync(Committed(store.StockLevels.Single().ProductId, 4));
         }
 
-        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        var due = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
         Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
     }
 
@@ -213,7 +213,7 @@ public class DeductStockOnReservationCommittedTests(IntegrationTestWebAppFactory
         using (Act())
         {
             ScenarioActs.Consumer(Root, typeof(DeductStockOnReservationCommittedHandler));
-            await ConsumerHarness.DeliverAsync(handler, @event);
+            await ConsumerHarness.DeliverToAsync(handler, @event);
         }
 
         var warning = Assert.Single(logger.Entries, e => e.Level == LogLevel.Warning);

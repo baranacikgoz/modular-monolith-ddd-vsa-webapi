@@ -28,7 +28,7 @@ public class ChangeLowStockThresholdTests(IntegrationTestWebAppFactory factory) 
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(12, (await StockLevelTestData.ReloadStockLevelAsync(Factory.Services, stockLevel.Id)).LowStockThreshold);
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Factory.Services);
         Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
     }
 
@@ -45,7 +45,7 @@ public class ChangeLowStockThresholdTests(IntegrationTestWebAppFactory factory) 
         }
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var queued = await StockLevelTestData.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Factory.Services);
+        var queued = await OutboxQueue.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Factory.Services);
         var recovered = Assert.Single(queued, e => e.ProductId == stockLevel.ProductId);
         Assert.Equal(10, recovered.QuantityOnHand);
         Assert.Equal(10, recovered.LowStockThreshold);

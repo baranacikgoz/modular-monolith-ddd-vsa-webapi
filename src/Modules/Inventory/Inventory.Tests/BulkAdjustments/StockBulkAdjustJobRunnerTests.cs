@@ -177,7 +177,7 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
         await RunMessageAsync(job.Id);
 
         Assert.Equal(3, (await StockPushTestData.DirtyItemsAsync(Root)).Count);
-        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        var due = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
         Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
     }
 
@@ -361,7 +361,7 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
 
         Assert.Equal(JobStatus.Succeeded, (await ReadJobAsync(job.Id)).Status);
         Assert.Equal(15, await QuantityOfAsync(store.StockLevels[0]));
-        var due = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
+        var due = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Root));
         Assert.Equal(store.Connection!.Id.Value, due.ConnectionId);
         Assert.Empty(PrivateStore.Keys);
     }
@@ -377,7 +377,7 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
             await ConsumeAsync(job.Id);
         }
 
-        var crossed = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Root));
+        var crossed = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockLowThresholdCrossedIntegrationEvent>(Root));
         Assert.Equal(stocked.ProductId, crossed.ProductId);
         Assert.Equal(4, crossed.QuantityOnHand);
         Assert.Equal(5, crossed.LowStockThreshold);
@@ -394,7 +394,7 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
             await ConsumeAsync(job.Id);
         }
 
-        var recovered = Assert.Single(await StockLevelTestData.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Root));
+        var recovered = Assert.Single(await OutboxQueue.QueuedEventsAsync<StockLowThresholdRecoveredIntegrationEvent>(Root));
         Assert.Equal(stocked.ProductId, recovered.ProductId);
         Assert.Equal(5, recovered.QuantityOnHand);
         Assert.Equal(5, recovered.LowStockThreshold);

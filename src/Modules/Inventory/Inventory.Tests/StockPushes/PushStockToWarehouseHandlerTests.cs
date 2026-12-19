@@ -1,3 +1,4 @@
+using Common.Tests.Helpers;
 using System.Net;
 using Common.Application.Persistence.Inbox;
 using Common.IntegrationEvents;
@@ -62,7 +63,7 @@ public class PushStockToWarehouseHandlerTests(IntegrationTestWebAppFactory facto
 
     private async Task<int> DueEventsAsync()
     {
-        return (await StockLevelTestData.QueuedEventsAsync<StockPushDueIntegrationEvent>(Factory.Services)).Count;
+        return (await OutboxQueue.QueuedEventsAsync<StockPushDueIntegrationEvent>(Factory.Services)).Count;
     }
 
     private async Task<StockPushDirtyItem> SingleMarkAsync()

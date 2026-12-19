@@ -90,14 +90,4 @@ internal static class StockLevelTestData
             .OrderBy(m => m.Sequence)
             .ToListAsync();
     }
-
-    /// <summary>Unprocessed outbox rows carrying <typeparamref name="TEvent" />; the outbox processor is off in slice tests.</summary>
-    public static async Task<List<TEvent>> QueuedEventsAsync<TEvent>(IServiceProvider services)
-        where TEvent : IntegrationEvent
-    {
-        await using var scope = services.CreateAsyncScope();
-        var outboxDb = scope.ServiceProvider.GetRequiredService<IOutboxDbContext>();
-        var messages = await outboxDb.OutboxMessages.AsNoTracking().Where(m => !m.IsProcessed).ToListAsync();
-        return messages.Select(m => m.Event).OfType<TEvent>().ToList();
-    }
 }
