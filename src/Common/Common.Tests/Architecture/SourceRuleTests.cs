@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
@@ -67,6 +68,38 @@ public sealed partial class SourceRuleTests
         Assert.All(images, image => Assert.Matches("^image: postgres:[0-9]+", image));
     }
 
+    // A feature of a newer major, or a behaviour an older one had, passes the tests and fails on a real server.
+    [Theory]
+    [InlineData("postgres", TestImages.Postgres)]
+    [InlineData("redis", TestImages.Redis)]
+    [InlineData("rabbitmq", TestImages.RabbitMq)]
+    [InlineData("keycloak", TestImages.Keycloak)]
+    public void TestContainers_RunTheVersionOfTheLocalOnes(string product, string testImage)
+    {
+        var localImages = Directory.GetFiles(TestPaths.RepositoryRoot, "docker-compose*.yml")
+            .SelectMany(File.ReadAllLines)
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith("image:", StringComparison.Ordinal))
+            .Select(line => line["image:".Length..].Trim())
+            .Where(image => image.Split(':')[0].Split('/')[^1].StartsWith(product, StringComparison.Ordinal))
+            .ToList();
+        var tested = VersionOf(testImage);
+
+        Assert.NotEmpty(localImages);
+        Assert.All(localImages, image => Assert.Equal(tested, VersionOf(image).Take(tested.Length)));
+    }
+
+    [Fact]
+    public void TestContainers_TakeTheirImageFromTestImages()
+    {
+        var offenders = Directory
+            .EnumerateFiles(Path.Combine(TestPaths.RepositoryRoot, "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => ContainerBuiltFromALiteral().IsMatch(File.ReadAllText(path)))
+            .Select(path => Path.GetRelativePath(TestPaths.RepositoryRoot, path));
+
+        Assert.Empty(offenders);
+    }
+
     [Fact]
     public void ServiceProvider_IsNeverBuiltDuringRegistration()
     {
@@ -105,6 +138,14 @@ public sealed partial class SourceRuleTests
 
         Assert.Empty(offenders);
     }
+
+    private static string[] VersionOf(string image)
+    {
+        return image[(image.LastIndexOf(':') + 1)..].Split('-')[0].Split('.');
+    }
+
+    [GeneratedRegex("(PostgreSql|Redis|RabbitMq|Keycloak|LocalStack|Container)Builder\\(\"")]
+    private static partial Regex ContainerBuiltFromALiteral();
 }
 
 #pragma warning restore CA1515

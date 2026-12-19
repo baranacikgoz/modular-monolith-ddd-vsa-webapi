@@ -1,3 +1,4 @@
+using Common.Tests;
 using Hangfire;
 using Hangfire.Common;
 using Hangfire.PostgreSql;
@@ -55,7 +56,7 @@ public static class OverlapProbeJob
 /// </summary>
 public sealed class SkipOverlappingRecurringJobFilterIntegrationTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:15-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(TestImages.Postgres).Build();
 
     public async ValueTask InitializeAsync()
     {

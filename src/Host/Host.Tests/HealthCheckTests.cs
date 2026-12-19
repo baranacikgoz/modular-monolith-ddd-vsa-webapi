@@ -83,7 +83,7 @@ public class HealthCheckTests(HostTestFactory factory)
     [Fact]
     public async Task HealthCheck_ReadyEndpoint_IsUnhealthyWhileRabbitMqIsDown()
     {
-        await using var broker = new RabbitMqBuilder("rabbitmq:3.13-management-alpine").Build();
+        await using var broker = new RabbitMqBuilder(TestImages.RabbitMq).Build();
         await broker.StartAsync(TestContext.Current.CancellationToken);
         await using var onBroker = new HostTestFactory().WithModules("Products").WithBroker(broker);
         await onBroker.InitializeAsync();

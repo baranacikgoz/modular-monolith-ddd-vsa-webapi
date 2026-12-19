@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
+using Common.Tests;
 using IAM.Infrastructure.InterModuleRequestHandlers;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,7 +21,7 @@ public class SplitDeploymentTests
     public async Task HostsWithDifferentModules_ServeOnlyTheirOwnRoutesAndAnswerEachOtherOverTheBroker()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        await using var broker = new RabbitMqBuilder("rabbitmq:3.13-management-alpine").Build();
+        await using var broker = new RabbitMqBuilder(TestImages.RabbitMq).Build();
         await broker.StartAsync(cancellationToken);
         await using var identity = new HostTestFactory().WithModules("IAM").WithBroker(broker);
         await identity.InitializeAsync();
@@ -53,7 +54,7 @@ public class SplitDeploymentTests
     public async Task RequestHandledByTheSameProcess_IsStillDeliveredOverTheBroker()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        await using var broker = new RabbitMqBuilder("rabbitmq:3.13-management-alpine").Build();
+        await using var broker = new RabbitMqBuilder(TestImages.RabbitMq).Build();
         await broker.StartAsync(cancellationToken);
         await using var identity = new HostTestFactory().WithModules("IAM").WithBroker(broker);
         await identity.InitializeAsync();

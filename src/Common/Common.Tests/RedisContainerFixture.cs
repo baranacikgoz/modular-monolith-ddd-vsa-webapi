@@ -11,7 +11,7 @@ public sealed class RedisContainerFixture : IAsyncLifetime
 {
     private const string Password = "redis-test";
 
-    private readonly RedisContainer _container = new RedisBuilder("redis:7.4")
+    private readonly RedisContainer _container = new RedisBuilder(TestImages.Redis)
         .WithCommand("--requirepass", Password)
         .Build();
 

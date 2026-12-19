@@ -1,3 +1,4 @@
+using Common.Tests;
 using Hangfire;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -11,7 +12,7 @@ namespace BackgroundJobs.Tests;
 [Collection(BackgroundJobsModuleCollection.Name)]
 public sealed class HangfireStorageTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:15-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(TestImages.Postgres).Build();
 
     public async ValueTask InitializeAsync()
     {

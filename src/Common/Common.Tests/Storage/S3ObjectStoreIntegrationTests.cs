@@ -23,7 +23,7 @@ public sealed class LocalStackS3Fixture : IAsyncLifetime
     private const string PublicBucket = "test-public-bucket";
     private const string PrivateBucket = "test-private-bucket";
 
-    private readonly LocalStackContainer _container = new LocalStackBuilder("localstack/localstack:4.10").Build();
+    private readonly LocalStackContainer _container = new LocalStackBuilder(TestImages.LocalStack).Build();
     private AmazonS3Client _s3Client = null!;
 
     internal S3PublicObjectStore PublicStore { get; private set; } = null!;

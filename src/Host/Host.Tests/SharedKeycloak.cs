@@ -9,8 +9,6 @@ namespace Host.Tests;
 /// </summary>
 internal static class SharedKeycloak
 {
-    public const string Image = "quay.io/keycloak/keycloak:26.7";
-
     private static readonly Lazy<Task<KeycloakContainer>> Instance =
         new(StartAsync, LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -21,7 +19,7 @@ internal static class SharedKeycloak
 
     private static async Task<KeycloakContainer> StartAsync()
     {
-        var container = new KeycloakBuilder(Image).WithRealm(TestPaths.RealmFile).Build();
+        var container = new KeycloakBuilder(TestImages.Keycloak).WithRealm(TestPaths.RealmFile).Build();
         await container.StartAsync();
         return container;
     }

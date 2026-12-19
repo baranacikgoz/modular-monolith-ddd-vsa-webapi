@@ -11,7 +11,7 @@ namespace Common.Tests.Scenarios;
 /// <summary>A database with a model that has every way of holding a value: a column, an owned value, an owned collection and a complex value.</summary>
 public sealed class ScenarioDatabase : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:15-alpine").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(TestImages.Postgres).Build();
 
     public string ConnectionString => _container.GetConnectionString();
 

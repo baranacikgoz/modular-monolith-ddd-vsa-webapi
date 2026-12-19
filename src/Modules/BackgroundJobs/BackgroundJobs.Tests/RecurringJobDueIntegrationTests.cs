@@ -1,3 +1,4 @@
+using Common.Tests;
 using Hangfire;
 using Hangfire.Common;
 using Hangfire.PostgreSql;
@@ -29,7 +30,7 @@ public static class DueProbeJob
 /// <summary>Against real Hangfire and a real Postgres storage, which the due times live in.</summary>
 public sealed class RecurringJobDueIntegrationTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:15-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(TestImages.Postgres).Build();
 
     public async ValueTask InitializeAsync()
     {

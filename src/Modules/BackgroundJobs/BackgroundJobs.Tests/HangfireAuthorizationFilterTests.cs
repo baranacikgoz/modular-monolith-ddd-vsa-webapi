@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Claims;
 using Common.Application.Auth;
+using Common.Tests;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -21,7 +22,7 @@ public sealed class HangfireAuthorizationFilterTests : IAsyncLifetime
 {
     private const string ScopeHeader = "X-Scope";
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:15-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(TestImages.Postgres).Build();
 
     public async ValueTask InitializeAsync()
     {
