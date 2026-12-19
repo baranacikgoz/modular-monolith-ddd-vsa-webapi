@@ -5424,9 +5424,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Conventions.cs": {
-    "mtime": 1797635616.5129364,
-    "seen": 1797635727.5873122,
-    "ast_hash": "e65087f94c5a25813683c7c47cbe7b8e",
+    "mtime": 1797635868.1581686,
+    "seen": 1797635920.067054,
+    "ast_hash": "fb78d7b49fe138e20d7b7f6a8fc8dc8f",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/EffectPathList.cs": {
@@ -5916,9 +5916,9 @@
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/StateWrites.cs": {
-    "mtime": 1797635616.511658,
-    "seen": 1797635727.587324,
-    "ast_hash": "684f3ee24de51fc03323888587a39950",
+    "mtime": 1797635868.1584053,
+    "seen": 1797635920.0670662,
+    "ast_hash": "a5d1b62368fe44593d49e19c638ea58a",
     "semantic_hash": ""
   },
   "tools/BehaviorTracer/Analysis/Subjects.cs": {
