@@ -2,14 +2,14 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
-namespace Inventory.Tests.Support;
+namespace Common.Tests.Outbound;
 
 /// <summary>
 ///     A throw-away HTTP/1.1 server on the loopback interface that answers every request with one canned response and counts
 ///     the connections it accepted. It exists to prove what a real socket does (which address was connected to, whether a
 ///     redirect was followed), which a fake message handler cannot show.
 /// </summary>
-internal sealed class LoopbackHttpServer : IDisposable
+public sealed class LoopbackHttpServer : IDisposable
 {
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly CancellationTokenSource _stop = new();

@@ -13,7 +13,7 @@ namespace Inventory.Tests.Endpoints.WarehouseConnections;
 
 /// <summary>
 ///     The early half of the address policy: what the create request accepts as a base address. The outbound half, which
-///     checks where the host really resolves, is covered by <c>WarehouseConnectGuardTests</c>.
+///     checks where the host really resolves, is covered by <c>OutboundConnectGuardTests</c>.
 /// </summary>
 [Collection("IntegrationTestCollection")]
 public class CreateRequestValidatorTests(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)

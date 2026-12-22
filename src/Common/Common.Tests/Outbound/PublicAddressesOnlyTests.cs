@@ -1,11 +1,11 @@
 using System.Net;
-using Inventory.Domain.WarehouseConnections;
+using Common.Domain.Outbound;
 using Xunit;
 
-namespace Inventory.Tests.WarehouseConnections;
+namespace Common.Tests.Outbound;
 
-/// <summary>Which addresses a warehouse connection may point at: public ones only, however the address is spelled.</summary>
-public class WarehouseAddressPolicyTests
+/// <summary>Which addresses this server may call when a caller typed them in: public ones only, however the address is spelled.</summary>
+public class PublicAddressesOnlyTests
 {
     [Theory]
     [InlineData("localhost")]
@@ -49,9 +49,9 @@ public class WarehouseAddressPolicyTests
     [InlineData("[64:ff9b::a00:1]")]
     [InlineData("[2002:a00:1::]")]
     [InlineData("[2001::1]")]
-    public void IsPublicHost_NonPublicHost_IsRefused(string host)
+    public void AllowsHost_NonPublicHost_IsRefused(string host)
     {
-        Assert.False(WarehouseAddressPolicy.IsPublicHost(new Uri($"https://{host}/api")));
+        Assert.False(PublicAddressesOnly.Instance.AllowsHost(new Uri($"https://{host}/api")));
     }
 
     [Theory]
@@ -74,9 +74,9 @@ public class WarehouseAddressPolicyTests
     [InlineData("[::ffff:8.8.8.8]")]
     [InlineData("[64:ff9b::808:808]")]
     [InlineData("[2002:808:808::]")]
-    public void IsPublicHost_PublicHost_IsAccepted(string host)
+    public void AllowsHost_PublicHost_IsAccepted(string host)
     {
-        Assert.True(WarehouseAddressPolicy.IsPublicHost(new Uri($"https://{host}/api")));
+        Assert.True(PublicAddressesOnly.Instance.AllowsHost(new Uri($"https://{host}/api")));
     }
 
     [Theory]
@@ -85,8 +85,8 @@ public class WarehouseAddressPolicyTests
     [InlineData("::ffff:192.168.1.1", false)]
     [InlineData("93.184.216.34", true)]
     [InlineData("2606:2800:220:1:248:1893:25c8:1946", true)]
-    public void IsPublicAddress_ResolvedAddress_FollowsTheSameRanges(string address, bool expected)
+    public void AllowsAddress_ResolvedAddress_FollowsTheSameRanges(string address, bool expected)
     {
-        Assert.Equal(expected, WarehouseAddressPolicy.IsPublicAddress(IPAddress.Parse(address)));
+        Assert.Equal(expected, PublicAddressesOnly.Instance.AllowsAddress(IPAddress.Parse(address)));
     }
 }

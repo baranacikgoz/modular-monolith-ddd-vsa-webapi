@@ -1,27 +1,27 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace Inventory.Domain.WarehouseConnections;
+namespace Common.Domain.Outbound;
 
 /// <summary>
-///     Which addresses a warehouse connection may point at. The base address of a connection is typed in by a caller and the
-///     server then calls it, so an address that leads into the server's own host or network (a loopback or private range, the
-///     link-local range cloud metadata services answer on, unique-local IPv6) is refused.
-///     <para>
-///         Two places apply it: the create request checks the address as typed (<see cref="IsPublicHost" />), and the
-///         outbound connection checks every address a host name resolves to (<see cref="IsPublicAddress" />), because a name
-///         can point anywhere by the time it is called. Pure rules, no lookup.
-///     </para>
+///     Public addresses only. An address that leads into the server's own host or network (a loopback or private range, the
+///     link-local range cloud metadata services answer on, unique-local IPv6) is refused, however it is spelled.
 /// </summary>
-public static class WarehouseAddressPolicy
+public sealed class PublicAddressesOnly : IOutboundAddressRule
 {
+    public static readonly PublicAddressesOnly Instance = new();
+
     private const string LocalhostLabel = "localhost";
+
+    private PublicAddressesOnly()
+    {
+    }
 
     /// <summary>
     ///     False for <c>localhost</c> and its subdomains, and for an address literal in a non public range. Any other name
     ///     passes here; where it resolves to is checked on connect.
     /// </summary>
-    public static bool IsPublicHost(Uri url)
+    public bool AllowsHost(Uri url)
     {
         ArgumentNullException.ThrowIfNull(url);
 
@@ -33,7 +33,7 @@ public static class WarehouseAddressPolicy
             return false;
         }
 
-        return !IPAddress.TryParse(host.Trim('[', ']'), out var literal) || IsPublicAddress(literal);
+        return !IPAddress.TryParse(host.Trim('[', ']'), out var literal) || AllowsAddress(literal);
     }
 
     /// <summary>
@@ -41,7 +41,7 @@ public static class WarehouseAddressPolicy
     ///     link-local (169.254/16, fe80::/10), unique-local (fc00::/7), benchmarking, multicast and reserved ranges. An IPv4
     ///     address carried inside an IPv6 one (mapped, NAT64, 6to4) is judged as that IPv4 address.
     /// </summary>
-    public static bool IsPublicAddress(IPAddress address)
+    public bool AllowsAddress(IPAddress address)
     {
         ArgumentNullException.ThrowIfNull(address);
 

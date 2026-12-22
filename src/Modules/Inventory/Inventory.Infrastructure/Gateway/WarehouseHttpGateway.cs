@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Common.Domain.ResultMonad;
+using Common.Infrastructure.Outbound;
 using Common.Infrastructure.Resiliency;
 using Inventory.Application.Gateway;
 using Inventory.Domain.StockReservations;
@@ -93,7 +94,7 @@ internal abstract class WarehouseHttpGateway(
             {
                 return WarehouseGatewayErrors.CircuitOpen;
             }
-            catch (HttpRequestException ex) when (WarehouseAddressRefusedException.IsCauseOf(ex))
+            catch (HttpRequestException ex) when (OutboundAddressRefusedException.IsCauseOf(ex))
             {
                 // The connect guard refused the host before a byte was sent: a definite outcome, not an unknown one.
                 return WarehouseGatewayErrors.AddressNotAllowed;
