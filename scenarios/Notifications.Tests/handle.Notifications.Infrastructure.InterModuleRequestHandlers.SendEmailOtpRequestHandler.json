@@ -19,6 +19,19 @@
       ]
     },
     {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_GatewayDoesNotAnswerInTime_ReturnsProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IOtpService.StoreAsync"
+      ],
+      "refusals": [
+        "OutcomeUnknown"
+      ]
+    },
+    {
       "test": "Notifications.Tests.InterModuleRequestHandlers.SendEmailOtpRequestHandlerTests.HandleAsync_GatewayFailedBefore_LeavesNeitherTheResendGuardNorTheQuotaUsed",
       "rows": [],
       "domainEvents": [],

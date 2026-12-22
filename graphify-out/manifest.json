@@ -3054,15 +3054,15 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Application/Email/IEmailGateway.cs": {
-    "mtime": 1797680986.8007405,
-    "seen": 1797680991.177284,
-    "ast_hash": "20fc58b770e4fe72c8ddf25f19a88d5b",
+    "mtime": 1797951242.6342804,
+    "seen": 1797951250.702267,
+    "ast_hash": "bcc551f8db3b19b14b67194205098669",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Email/Brevo/BrevoEmailGateway.cs": {
-    "mtime": 1789485766.8499463,
-    "seen": 1789485770.8681312,
-    "ast_hash": "e2b50f76a1046eeeade90a66a35f6376",
+    "mtime": 1797951242.6346436,
+    "seen": 1797951250.702288,
+    "ast_hash": "33b0d22ba145d5d516e1c8724d8286d3",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Email/DummyEmailGateway.cs": {
@@ -3468,9 +3468,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.IntegrationEvents/Notifications.cs": {
-    "mtime": 1797596232.5559855,
-    "seen": 1797596237.234435,
-    "ast_hash": "957914347a9dd4ff50c80297a6816109",
+    "mtime": 1797951242.6339257,
+    "seen": 1797951250.70188,
+    "ast_hash": "1d9e69feb45f4a957a92e4865116e67f",
     "semantic_hash": ""
   },
   "src/Common/Common.IntegrationEvents/StoreAccess.cs": {
@@ -5979,6 +5979,12 @@
     "mtime": 1797933165.0326378,
     "seen": 1797933172.635742,
     "ast_hash": "4fd86a605361faa548cda775982f7fe4",
+    "semantic_hash": ""
+  },
+  "src/Modules/Notifications/Notifications.Infrastructure/Email/SendRequestedEmailHandler.cs": {
+    "mtime": 1797951242.6348178,
+    "seen": 1797951250.702292,
+    "ast_hash": "b19f81aa5fa0fbb563b9216cd3fe714b",
     "semantic_hash": ""
   }
 }

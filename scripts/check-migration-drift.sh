@@ -38,7 +38,9 @@ drift=0
 listed_mods=$(printf '%s\n' "$MODULES" | grep -oE '^[A-Za-z]+' || true)
 while IFS= read -r ctx_file; do
   mod=$(printf '%s\n' "$ctx_file" | cut -d/ -f3)
-  if ! printf '%s\n' "$listed_mods" | grep -qxF "$mod"; then
+  # A here-string and no pipe: grep -q leaves at the first match, and with pipefail a printf that is still writing would
+  # then make a listed module look unlisted.
+  if ! grep -qxF "$mod" <<< "$listed_mods"; then
     echo "  ERROR: module '$mod' has a DbContext ($ctx_file) but is not listed in \$MODULES in this script."
     echo "         Add it to check-migration-drift.sh MODULES and the ef-script-* Makefile targets before merging."
     drift=1

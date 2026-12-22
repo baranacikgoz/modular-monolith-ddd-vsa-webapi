@@ -131,10 +131,12 @@ public sealed class NotifyRoleOnCriticalAlertRaisedHandlerTests(NotificationsTes
     [Theory]
     [InlineData(nameof(EmailErrors.ProviderUnavailable))]
     [InlineData(nameof(EmailErrors.Rejected))]
+    [InlineData(nameof(EmailErrors.OutcomeUnknown))]
     public async Task Consume_TheProviderFailsOneEmail_StillSendsToTheOtherRecipientAndDoesNotThrow(string failure)
     {
         await SeedRecipientsAsync("bad@example.com", "good@example.com");
-        var error = failure == EmailErrors.Rejected.Key ? EmailErrors.Rejected : EmailErrors.ProviderUnavailable;
+        Error[] failures = [EmailErrors.ProviderUnavailable, EmailErrors.Rejected, EmailErrors.OutcomeUnknown];
+        var error = failures.Single(known => known.Key == failure);
         EmailGateway.SendAsync(Arg.Is<EmailMessage>(m => m.To == "bad@example.com"), Arg.Any<CancellationToken>()).Returns(error);
 
         using (Act())

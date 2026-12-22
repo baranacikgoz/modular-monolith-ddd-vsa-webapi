@@ -8,6 +8,9 @@ using Microsoft.Extensions.Options;
 using Notifications.Application.Email;
 using Notifications.Infrastructure.Email.Brevo;
 using Notifications.Infrastructure.Telemetry;
+using Polly.CircuitBreaker;
+using Polly.RateLimiting;
+using Polly.Timeout;
 using Xunit;
 
 namespace Notifications.Tests.Email;
@@ -192,15 +195,40 @@ public sealed class BrevoEmailGatewayTests
         Assert.Equal(EmailErrors.ProviderUnavailable.Key, result.Error!.Key);
     }
 
+    // What the resilience pipeline of the client throws when no answer came in time (HttpClientResilienceTests).
     [Fact]
-    public async Task SendAsync_TimesOutWithoutCallerCancellation_ReturnsProviderUnavailable()
+    public async Task SendAsync_ThePipelineTimesOut_SaysThatTheOutcomeIsUnknown()
+    {
+        using var ctx = BuildSut((_, _) => throw new TimeoutRejectedException("no answer in time"));
+
+        var result = await ctx.Gateway.SendAsync(Message(), CancellationToken.None);
+
+        Assert.Equal(EmailErrors.OutcomeUnknown.Key, result.Error!.Key);
+    }
+
+    // Refused before the request left, so nothing was sent.
+    [Theory]
+    [InlineData(nameof(BrokenCircuitException))]
+    [InlineData(nameof(RateLimiterRejectedException))]
+    public async Task SendAsync_ThePipelineRefusesTheCall_ReturnsProviderUnavailable(string thrown)
+    {
+        Exception[] kinds = [new BrokenCircuitException("open"), new RateLimiterRejectedException("too many at once")];
+        using var ctx = BuildSut((_, _) => throw kinds.Single(kind => kind.GetType().Name == thrown));
+
+        var result = await ctx.Gateway.SendAsync(Message(), CancellationToken.None);
+
+        Assert.Equal(EmailErrors.ProviderUnavailable.Key, result.Error!.Key);
+    }
+
+    [Fact]
+    public async Task SendAsync_TimesOutWithoutCallerCancellation_SaysThatTheOutcomeIsUnknown()
     {
         using var ctx = BuildSut((_, _) => throw new TaskCanceledException("attempt timeout"));
 
         var result = await ctx.Gateway.SendAsync(Message(), CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal(EmailErrors.ProviderUnavailable.Key, result.Error!.Key);
+        Assert.Equal(EmailErrors.OutcomeUnknown.Key, result.Error!.Key);
     }
 
     [Fact]

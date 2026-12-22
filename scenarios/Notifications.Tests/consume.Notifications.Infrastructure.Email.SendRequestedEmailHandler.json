@@ -11,6 +11,18 @@
       ]
     },
     {
+      "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_GatewayDoesNotAnswerInTime_SaysNothingAndDoesNotTryAgain",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync"
+      ],
+      "refusals": [
+        "OutcomeUnknown"
+      ]
+    },
+    {
       "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_GatewayRefuses_SaysWhyAndDoesNotTryAgain(reason: \"ProviderUnavailable\")",
       "rows": [],
       "domainEvents": [],

@@ -12,8 +12,9 @@ public sealed record CriticalAlertRaisedIntegrationEvent(string RoleName, string
 
 /// <summary>
 ///     A module wants an e-mail sent. Notifications answers with <see cref="EmailSentIntegrationEvent" /> or
-///     <see cref="EmailNotSentIntegrationEvent" />. An answer can be lost with its message, so a module that must get the
-///     e-mail out keeps its own time and asks again with a new event. The recipient can then get the e-mail twice.
+///     <see cref="EmailNotSentIntegrationEvent" />. No answer comes when the provider did not say in time whether it took
+///     the e-mail, and an answer can be lost with its message, so a module that must get the e-mail out
+///     keeps its own time and asks again with a new event. The recipient can then get the e-mail twice.
 /// </summary>
 /// <param name="RequestId">The number the answer carries back. It is the requester's own, so it can be the same for every try.</param>
 /// <param name="SenderName">The sender's name the recipient sees. Null for the one of the deployment.</param>

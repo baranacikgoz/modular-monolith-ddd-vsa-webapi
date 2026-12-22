@@ -171,6 +171,22 @@ public sealed class SendEmailOtpRequestHandlerTests(NotificationsTestFactory fac
         Assert.Equal(EmailOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
     }
 
+    /// <summary>The code may still arrive, and the user can ask for another at once.</summary>
+    [Fact]
+    public async Task HandleAsync_GatewayDoesNotAnswerInTime_ReturnsProviderUnavailable()
+    {
+        const string email = "unknown@example.com";
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(EmailErrors.OutcomeUnknown);
+
+        SendEmailOtpResponse response;
+        using (Act())
+        {
+            response = await SendAsync(new SendEmailOtpRequest(email, Purpose));
+        }
+
+        Assert.Equal(EmailOtpDispatchOutcome.ProviderUnavailable, response.Outcome);
+    }
+
     /// <summary>A failed send must not lock the user out of a retry and must not count against the address's quota.</summary>
     [Fact]
     public async Task HandleAsync_GatewayFailedBefore_LeavesNeitherTheResendGuardNorTheQuotaUsed()

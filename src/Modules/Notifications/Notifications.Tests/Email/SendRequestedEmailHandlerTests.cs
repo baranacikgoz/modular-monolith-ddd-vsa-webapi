@@ -70,6 +70,19 @@ public sealed class SendRequestedEmailHandlerTests(NotificationsTestFactory fact
         await EmailGateway.Received(1).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
     }
 
+    /// <summary>The provider may have taken the e-mail, so "sent" and "not sent" would both be a guess.</summary>
+    [Fact]
+    public async Task Consume_GatewayDoesNotAnswerInTime_SaysNothingAndDoesNotTryAgain()
+    {
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(EmailErrors.OutcomeUnknown);
+
+        await DeliverAsync(Request());
+
+        Assert.Empty(await OutboxQueue.QueuedEventsAsync<EmailSentIntegrationEvent>(Root));
+        Assert.Empty(await OutboxQueue.QueuedEventsAsync<EmailNotSentIntegrationEvent>(Root));
+        await EmailGateway.Received(1).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+    }
+
     /// <summary>Nothing was sent yet, so the delivery may fail and be repeated.</summary>
     [Fact]
     public async Task Consume_FileCannotBeRead_SendsNothingAndFailsTheDelivery()

@@ -46,6 +46,12 @@ public sealed class SendRequestedEmailHandler(
             },
             cancellationToken);
 
+        if (sent.Error?.Key == EmailErrors.OutcomeUnknown.Key)
+        {
+            // Neither answer would be true. The requester hears nothing and asks again in its own time.
+            return;
+        }
+
         if (sent.Error is { } error)
         {
             outbox.Collect(new EmailNotSentIntegrationEvent(@event.RequestId, error.Key));

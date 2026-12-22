@@ -585,6 +585,9 @@
   <data name="Rejected" xml:space="preserve">
     <value>The notification provider rejected the request.</value>
   </data>
+  <data name="OutcomeUnknown" xml:space="preserve">
+    <value>The provider did not answer in time. The message may have gone out.</value>
+  </data>
   <data name="Throttled" xml:space="preserve">
     <value>The request limit of the notification provider was reached, try again shortly.</value>
   </data>

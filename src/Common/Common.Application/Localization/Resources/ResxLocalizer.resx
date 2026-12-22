@@ -644,6 +644,9 @@
   <data name="Rejected" xml:space="preserve">
     <value>Bildirim sağlayıcısı isteği kabul etmedi.</value>
   </data>
+  <data name="OutcomeUnknown" xml:space="preserve">
+    <value>Sağlayıcı zamanında cevap vermedi. Mesaj gitmiş olabilir.</value>
+  </data>
   <data name="Throttled" xml:space="preserve">
     <value>Bildirim sağlayıcısı için istek sınırına ulaşıldı, biraz sonra tekrar deneyin.</value>
   </data>
