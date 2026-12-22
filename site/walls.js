@@ -84,7 +84,7 @@
       rule: { en: 'The server never calls an address that leads into its own network.', tr: 'Sunucu, kendi ağının içine çıkan bir adresi asla çağırmaz.' },
       file: 'POST /v1/warehouse-connections',
       code: '{\n  "provider": "JsonApi",\n  "baseUrl": "«https://169.254.169.254/latest/meta-data/»"\n}',
-      by: ['RequestValidator', 'WarehouseConnectGuard'],
+      by: ['RequestValidator', 'OutboundConnectGuard'],
       msg: 'Base URL cannot lead to a local, private or reserved network address.'
     },
     {

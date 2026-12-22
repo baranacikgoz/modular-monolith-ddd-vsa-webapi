@@ -3,6 +3,7 @@ using Common.Application.Localization.Resources;
 using Common.Application.Options;
 using Common.Application.Validation;
 using FluentValidation;
+using Inventory.Application.Gateway;
 using Inventory.Domain.WarehouseConnections;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -25,7 +26,7 @@ public sealed class RequestValidator : CustomValidator<Request>
 {
     public RequestValidator(IResxLocalizer localizer, IOptions<InventoryOptions> options, IHostEnvironment environment)
     {
-        var allowPrivateAddresses = options.Value.AllowPrivateWarehouseAddresses;
+        var addressRule = WarehouseAddressRule.Of(options.Value);
         var isProduction = environment.IsProduction();
 
         RuleFor(x => x.StoreId)
@@ -43,7 +44,7 @@ public sealed class RequestValidator : CustomValidator<Request>
             .WithMessage(localizer.WarehouseConnections_Create_Provider_DummyNotAllowedInProduction);
 
         // The address is typed in by the caller and called by this server. The outbound connection checks the addresses the
-        // host resolves to again (WarehouseConnectGuard), so this is the early, readable half of the same policy.
+        // host resolves to again (OutboundConnectGuard), so this is the early, readable half of the same policy.
         RuleFor(x => x.BaseUrl)
             .Cascade(CascadeMode.Stop)
             .NotNull()
@@ -55,7 +56,7 @@ public sealed class RequestValidator : CustomValidator<Request>
             .WithMessage(localizer.WarehouseConnections_Create_BaseUrl_MustBeHttps)
             .Must(url => url!.UserInfo.Length == 0 && url.Fragment.Length == 0)
             .WithMessage(localizer.WarehouseConnections_Create_BaseUrl_NoUserInfoOrFragment)
-            .Must(url => allowPrivateAddresses || WarehouseAddressPolicy.IsPublicHost(url!))
+            .Must(url => addressRule.AllowsHost(url!))
             .WithMessage(localizer.WarehouseConnections_Create_BaseUrl_AddressNotAllowed)
             .When(x => x.Provider != WarehouseProvider.Dummy);
 

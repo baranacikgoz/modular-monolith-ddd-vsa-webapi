@@ -13,7 +13,7 @@ paths:
 - Never put `[FromForm]` on an `IFormFile`: it breaks the API document. Uploads need `.DisableAntiforgery()` and a `.LimitRequestBody(...)` from options. An image's type comes from its bytes.
 - Never leave an anonymous endpoint that writes or costs money without a named rate limit policy.
 - Never map an endpoint that carries a credential or personal data without `.RedactRequestBodyInLogs()`, `.RedactResponseBodyInLogs()` or `.RedactQueryStringInLogs()`. `LogRedactionCoverageTests` finds them by member name only: a secret under a neutral name gets its own row there.
-- Never call an address that a caller typed in without both guards, the validator and the connect callback that checks the resolved address. Such a client follows no redirect and uses no proxy.
+- Never call an address that a caller typed in without both guards, and both ask one `IOutboundAddressRule` (`PublicAddressesOnly`): the validator of the request, and `.GuardOutboundAddresses(...)` on the HTTP client, which checks the resolved address, follows no redirect and uses no proxy.
 - Never let a `Dummy` provider start in Production.
 - Never write `.Produces` for the success response: the result transformers declare it.
 

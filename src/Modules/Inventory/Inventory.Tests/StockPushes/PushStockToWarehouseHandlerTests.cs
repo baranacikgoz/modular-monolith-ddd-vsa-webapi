@@ -1,6 +1,7 @@
 using Common.Tests.Helpers;
 using System.Net;
 using Common.Application.Persistence.Inbox;
+using Common.Infrastructure.Outbound;
 using Common.IntegrationEvents;
 using Common.Tests;
 using Inventory.Application.Persistence;
@@ -168,7 +169,7 @@ public class PushStockToWarehouseHandlerTests(IntegrationTestWebAppFactory facto
         var store = await SeedStoreWithMarkedStockAsync();
         var queuedBefore = await DueEventsAsync();
         factory.Warehouse.Responder = _ => throw new HttpRequestException(
-            "Refused.", WarehouseAddressRefusedException.ForHost("warehouse.internal"));
+            "Refused.", OutboundAddressRefusedException.ForHost("warehouse.internal"));
 
         using (Act())
         {

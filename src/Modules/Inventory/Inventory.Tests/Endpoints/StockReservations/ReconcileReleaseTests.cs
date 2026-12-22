@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Web;
+using Common.Infrastructure.Outbound;
 using Common.IntegrationEvents;
 using Common.Tests;
 using Common.Tests.Helpers;
@@ -433,7 +434,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
     {
         var (_, reservation) = await SeedMarkedReservationAsync();
         factory.Warehouse.Responder = _ => throw new HttpRequestException(
-            "Refused.", WarehouseAddressRefusedException.ForHost("warehouse.internal"));
+            "Refused.", OutboundAddressRefusedException.ForHost("warehouse.internal"));
 
         var response = await ReconcileActedAsync(reservation);
 
@@ -638,7 +639,7 @@ public class ReconcileReleaseTests(IntegrationTestWebAppFactory factory) : BaseI
     {
         var (_, reservation) = await SeedMarkedReservationAsync();
         factory.Warehouse.Responder = _ => throw new HttpRequestException(
-            "Refused.", WarehouseAddressRefusedException.ForHost("warehouse.internal"));
+            "Refused.", OutboundAddressRefusedException.ForHost("warehouse.internal"));
 
         using (Act())
         {
