@@ -1,3 +1,4 @@
+using Common.Application.Storage;
 using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
@@ -24,6 +25,8 @@ public abstract class NotificationsTest(NotificationsTestFactory factory) : Base
 
     protected IEmailGateway EmailGateway => Fake<IEmailGateway>();
 
+    protected IPrivateObjectStore PrivateStore => Fake<IPrivateObjectStore>();
+
     protected ISmsGateway SmsGateway => Fake<ISmsGateway>();
 
     protected IPushGateway PushGateway => Fake<IPushGateway>();
@@ -42,6 +45,7 @@ public abstract class NotificationsTest(NotificationsTestFactory factory) : Base
 
         EmailGateway.ClearSubstitute();
         EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
+        PrivateStore.ClearSubstitute();
         SmsGateway.ClearSubstitute();
         SmsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(Result.Success);
         PushGateway.ClearSubstitute();
