@@ -75,6 +75,52 @@ public sealed class BrevoEmailGatewayTests
     }
 
     [Fact]
+    public async Task SendAsync_MessageNamesItsSender_KeepsTheAddressOfTheDeployment()
+    {
+        using var sent = await SentAsync(Message() with { SenderName = "Billing" });
+
+        var sender = sent.RootElement.GetProperty("sender");
+        Assert.Equal("Billing", sender.GetProperty("name").GetString());
+        Assert.Equal("no-reply@example.com", sender.GetProperty("email").GetString());
+    }
+
+    [Fact]
+    public async Task SendAsync_WithAttachments_SendsEachByNameAndContent()
+    {
+        var report = "%PDF-1.7 report"u8.ToArray();
+        var data = "<data/>"u8.ToArray();
+
+        using var sent = await SentAsync(Message() with { Attachments = [new("report.pdf", report), new("data.xml", data)] });
+
+        Assert.Equal(
+            [("report.pdf", Convert.ToBase64String(report)), ("data.xml", Convert.ToBase64String(data))],
+            sent.RootElement.GetProperty("attachment").EnumerateArray()
+                .Select(file => (file.GetProperty("name").GetString(), file.GetProperty("content").GetString())));
+    }
+
+    [Fact]
+    public async Task SendAsync_WithoutAttachments_OmitsThem()
+    {
+        using var sent = await SentAsync(Message());
+
+        Assert.False(sent.RootElement.TryGetProperty("attachment", out _));
+    }
+
+    private static async Task<JsonDocument> SentAsync(EmailMessage message)
+    {
+        string? capturedBody = null;
+        using var ctx = BuildSut((_, body) =>
+        {
+            capturedBody = body;
+            return JsonResponse(HttpStatusCode.Created, """{"messageId":"1"}""");
+        });
+
+        await ctx.Gateway.SendAsync(message, CancellationToken.None);
+
+        return JsonDocument.Parse(capturedBody!);
+    }
+
+    [Fact]
     public async Task SendAsync_SuccessWithUnparseableBody_StillReturnsSuccess()
     {
         using var ctx = BuildSut((_, _) => JsonResponse(HttpStatusCode.Created, "not json"));
