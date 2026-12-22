@@ -20,7 +20,13 @@ public class PersistenceTests
             {
                 public abstract void Add(T row);
 
+                public abstract void AddRange(params T[] rows);
+
+                public abstract void AddRange(IEnumerable<T> rows);
+
                 public abstract void Remove(T row);
+
+                public abstract void RemoveRange(IEnumerable<T> rows);
             }
 
             public interface IEntityTypeConfiguration<T>
@@ -1236,5 +1242,144 @@ public class PersistenceTests
         var (cards, _) = Fixture.Trace([("Common.Lib", platform), ("App", app)]);
 
         Assert.Equal(["Writes ImportJob.State = State.Done"], Fixture.Lines(Fixture.CardOf(cards, "Endpoint.Handle")));
+    }
+
+    /// <summary>One table for a base row and the rows derived from it, with a base class that is mapped nowhere.</summary>
+    private const string Accounts = """
+        namespace Fixture.Domain
+        {
+            public abstract class Tracked
+            {
+                public int Version { get; set; }
+            }
+
+            public sealed class Limit
+            {
+                public int Amount { get; set; }
+            }
+
+            public abstract class Entry
+            {
+                public Guid AccountId { get; private set; }
+            }
+
+            public sealed class Fee : Entry;
+
+            public abstract class Account : Tracked
+            {
+                private readonly List<Entry> _entries = [];
+
+                public string Name { get; protected set; } = "";
+
+                public Limit? Limit { get; protected set; }
+
+                public Entry? Last { get; private set; }
+
+                public IReadOnlyList<Entry> Entries => _entries;
+
+                public void Rename(string name) => Name = name;
+
+                public void Raise(int amount) => Limit!.Amount = amount;
+
+                public void Charge(Fee fee) => _entries.Add(fee);
+
+                public void ChargeFirst(Fee fee) => _entries.Insert(0, fee);
+
+                public void Refund(Fee fee) => _entries.Remove(fee);
+
+                public void Forget() => _entries.Clear();
+
+                public void Close(Fee fee) => Last ??= fee;
+            }
+
+            public sealed class CardAccount : Account
+            {
+                public string Number { get; private set; } = "";
+
+                public static CardAccount Open(string name) => new() { Name = name, Number = name };
+            }
+
+            public sealed class BankAccount : Account;
+        }
+
+        namespace Fixture.Persistence
+        {
+            using Fixture.Domain;
+            using Microsoft.EntityFrameworkCore;
+            using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+            public sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
+            {
+                public void Configure(EntityTypeBuilder<Account> builder)
+                {
+                    builder.OwnsOne(a => a.Limit);
+                    builder.HasMany(a => a.Entries).WithOne().HasForeignKey(e => e.AccountId);
+                }
+            }
+        }
+        """;
+
+    // The base type names the table, not the row: what is stored is a row of the type the code hands over.
+    [Theory]
+    [InlineData("DbSet<Account> rows, CardAccount card", "rows.Add(card);", "Inserts CardAccount")]
+    [InlineData("DbSet<Account> rows, Account account", "rows.Add(account);", "Inserts Account")]
+    [InlineData("DbSet<Account> rows, List<CardAccount> cards", "rows.AddRange(cards);", "Inserts CardAccount")]
+    [InlineData("DbSet<Account> rows, CardAccount card, BankAccount bank", "rows.AddRange(card, bank);", "Inserts CardAccount", "Inserts BankAccount")]
+    [InlineData("DbSet<Account> rows, CardAccount card", "rows.Remove(card);", "Deletes CardAccount", "Deletes Entry")]
+    [InlineData("DbSet<Account> rows, CardAccount[] cards", "rows.RemoveRange(cards);", "Deletes CardAccount", "Deletes Entry")]
+    [InlineData("DbSet<Account> rows, Account account", "rows.Remove(account);", "Deletes Account", "Deletes Entry")]
+    public void Trace_DerivedRowGivenToTheSetOfItsBase_IsNamedByItsOwnType(string parameters, string statement, params string[] changes)
+    {
+        var lines = LinesOf(Accounts, $"private static void Handle({parameters}) {{ {statement} }}");
+
+        Assert.Equal(changes, lines);
+    }
+
+    [Fact]
+    public void Trace_GenericMethodThatStoresARow_NamesTheRowOfTheCall()
+    {
+        var lines = LinesOf(Accounts, """
+            private static void Handle(DbSet<Account> rows, CardAccount card) => Store(rows, card);
+
+            private static void Store<T>(DbSet<Account> rows, T row) where T : Account => rows.Add(row);
+            """);
+
+        Assert.Equal(["Inserts CardAccount"], lines);
+    }
+
+    [Theory]
+    [InlineData("CardAccount account", """account.Rename("x");""", "Writes CardAccount.Name")]
+    [InlineData("Account account", """account.Rename("x");""", "Writes Account.Name")]
+    [InlineData("CardAccount account", "account.Raise(1);", "Writes CardAccount.Limit")]
+    [InlineData("Account account", "account.Raise(1);", "Writes Account.Limit")]
+    [InlineData("CardAccount account", "account.Limit!.Amount = 1;", "Writes CardAccount.Limit")]
+    // A base class that is no row keeps its own name: every row of the module shares its members.
+    [InlineData("CardAccount account", "account.Version++;", "Writes Tracked.Version")]
+    public void Trace_InheritedMemberOfADerivedRow_IsAWriteOfTheRowItWorksOn(string parameter, string statement, string write)
+    {
+        var lines = LinesOf(Accounts, $"private static void Handle({parameter}) {{ {statement} }}");
+
+        Assert.Equal([write], lines.Select(line => line.Split(" = ")[0]));
+    }
+
+    [Fact]
+    public void Trace_DerivedRowBuiltByItsFactory_IsAWriteOfItsOwnType()
+    {
+        var lines = LinesOf(Accounts, """private static void Handle() => CardAccount.Open("x");""");
+
+        Assert.Equal(["Writes CardAccount.Name", "Writes CardAccount.Number"], lines.Select(line => line.Split(" = ")[0]));
+    }
+
+    [Theory]
+    [InlineData("account.Charge(fee);", "Inserts Fee")]
+    [InlineData("account.ChargeFirst(fee);", "Inserts Fee")]
+    [InlineData("account.Refund(fee);", "Deletes Fee")]
+    [InlineData("account.Close(fee);", "Inserts Fee")]
+    [InlineData("account.Forget();", "Deletes Entry")]
+    public void Trace_DerivedDependent_IsNamedByItsOwnTypeWhereTheCodeSaysIt(string statement, string change)
+    {
+        var lines = LinesOf(Accounts, $"private static void Handle(CardAccount account, Fee fee) {{ {statement} }}");
+
+        Assert.Equal([change], lines.Where(line => !line.StartsWith("Mutates", StringComparison.Ordinal)).Select(line => line.Split(" when ")[0]));
     }
 }

@@ -125,6 +125,18 @@
   <data name="NotFound" xml:space="preserve">
     <value>bulunamadı.</value>
   </data>
+  <data name="Validation" xml:space="preserve">
+    <value>İstek geçerli değil.</value>
+  </data>
+  <data name="ViolatesUniqueConstraint" xml:space="preserve">
+    <value>zaten mevcut.</value>
+  </data>
+  <data name="NotOwned" xml:space="preserve">
+    <value>size ait değil.</value>
+  </data>
+  <data name="SameValue" xml:space="preserve">
+    <value>zaten bu değerde.</value>
+  </data>
   <data name="UniqueViolation" xml:space="preserve">
     <value>Eşsiz olması gereken bir değer, başka bir kayıtta mevcut.</value>
   </data>
@@ -691,6 +703,27 @@
   </data>
   <data name="StockReservation" xml:space="preserve">
     <value>Stok rezervasyonu</value>
+  </data>
+  <data name="KeycloakApiKey" xml:space="preserve">
+    <value>API anahtarı</value>
+  </data>
+  <data name="Product" xml:space="preserve">
+    <value>Ürün</value>
+  </data>
+  <data name="ProductExportJob" xml:space="preserve">
+    <value>Ürün dışa aktarma işi</value>
+  </data>
+  <data name="ProductImage" xml:space="preserve">
+    <value>Ürün görseli</value>
+  </data>
+  <data name="ProductImportJob" xml:space="preserve">
+    <value>Ürün içe aktarma işi</value>
+  </data>
+  <data name="ProductTemplate" xml:space="preserve">
+    <value>Ürün şablonu</value>
+  </data>
+  <data name="Store" xml:space="preserve">
+    <value>Mağaza</value>
   </data>
   <data name="StockLevel" xml:space="preserve">
     <value>Stok seviyesi</value>

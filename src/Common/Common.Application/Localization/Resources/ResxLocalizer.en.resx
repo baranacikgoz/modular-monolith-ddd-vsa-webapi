@@ -66,6 +66,18 @@
   <data name="NotFound" xml:space="preserve">
     <value>not found.</value>
   </data>
+  <data name="Validation" xml:space="preserve">
+    <value>The request is not valid.</value>
+  </data>
+  <data name="ViolatesUniqueConstraint" xml:space="preserve">
+    <value>already exists.</value>
+  </data>
+  <data name="NotOwned" xml:space="preserve">
+    <value>does not belong to you.</value>
+  </data>
+  <data name="SameValue" xml:space="preserve">
+    <value>already has this value.</value>
+  </data>
   <data name="UniqueViolation" xml:space="preserve">
     <value>A value that must be unique already exists in another record.</value>
   </data>
@@ -632,6 +644,27 @@
   </data>
   <data name="StockReservation" xml:space="preserve">
     <value>Stock reservation</value>
+  </data>
+  <data name="KeycloakApiKey" xml:space="preserve">
+    <value>API key</value>
+  </data>
+  <data name="Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="ProductExportJob" xml:space="preserve">
+    <value>Product export job</value>
+  </data>
+  <data name="ProductImage" xml:space="preserve">
+    <value>Product image</value>
+  </data>
+  <data name="ProductImportJob" xml:space="preserve">
+    <value>Product import job</value>
+  </data>
+  <data name="ProductTemplate" xml:space="preserve">
+    <value>Product template</value>
+  </data>
+  <data name="Store" xml:space="preserve">
+    <value>Store</value>
   </data>
   <data name="StockLevel" xml:space="preserve">
     <value>Stock level</value>
