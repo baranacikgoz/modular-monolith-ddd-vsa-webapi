@@ -5,7 +5,10 @@ using Xunit;
 
 namespace BehaviorTracer.Tests;
 
-/// <summary>A virtual call is decided only when the class that runs it is certain. A base body never decides for an override.</summary>
+/// <summary>
+///     A virtual call is decided only when the class that runs it is certain. A base body never decides for an override. When
+///     the class is not certain, the card lists what each class the object can be would do.
+/// </summary>
 public class VirtualCallTests
 {
     private static IReadOnlyList<string> Trace(string handlerSignature, string handlerCall)
@@ -129,5 +132,78 @@ public class VirtualCallTests
         Assert.Equal(
             ["Refuses SignalErrors.NobodyToTell when Recipient() is null"],
             Trace("Notifier notifier", "notifier.Notify();"));
+    }
+
+    // One type per answer, each carrying itself out. The caller holds the family and never the member of it.
+    private static IReadOnlyList<string> TraceAnswer(string family, string call)
+    {
+        var source = $$"""
+            namespace Fixture
+            {
+                public static class AnswerErrors
+                {
+                    public static readonly Error Late = new("late");
+                    public static readonly Error Closed = new("closed");
+                    public static readonly Error Unrelated = new("unrelated");
+                }
+
+                {{family}}
+
+                public static class Endpoint
+                {
+                    public static void Map(object app) => app.MapPost("/answer", Handle);
+
+                    private static void Handle(Holder holder) { {{call}} }
+
+                    private static void Run(System.Func<Error?> work) => work();
+                }
+            }
+            """;
+        return Fixture.Lines(Fixture.CardOf(Fixture.Trace(source), "Endpoint.Handle"));
+    }
+
+    private const string RecordsOfAnInterface = """
+        public interface IAnswer { Error? CarryOut(); }
+        public sealed record Late : IAnswer { public Error? CarryOut() => AnswerErrors.Late; }
+        public sealed record Closed(int Days) : IAnswer { public Error? CarryOut() => AnswerErrors.Closed; }
+        public sealed class Holder { public IAnswer Answer { get; init; } }
+        """;
+
+    private const string ClassesOfAnAbstractClass = """
+        public abstract class Answer { public virtual Error? CarryOut() => AnswerErrors.Late; }
+        public sealed class Late : Answer { }
+        public abstract class Final : Answer { }
+        public sealed class Closed : Final { public override Error? CarryOut() => AnswerErrors.Closed; }
+        public abstract class Unrelated { public abstract Error? CarryOut(); }
+        public sealed class Other : Unrelated { public override Error? CarryOut() => AnswerErrors.Unrelated; }
+        public sealed class Holder { public Answer Answer { get; init; } public Final Final { get; init; } }
+        """;
+
+    [Theory]
+    [InlineData(RecordsOfAnInterface, "holder.Answer.CarryOut();")]
+    [InlineData(RecordsOfAnInterface, "Run(holder.Answer.CarryOut);")]
+    [InlineData(ClassesOfAnAbstractClass, "holder.Answer.CarryOut();")]
+    [InlineData(ClassesOfAnAbstractClass, "Run(holder.Answer.CarryOut);")]
+    public void Trace_CallOnAFamilyOfTypes_ListsWhatEachOfThemDoes(string family, string call)
+    {
+        Assert.Equal(["Refuses AnswerErrors.Closed", "Refuses AnswerErrors.Late"], TraceAnswer(family, call).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Trace_CallOnANarrowerClass_ListsOnlyTheClassesBelowIt()
+    {
+        Assert.Equal(["Refuses AnswerErrors.Closed"], TraceAnswer(ClassesOfAnAbstractClass, "holder.Final.CarryOut();"));
+    }
+
+    [Fact]
+    public void Trace_MemberTheFrameworkDeclaresFirst_IsNotFollowedIntoEveryClass()
+    {
+        const string family = """
+            public abstract class Answer { }
+            public sealed class Late : Answer { public override string ToString() { _ = AnswerErrors.Late; return ""; } }
+            public sealed class Holder { public Answer Answer { get; init; } }
+            """;
+
+        Assert.Empty(TraceAnswer(family, "holder.Answer.ToString();"));
     }
 }

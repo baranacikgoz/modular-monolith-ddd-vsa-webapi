@@ -432,7 +432,7 @@ internal sealed class Evaluator(ProgramIndex index, MethodResolver resolver)
     {
         var receiverType = MethodResolver.ConcreteTypeOf(MethodResolver.ReceiverOf(call.Expression), frame, model);
         if (MethodResolver.TargetOf(call, model) is not { } target
-            || resolver.Resolve(target, call, receiverType) is not { } resolved
+            || resolver.Resolve(target, MethodResolver.ReceiverOf(call.Expression), receiverType) is not { } resolved
             || !index.TryGetBody(resolved, out var body)
             || body.Node is not MethodDeclarationSyntax declaration
             || SingleExpressionOf(declaration) is not { } expression)

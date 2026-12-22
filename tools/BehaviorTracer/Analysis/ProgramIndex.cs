@@ -26,6 +26,8 @@ internal sealed class ProgramIndex
     private readonly Dictionary<string, List<Implementation>> _implementations = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Dictionary<string, string>> _typeMethods = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _baseOf = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<string>> _derivedFrom = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _concrete = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _methodType = new(StringComparer.Ordinal);
     private readonly HashSet<string> _decorators = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Dictionary<string, ITypeSymbol>> _typeArguments = new(StringComparer.Ordinal);
@@ -91,6 +93,30 @@ internal sealed class ProgramIndex
         return null;
     }
 
+    /// <summary>Whether the class is declared in the analyzed code, not in the framework or a package.</summary>
+    public bool Declares(string typeKey) => _baseOf.ContainsKey(typeKey);
+
+    /// <summary>The classes an object of this declared class can be: the class itself and all below it, without the abstract ones.</summary>
+    public IReadOnlyList<string> ConcreteClassesOf(string typeKey)
+    {
+        var found = new List<string>();
+        var open = new Queue<string>([typeKey]);
+        while (open.TryDequeue(out var type))
+        {
+            if (_concrete.Contains(type))
+            {
+                found.Add(type);
+            }
+
+            foreach (var derived in _derivedFrom.GetValueOrDefault(type, []))
+            {
+                open.Enqueue(derived);
+            }
+        }
+
+        return found;
+    }
+
     private static string MethodSlot(string name, int arity) => $"{name}/{arity}";
 
     public static bool IsAnalyzed(SyntaxTree tree) =>
@@ -109,7 +135,7 @@ internal sealed class ProgramIndex
                     when model.GetDeclaredSymbol(node) is IMethodSymbol method:
                     AddBody(project.Name, node, model, method);
                     break;
-                case ClassDeclarationSyntax when model.GetDeclaredSymbol(node) is INamedTypeSymbol type:
+                case ClassDeclarationSyntax or RecordDeclarationSyntax when model.GetDeclaredSymbol(node) is INamedTypeSymbol type:
                     AddType(type);
                     break;
             }
@@ -150,9 +176,10 @@ internal sealed class ProgramIndex
 
     private void AddType(INamedTypeSymbol type)
     {
-        if (type.BaseType is { } baseType)
+        // The parts of a partial class are met one by one and name the same base.
+        if (type.BaseType is { } baseType && _baseOf.TryAdd(Key(type), Key(baseType)))
         {
-            _baseOf[Key(type)] = Key(baseType);
+            GetOrAdd(_derivedFrom, Key(baseType)).Add(Key(type));
         }
 
         if (type.IsAbstract)
@@ -160,6 +187,7 @@ internal sealed class ProgramIndex
             return;
         }
 
+        _concrete.Add(Key(type));
         AddTypeArguments(type);
 
         if (WrapsItsOwnInterface(type))

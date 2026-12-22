@@ -5,8 +5,9 @@ namespace BehaviorTracer.Analysis;
 
 /// <summary>
 ///     Decides which body a call runs. A virtual call is resolved only against the concrete class being walked:
-///     with no such class the answer is "unknown", never the base body. A base body that returns null must not decide
-///     what an override does, because that would close a branch that really runs.
+///     with no such class its value is "unknown", never what the base body returns. A base body that returns null must not
+///     decide what an override does, because that would close a branch that really runs. What such a call may do is still
+///     listed: <see cref="Overrides" /> gives the body of every class the object can be.
 /// </summary>
 internal sealed class MethodResolver(ProgramIndex index)
 {
@@ -38,12 +39,11 @@ internal sealed class MethodResolver(ProgramIndex index)
         return info.Symbol as IMethodSymbol ?? info.CandidateSymbols.OfType<IMethodSymbol>().FirstOrDefault();
     }
 
-    public string? Resolve(IMethodSymbol target, InvocationExpressionSyntax call, string? receiverType)
+    public string? Resolve(IMethodSymbol target, ExpressionSyntax? receiver, string? receiverType)
     {
         var original = target.ReducedFrom ?? target;
         var key = ProgramIndex.Key(original);
-        var overridable = original.IsVirtual || original.IsAbstract || original.IsOverride;
-        if (!overridable || call.Expression is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax })
+        if (!IsOverridable(original) || receiver is BaseExpressionSyntax)
         {
             return index.Bodies.ContainsKey(key) ? key : null;
         }
@@ -51,5 +51,38 @@ internal sealed class MethodResolver(ProgramIndex index)
         return receiverType is not null
             ? index.FindInHierarchy(receiverType, original.Name, original.Parameters.Length)
             : null;
+    }
+
+    /// <summary>
+    ///     Every body an overridable call can run when the class of the object is not certain, with the class it runs on.
+    ///     A member that the framework or a package declares first (ToString, Dispose) is left out: any class can override it, so
+    ///     the list would say nothing about the call.
+    /// </summary>
+    public IEnumerable<Implementation> Overrides(IMethodSymbol target, string declaredType)
+    {
+        if (!IsOverridable(target) || !index.Declares(ProgramIndex.Key(FirstDeclarationOf(target).ContainingType)))
+        {
+            yield break;
+        }
+
+        foreach (var type in index.ConcreteClassesOf(declaredType))
+        {
+            if (index.FindInHierarchy(type, target.Name, target.Parameters.Length) is { } body)
+            {
+                yield return new Implementation(body, type);
+            }
+        }
+    }
+
+    private static bool IsOverridable(IMethodSymbol method) => method.IsVirtual || method.IsAbstract || method.IsOverride;
+
+    private static IMethodSymbol FirstDeclarationOf(IMethodSymbol method)
+    {
+        while (method.OverriddenMethod is { } overridden)
+        {
+            method = overridden;
+        }
+
+        return method;
     }
 }

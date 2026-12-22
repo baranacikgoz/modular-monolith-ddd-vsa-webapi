@@ -171,19 +171,22 @@ internal sealed class Tracer
             return;
         }
 
-        // An extension method named through its receiver is declared under its static form.
-        var key = ProgramIndex.Key(group.ReducedFrom ?? group);
-        var receiver = MethodResolver.ReceiverOf(argument.Expression);
-        if (!_index.TryGetBody(key, out var body) || IsNoise(group) || !_log.TryOpen(scope, argument, out var when, out _))
+        if (IsNoise(group) || !_log.TryOpen(scope, argument, out var when, out _))
         {
             return;
         }
 
-        var arguments = new Value[body.Parameters.Count];
-        Array.Fill(arguments, Value.Unknown);
-        Enter(
-            scope, key, body, arguments, MethodResolver.ConcreteTypeOf(receiver, scope.Frame, scope.Body.Model),
-            _subjects.SubjectOf(scope, receiver, group), when, depth);
+        var receiver = MethodResolver.ReceiverOf(argument.Expression);
+        var subject = _subjects.SubjectOf(scope, receiver, group);
+        foreach (var (candidate, thisType) in Candidates(scope, receiver, group))
+        {
+            if (_index.TryGetBody(candidate, out var body))
+            {
+                var arguments = new Value[body.Parameters.Count];
+                Array.Fill(arguments, Value.Unknown);
+                Enter(scope, candidate, body, arguments, thisType, subject, when, depth);
+            }
+        }
     }
 
     private void Invocation(TraceScope scope, InvocationExpressionSyntax call, int depth)
@@ -357,7 +360,7 @@ internal sealed class Tracer
             NewArguments = _subjects.NewArguments(scope, call)
         };
         var arguments = _evaluator.BindArguments(call, target, scope.Body.Model, scope.Frame, 0);
-        foreach (var (candidate, thisType) in Candidates(scope, call, target, shown))
+        foreach (var (candidate, thisType) in Candidates(scope, MethodResolver.ReceiverOf(call.Expression), target))
         {
             if (_index.TryGetBody(candidate, out var body))
             {
@@ -390,15 +393,36 @@ internal sealed class Tracer
         Follow(scope.Run, _platform.Through(platform, new HashSet<string>(StringComparer.Ordinal) { key }), depth);
     }
 
-    private IEnumerable<(string Key, string? ThisType)> Candidates(TraceScope scope, InvocationExpressionSyntax call, IMethodSymbol target, IMethodSymbol shown)
+    // An extension method named through its receiver is declared under its static form.
+    private IEnumerable<(string Key, string? ThisType)> Candidates(TraceScope scope, ExpressionSyntax? receiver, IMethodSymbol target)
     {
+        var shown = target.ReducedFrom ?? target;
         if (shown.ContainingType.TypeKind == TypeKind.Interface)
         {
             return InterfaceCandidates(shown, scope.Run.Stack);
         }
 
-        var receiver = MethodResolver.ConcreteTypeOf(MethodResolver.ReceiverOf(call.Expression), scope.Frame, scope.Body.Model);
-        return _resolver.Resolve(target, call, receiver) is { } resolved ? [(resolved, receiver)] : [];
+        var concrete = MethodResolver.ConcreteTypeOf(receiver, scope.Frame, scope.Body.Model);
+        if (_resolver.Resolve(target, receiver, concrete) is { } resolved)
+        {
+            return [(resolved, concrete)];
+        }
+
+        return concrete is null
+            ? _resolver.Overrides(target, DeclaredTypeOf(scope, receiver, target)).Select(i => (i.MethodKey, (string?)i.ConcreteType))
+            : [];
+    }
+
+    // The narrowest class the code names for the object. A call on this inside a body is on the class that declares the body.
+    private string DeclaredTypeOf(TraceScope scope, ExpressionSyntax? receiver, IMethodSymbol target)
+    {
+        if (receiver is null or ThisExpressionSyntax)
+        {
+            return _index.DeclaringType(scope.Key) ?? ProgramIndex.Key(target.ContainingType);
+        }
+
+        return ProgramIndex.Key(
+            scope.Body.Model.GetTypeInfo(receiver).Type is INamedTypeSymbol { TypeKind: TypeKind.Class } type ? type : target.ContainingType);
     }
 
     // The outermost decorator of an interface carries the business rule (a gate, a throttle) and is walked first. The

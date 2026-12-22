@@ -37,7 +37,7 @@ internal sealed class PlatformWalk(ProgramIndex index, MethodResolver resolver, 
         var onItself = !target.IsStatic && receiver is null or ThisExpressionSyntax;
         var thisType = onItself ? platform.Frame.ThisType : null;
         var key = onItself
-            ? resolver.Resolve(target, call, thisType)
+            ? resolver.Resolve(target, receiver, thisType)
             : ProgramIndex.Key(target.ReducedFrom ?? target);
         if (key is null || !index.TryGetBody(key, out var body) || !seen.Add(key) || !log.TryOpen(platform, call, out var when, out _))
         {

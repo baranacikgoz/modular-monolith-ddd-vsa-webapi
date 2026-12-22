@@ -1187,12 +1187,6 @@
     "ast_hash": "48155a6a2befa7af9718bb1ed401027c",
     "semantic_hash": ""
   },
-  "src/Modules/IAM/IAM.Infrastructure/Captcha/Services/CachedCaptchaService.cs": {
-    "mtime": 1779899541.6885707,
-    "seen": 1788521409.363907,
-    "ast_hash": "63931978c5ffbe0173f3496e628630e8",
-    "semantic_hash": "63931978c5ffbe0173f3496e628630e8"
-  },
   "src/Modules/IAM/IAM.Infrastructure/Captcha/Services/DummyCaptchaService.cs": {
     "mtime": 1779899541.6886587,
     "seen": 1788521409.363908,
@@ -2082,9 +2076,9 @@
     "semantic_hash": ""
   },
   "docker-compose.yml": {
-    "mtime": 1797596232.540767,
-    "seen": 1797596237.2343109,
-    "ast_hash": "4fe5f7d8085523acbfe2e34305ef4819",
+    "mtime": 1797673071.7890975,
+    "seen": 1797673414.71366,
+    "ast_hash": "a61668a0ec947fded4eb99fbd5867e89",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {

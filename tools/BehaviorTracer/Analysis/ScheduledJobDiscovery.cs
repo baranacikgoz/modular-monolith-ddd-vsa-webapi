@@ -49,7 +49,7 @@ internal static class ScheduledJobDiscovery
         }
 
         var jobType = JobTypeOf(call, target, model);
-        if (new MethodResolver(index).Resolve(target, call, jobType) is not { } key || !index.TryGetBody(key, out _))
+        if (new MethodResolver(index).Resolve(target, MethodResolver.ReceiverOf(call.Expression), jobType) is not { } key || !index.TryGetBody(key, out _))
         {
             unresolved.Add(new UnresolvedRegistration(where, "the job method has no body in the analyzed projects"));
             return;
