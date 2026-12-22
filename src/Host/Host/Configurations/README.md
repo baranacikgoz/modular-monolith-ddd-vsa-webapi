@@ -85,9 +85,10 @@ init-container / secret volume. Checklist:
    - `otp.json` → remove `DummyCode`
    - `secretProtection.json` → `SecretProtectionOptions.EncryptionKey` (the checked-in key is rejected outside
      `Development`, also inside `PreviousEncryptionKeys`). To rotate it, move the old key to
-     `PreviousEncryptionKeys`, set the new one and deploy, wait for the Inventory re-protect sweep
-     (`InventoryOptions.WarehouseSecretReprotectCron`) to rewrite the stored values, then remove the old key.
-     A value whose key is in neither place cannot be decrypted
+     `PreviousEncryptionKeys`, set the new one and deploy, wait until every enabled module that stores a value
+     through `SecretProtector` has rewritten its values, then remove the old key. Each such module has a
+     re-protect sweep of its own, for example `WarehouseSecretReprotectCron` in `inventory.json`, and the sweep
+     of a module that is not enabled does not run. A value whose key is in neither place cannot be decrypted
 3. Set the structural values for your network: `reverseProxy.json` `TrustedNetworks`,
    `cors.json` `AllowedOrigins`, `modules.json` `EnabledModules`. Check the values that depend on your
    business: `alertRecipients.json` `RoleName` (a realm role that has members) and the alert email
