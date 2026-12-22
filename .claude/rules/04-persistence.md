@@ -23,7 +23,9 @@ paths:
 
 ### Writes
 
-- Never change an aggregate past its method. The one exception is a contended counter, changed by a single conditional `UPDATE ... RETURNING` whose condition carries the invariant, after which the aggregate records the result and raises the event.
+- Never change an aggregate past its method. Two exceptions:
+  - a contended counter, changed by a single conditional `UPDATE ... RETURNING` whose condition carries the invariant, after which the aggregate records the result and raises the event;
+  - the stored form of a value the aggregate holds in clear, when only its encryption key changes: a single `UPDATE` that takes a row only while it still holds the text that was read. The aggregate did not change, so no event is raised. A value the aggregate itself holds encrypted is not this case and goes through a method.
 - Never hand an aggregate method the id of its own child: the caller resolves the child from the loaded aggregate.
 - Never give a child entity a public mutator: the root holds the rule that spans its children, such as a status gate.
 - Never raise an event when nothing changed: a job that touches every row would write an audit row for each.
