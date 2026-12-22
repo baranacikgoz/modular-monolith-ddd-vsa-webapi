@@ -33,6 +33,9 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
 
+      - name: Agent hooks (a project reference into another module is blocked)
+        run: python3 -m unittest discover -s .claude/hooks
+
       - name: Restore & Build
         run: dotnet build src/Host/Host/Host.csproj --configuration Release
 
