@@ -1,7 +1,7 @@
 # Graph Report - modular-monolith-ddd-vsa-webapi  (2026-12-22)
 
 ## Corpus Check
-- 997 files · ~205,507 words
+- 997 files · ~205,505 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 196,367 output
 
 ## Graph Freshness
-- Built from commit: `e71f9b3d`
+- Built from commit: `c5757f04`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

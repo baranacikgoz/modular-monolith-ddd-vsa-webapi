@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Common.IntegrationEvents;
 using NetArchTest.Rules;
 using Xunit;
@@ -38,6 +39,28 @@ public sealed class ModuleBoundaryTests
                 $"{module}.Domain has forbidden cross-module dependencies: "
                 + string.Join(", ", result.FailingTypes?.Select(t => t.FullName) ?? []));
         }
+    }
+
+    /// <summary>
+    /// No project of a module, its tests included, may reference a project of another module.
+    /// </summary>
+    [Fact]
+    public void ModuleProjects_MustNotReference_ProjectsOfOtherModules()
+    {
+        var modules = Path.Combine(TestPaths.RepositoryRoot, "src", "Modules");
+        var projects = Directory.GetFiles(modules, "*.csproj", SearchOption.AllDirectories);
+
+        var offenders =
+            from project in projects
+            from reference in XDocument.Load(project).Descendants().Where(e => e.Name.LocalName == "ProjectReference")
+            let include = reference.Attribute("Include")!.Value.Replace('\\', '/')
+            let target = Path.GetRelativePath(modules, Path.GetFullPath(include, Path.GetDirectoryName(project)!))
+            let module = target.Split(Path.DirectorySeparatorChar)[0]
+            where module != ".." && module != Path.GetRelativePath(modules, project).Split(Path.DirectorySeparatorChar)[0]
+            select $"{Path.GetFileName(project)} -> {include}";
+
+        Assert.NotEmpty(projects);
+        Assert.Empty(offenders);
     }
 
     /// <summary>
