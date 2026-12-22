@@ -79,7 +79,8 @@ internal sealed class StateWrites(ProgramIndex index, Evaluator evaluator, Subje
         }
 
         var holdsNothing = building || PathConditions.RequiresNull(at, scope.Body.Node, target);
-        EmitRows(scope, at, _rows.OfAssignment(property.ContainingType, property.Type, value, written, holdsNothing));
+        var given = Subjects.RowsGiven(scope, PersistenceModel.Held(property.Type), value is null ? [] : [value]);
+        EmitRows(scope, at, _rows.OfAssignment(property.ContainingType, property.Type, given, value, written, holdsNothing));
 
         // A setter with a body does more than store; a write to the backing field does not run it.
         if (symbol is IPropertySymbol && property.SetMethod is { } setter)
@@ -94,15 +95,8 @@ internal sealed class StateWrites(ProgramIndex index, Evaluator evaluator, Subje
         }
     }
 
-    // What the card calls the type whose state a write changes: a domain or row type by its own name, and a base class
-    // of a row type by the name of the row the write works on. Null when the write changes no such state.
-    private string? StateOwner(TraceScope scope, IPropertySymbol property, ExpressionSyntax target)
-    {
-        var declaring = property.ContainingType;
-        var ownName = property.ContainingNamespace?.ToString()?.Contains(Conventions.DomainNamespacePart, StringComparison.Ordinal) == true
-                      || index.Persistence.IsRow(declaring);
-        return ownName ? declaring.Name : subjects.RowOn(Subjects.WrittenObject(scope, target), declaring)?.Name;
-    }
+    private string? StateOwner(TraceScope scope, IPropertySymbol property, ExpressionSyntax target) =>
+        subjects.StateOwner(Subjects.WrittenObject(scope, target), property.ContainingType);
 
     // A write to an object that is only being built: in its initializer, or to an object that is new.
     private bool Builds(TraceScope scope, SyntaxNode at, ExpressionSyntax target) =>
@@ -166,7 +160,8 @@ internal sealed class StateWrites(ProgramIndex index, Evaluator evaluator, Subje
         }
 
         var building = subjects.IsNewObject(scope, MethodResolver.ReceiverOf(collection));
-        EmitRows(scope, call, _rows.OfCollectionCall(member.ContainingType, type, shown.Name, building));
+        var given = Subjects.RowsGiven(scope, PersistenceModel.Held(type), Arguments(call));
+        EmitRows(scope, call, _rows.OfCollectionCall(member.ContainingType, type, given, shown.Name, building));
     }
 
     private static bool InDomainType(TraceScope scope)
@@ -180,11 +175,11 @@ internal sealed class StateWrites(ProgramIndex index, Evaluator evaluator, Subje
     {
         if (shown.ContainingType.Name == Conventions.DbSetType && shown.Name is "Add" or "AddRange")
         {
-            log.Emit(scope, call, EffectKind.Inserts, scope.Frame.Subject.Bound(shown.ContainingType.TypeArguments[0]).Name, null);
+            EmitRows(scope, call, RowChanges.OfInsertion(Subjects.RowsGiven(scope, shown.ContainingType.TypeArguments[0], Arguments(call))));
         }
         else if (shown.ContainingType.Name == Conventions.DbSetType && shown.Name is "Remove" or "RemoveRange")
         {
-            EmitRows(scope, call, _rows.OfDeletion(scope.Frame.Subject.Bound(shown.ContainingType.TypeArguments[0])));
+            EmitRows(scope, call, _rows.OfDeletion(Subjects.RowsGiven(scope, shown.ContainingType.TypeArguments[0], Arguments(call))));
         }
         else if (Conventions.RawSql.Contains(shown.Name))
         {
@@ -242,6 +237,9 @@ internal sealed class StateWrites(ProgramIndex index, Evaluator evaluator, Subje
             scope, call, EffectKind.Writes, $"{scope.Frame.Subject.Bound(row).Name}.{name}",
             written is ConstantValue ? written.ToString() : null);
     }
+
+    private static IEnumerable<ExpressionSyntax> Arguments(InvocationExpressionSyntax call) =>
+        call.ArgumentList.Arguments.Select(argument => argument.Expression);
 
     private void EmitRows(TraceScope scope, SyntaxNode at, IEnumerable<RowChange> changes)
     {

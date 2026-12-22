@@ -115,8 +115,6 @@ internal sealed class PersistenceModel
     /// <summary>The names of the rows that are deleted together with a row of this type, the dependents of its dependents included.</summary>
     public IReadOnlyList<string> DeletedWith(ITypeSymbol row) => Cascaded(SelfAndBases(row).Select(ProgramIndex.Key), d => d.Cascades);
 
-    public IReadOnlyList<string> DeletedWith(string rowKey) => Cascaded([rowKey], d => d.Cascades);
-
     /// <summary>The same for a statement that goes past the change tracker: only what the database deletes by itself.</summary>
     public IReadOnlyList<string> DeletedByTheDatabaseWith(ITypeSymbol row) =>
         Cascaded(SelfAndBases(row).Select(ProgramIndex.Key), d => d.Cascade == Cascade.Database);
@@ -321,6 +319,9 @@ internal sealed class PersistenceModel
 
     private static bool IsOfTheMapper(INamedTypeSymbol type) =>
         type.ContainingNamespace?.ToDisplayString().StartsWith(Conventions.MapperNamespace, StringComparison.Ordinal) == true;
+
+    public static bool IsOrDerivesFrom(ITypeSymbol type, ITypeSymbol ancestor) =>
+        SelfAndBases(type).Any(t => SymbolEqualityComparer.Default.Equals(t.OriginalDefinition, ancestor.OriginalDefinition));
 
     private static IEnumerable<ITypeSymbol> SelfAndBases(ITypeSymbol? type)
     {

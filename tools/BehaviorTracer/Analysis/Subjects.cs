@@ -34,7 +34,9 @@ internal sealed class Subjects(ProgramIndex index, Newness newness)
 
         return index.Persistence.IsValue(property.ContainingType)
             ? HolderOf(scope, MethodResolver.ReceiverOf(receiver), property.ContainingType)
-            : new Holder(property.ContainingType.Name, property.Name);
+            : new Holder(
+                StateOwner(ObjectOf(scope, MethodResolver.ReceiverOf(receiver)), property.ContainingType) ?? property.ContainingType.Name,
+                property.Name);
     }
 
     // The type of the object whose member is written: the receiver, the object an initializer fills, or this.
@@ -51,20 +53,42 @@ internal sealed class Subjects(ProgramIndex index, Newness newness)
     // The row type that code declared by this type works on, when the object is a row of it.
     public ITypeSymbol? RowOn(ITypeSymbol? on, INamedTypeSymbol declaring)
     {
-        if (!index.Persistence.IsRow(on))
+        return on is not null && index.Persistence.IsRow(on) && PersistenceModel.IsOrDerivesFrom(on, declaring) ? on : null;
+    }
+
+    /// <summary>
+    ///     What the card calls the type whose state a write changes. A row goes by the type of the object the write works on,
+    ///     because a table can hold rows derived from the one that declares the member. A domain type that is no row goes by
+    ///     its own name, any other base class by the name of the row. Null when the write changes no such state.
+    /// </summary>
+    public string? StateOwner(ITypeSymbol? on, INamedTypeSymbol declaring)
+    {
+        var row = RowOn(on, declaring);
+        if (index.Persistence.IsRow(declaring))
         {
-            return null;
+            return (row ?? declaring).Name;
         }
 
-        for (var type = on; type is not null; type = type.BaseType)
-        {
-            if (SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, declaring.OriginalDefinition))
-            {
-                return on;
-            }
-        }
+        return declaring.ContainingNamespace?.ToString()?.Contains(Conventions.DomainNamespacePart, StringComparison.Ordinal) == true
+            ? declaring.Name
+            : row?.Name;
+    }
 
-        return null;
+    /// <summary>
+    ///     The types of the rows a call or an assignment hands over, as exactly as the code says them: an argument of a type
+    ///     derived from the declared one is a row of its own type. The declared type where no expression says more.
+    /// </summary>
+    public static IReadOnlyList<ITypeSymbol> RowsGiven(TraceScope scope, ITypeSymbol declared, IEnumerable<ExpressionSyntax> given)
+    {
+        var row = scope.Frame.Subject.Bound(declared);
+        var types = given
+            .Select(expression => scope.Body.Model.GetTypeInfo(expression).Type)
+            .OfType<ITypeSymbol>()
+            .Select(type => scope.Frame.Subject.Bound(PersistenceModel.Held(type)))
+            .Where(type => PersistenceModel.IsOrDerivesFrom(type, row))
+            .Distinct<ITypeSymbol>(SymbolEqualityComparer.Default)
+            .ToList();
+        return types.Count == 0 ? [row] : types;
     }
 
     public bool IsNewObject(TraceScope scope, ExpressionSyntax? receiver) =>
