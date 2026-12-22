@@ -68,8 +68,8 @@
       db: { en: 'schema Notifications', tr: 'Notifications şeması' },
       routes: [['PUT', '/notifications/devices/current/push-token', 'devices:update-own'], ['WS', '/hubs/notifications', 'any signed-in user']],
       jobs: ['DeviceRegistryReconciliationService', 'AlertRecipientsReconciliationJob'],
-      publishes: ['CriticalAlertRaisedIntegrationEvent'],
-      consumes: ['StockLowThresholdCrossedIntegrationEvent', 'CriticalAlertRaisedIntegrationEvent'],
+      publishes: ['CriticalAlertRaisedIntegrationEvent', 'EmailSentIntegrationEvent', 'EmailNotSentIntegrationEvent'],
+      consumes: ['StockLowThresholdCrossedIntegrationEvent', 'CriticalAlertRaisedIntegrationEvent', 'EmailRequestedIntegrationEvent'],
       serves: ['SendPhoneOtp', 'VerifyPhoneOtp', 'SendEmailOtp', 'VerifyEmailOtp', 'IssueVerificationToken', 'SendSecurityAlert', 'BindDeviceSession', 'DeactivateDeviceSessions', 'GetDeviceSessions'],
       calls: ['GetActiveSessionIds', 'GetUsersInRolePage'],
       test: 'make test-notifications'

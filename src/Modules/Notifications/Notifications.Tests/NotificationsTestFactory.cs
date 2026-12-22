@@ -1,3 +1,4 @@
+using Common.Application.Storage;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
 using Common.Tests;
@@ -42,6 +43,9 @@ public class NotificationsTestFactory : IntegrationTestFactory
             services.AddSingleton(Substitute.For<IEmailGateway>());
             services.AddSingleton(Substitute.For<ISmsGateway>());
             services.AddSingleton(Substitute.For<INotificationDispatcher>());
+
+            // The files of an e-mail come from the object store, which these tests do not run.
+            services.AddSingleton(Substitute.For<IPrivateObjectStore>());
 
             // FCM is an external API; substitute it so push-dependent tests can assert on delivery
             // without depending on the DummyPushGateway's no-op behavior.

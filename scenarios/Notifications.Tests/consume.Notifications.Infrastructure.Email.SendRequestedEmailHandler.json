@@ -1,0 +1,79 @@
+{
+  "entry": "consume Notifications.Infrastructure.Email.SendRequestedEmailHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_FileCannotBeRead_SendsNothingAndFailsTheDelivery",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IPrivateObjectStore.DownloadAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_GatewayRefuses_SaysWhyAndDoesNotTryAgain(reason: \"ProviderUnavailable\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "EmailNotSentIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync"
+      ],
+      "refusals": [
+        "ProviderUnavailable"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_GatewayRefuses_SaysWhyAndDoesNotTryAgain(reason: \"Rejected\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "EmailNotSentIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync"
+      ],
+      "refusals": [
+        "Rejected"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_GatewayRefuses_SaysWhyAndDoesNotTryAgain(reason: \"Throttled\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "EmailNotSentIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync"
+      ],
+      "refusals": [
+        "Throttled"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_RequestWithFiles_SendsThemAndSaysItWasSent",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "EmailSentIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync",
+        "IPrivateObjectStore.DownloadAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Email.SendRequestedEmailHandlerTests.Consume_SameRequestDeliveredTwice_SendsOneEmail",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [
+        "EmailSentIntegrationEvent"
+      ],
+      "outboundCalls": [
+        "IEmailGateway.SendAsync"
+      ]
+    }
+  ]
+}
