@@ -4,15 +4,15 @@ using FluentValidation;
 namespace Common.Application.Options;
 
 /// <summary>
-///     Tunables of the critical alert fan-out: which realm role's members receive the alert email, how often the local
-///     list of their addresses is re-read from IAM, and the text of the alert email. In the templates {0} is the alert
+///     Tunables of the critical alert fan-out: which realm role's members receive the alert email and SMS, how often the
+///     local list of their addresses and numbers is re-read from IAM, and the text of the alert email. In the templates {0} is the alert
 ///     title and {1} its message.
 /// </summary>
 public class AlertRecipientsOptions
 {
     /// <summary>
-    ///     Realm role whose members Notifications keeps an email list for. A critical alert addressed to this role is
-    ///     emailed to that list; an alert addressed to any other role is only pushed to the role's connected users.
+    ///     Realm role whose members Notifications keeps a list of. A critical alert addressed to this role is
+    ///     emailed and texted to that list; an alert addressed to any other role is only pushed to the role's connected users.
     /// </summary>
     public required string RoleName { get; set; }
 

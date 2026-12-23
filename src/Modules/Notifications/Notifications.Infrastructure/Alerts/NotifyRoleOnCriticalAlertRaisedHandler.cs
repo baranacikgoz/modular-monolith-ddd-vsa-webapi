@@ -1,10 +1,8 @@
 using System.Net;
-using System.Text.RegularExpressions;
 using Common.Application.EventBus;
 using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
 using Common.IntegrationEvents;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Email;
@@ -18,14 +16,15 @@ namespace Notifications.Infrastructure.Alerts;
 /// <summary>
 ///     Delivers a critical alert addressed to a role: pushes it to every user connected right now who holds the role, and
 ///     emails the projected recipients when the role is the one <see cref="AlertRecipientsOptions.RoleName" /> keeps a list
-///     for. There is no persisted feed, so the push reaches only users connected now; the email is the durable channel.
+///     for. There is no persisted feed, so the push reaches only users connected now; the email is a durable channel, and
+///     so is the SMS of <see cref="TextRoleOnCriticalAlertRaisedHandler" />.
 ///     Best effort per channel and per address: a failure is logged and never thrown, because a retry of this consumer would
 ///     send the same email again to the addresses that already got it.
 /// </summary>
 public sealed partial class NotifyRoleOnCriticalAlertRaisedHandler(
     INotificationDispatcher dispatcher,
     IEmailGateway emailGateway,
-    INotificationsDbContext dbContext,
+    AlertRecipientDirectory directory,
     IOptions<AlertRecipientsOptions> alertOptions,
     IFusionCache cache,
     IOptions<CachingOptions> cachingOptions,
@@ -39,28 +38,23 @@ public sealed partial class NotifyRoleOnCriticalAlertRaisedHandler(
     {
         await PushAsync(@event, cancellationToken);
 
-        var options = alertOptions.Value;
-        if (!string.Equals(@event.RoleName, options.RoleName, StringComparison.Ordinal))
+        if (!directory.KeepsListOf(@event.RoleName))
         {
             LogNoEmailListForRole(logger, @event.Id, @event.RoleName);
             return;
         }
 
-        var recipients = await dbContext.AlertRecipients
-            .AsNoTracking()
-            .TagWith(nameof(ProcessAsync))
-            .Select(r => r.Email)
-            .ToListAsync(cancellationToken);
-
+        var recipients = await directory.EmailsAsync(cancellationToken);
         if (recipients.Count == 0)
         {
             LogNoRecipients(logger, @event.Id, @event.RoleName);
             return;
         }
 
-        var subject = Fill(options.EmailSubjectTemplate, @event.Title.ReplaceLineEndings(" "), @event.Message.ReplaceLineEndings(" "));
-        var html = Fill(options.EmailHtmlBodyTemplate, WebUtility.HtmlEncode(@event.Title), WebUtility.HtmlEncode(@event.Message));
-        var text = Fill(options.EmailTextBodyTemplate, @event.Title, @event.Message);
+        var options = alertOptions.Value;
+        var subject = AlertTemplate.Fill(options.EmailSubjectTemplate, @event.Title.ReplaceLineEndings(" "), @event.Message.ReplaceLineEndings(" "));
+        var html = AlertTemplate.Fill(options.EmailHtmlBodyTemplate, WebUtility.HtmlEncode(@event.Title), WebUtility.HtmlEncode(@event.Message));
+        var text = AlertTemplate.Fill(options.EmailTextBodyTemplate, @event.Title, @event.Message);
 
         foreach (var email in recipients)
         {
@@ -99,16 +93,6 @@ public sealed partial class NotifyRoleOnCriticalAlertRaisedHandler(
         }
     }
 
-    // One pass over the template, so a placeholder-looking text inside the title is never substituted again. Plain
-    // substitution rather than string.Format: an HTML body legitimately contains braces.
-    private static string Fill(string template, string title, string message)
-    {
-        return PlaceholderPattern().Replace(template, match => match.Value == "{0}" ? title : message);
-    }
-
-    [GeneratedRegex(@"\{[01]\}")]
-    private static partial Regex PlaceholderPattern();
-
     [LoggerMessage(Level = LogLevel.Warning, Message = "Pushing the critical alert {AlertId} to the {RoleName} role group failed.")]
     private static partial void LogPushFailed(ILogger logger, Guid alertId, string roleName, Exception exception);
 
@@ -117,7 +101,7 @@ public sealed partial class NotifyRoleOnCriticalAlertRaisedHandler(
     private static partial void LogNoEmailListForRole(ILogger logger, Guid alertId, string roleName);
 
     [LoggerMessage(Level = LogLevel.Warning,
-        Message = "Critical alert {AlertId} for role {RoleName} has no email recipient (the alert recipients projection is empty).")]
+        Message = "Critical alert {AlertId} for role {RoleName} has no email recipient (no row of the alert recipients projection has an email).")]
     private static partial void LogNoRecipients(ILogger logger, Guid alertId, string roleName);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Critical alert {AlertId} email was not sent: {ErrorKey}.")]

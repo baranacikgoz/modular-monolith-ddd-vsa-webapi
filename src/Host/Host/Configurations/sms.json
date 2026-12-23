@@ -15,6 +15,10 @@
       "Otp": {
         "en": "Your verification code is: {0}. Do not share it with anyone.",
         "tr": "Doğrulama kodunuz: {0}. Kimseyle paylaşmayın."
+      },
+      "CriticalAlert": {
+        "en": "Critical alert: {0}. {1}",
+        "tr": "Kritik uyarı: {0}. {1}"
       }
     }
   }

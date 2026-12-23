@@ -5,7 +5,6 @@ using Common.Infrastructure.Resiliency;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Notifications.Infrastructure.Otp;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Sms.NetGsm;
 using ZiggyCreatures.Caching.Fusion;
@@ -20,7 +19,9 @@ internal static class Setup
     {
         var smsOptions = configuration.GetSection(nameof(SmsOptions)).Get<SmsOptions>()
             ?? throw new InvalidOperationException($"Configuration for {nameof(SmsOptions)} is null.");
-        configuration.RequireOtpTemplateForDefaultCulture(() => smsOptions.Templates.Otp.Keys, nameof(SmsOptions));
+        configuration.RequireTemplateForDefaultCulture(() => smsOptions.Templates.Otp.Keys, $"{nameof(SmsOptions)}:Templates:Otp");
+        configuration.RequireTemplateForDefaultCulture(
+            () => smsOptions.Templates.CriticalAlert.Keys, $"{nameof(SmsOptions)}:Templates:CriticalAlert");
 
         return smsOptions.Provider switch
         {

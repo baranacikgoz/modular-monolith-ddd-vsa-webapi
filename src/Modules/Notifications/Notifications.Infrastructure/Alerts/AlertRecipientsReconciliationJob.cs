@@ -16,9 +16,9 @@ public sealed record AlertRecipientsCursor(int Skip);
 /// <summary>
 ///     Recurring heal of <see cref="AlertRecipient" /> from IAM, page by page through <see cref="GetUsersInRolePageRequest" />.
 ///     IAM publishes no event when a user gains or loses the role, so this run is the only way the list follows it.
-///     Members without an email are skipped (nothing to send to). After a run that read the whole role and found at least
+///     Members with neither an email nor a phone number are skipped (nothing to send to). After a run that read the whole role and found at least
 ///     one member, rows it did not see are removed. A run that finds nobody removes nothing: an empty role is more likely
-///     an identity-provider fault than the truth, and keeping a stale address is the safe side for an alert.
+///     an identity-provider fault than the truth, and keeping a stale recipient is the safe side for an alert.
 /// </summary>
 public sealed partial class AlertRecipientsReconciliationJob(
     INotificationsDbContext dbContext,
@@ -65,7 +65,7 @@ public sealed partial class AlertRecipientsReconciliationJob(
             var response = await usersClient.SendAsync(new GetUsersInRolePageRequest(roleName, skip, pageSize), cancellationToken);
             skip += pageSize;
 
-            var users = response.Users.Where(u => !string.IsNullOrWhiteSpace(u.Email)).ToList();
+            var users = response.Users.Where(u => ContactOf(u) is not null).ToList();
 
             if (!response.HasMore)
             {
@@ -73,7 +73,7 @@ public sealed partial class AlertRecipientsReconciliationJob(
                 return (users, null);
             }
 
-            // The base run ends on an empty page, so a page whose members are all disabled or without an email is skipped here.
+            // The base run ends on an empty page, so a page whose members are all disabled or out of reach is skipped here.
             if (users.Count > 0)
             {
                 return (users, new AlertRecipientsCursor(skip));
@@ -95,21 +95,24 @@ public sealed partial class AlertRecipientsReconciliationJob(
 
         foreach (var user in users)
         {
-            var email = user.Email!.Trim();
+            // A page holds only members with a contact.
+            var contact = ContactOf(user)!;
             if (existing.TryGetValue(user.Id, out var row))
             {
-                row.Refresh(email, now);
+                row.Refresh(contact, now);
             }
             else
             {
-                dbContext.AlertRecipients.Add(AlertRecipient.Create(user.Id, email, now));
+                dbContext.AlertRecipients.Add(AlertRecipient.Create(user.Id, contact, now));
             }
         }
 
         return 0;
     }
 
+    private static AlertContact? ContactOf(RoleUserSummary user) => AlertContact.Of(user.Email, user.PhoneNumber);
+
     [LoggerMessage(Level = LogLevel.Information,
-        Message = "Alert recipients reconcile removed {Count} addresses of users that no longer hold the {RoleName} role.")]
+        Message = "Alert recipients reconcile removed {Count} recipients that no longer hold the {RoleName} role.")]
     private static partial void LogRecipientsRemoved(ILogger logger, int count, string roleName);
 }

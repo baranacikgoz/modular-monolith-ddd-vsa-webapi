@@ -2,6 +2,20 @@
   "entry": "sweep Notifications.Infrastructure.Alerts.AlertRecipientsReconciliationJob.ReconcileAsync",
   "scenarios": [
     {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_ChangedAndClearedPhoneNumbers_FollowTheUser",
+      "rows": [
+        "AlertRecipient Modified: LastSeenOn, PhoneNumber",
+        "AlertRecipient Modified: LastSeenOn, PhoneNumber"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest",
+        "GetUsersInRolePageRequest"
+      ]
+    },
+    {
       "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_ChangedEmail_IsRefreshedAndNothingIsRemoved",
       "rows": [
         "AlertRecipient Modified: Email, LastSeenOn"
@@ -14,7 +28,21 @@
       ]
     },
     {
-      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_MembersAcrossPages_AreAddedAndOnesWithoutAnEmailSkipped",
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_MemberWithOnlyAPhoneNumber_IsKeptWithoutAnEmail",
+      "rows": [
+        "AlertRecipient Added",
+        "AlertRecipient Added"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [],
+      "requests": [
+        "GetUsersInRolePageRequest",
+        "GetUsersInRolePageRequest"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.AlertRecipientsReconciliationJobTests.Reconcile_MembersAcrossPages_AreAddedAndOnesWithNothingToSendToSkipped",
       "rows": [
         "AlertRecipient Added",
         "AlertRecipient Added"

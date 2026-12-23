@@ -34,7 +34,7 @@ public sealed class NotifyRoleOnCriticalAlertRaisedHandlerTests(NotificationsTes
         var db = Scope.ServiceProvider.GetRequiredService<INotificationsDbContext>();
         foreach (var email in emails)
         {
-            db.AlertRecipients.Add(AlertRecipient.Create(new ApplicationUserId(TestIds.Next()), email, HostNow));
+            db.AlertRecipients.Add(AlertRecipient.Create(new ApplicationUserId(TestIds.Next()), AlertContact.Of(email, null)!, HostNow));
         }
 
         await db.SaveChangesAsync();
@@ -161,6 +161,23 @@ public sealed class NotifyRoleOnCriticalAlertRaisedHandlerTests(NotificationsTes
         }
 
         await EmailGateway.Received(1).SendAsync(Arg.Is<EmailMessage>(m => m.To == "good@example.com"), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Consume_RecipientWithOnlyAPhoneNumber_IsNotEmailed()
+    {
+        await SeedRecipientsAsync("one@example.com");
+        var db = Scope.ServiceProvider.GetRequiredService<INotificationsDbContext>();
+        db.AlertRecipients.Add(AlertRecipient.Create(new ApplicationUserId(TestIds.Next()), AlertContact.Of(null, "905550000001")!, HostNow));
+        await db.SaveChangesAsync();
+
+        using (Act())
+        {
+            await DeliverAsync(Alert());
+        }
+
+        await EmailGateway.Received(1).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+        await EmailGateway.Received(1).SendAsync(Arg.Is<EmailMessage>(m => m.To == "one@example.com"), Arg.Any<CancellationToken>());
     }
 
     [Fact]

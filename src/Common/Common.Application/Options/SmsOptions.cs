@@ -68,6 +68,12 @@ public class SmsTemplatesOptions
 {
     /// <summary>Language code (e.g. "en", "tr") -> template. Must contain "{0}" as the OTP placeholder.</summary>
     public Dictionary<string, string> Otp { get; } = [];
+
+    /// <summary>
+    ///     Language code (e.g. "en", "tr") -> text of a critical alert. "{0}" is the title of the alert and must be there, "{1}"
+    ///     its message: leaving the message out keeps the SMS short.
+    /// </summary>
+    public Dictionary<string, string> CriticalAlert { get; } = [];
 }
 
 public class SmsOptionsValidator : CustomValidator<SmsOptions>
@@ -81,6 +87,14 @@ public class SmsOptionsValidator : CustomValidator<SmsOptions>
         RuleForEach(o => o.Templates.Otp)
             .Must(kv => kv.Value.Contains("{0}", StringComparison.Ordinal))
             .WithMessage("Each Templates.Otp value must contain '{0}' as the OTP placeholder.");
+
+        RuleFor(o => o.Templates.CriticalAlert)
+            .NotEmpty()
+            .WithMessage("Templates.CriticalAlert must contain at least one entry.");
+
+        RuleForEach(o => o.Templates.CriticalAlert)
+            .Must(kv => kv.Value.Contains("{0}", StringComparison.Ordinal))
+            .WithMessage("Each Templates.CriticalAlert value must contain '{0}' as the title placeholder.");
 
         RuleFor(o => o.ThrottleCounterTtlHours)
             .GreaterThanOrEqualTo(24)
