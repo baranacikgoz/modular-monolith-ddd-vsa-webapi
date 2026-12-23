@@ -11,6 +11,7 @@ using Notifications.Infrastructure.Hubs;
 using Notifications.Infrastructure.Otp;
 using Notifications.Infrastructure.Persistence;
 using Notifications.Infrastructure.Push;
+using Notifications.Infrastructure.Quotas;
 using Notifications.Infrastructure.Sms;
 using Notifications.Infrastructure.Telemetry;
 using SharpGrip.FluentValidation.AutoValidation.Endpoints.Extensions;
@@ -27,6 +28,7 @@ public sealed class NotificationsModule : IModule
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddPersistence();
+        services.AddSendQuotas(configuration);
         services.AddNotificationServices(configuration);
         services.AddEmailServices(configuration);
         services.AddNotificationsSignalR(configuration);

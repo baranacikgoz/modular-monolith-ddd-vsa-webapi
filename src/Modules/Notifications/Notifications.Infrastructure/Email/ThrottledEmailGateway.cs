@@ -5,8 +5,8 @@ using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Email;
+using Notifications.Application.Quotas;
 using Notifications.Infrastructure.Telemetry;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace Notifications.Infrastructure.Email;
 
@@ -19,7 +19,7 @@ namespace Notifications.Infrastructure.Email;
 /// </summary>
 internal sealed class ThrottledEmailGateway(
     IEmailGateway decoree,
-    IFusionCache cache,
+    ISendQuota quota,
     IOptions<EmailOptions> optionsProvider
 ) : IEmailGateway
 {
@@ -39,29 +39,30 @@ internal sealed class ThrottledEmailGateway(
         var addressKey = $"email:count:address:{Hash(normalizedTo)}:{today}";
         var globalKey = $"email:count:global:{today}";
 
-        var addressCount = await cache.GetOrDefaultAsync<int>(addressKey, token: cancellationToken);
-        if (addressCount >= options.MaxPerAddressPerDay)
+        await using var addressPlace = await quota.TryTakeAsync(
+            addressKey, options.MaxPerAddressPerDay, counterTtl, cancellationToken);
+        if (addressPlace is null)
         {
             NotificationsTelemetry.RecordEmailThrottled("per_address_daily_cap");
             return EmailErrors.Throttled;
         }
 
-        var globalCount = await cache.GetOrDefaultAsync<int>(globalKey, token: cancellationToken);
-        if (globalCount >= options.MaxPerDay)
+        await using var globalPlace = await quota.TryTakeAsync(
+            globalKey, options.MaxPerDay, counterTtl, cancellationToken);
+        if (globalPlace is null)
         {
             NotificationsTelemetry.RecordEmailThrottled("global_daily_cap");
             return EmailErrors.Throttled;
         }
 
+        addressPlace.Keep();
+        globalPlace.Keep();
         var result = await decoree.SendAsync(message, cancellationToken);
 
-        if (!result.IsFailure)
+        if (result.IsFailure)
         {
-            // FusionCache get+set is not atomic across replicas: a race can overshoot a cap
-            // by a few sends. Move to Redis INCR/EXPIRE if the overshoot ever costs real money.
-            var entryOptions = new FusionCacheEntryOptions { Duration = counterTtl };
-            await cache.SetAsync(addressKey, addressCount + 1, entryOptions, cancellationToken);
-            await cache.SetAsync(globalKey, globalCount + 1, entryOptions, cancellationToken);
+            await addressPlace.GiveBackAsync();
+            await globalPlace.GiveBackAsync();
         }
 
         return result;

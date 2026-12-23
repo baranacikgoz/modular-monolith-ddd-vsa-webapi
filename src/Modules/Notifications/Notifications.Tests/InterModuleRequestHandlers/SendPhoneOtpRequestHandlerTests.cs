@@ -135,6 +135,40 @@ public sealed class SendPhoneOtpRequestHandlerTests(NotificationsTestFactory fac
         await SmsGateway.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
     }
 
+    /// <summary>Holds every message a moment, so requests that start together are really in flight together.</summary>
+    private void SlowGateway() =>
+        SmsGateway.SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>()).Returns(async _ =>
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(50));
+            return Result.Success;
+        });
+
+    /// <summary>Not an act: an act is one entry point, and here several run at once.</summary>
+    [Fact]
+    public async Task HandleAsync_ManyRequestsAtOnce_NeverPassThePhoneQuota()
+    {
+        SlowGateway();
+        const string phone = "905550000011";
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, Otp.MaxSendsPerPhonePerWindow + 5)
+            .Select(i => SendAsync(new SendPhoneOtpRequest(phone, Purpose, ContextId: $"ctx-{i}"))));
+
+        Assert.Equal(Otp.MaxSendsPerPhonePerWindow, responses.Count(r => r.Outcome == SmsOtpDispatchOutcome.Sent));
+        await SmsGateway.Received(Otp.MaxSendsPerPhonePerWindow).SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>Not an act, for the same reason.</summary>
+    [Fact]
+    public async Task HandleAsync_TheSameRequestTwiceAtOnce_SendsOneMessage()
+    {
+        SlowGateway();
+        var request = new SendPhoneOtpRequest("905550000012", Purpose);
+
+        await Task.WhenAll(SendAsync(request), SendAsync(request));
+
+        await SmsGateway.Received(1).SendAsync(Arg.Any<SmsMessage>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task HandleAsync_GatewayRejectsTheMessage_ReturnsProviderUnavailable()
     {
@@ -215,6 +249,27 @@ public sealed class SendPhoneOtpRequestHandlerTests(NotificationsTestFactory fac
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             handler.HandleAsync(new SendPhoneOtpRequest("905550000009", Purpose), CancellationToken.None));
+    }
+
+    /// <summary>
+    ///     Not an act: nothing in the host makes its code store fail, so the handler is given one that does. Nothing was
+    ///     sent, so the next try is neither too soon nor over the quota.
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_TheCodeCouldNotBeStored_LeavesNeitherTheResendGuardNorTheQuotaUsed()
+    {
+        var request = new SendPhoneOtpRequest("905550000013", Purpose);
+        var broken = Substitute.For<IOtpService>();
+        broken.Generate().Returns("123456");
+        broken.StoreAsync(default!, default!, default!, default, default, default)
+            .ReturnsForAnyArgs(Task.FromException(new TimeoutException()));
+        var handler = ActivatorUtilities.CreateInstance<SendPhoneOtpRequestHandler>(Root, broken);
+        for (var i = 0; i < Otp.MaxSendsPerPhonePerWindow + 1; i++)
+        {
+            await Assert.ThrowsAsync<TimeoutException>(() => handler.HandleAsync(request, CancellationToken.None));
+        }
+
+        Assert.Equal(SmsOtpDispatchOutcome.Sent, (await SendAsync(request)).Outcome);
     }
 }
 

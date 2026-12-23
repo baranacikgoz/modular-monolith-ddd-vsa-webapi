@@ -5,15 +5,15 @@ using Common.InterModuleRequests.Notifications;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Email;
 using Notifications.Application.Otp;
+using Notifications.Application.Quotas;
 using Notifications.Infrastructure.Telemetry;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace Notifications.Infrastructure.InterModuleRequestHandlers;
 
 public sealed class SendEmailOtpRequestHandler(
     IOtpService otpService,
     IEmailGateway emailGateway,
-    IFusionCache cache,
+    ISendQuota quota,
     IOptions<OtpOptions> otpOptionsProvider,
     IOptions<EmailOptions> emailOptionsProvider,
     IOptions<ResxLocalizationOptions> localizationOptionsProvider
@@ -24,22 +24,6 @@ public sealed class SendEmailOtpRequestHandler(
         CancellationToken cancellationToken)
     {
         var opts = otpOptionsProvider.Value;
-
-        var resendKey = CacheKeys.For.OtpResend(request.Email, request.Purpose, request.ContextId);
-        if (await cache.GetOrDefaultAsync<bool>(resendKey, token: cancellationToken))
-        {
-            return new SendEmailOtpResponse(EmailOtpDispatchOutcome.Throttled);
-        }
-
-        // Email-only quota, deliberately independent of Purpose/ContextId: the resend guard above is
-        // per-context and the IP rate limiter is per-caller, so rotating either gives unlimited real
-        // emails to one address. This is the backstop that still holds when that happens.
-        var emailQuotaKey = CacheKeys.For.OtpEmailQuota(request.Email);
-        var priorSends = await cache.GetOrDefaultAsync<int>(emailQuotaKey, token: cancellationToken);
-        if (priorSends >= opts.MaxSendsPerEmailPerWindow)
-        {
-            return new SendEmailOtpResponse(EmailOtpDispatchOutcome.Throttled);
-        }
 
         var templates = emailOptionsProvider.Value.Templates.Otp;
         // The application's configured default, not RequestLocalizationOptions: nothing configures that
@@ -52,6 +36,26 @@ public sealed class SendEmailOtpRequestHandler(
         {
             throw new InvalidOperationException(
                 $"No EmailTemplate configured for language '{language}' or default language '{fallback}'. Add an entry to EmailOptions:Templates:Otp.");
+        }
+
+        // Taken before the send, so two requests at once cannot both pass.
+        var resendKey = CacheKeys.For.OtpResend(request.Email, request.Purpose, request.ContextId);
+        await using var resendPlace = await quota.TryTakeAsync(
+            resendKey, limit: 1, TimeSpan.FromSeconds(opts.ResendIntervalSeconds), cancellationToken);
+        if (resendPlace is null)
+        {
+            return new SendEmailOtpResponse(EmailOtpDispatchOutcome.Throttled);
+        }
+
+        // Email-only quota, deliberately independent of Purpose/ContextId: the resend guard above is
+        // per-context and the IP rate limiter is per-caller, so rotating either gives unlimited real emails
+        // to one address. This is the backstop that still holds when that happens.
+        var emailQuotaKey = CacheKeys.For.OtpEmailQuota(request.Email);
+        await using var emailPlace = await quota.TryTakeAsync(
+            emailQuotaKey, opts.MaxSendsPerEmailPerWindow, TimeSpan.FromMinutes(opts.EmailQuotaWindowMinutes), cancellationToken);
+        if (emailPlace is null)
+        {
+            return new SendEmailOtpResponse(EmailOtpDispatchOutcome.Throttled);
         }
 
         var otp = otpService.Generate();
@@ -70,33 +74,21 @@ public sealed class SendEmailOtpRequestHandler(
             template.Subject.Replace("{0}", otp, StringComparison.Ordinal),
             template.HtmlBody.Replace("{0}", otp, StringComparison.Ordinal),
             template.TextBody?.Replace("{0}", otp, StringComparison.Ordinal));
+        resendPlace.Keep();
+        emailPlace.Keep();
         var sendResult = await emailGateway.SendAsync(message, cancellationToken);
 
         if (sendResult.IsFailure)
         {
+            // A failed send must not lock the user out: the stored-but-undelivered OTP simply expires on its own.
+            await resendPlace.GiveBackAsync();
+            await emailPlace.GiveBackAsync();
             var outcome = sendResult.Error!.Key == EmailErrors.Throttled.Key
                 ? EmailOtpDispatchOutcome.Throttled
                 : EmailOtpDispatchOutcome.ProviderUnavailable;
             return new SendEmailOtpResponse(outcome);
         }
 
-        // Resend guard set only after a successful send: a failed send must not lock the user out
-        // for ResendIntervalSeconds; the stored-but-undelivered OTP simply expires on its own.
-        await cache.SetAsync(
-            resendKey,
-            true,
-            new FusionCacheEntryOptions { Duration = TimeSpan.FromSeconds(opts.ResendIntervalSeconds) },
-            cancellationToken);
-
-        // Read-modify-write, not atomic. Concurrent requests for the same address can overshoot
-        // the cap by a few sends. Acceptable for a spend cap; upgrade to a Redis INCR+PEXPIRE Lua script
-        // if tighter enforcement is ever needed. Only incremented after a successful send, matching the
-        // resend guard above.
-        await cache.SetAsync(
-            emailQuotaKey,
-            priorSends + 1,
-            new FusionCacheEntryOptions { Duration = TimeSpan.FromMinutes(opts.EmailQuotaWindowMinutes) },
-            cancellationToken);
         NotificationsTelemetry.RecordOtpSent(request.Purpose);
         return new SendEmailOtpResponse(EmailOtpDispatchOutcome.Sent);
     }

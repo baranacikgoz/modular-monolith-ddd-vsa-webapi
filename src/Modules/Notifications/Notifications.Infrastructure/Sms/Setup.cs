@@ -5,9 +5,9 @@ using Common.Infrastructure.Resiliency;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Notifications.Application.Quotas;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Sms.NetGsm;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace Notifications.Infrastructure.Sms;
 
@@ -59,7 +59,7 @@ internal static class Setup
         // Transient, not singleton: see Email/Setup.cs for the HttpClientFactory handler-rotation reason.
         return services.AddTransient<ISmsGateway>(sp => new ThrottledSmsGateway(
             sp.GetRequiredService<NetGsmSmsGateway>(),
-            sp.GetRequiredService<IFusionCache>(),
+            sp.GetRequiredService<ISendQuota>(),
             sp.GetRequiredService<IOptions<SmsOptions>>()));
     }
 }

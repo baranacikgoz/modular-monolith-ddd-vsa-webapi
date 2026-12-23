@@ -4,9 +4,9 @@ using System.Text;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Microsoft.Extensions.Options;
+using Notifications.Application.Quotas;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Telemetry;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace Notifications.Infrastructure.Sms;
 
@@ -18,7 +18,7 @@ namespace Notifications.Infrastructure.Sms;
 /// </summary>
 internal sealed class ThrottledSmsGateway(
     ISmsGateway decoree,
-    IFusionCache cache,
+    ISendQuota quota,
     IOptions<SmsOptions> optionsProvider
 ) : ISmsGateway
 {
@@ -30,29 +30,30 @@ internal sealed class ThrottledSmsGateway(
         var phoneKey = $"sms:count:phone:{Hash(message.PhoneNumber)}:{today}";
         var globalKey = $"sms:count:global:{today}";
 
-        var phoneCount = await cache.GetOrDefaultAsync<int>(phoneKey, token: cancellationToken);
-        if (phoneCount >= options.MaxPerPhoneNumberPerDay)
+        await using var phonePlace = await quota.TryTakeAsync(
+            phoneKey, options.MaxPerPhoneNumberPerDay, counterTtl, cancellationToken);
+        if (phonePlace is null)
         {
             NotificationsTelemetry.RecordSmsThrottled("per_phone_daily_cap");
             return SmsErrors.Throttled;
         }
 
-        var globalCount = await cache.GetOrDefaultAsync<int>(globalKey, token: cancellationToken);
-        if (globalCount >= options.MaxPerDay)
+        await using var globalPlace = await quota.TryTakeAsync(
+            globalKey, options.MaxPerDay, counterTtl, cancellationToken);
+        if (globalPlace is null)
         {
             NotificationsTelemetry.RecordSmsThrottled("global_daily_cap");
             return SmsErrors.Throttled;
         }
 
+        phonePlace.Keep();
+        globalPlace.Keep();
         var result = await decoree.SendAsync(message, cancellationToken);
 
-        if (!result.IsFailure)
+        if (result.IsFailure)
         {
-            // FusionCache get+set is not atomic across replicas: a race can overshoot a cap
-            // by a few sends. Move to Redis INCR/EXPIRE if the overshoot ever costs real money.
-            var entryOptions = new FusionCacheEntryOptions { Duration = counterTtl };
-            await cache.SetAsync(phoneKey, phoneCount + 1, entryOptions, cancellationToken);
-            await cache.SetAsync(globalKey, globalCount + 1, entryOptions, cancellationToken);
+            await phonePlace.GiveBackAsync();
+            await globalPlace.GiveBackAsync();
         }
 
         return result;

@@ -238,6 +238,50 @@ public sealed class SendEmailOtpRequestHandlerTests(NotificationsTestFactory fac
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             handler.HandleAsync(new SendEmailOtpRequest("no-template@example.com", Purpose), CancellationToken.None));
     }
+
+    /// <summary>Holds every message a moment, so requests that start together are really in flight together.</summary>
+    private void SlowGateway() =>
+        EmailGateway.SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>()).Returns(async _ =>
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(50));
+            return Result.Success;
+        });
+
+    /// <summary>Not an act: an act is one entry point, and here several run at once.</summary>
+    [Fact]
+    public async Task HandleAsync_ManyRequestsAtOnce_NeverPassTheEmailQuota()
+    {
+        SlowGateway();
+        const string email = "many-at-once@example.com";
+        var limit = Root.GetRequiredService<IOptions<OtpOptions>>().Value.MaxSendsPerEmailPerWindow;
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, limit + 5)
+            .Select(i => SendAsync(new SendEmailOtpRequest(email, Purpose, ContextId: $"ctx-{i}"))));
+
+        Assert.Equal(limit, responses.Count(r => r.Outcome == EmailOtpDispatchOutcome.Sent));
+        await EmailGateway.Received(limit).SendAsync(Arg.Any<EmailMessage>(), Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    ///     Not an act: nothing in the host makes its code store fail, so the handler is given one that does. Nothing was
+    ///     sent, so the next try is neither too soon nor over the quota.
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_TheCodeCouldNotBeStored_LeavesNeitherTheResendGuardNorTheQuotaUsed()
+    {
+        var request = new SendEmailOtpRequest("store-down@example.com", Purpose);
+        var broken = Substitute.For<IOtpService>();
+        broken.Generate().Returns("123456");
+        broken.StoreAsync(default!, default!, default!, default, default, default)
+            .ReturnsForAnyArgs(Task.FromException(new TimeoutException()));
+        var handler = ActivatorUtilities.CreateInstance<SendEmailOtpRequestHandler>(Root, broken);
+        for (var i = 0; i < Otp.MaxSendsPerEmailPerWindow + 1; i++)
+        {
+            await Assert.ThrowsAsync<TimeoutException>(() => handler.HandleAsync(request, CancellationToken.None));
+        }
+
+        Assert.Equal(EmailOtpDispatchOutcome.Sent, (await SendAsync(request)).Outcome);
+    }
 }
 
 #pragma warning restore CA1707

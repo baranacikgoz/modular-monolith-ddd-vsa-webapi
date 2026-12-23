@@ -1,6 +1,7 @@
 using System.Net;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -8,6 +9,7 @@ using Notifications.Application.Email;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Email;
 using Notifications.Infrastructure.Email.Brevo;
+using Notifications.Infrastructure.Quotas;
 using Notifications.Infrastructure.Sms;
 using Notifications.Infrastructure.Sms.NetGsm;
 using Xunit;
@@ -100,6 +102,8 @@ public sealed class SendOnceTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddFusionCache();
+        services.AddSingleton<TimeProvider>(new TestClock());
+        services.AddSendQuotas(configuration);
         services.AddSingleton(configuration);
         services.AddSingleton(Options.Create(new ResiliencyOptions
         {

@@ -5,8 +5,8 @@ using Common.Tests;
 using Common.Tests.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Notifications.Application.Email;
+using Notifications.Application.Quotas;
 using Xunit;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace IAM.Tests.Endpoints.Otp;
 
@@ -130,8 +130,9 @@ public class SendForEmailTests : BaseIntegrationTest
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal("ProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
-        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
-        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(email, "email_verification")));
+        var quota = Scope.ServiceProvider.GetRequiredService<ISendQuota>();
+        Assert.NotNull(await quota.TryTakeAsync(
+            CacheKeys.For.OtpResend(email, "email_verification"), limit: 1, TimeSpan.FromMinutes(1), CancellationToken.None));
     }
 
     [Fact]
@@ -147,8 +148,9 @@ public class SendForEmailTests : BaseIntegrationTest
         }
 
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
-        var cache = Scope.ServiceProvider.GetRequiredService<IFusionCache>();
-        Assert.False(await cache.GetOrDefaultAsync<bool>(CacheKeys.For.OtpResend(email, "email_verification")));
+        var quota = Scope.ServiceProvider.GetRequiredService<ISendQuota>();
+        Assert.NotNull(await quota.TryTakeAsync(
+            CacheKeys.For.OtpResend(email, "email_verification"), limit: 1, TimeSpan.FromMinutes(1), CancellationToken.None));
     }
 
     [Fact]
