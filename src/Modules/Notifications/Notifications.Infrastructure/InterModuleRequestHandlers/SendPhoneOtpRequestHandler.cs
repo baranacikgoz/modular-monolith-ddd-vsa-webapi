@@ -45,7 +45,7 @@ public sealed class SendPhoneOtpRequestHandler(
         var templates = smsOptionsProvider.Value.Templates.Otp;
         // The application's configured default, not RequestLocalizationOptions: nothing configures that
         // DI-registered instance, so its default culture is the process culture (invariant in a container).
-        var fallback = new CultureInfo(localizationOptionsProvider.Value.DefaultCulture).TwoLetterISOLanguageName;
+        var fallback = DefaultCultureTemplate.LanguageOf(localizationOptionsProvider.Value.DefaultCulture);
         var language = request.Language ?? fallback;
 
         if (!templates.TryGetValue(language, out var template)

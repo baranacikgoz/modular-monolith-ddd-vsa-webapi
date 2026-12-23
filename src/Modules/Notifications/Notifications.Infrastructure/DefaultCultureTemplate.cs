@@ -4,8 +4,12 @@ using Microsoft.Extensions.Configuration;
 
 namespace Notifications.Infrastructure;
 
+/// <summary>Which text of a message is the one of the default culture, for the senders and for the startup check alike.</summary>
 internal static class DefaultCultureTemplate
 {
+    /// <summary>The key of a template: the language alone, so <c>tr-TR</c> and <c>tr</c> read the same text.</summary>
+    public static string LanguageOf(string defaultCulture) => new CultureInfo(defaultCulture).TwoLetterISOLanguageName;
+
     /// <summary>
     ///     A message is written in the default culture when nobody chose a language, or when the chosen one has no template. If even
     ///     that is missing, every send would fail at runtime; fail at boot instead. Read from configuration (not
@@ -26,8 +30,7 @@ internal static class DefaultCultureTemplate
             return;
         }
 
-        // The senders look a template up by the language alone, exactly like this.
-        var language = new CultureInfo(defaultCulture).TwoLetterISOLanguageName;
+        var language = LanguageOf(defaultCulture);
         if (configuredLanguages().Contains(language, StringComparer.Ordinal))
         {
             return;

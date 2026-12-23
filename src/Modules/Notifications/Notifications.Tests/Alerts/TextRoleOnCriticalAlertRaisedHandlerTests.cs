@@ -74,6 +74,20 @@ public sealed class TextRoleOnCriticalAlertRaisedHandlerTests(NotificationsTestF
         await ReceivedAsync(1, SecondPhone);
     }
 
+    /// <summary>The realm keeps an email address unique but not a phone number, so one person can hold the role with two accounts.</summary>
+    [Fact]
+    public async Task Consume_TwoRecipientsWithOnePhoneNumber_TextsItOnce()
+    {
+        await SeedPhonesAsync(FirstPhone, FirstPhone);
+
+        using (Act())
+        {
+            await DeliverAsync(Alert());
+        }
+
+        await ReceivedAsync(1, FirstPhone);
+    }
+
     [Fact]
     public async Task Consume_LineBreaksAndPlaceholdersInTheAlert_AreFlattenedAndNotFilledAgain()
     {
