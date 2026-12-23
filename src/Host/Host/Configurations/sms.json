@@ -7,7 +7,6 @@
     "MsgHeader": "myMsgHeader",
     "AttemptTimeoutSeconds": 4,
     "TotalRequestTimeoutSeconds": 8,
-    "MaxRetryAttempts": 1,
     "MaxPerPhoneNumberPerDay": 10,
     "MaxPerDay": 5000,
     "ThrottleCounterTtlHours": 25,

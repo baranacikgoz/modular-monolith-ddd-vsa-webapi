@@ -47,7 +47,9 @@ internal static class Setup
             {
                 resilience.AttemptTimeout.Timeout = TimeSpan.FromSeconds(emailOptions.AttemptTimeoutSeconds);
                 resilience.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(emailOptions.TotalRequestTimeoutSeconds);
-                resilience.Retry.SetAttempts(emailOptions.MaxRetryAttempts!.Value);
+                // A provider that failed or did not answer may have taken the message, and the same message twice is worse than
+                // none: whoever asked for it can ask again. A rule and not a setting, so no deployment can undo it.
+                resilience.Retry.SetAttempts(0);
             });
 
         // Transient, not singleton: a singleton would pin one typed HttpClient for the process lifetime

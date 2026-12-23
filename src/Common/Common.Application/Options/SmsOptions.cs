@@ -39,14 +39,8 @@ public class SmsOptions
     /// <summary>Per-attempt timeout for the resilient HTTP client calling the SMS provider.</summary>
     public required int AttemptTimeoutSeconds { get; set; }
 
-    /// <summary>Total timeout across all retry attempts for a single send call.</summary>
+    /// <summary>Total timeout of a single send call. A send is never repeated.</summary>
     public required int TotalRequestTimeoutSeconds { get; set; }
-
-    /// <summary>
-    /// Max retry attempts for the resilient HTTP client. Kept low (ideally 0-1): an SMS send is
-    /// non-idempotent, so a retried request that actually delivered means a duplicate SMS.
-    /// </summary>
-    public required int? MaxRetryAttempts { get; set; }
 
     /// <summary>Max SMS sends per phone number per day, enforced by ThrottledSmsGateway.</summary>
     public required int MaxPerPhoneNumberPerDay { get; set; }
@@ -138,12 +132,6 @@ public class SmsOptionsValidator : CustomValidator<SmsOptions>
             RuleFor(o => o.TotalRequestTimeoutSeconds)
                 .GreaterThanOrEqualTo(o => o.AttemptTimeoutSeconds)
                 .WithMessage("TotalRequestTimeoutSeconds must be greater than or equal to AttemptTimeoutSeconds.");
-
-            RuleFor(o => o.MaxRetryAttempts)
-                .NotNull()
-                .WithMessage("MaxRetryAttempts is required when Provider is NetGsm.")
-                .GreaterThanOrEqualTo(0)
-                .WithMessage("MaxRetryAttempts must be greater than or equal to 0.");
 
             RuleFor(o => o.MaxPerPhoneNumberPerDay)
                 .GreaterThan(0)
