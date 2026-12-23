@@ -8,6 +8,10 @@ It is imported by `docker compose` (dev), by `Testcontainers.Keycloak` (IAM and 
 and by the production `--import-realm` startup. Keycloak skips the import when the realm
 already exists, so a changed file only lands on a fresh database (dev: `rm -rf .containers/mm.keycloak`).
 
+A product built from the template can generate its realm files from this one and an overlay of its own. This page then
+describes the template's part of the realm only: roles, clients and permissions the product adds are in the overlay, a
+change goes into the overlay and not into a generated file, and its production imports the file the product generates for it.
+
 ## Model
 
 | Concept | Value |

@@ -12,7 +12,7 @@ Reports are handled privately until a fix is available. Say in your message whet
 
 ## Supported versions
 
-This repository is a template and has no release trains. The `main` branch is the supported version. Fixes land there.
+The template has no release trains: its `main` branch is the supported version, and fixes land there. A product built from it supports its latest release.
 
 ## What this repository does and does not protect
 
