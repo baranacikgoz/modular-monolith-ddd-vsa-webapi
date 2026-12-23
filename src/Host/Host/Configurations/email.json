@@ -7,7 +7,6 @@
     "SenderName": "Modular Monolith",
     "AttemptTimeoutSeconds": 4,
     "TotalRequestTimeoutSeconds": 8,
-    "MaxRetryAttempts": 1,
     "MaxPerAddressPerDay": 10,
     "MaxPerDay": 5000,
     "ThrottleCounterTtlHours": 25,

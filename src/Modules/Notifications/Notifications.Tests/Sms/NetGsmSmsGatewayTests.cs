@@ -359,7 +359,6 @@ public sealed class NetGsmSmsGatewayTests
                 Provider = SmsProvider.NetGsm,
                 AttemptTimeoutSeconds = 0,
                 TotalRequestTimeoutSeconds = 0,
-                MaxRetryAttempts = 0,
                 MaxPerPhoneNumberPerDay = 0,
                 MaxPerDay = 0,
                 MsgHeader = "TESTHEADER",
