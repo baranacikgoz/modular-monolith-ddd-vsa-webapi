@@ -1320,9 +1320,9 @@
     "semantic_hash": "892c575f31b2cc6a479e45337f58e254"
   },
   "src/Modules/Notifications/Notifications.Infrastructure/InterModuleRequestHandlers/SendPhoneOtpRequestHandler.cs": {
-    "mtime": 1797519857.5616517,
-    "seen": 1797519861.857715,
-    "ast_hash": "457224cda7a57f519efc1810d4ccee06",
+    "mtime": 1798020817.589955,
+    "seen": 1798020822.0720892,
+    "ast_hash": "4f7ab70e17db9aac69d5506389581316",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/InterModuleRequestHandlers/VerifyPhoneOtpRequestHandler.cs": {
@@ -1362,9 +1362,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Sms/Setup.cs": {
-    "mtime": 1797602177.4236562,
-    "seen": 1797602193.3879738,
-    "ast_hash": "dfd101298c29af9bd88f12f93de99070",
+    "mtime": 1798020817.5911858,
+    "seen": 1798020822.072101,
+    "ast_hash": "2afa1c1373f5b3b153039981128ccd13",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Telemetry/NotificationsTelemetry.cs": {
@@ -2070,9 +2070,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797601767.8871796,
-    "seen": 1797602039.312499,
-    "ast_hash": "dfb91682b8cb1d6fa447c9e14697dc8d",
+    "mtime": 1798031140.1154115,
+    "seen": 1798031143.5895848,
+    "ast_hash": "0992618ee39e38f0979a67aa5646e5e7",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -2088,9 +2088,9 @@
     "semantic_hash": ""
   },
   "src/Host/Host/Configurations/README.md": {
-    "mtime": 1797597041.6524196,
-    "seen": 1797597051.585325,
-    "ast_hash": "0ac06a4a0decb9f9606d6036e8bd8288",
+    "mtime": 1798020817.5848985,
+    "seen": 1798020822.072285,
+    "ast_hash": "6f99fe4f33b1a58724d6710eb70a5d88",
     "semantic_hash": ""
   },
   "docs/full-text-search.md": {
@@ -2160,9 +2160,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/SmsOptions.cs": {
-    "mtime": 1797597028.9948123,
-    "seen": 1797597051.584754,
-    "ast_hash": "73e489fa9533b6fc071bf4cc77c1727a",
+    "mtime": 1798020817.5842955,
+    "seen": 1798020822.071736,
+    "ast_hash": "561e0b41a932a07f8c1814e6a1291bbd",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Validation/ValidationContextExtensions.cs": {
@@ -2178,9 +2178,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Sms/NetGsm/NetGsmSmsGateway.cs": {
-    "mtime": 1789748042.6077642,
-    "seen": 1789748270.420671,
-    "ast_hash": "f0f643f02f7ee165e2a933a33fc166c7",
+    "mtime": 1797951524.1285427,
+    "seen": 1797951863.13976,
+    "ast_hash": "e54f7f495fa737e645577800ca2d2bb7",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Sms/ThrottledSmsGateway.cs": {
@@ -2460,9 +2460,9 @@
     "semantic_hash": ""
   },
   "src/Modules/IAM/IAM.Infrastructure/Keycloak/KeycloakAdminClient.cs": {
-    "mtime": 1797519857.5526402,
-    "seen": 1797519861.857549,
-    "ast_hash": "9c793125764e39ba490a177630caf138",
+    "mtime": 1798020817.5859575,
+    "seen": 1798020822.0719202,
+    "ast_hash": "8c5326f6f475b2094f3f31e253911105",
     "semantic_hash": ""
   },
   "src/Modules/IAM/IAM.Infrastructure/Keycloak/KeycloakPaths.cs": {
@@ -2598,9 +2598,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/InterModuleRequestHandlers/SendSecurityAlertRequestHandler.cs": {
-    "mtime": 1796497922.5118,
-    "seen": 1796497926.3626392,
-    "ast_hash": "d8638dbe8a9b260f7e452b804c596859",
+    "mtime": 1798020817.5903473,
+    "seen": 1798020822.0720892,
+    "ast_hash": "5403b7a268ee3cfbe3986fe05527895b",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Persistence/EntityConfigurations/DeviceRegistrationConfiguration.cs": {
@@ -2964,9 +2964,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/EmailOptions.cs": {
-    "mtime": 1797597028.9907265,
-    "seen": 1797597051.584736,
-    "ast_hash": "726af4f65924e7c0a9eefa2db7f2ab57",
+    "mtime": 1798020817.5839243,
+    "seen": 1798020822.071719,
+    "ast_hash": "ca7712111a0bd7ebf8250bc1f1608ebd",
     "semantic_hash": ""
   },
   "src/Common/Common.InterModuleRequests/Notifications/IssueVerificationToken.cs": {
@@ -3048,9 +3048,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Application/Email/EmailErrors.cs": {
-    "mtime": 1789485766.8496568,
-    "seen": 1789485770.868122,
-    "ast_hash": "ad26362e8379518e85a24d373068150b",
+    "mtime": 1797951285.2431774,
+    "seen": 1797951863.1396701,
+    "ast_hash": "3ed91e38f9a9de5eb946bc0a4b729029",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Application/Email/IEmailGateway.cs": {
@@ -3060,9 +3060,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Email/Brevo/BrevoEmailGateway.cs": {
-    "mtime": 1797951242.6346436,
-    "seen": 1797951250.702288,
-    "ast_hash": "33b0d22ba145d5d516e1c8724d8286d3",
+    "mtime": 1797951524.128024,
+    "seen": 1797951863.1397078,
+    "ast_hash": "316e4d5abf2b8f66b7f087e4a55ffce4",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Email/DummyEmailGateway.cs": {
@@ -3072,9 +3072,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Email/Setup.cs": {
-    "mtime": 1797602177.423739,
-    "seen": 1797602193.3879528,
-    "ast_hash": "d5c02e0b804bb0c581fcae38fffb90d6",
+    "mtime": 1798020817.5893672,
+    "seen": 1798020822.0720809,
+    "ast_hash": "2af1c38048f8859c02c14ccf0cbb1362",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Email/ThrottledEmailGateway.cs": {
@@ -3090,9 +3090,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/InterModuleRequestHandlers/SendEmailOtpRequestHandler.cs": {
-    "mtime": 1797519857.5615666,
-    "seen": 1797519861.857715,
-    "ast_hash": "8de7cd3f019fa5e878edf8876dd9230a",
+    "mtime": 1798020817.5897882,
+    "seen": 1798020822.072088,
+    "ast_hash": "5630404de7652cf9a18b522afe0db03e",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/InterModuleRequestHandlers/VerifyEmailOtpRequestHandler.cs": {
@@ -3123,12 +3123,6 @@
     "mtime": 1789487114.8713827,
     "seen": 1789487826.290715,
     "ast_hash": "87161ecc64869bb85e8d6197b3e61267",
-    "semantic_hash": ""
-  },
-  "src/Modules/Notifications/Notifications.Infrastructure/Otp/OtpTemplateConfiguration.cs": {
-    "mtime": 1789487444.7109823,
-    "seen": 1789487826.290773,
-    "ast_hash": "0ae9291044238ed00b71efa19ad39f8c",
     "semantic_hash": ""
   },
   "src/Common/Common.Infrastructure/RateLimiting/RetryAfterHeaderExtensions.cs": {
@@ -3300,15 +3294,15 @@
     "semantic_hash": ""
   },
   "src/Common/Common.InterModuleRequests/IAM/GetUsersInRolePage.cs": {
-    "mtime": 1797596232.5568683,
-    "seen": 1797596237.234443,
-    "ast_hash": "c982b5b6e493ea681ff5747c1d53981c",
+    "mtime": 1798020817.584534,
+    "seen": 1798020822.071819,
+    "ast_hash": "717c560542d62bf321fbd9d994693286",
     "semantic_hash": ""
   },
   "src/Modules/IAM/IAM.Infrastructure/InterModuleRequestHandlers/GetUsersInRolePageRequestHandler.cs": {
-    "mtime": 1793119243.6115913,
-    "seen": 1793119248.1606631,
-    "ast_hash": "fa2fdc6de8e241fa33edc1b83c552a66",
+    "mtime": 1798020817.5856009,
+    "seen": 1798020822.071917,
+    "ast_hash": "1f7aa9e38ae94879b3f42f42a23ff9e5",
     "semantic_hash": ""
   },
   "src/Modules/BackgroundJobs/BackgroundJobs/SkipOverlappingRecurringJobFilter.cs": {
@@ -3408,9 +3402,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/AlertRecipientsOptions.cs": {
-    "mtime": 1793119243.5969598,
-    "seen": 1793119252.80197,
-    "ast_hash": "e4668bdb0eca621d949b216b10334d19",
+    "mtime": 1798020817.583321,
+    "seen": 1798020822.071713,
+    "ast_hash": "22fa6ec1e324a13d738bb9442dc5e6b3",
     "semantic_hash": ""
   },
   "src/Common/Common.Application/Options/BulkImportOptions.cs": {
@@ -3468,9 +3462,9 @@
     "semantic_hash": ""
   },
   "src/Common/Common.IntegrationEvents/Notifications.cs": {
-    "mtime": 1797951242.6339257,
-    "seen": 1797951250.70188,
-    "ast_hash": "1d9e69feb45f4a957a92e4865116e67f",
+    "mtime": 1797951310.7039266,
+    "seen": 1797951863.139072,
+    "ast_hash": "dd472e01ffd859afb83d642df696ab54",
     "semantic_hash": ""
   },
   "src/Common/Common.IntegrationEvents/StoreAccess.cs": {
@@ -4530,9 +4524,9 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Domain/Alerts/AlertRecipient.cs": {
-    "mtime": 1793119243.6436234,
-    "seen": 1793119252.802301,
-    "ast_hash": "d5be13a0f2c3a828a9efab2ca565b66d",
+    "mtime": 1798020817.5870402,
+    "seen": 1798020822.072067,
+    "ast_hash": "5078bd67115f84ec72c50530abffc1a6",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Alerts/AlertRecipientsReconcileJobRegistrar.cs": {
@@ -4542,15 +4536,15 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Alerts/AlertRecipientsReconciliationJob.cs": {
-    "mtime": 1793119243.6437688,
-    "seen": 1793119252.802303,
-    "ast_hash": "fff163855b959a2a6bf3f67ffc0c140f",
+    "mtime": 1798020817.5876641,
+    "seen": 1798020822.0720708,
+    "ast_hash": "20e6ff53b7516eb96279af592b84df57",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Alerts/NotifyRoleOnCriticalAlertRaisedHandler.cs": {
-    "mtime": 1793119243.6438308,
-    "seen": 1793119252.802304,
-    "ast_hash": "04af206f0c58919dc67e8358071e926d",
+    "mtime": 1798020817.5879383,
+    "seen": 1798020822.072073,
+    "ast_hash": "583c959c0f27ecc58cb601b0517e0002",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Alerts/RaiseCriticalAlertOnStockLowThresholdCrossedHandler.cs": {
@@ -4560,15 +4554,15 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Alerts/Setup.cs": {
-    "mtime": 1793119243.6439383,
-    "seen": 1793119252.802305,
-    "ast_hash": "21e4deed3476828f3785cfcd4ce9f34e",
+    "mtime": 1798020817.5883245,
+    "seen": 1798020822.072074,
+    "ast_hash": "4eb685de184bda92e1c09f5bfc8c72ad",
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Persistence/EntityConfigurations/AlertRecipientConfiguration.cs": {
-    "mtime": 1793119243.6443818,
-    "seen": 1793119252.802325,
-    "ast_hash": "38b6ebd428a2b24adac1f13cdb2114c8",
+    "mtime": 1798020817.5905693,
+    "seen": 1798020822.072094,
+    "ast_hash": "688d479b673230f2d815df4c9fe55a57",
     "semantic_hash": ""
   },
   "src/Modules/Products/Products.Application/Exports/ProductExportJob.cs": {
@@ -5982,9 +5976,45 @@
     "semantic_hash": ""
   },
   "src/Modules/Notifications/Notifications.Infrastructure/Email/SendRequestedEmailHandler.cs": {
-    "mtime": 1797951242.6348178,
-    "seen": 1797951250.702292,
-    "ast_hash": "b19f81aa5fa0fbb563b9216cd3fe714b",
+    "mtime": 1797951310.7036219,
+    "seen": 1797951863.139712,
+    "ast_hash": "5a029bc1894babdefac572367456c368",
+    "semantic_hash": ""
+  },
+  "src/Modules/Notifications/Notifications.Domain/Alerts/AlertContact.cs": {
+    "mtime": 1798020817.5866268,
+    "seen": 1798020822.072066,
+    "ast_hash": "175d4c6e381a4c097f45e9266aed993c",
+    "semantic_hash": ""
+  },
+  "src/Modules/Notifications/Notifications.Infrastructure/Alerts/AlertRecipientDirectory.cs": {
+    "mtime": 1798020817.5871289,
+    "seen": 1798020822.07207,
+    "ast_hash": "faa8e504facffc249e8087983594f8a6",
+    "semantic_hash": ""
+  },
+  "src/Modules/Notifications/Notifications.Infrastructure/Alerts/AlertRecipientList.cs": {
+    "mtime": 1798020817.5872183,
+    "seen": 1798020822.07207,
+    "ast_hash": "2cfed236e7f087d40fc54af402b6c1b0",
+    "semantic_hash": ""
+  },
+  "src/Modules/Notifications/Notifications.Infrastructure/Alerts/AlertTemplate.cs": {
+    "mtime": 1798020817.5877438,
+    "seen": 1798020822.072072,
+    "ast_hash": "a304c71c4e40035d127e534d66592d51",
+    "semantic_hash": ""
+  },
+  "src/Modules/Notifications/Notifications.Infrastructure/Alerts/TextRoleOnCriticalAlertRaisedHandler.cs": {
+    "mtime": 1798020817.588403,
+    "seen": 1798020822.072074,
+    "ast_hash": "4c1331e0494c791db692d4fbb70dffe4",
+    "semantic_hash": ""
+  },
+  "src/Modules/Notifications/Notifications.Infrastructure/DefaultCultureTemplate.cs": {
+    "mtime": 1798020817.588485,
+    "seen": 1798020822.072075,
+    "ast_hash": "36824300e90a4963c781e22b38fd4f87",
     "semantic_hash": ""
   }
 }

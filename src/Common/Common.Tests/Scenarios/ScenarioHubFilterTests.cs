@@ -25,7 +25,7 @@ public sealed class ScenarioHubFilterTests : IDisposable
 
     public ScenarioHubFilterTests()
     {
-        _log = new ScenarioLog(connectionString: null, new ScenarioStore(_root, update: true));
+        _log = new ScenarioLog(new ScenarioStore(_root, update: true));
         _filter = new ScenarioHubFilter(_log, _lifecycle, OutboundTypes.Read());
     }
 

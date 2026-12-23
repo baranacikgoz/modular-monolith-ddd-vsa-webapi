@@ -163,9 +163,9 @@ internal static class ScenarioRecording
     ///     Adds the recorder to a test host: the log, the startup filter, the interceptors of every module DbContext the
     ///     host registered and the stand-in around authentication. Call it after the modules are registered.
     /// </summary>
-    public static void Attach(IServiceCollection services, string? connectionString)
+    public static void Attach(IServiceCollection services)
     {
-        services.AddSingleton(new ScenarioLog(connectionString, ScenarioStore.Default));
+        services.AddSingleton(new ScenarioLog(ScenarioStore.Default));
         services.AddSingleton<ScenarioDatabaseRecorder>();
         services.AddSingleton<IStartupFilter, ScenarioStartupFilter>();
         services.AddSingleton<HubLifecycle>();

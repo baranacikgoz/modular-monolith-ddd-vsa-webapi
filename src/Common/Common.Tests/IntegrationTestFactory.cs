@@ -123,7 +123,7 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
             services.AddSingleton<IStartupFilter, OpenApiConformanceStartupFilter>();
 
             // What a marked act of a test did, see ScenarioLog.
-            ScenarioRecording.Attach(services, ConnectionString);
+            ScenarioRecording.Attach(services);
 
             if (UseTestAuthentication)
             {

@@ -370,7 +370,7 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
 
     private async Task<JsonElement> RecordOfAsync(Func<ShopContext, Task> act)
     {
-        var log = new ScenarioLog(connectionString: null, new ScenarioStore(_root, update: true));
+        var log = new ScenarioLog(new ScenarioStore(_root, update: true));
         await using (var context = Context(new ScenarioDatabaseRecorder(log)))
         {
             using (log.Begin("Shop.Tests", "T"))

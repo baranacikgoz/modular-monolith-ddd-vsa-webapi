@@ -1,6 +1,4 @@
 using System.Collections.Concurrent;
-using System.Text.Json;
-using Npgsql;
 
 namespace Common.Tests.Scenarios;
 
@@ -32,6 +30,9 @@ internal sealed class ActState(string project, string test)
     /// <summary>The requests to other modules that the entry point sent through the request client, by request type.</summary>
     public List<string> Requests { get; } = [];
 
+    /// <summary>The integration events that the entry point put into the outbox, by event type, in the order of the queue.</summary>
+    public List<string> QueuedEvents { get; } = [];
+
     /// <summary>The integration events that the entry point put straight on the bus, by event type.</summary>
     public List<string> PublishedEvents { get; } = [];
 
@@ -46,6 +47,15 @@ internal sealed class ActState(string project, string test)
             Rows.AddRange(written.Rows);
             DomainEvents.AddRange(written.DomainEvents);
             Refusals.UnionWith(written.Refusals);
+        }
+    }
+
+    /// <summary>Adds what the outbox now holds.</summary>
+    public void Queue(IReadOnlyList<string> events)
+    {
+        lock (Gate)
+        {
+            QueuedEvents.AddRange(events);
         }
     }
 
@@ -84,11 +94,8 @@ internal sealed class ActState(string project, string test)
 ///     that does not fit the committed one, or an act that is not one entry point, fails the test that made
 ///     it, like <see cref="OpenApi.OpenApiConformanceLog" />.
 /// </summary>
-/// <param name="connectionString">
-///     The database the integration events are read from, null where no outbox is read (unit tests).
-/// </param>
 /// <param name="store">The committed scenarios.</param>
-internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
+internal sealed class ScenarioLog(ScenarioStore store)
 {
     private readonly ConcurrentQueue<string> _violations = new();
     private readonly Lock _recordedGate = new();
@@ -117,7 +124,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             return NoAct.Instance;
         }
 
-        return new Scope(this, act, OutboxMark(), ScenarioRefusals.Follow(this));
+        return new Scope(this, act, ScenarioRefusals.Follow(this));
     }
 
     /// <summary>A request reached an endpoint.</summary>
@@ -259,7 +266,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         return drained;
     }
 
-    private void End(ActState act, long? outboxMark)
+    private void End(ActState act)
     {
         Volatile.Write(ref _current, null);
 
@@ -293,7 +300,7 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
             act.ErrorKey,
             [.. act.Rows.Order(StringComparer.Ordinal)],
             [.. act.DomainEvents],
-            [.. ReadOutbox(outboxMark), .. act.PublishedEvents.Order(StringComparer.Ordinal)],
+            [.. act.QueuedEvents, .. act.PublishedEvents.Order(StringComparer.Ordinal)],
             [.. act.OutboundCalls.Order(StringComparer.Ordinal)],
             act.Requests.Count == 0 ? null : [.. act.Requests.Order(StringComparer.Ordinal)],
             RefusalsBeside(act));
@@ -312,64 +319,12 @@ internal sealed class ScenarioLog(string? connectionString, ScenarioStore store)
         return refusals.Count == 0 ? null : refusals;
     }
 
-    private long? OutboxMark()
-    {
-        if (connectionString is null)
-        {
-            return null;
-        }
-
-        using var connection = new NpgsqlConnection(connectionString);
-        connection.Open();
-
-        using (var exists = new NpgsqlCommand("""SELECT to_regclass('"Outbox"."OutboxMessages"') IS NOT NULL""", connection))
-        {
-            if (!(bool)exists.ExecuteScalar()!)
-            {
-                return null;
-            }
-        }
-
-        using var command = new NpgsqlCommand("""SELECT COALESCE(MAX("Id"), 0) FROM "Outbox"."OutboxMessages" """, connection);
-        return (long)command.ExecuteScalar()!;
-    }
-
-    /// <summary>The integration events written to the outbox since the mark, by type name.</summary>
-    private List<string> ReadOutbox(long? mark)
-    {
-        var events = new List<string>();
-        if (connectionString is null || mark is null)
-        {
-            return events;
-        }
-
-        using var connection = new NpgsqlConnection(connectionString);
-        connection.Open();
-        using var command = new NpgsqlCommand(
-            """SELECT "Event"::text FROM "Outbox"."OutboxMessages" WHERE "Id" > @mark ORDER BY "Id" """, connection);
-        command.Parameters.AddWithValue("mark", mark.Value);
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            events.Add(TypeNameOf(reader.GetString(0)));
-        }
-
-        return events;
-    }
-
-    private static string TypeNameOf(string json)
-    {
-        using var document = JsonDocument.Parse(json);
-        var name = document.RootElement.TryGetProperty("eventTypeFullName", out var full) ? full.GetString() : null;
-        return name?[(name.LastIndexOf('.') + 1)..] ?? "(unnamed event)";
-    }
-
-    private sealed class Scope(ScenarioLog log, ActState act, long? outboxMark, IDisposable refusals) : IDisposable
+    private sealed class Scope(ScenarioLog log, ActState act, IDisposable refusals) : IDisposable
     {
         public void Dispose()
         {
             refusals.Dispose();
-            log.End(act, outboxMark);
+            log.End(act);
         }
     }
 

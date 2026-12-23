@@ -118,7 +118,7 @@ public sealed class ScenarioDirectPublishHostTests
             builder.ConfigureTestServices(services =>
             {
                 services.AddScoped<PublishingHandler>();
-                services.AddSingleton(_ => new ScenarioLog(ConnectionString, new ScenarioStore(Records, update: true)));
+                services.AddSingleton(_ => new ScenarioLog(new ScenarioStore(Records, update: true)));
             });
         }
 

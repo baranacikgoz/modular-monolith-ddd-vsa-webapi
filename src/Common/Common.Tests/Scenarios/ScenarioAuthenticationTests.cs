@@ -37,7 +37,7 @@ public sealed class ScenarioAuthenticationTests : IDisposable
     public async Task CallMadeToAuthenticateARequest_IsNotACallOfItsEntryPoint()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var log = new ScenarioLog(null, new ScenarioStore(_root, update: true));
+        var log = new ScenarioLog(new ScenarioStore(_root, update: true));
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton(log);

@@ -60,7 +60,7 @@ public sealed class ScenarioHandlerTests : IDisposable
     private async Task<string?> HandlerRecordedForAsync(Delegate handler)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var log = new ScenarioLog(null, new ScenarioStore(_root, update: true));
+        var log = new ScenarioLog(new ScenarioStore(_root, update: true));
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton<IStartupFilter>(new ScenarioStartupFilter(log));

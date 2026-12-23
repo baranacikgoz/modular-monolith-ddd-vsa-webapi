@@ -73,7 +73,7 @@ public sealed class ScenarioRequestTests : IDisposable
 
     private (ScenarioLog Log, ServiceProvider Provider) Host(Action<IServiceCollection>? register = null)
     {
-        var log = new ScenarioLog(connectionString: null, new ScenarioStore(_root, update: true));
+        var log = new ScenarioLog(new ScenarioStore(_root, update: true));
         var services = new ServiceCollection();
         services.AddSingleton(log);
         services.AddScoped<LookupHandler>();

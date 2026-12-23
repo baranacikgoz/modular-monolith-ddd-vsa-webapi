@@ -85,7 +85,7 @@ public sealed class ScenarioOutboundTests : IDisposable
 
     private (ScenarioLog Log, ServiceProvider Provider) Host(Action<IServiceCollection> register)
     {
-        var log = new ScenarioLog(connectionString: null, new ScenarioStore(_root, update: true));
+        var log = new ScenarioLog(new ScenarioStore(_root, update: true));
         var services = new ServiceCollection();
         services.AddSingleton(log);
         register(services);

@@ -21,7 +21,7 @@ public sealed class ScenarioLogTests : IDisposable
         }
     }
 
-    private ScenarioLog Log(bool update = true) => new(connectionString: null, new ScenarioStore(_root, update));
+    private ScenarioLog Log(bool update = true) => new(new ScenarioStore(_root, update));
 
     [Fact]
     public void Act_OneRequest_IsWrittenAsTheScenarioOfItsEntryPoint()

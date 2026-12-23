@@ -43,9 +43,7 @@
       "domainEvents": [
         "StockReservation:V1StockReservationCommitConflictDetectedDomainEvent"
       ],
-      "integrationEvents": [
-        "StockReservationCommittedIntegrationEvent"
-      ],
+      "integrationEvents": [],
       "outboundCalls": []
     },
     {
@@ -53,9 +51,7 @@
       "status": 204,
       "rows": [],
       "domainEvents": [],
-      "integrationEvents": [
-        "StockReservationCommittedIntegrationEvent"
-      ],
+      "integrationEvents": [],
       "outboundCalls": []
     },
     {

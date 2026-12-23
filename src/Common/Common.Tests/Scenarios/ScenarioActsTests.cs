@@ -21,7 +21,7 @@ public sealed class ScenarioActsTests : IDisposable
 
     public ScenarioActsTests()
     {
-        _log = new ScenarioLog(connectionString: null, new ScenarioStore(_root, update: true));
+        _log = new ScenarioLog(new ScenarioStore(_root, update: true));
         _services = Sample().AddSingleton(_log).BuildServiceProvider();
     }
 
