@@ -26,11 +26,30 @@ internal sealed partial class FirebasePushGateway : IPushGateway, IDisposable
     private readonly FirebaseApp _app;
     private readonly FirebaseMessaging _messaging;
     private readonly TimeSpan _sendTimeout;
+    private readonly IDeadPushTokens _deadTokens;
     private readonly ILogger<FirebasePushGateway> _logger;
 
-    public FirebasePushGateway(IOptions<PushOptions> optionsProvider, ILogger<FirebasePushGateway> logger)
+    public FirebasePushGateway(
+        IOptions<PushOptions> optionsProvider, IDeadPushTokens deadTokens, ILogger<FirebasePushGateway> logger)
+        : this(AppOptionsOf(optionsProvider.Value), optionsProvider, deadTokens, logger)
     {
-        var options = optionsProvider.Value;
+    }
+
+    internal FirebasePushGateway(
+        AppOptions appOptions,
+        IOptions<PushOptions> optionsProvider,
+        IDeadPushTokens deadTokens,
+        ILogger<FirebasePushGateway> logger)
+    {
+        _app = FirebaseApp.Create(appOptions, $"{nameof(FirebasePushGateway)}-{Guid.NewGuid():N}");
+        _messaging = FirebaseMessaging.GetMessaging(_app);
+        _sendTimeout = TimeSpan.FromSeconds(optionsProvider.Value.SendTimeoutSeconds);
+        _deadTokens = deadTokens;
+        _logger = logger;
+    }
+
+    private static AppOptions AppOptionsOf(PushOptions options)
+    {
         var serviceAccount = options.ServiceAccount!;
         var credentialJson = JsonSerializer.Serialize(new
         {
@@ -47,12 +66,7 @@ internal sealed partial class FirebasePushGateway : IPushGateway, IDisposable
         // JSON-type dispatch). CredentialFactory resolves the concrete credential type instead, which
         // then converts back to the type FirebaseApp.Create expects.
         var serviceAccountCredential = CredentialFactory.FromJson<ServiceAccountCredential>(credentialJson);
-        _app = FirebaseApp.Create(
-            new AppOptions { Credential = serviceAccountCredential.ToGoogleCredential() },
-            nameof(FirebasePushGateway));
-        _messaging = FirebaseMessaging.GetMessaging(_app);
-        _sendTimeout = TimeSpan.FromSeconds(options.SendTimeoutSeconds);
-        _logger = logger;
+        return new AppOptions { Credential = serviceAccountCredential.ToGoogleCredential() };
     }
 
     public async Task<Result> SendAsync(PushMessage message, CancellationToken cancellationToken)
@@ -69,6 +83,7 @@ internal sealed partial class FirebasePushGateway : IPushGateway, IDisposable
         }
 
         var anySucceeded = false;
+        var deadTokens = new List<string>();
 
         foreach (var chunk in Chunk(message.Tokens, MaxTokensPerMulticast))
         {
@@ -106,7 +121,7 @@ internal sealed partial class FirebasePushGateway : IPushGateway, IDisposable
                 continue;
             }
 
-            foreach (var response in batchResponse.Responses)
+            foreach (var (token, response) in chunk.Zip(batchResponse.Responses))
             {
                 if (response.IsSuccess)
                 {
@@ -115,14 +130,21 @@ internal sealed partial class FirebasePushGateway : IPushGateway, IDisposable
                     continue;
                 }
 
-                // Dead-token pruning deferred. Unregistered/InvalidArgument responses are
-                // only counted here, not cleared from Session.PushToken: a reinstall re-registers
-                // on next login, so stale rows self-heal. Add a ClearPushTokens InterModuleRequest
-                // if the rejected-token rate ever climbs enough to matter.
-                var code = response.Exception?.MessagingErrorCode?.ToString() ?? "Unknown";
+                // Only Unregistered says the token itself is dead. InvalidArgument can also mean a malformed message.
+                var code = response.Exception?.MessagingErrorCode;
+                if (code == MessagingErrorCode.Unregistered)
+                {
+                    deadTokens.Add(token);
+                }
+
                 NotificationsTelemetry.RecordPushSent("Rejected");
-                NotificationsTelemetry.RecordPushTokenRejected(code);
+                NotificationsTelemetry.RecordPushTokenRejected(code?.ToString() ?? "Unknown");
             }
+        }
+
+        if (deadTokens.Count > 0)
+        {
+            await _deadTokens.ForgetAsync(deadTokens);
         }
 
         Activity.Current?.SetTag("push.token_count", message.Tokens.Count);

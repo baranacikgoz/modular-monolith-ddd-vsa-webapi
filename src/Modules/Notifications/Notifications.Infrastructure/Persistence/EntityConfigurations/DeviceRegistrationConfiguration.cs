@@ -46,6 +46,13 @@ internal sealed class DeviceRegistrationConfiguration : AuditableEntityConfigura
         builder
             .HasIndex(r => new { r.UserId, r.SessionId });
 
+        // Forgetting a token the push provider no longer knows: the provider names the token, not its owner. A hash index,
+        // because a token may be longer than an entry of a btree can be.
+        builder
+            .HasIndex(r => r.PushToken)
+            .HasMethod("hash")
+            .HasFilter("\"PushToken\" IS NOT NULL");
+
         // Reconcile cursor: least recently checked active rows first.
         builder
             .HasIndex(r => new { r.IsActive, r.LastReconciledOn });

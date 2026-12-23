@@ -203,6 +203,11 @@ namespace Notifications.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PushToken")
+                        .HasFilter("\"PushToken\" IS NOT NULL");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("PushToken"), "hash");
+
                     b.HasIndex("IsActive", "LastReconciledOn");
 
                     b.HasIndex("UserId", "SessionId");
