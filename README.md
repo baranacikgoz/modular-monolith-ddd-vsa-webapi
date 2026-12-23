@@ -271,6 +271,7 @@ Conventions rot under deadline pressure. These do not, because the build checks 
 | Handlers that bind request parts declare `[AsParameters]` | `EndpointParameterBindingTests` |
 | Every model migration has a committed SQL script | `make check-migration-drift`, run in CI |
 | The app never starts against an unmigrated database | `MigrationGuard` |
+| The committed SQL builds the schema the app expects | `MigrationsImageTests` |
 | Production never boots with a fake provider | Startup validation rejects the `Dummy` SMS, email, push and captcha providers, a fixed OTP code, a cache without Redis (unless explicitly allowed) and SignalR without a Redis backplane. Outside Development it also rejects the checked-in secret protection key, and in Production it rejects `AllowPrivateWarehouseAddresses` and refuses a `Dummy` warehouse connection |
 | Zero warnings | `TreatWarningsAsErrors` with analyzers on |
 
@@ -282,7 +283,7 @@ Schema changes are reviewed, not applied by the application. The workflow:
 1. make ef-add-Products name=AddPriceColumn          create the migration
 2. make ef-script-Products from=<previous> to=<new>   generate idempotent SQL into migrations/Products/
 3. commit the .cs migration and the .sql script together
-4. your DBA or deploy sidecar applies the .sql
+4. the image of migrations/Dockerfile, or your DBA, applies the .sql
 5. deploy. The app checks for pending migrations and refuses to start if any remain.
 ```
 
