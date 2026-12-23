@@ -271,12 +271,72 @@ public static class SyncExtensions
 
         return onSuccess();
     }
+
+    /// <summary>
+    ///     The values of all the results in their order, or the first failure. A lazy sequence is read only up to that
+    ///     failure, so the steps after it do not run.
+    /// </summary>
+    public static Result<IReadOnlyList<T>> Combine<T>(this IEnumerable<Result<T>> results)
+    {
+        var values = new List<T>();
+        foreach (var result in results)
+        {
+            if (result.IsFailure)
+            {
+                return Result<IReadOnlyList<T>>.Failure(result.Error!);
+            }
+
+            values.Add(result.Value!);
+        }
+
+        return Result<IReadOnlyList<T>>.Success(values);
+    }
+
+    /// <summary>
+    ///     Success when every result is one, otherwise the first failure. A lazy sequence is read only up to that failure,
+    ///     so the steps after it do not run.
+    /// </summary>
+    public static Result Combine(this IEnumerable<Result> results)
+    {
+        foreach (var result in results)
+        {
+            if (result.IsFailure)
+            {
+                return result;
+            }
+        }
+
+        return Result.Success;
+    }
 }
 
 // A Tap step that returns a Result needs an overload of its own for every delegate shape: without one the compiler
 // binds the call to Func<T, Task>, which drops the step's failure.
 public static class AsyncExtensions
 {
+    /// <summary>
+    ///     Runs the step for each item in turn, never two at a time, and gives the values in the order of the items. The
+    ///     first failure is the answer and the items after it are not touched.
+    /// </summary>
+    public static async Task<Result<IReadOnlyList<TOut>>> CombineAsync<TIn, TOut>(
+        this IEnumerable<TIn> items,
+        Func<TIn, Task<Result<TOut>>> step)
+    {
+        var values = new List<TOut>();
+        foreach (var item in items)
+        {
+            var result = await step(item).ConfigureAwait(false);
+            if (result.IsFailure)
+            {
+                return Result<IReadOnlyList<TOut>>.Failure(result.Error!);
+            }
+
+            values.Add(result.Value!);
+        }
+
+        return Result<IReadOnlyList<TOut>>.Success(values);
+    }
+
     /// <summary>
     ///     Chains a non-generic <see cref="Result" /> into an async step that itself yields a non-generic
     ///     <see cref="Result" />. Without this overload the compiler picks <c>BindAsync&lt;TNext&gt;(Func&lt;Task&lt;TNext&gt;&gt;)</c>
