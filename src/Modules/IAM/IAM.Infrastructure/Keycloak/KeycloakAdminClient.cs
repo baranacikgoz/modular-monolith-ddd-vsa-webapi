@@ -328,7 +328,7 @@ internal sealed partial class KeycloakAdminClient(
     {
         using var response = await SendAsync(
             () => new HttpRequestMessage(HttpMethod.Get,
-                AdminUri($"roles/{Uri.EscapeDataString(roleName)}/users?first={skip}&max={take}&briefRepresentation=true")),
+                AdminUri($"roles/{Uri.EscapeDataString(roleName)}/users?first={skip}&max={take}&briefRepresentation=false")),
             cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
@@ -439,7 +439,7 @@ internal sealed partial class KeycloakAdminClient(
         while (pending.TryDequeue(out var groupId))
         {
             var users = await ReadEveryPageAsync<UserRepresentation>(
-                $"groups/{groupId}/members?briefRepresentation=true", pageSize, cancellationToken);
+                $"groups/{groupId}/members?briefRepresentation=false", pageSize, cancellationToken);
             foreach (var user in users.Select(ToUser))
             {
                 members.TryAdd(user.Id, user);

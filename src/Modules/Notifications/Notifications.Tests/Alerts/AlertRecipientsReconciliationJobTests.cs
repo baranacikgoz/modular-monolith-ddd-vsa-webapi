@@ -16,7 +16,7 @@ namespace Notifications.Tests.Alerts;
 #pragma warning disable CA1707 // Remove the underscores from member name
 
 /// <summary>
-///     The local list of alert email addresses follows IAM's role members through a paged reconcile, since IAM publishes no
+///     The local list of alert email addresses and phone numbers follows IAM's role members through a paged reconcile, since IAM publishes no
 ///     event when someone gains or loses the role. The host reads one member per page and at most two pages a run.
 /// </summary>
 [Collection("IntegrationTestCollection")]
@@ -29,7 +29,8 @@ public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFacto
     private Task RunAsync() =>
         ScenarioActs.SweepAsync<AlertRecipientsReconciliationJob>(Root, job => job.ReconcileAsync(CancellationToken.None));
 
-    private static RoleUserSummary User(string? email) => new(new ApplicationUserId(TestIds.Next()), email);
+    private static RoleUserSummary User(string? email, string? phoneNumber = null) =>
+        new(new ApplicationUserId(TestIds.Next()), email, phoneNumber);
 
     private void ServeRoleMembers(params RoleUserSummary[] members)
     {
@@ -47,17 +48,17 @@ public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFacto
     private async Task SeedRecipientAsync(RoleUserSummary user)
     {
         var db = Db;
-        db.AlertRecipients.Add(AlertRecipient.Create(user.Id, user.Email!, HostNow.AddDays(-1)));
+        db.AlertRecipients.Add(AlertRecipient.Create(user.Id, AlertContact.Of(user.Email, user.PhoneNumber)!, HostNow.AddDays(-1)));
         await db.SaveChangesAsync();
     }
 
-    private async Task<List<string>> EmailsAsync()
+    private async Task<List<string?>> EmailsAsync()
     {
         return (await Db.AlertRecipients.AsNoTracking().Select(r => r.Email).ToListAsync()).Order().ToList();
     }
 
     [Fact]
-    public async Task Reconcile_MembersAcrossPages_AreAddedAndOnesWithoutAnEmailSkipped()
+    public async Task Reconcile_MembersAcrossPages_AreAddedAndOnesWithNothingToSendToSkipped()
     {
         ServeRoleMembers(User("a@example.com"), User(null), User("b@example.com"));
 
@@ -83,6 +84,43 @@ public sealed class AlertRecipientsReconciliationJobTests(NotificationsTestFacto
         }
 
         Assert.Equal(["new@example.com"], await EmailsAsync());
+    }
+
+    /// <summary>Half of the contact is enough: such a member is reached by one of the two channels.</summary>
+    [Fact]
+    public async Task Reconcile_MemberWithOnlyAPhoneNumber_IsKeptWithoutAnEmail()
+    {
+        ServeRoleMembers(User(" ", " 905550000001 "), User("both@example.com", "905550000002"));
+
+        using (Act())
+        {
+            await RunAsync();
+        }
+
+        var rows = await Db.AlertRecipients.AsNoTracking().OrderBy(r => r.PhoneNumber).Select(r => new { r.Email, r.PhoneNumber }).ToListAsync();
+        Assert.Equal(
+            [(null, "905550000001"), ("both@example.com", "905550000002")],
+            rows.Select(r => (r.Email, r.PhoneNumber)));
+    }
+
+    [Fact]
+    public async Task Reconcile_ChangedAndClearedPhoneNumbers_FollowTheUser()
+    {
+        var changes = User("changes@example.com", "905550000001");
+        var clears = User("clears@example.com", "905550000002");
+        await SeedRecipientAsync(changes);
+        await SeedRecipientAsync(clears);
+        ServeRoleMembers(changes with { PhoneNumber = "905550000003" }, clears with { PhoneNumber = null });
+
+        using (Act())
+        {
+            await RunAsync();
+        }
+
+        var rows = await Db.AlertRecipients.AsNoTracking().OrderBy(r => r.Email).Select(r => new { r.Email, r.PhoneNumber }).ToListAsync();
+        Assert.Equal(
+            [("changes@example.com", "905550000003"), ("clears@example.com", null)],
+            rows.Select(r => (r.Email, r.PhoneNumber)));
     }
 
     [Fact]

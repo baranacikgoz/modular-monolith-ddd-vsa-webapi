@@ -1,0 +1,107 @@
+{
+  "entry": "consume Notifications.Infrastructure.Alerts.TextRoleOnCriticalAlertRaisedHandler",
+  "scenarios": [
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_AlertForAnotherRole_TextsNobody",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_AlertForTheRoleWithAList_TextsEveryPhoneNumberInTheDefaultCulture",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_LineBreaksAndPlaceholdersInTheAlert_AreFlattenedAndNotFilledAgain",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_NobodyHasAPhoneNumber_TextsNobody",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_OneRefusedAndOneThrowing_LogsAWarningForEachWithoutThePhoneNumber",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync",
+        "ISmsGateway.SendAsync"
+      ],
+      "refusals": [
+        "Throttled"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_OneSmsIsRefused_StillTextsTheOtherNumberAndDoesNotThrow(refusal: \"ProviderUnavailable\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync",
+        "ISmsGateway.SendAsync"
+      ],
+      "refusals": [
+        "ProviderUnavailable"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_OneSmsIsRefused_StillTextsTheOtherNumberAndDoesNotThrow(refusal: \"Rejected\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync",
+        "ISmsGateway.SendAsync"
+      ],
+      "refusals": [
+        "Rejected"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_OneSmsIsRefused_StillTextsTheOtherNumberAndDoesNotThrow(refusal: \"Throttled\")",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync",
+        "ISmsGateway.SendAsync"
+      ],
+      "refusals": [
+        "Throttled"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_OneSmsThrows_StillTextsTheOtherNumberAndDoesNotThrow",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync",
+        "ISmsGateway.SendAsync"
+      ]
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_SameEventTwice_TextsOnce",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    }
+  ]
+}

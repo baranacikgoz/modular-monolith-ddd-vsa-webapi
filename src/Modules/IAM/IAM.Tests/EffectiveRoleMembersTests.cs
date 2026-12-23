@@ -147,6 +147,41 @@ public class EffectiveRoleMembersTests(IntegrationTestWebAppFactory factory) : B
         Assert.False(string.IsNullOrEmpty(summary.Email));
     }
 
+    /// <summary>Keycloak leaves the attributes out of a brief user, and the phone number is one: each of the three ways to a member has to ask for the whole user.</summary>
+    [Fact]
+    public async Task GetUsersInRolePage_HoldersOfEveryKind_CarryTheirPhoneNumber()
+    {
+        using var realm = await ConnectRealmAsync();
+        var plainRole = NewRoleName("plain");
+        var role = NewRoleName("member");
+        var parent = NewRoleName("parent");
+        foreach (var name in new[] { plainRole, role, parent })
+        {
+            await realm.CreateRoleAsync(name);
+        }
+
+        await AddCompositeAsync(realm, parent, role);
+        var group = await realm.CreateGroupAsync(NewRoleName("team"));
+        await realm.AddRealmRoleToGroupAsync(group, role);
+        var plain = await CreateUserWithRolesAsync(plainRole);
+        var direct = await CreateUserWithRolesAsync(role);
+        var throughComposite = await CreateUserWithRolesAsync(parent);
+        var throughGroup = await CreateUserWithRolesAsync();
+        await realm.AddUserToGroupAsync(throughGroup, group);
+
+        var plainPage = await Handler.HandleAsync(new GetUsersInRolePageRequest(plainRole, 0, 100), CancellationToken.None);
+        var page = await Handler.HandleAsync(new GetUsersInRolePageRequest(role, 0, 100), CancellationToken.None);
+
+        var phones = plainPage.Users.Concat(page.Users).ToDictionary(u => u.Id, u => u.PhoneNumber);
+        Assert.Equal(4, phones.Count);
+        foreach (var id in new[] { plain, direct, throughComposite, throughGroup })
+        {
+            var user = await AdminClient.GetUserAsync(id, CancellationToken.None);
+            Assert.False(string.IsNullOrEmpty(user.Value!.PhoneNumber));
+            Assert.Equal(user.Value.PhoneNumber, phones[id]);
+        }
+    }
+
     [Fact]
     public async Task GetUsersInRolePage_UserHoldingTheRoleAndTheCompositeToo_IsListedOnce()
     {

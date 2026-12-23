@@ -33,7 +33,7 @@ public sealed class ThrottledSmsGatewayTests : IDisposable
             MaxPerPhoneNumberPerDay = maxPerPhoneNumberPerDay,
             MaxPerDay = maxPerDay,
             ThrottleCounterTtlHours = 25,
-            Templates = new SmsTemplatesOptions { Otp = { ["en"] = "code {0}" } },
+            Templates = new SmsTemplatesOptions { Otp = { ["en"] = "code {0}" }, CriticalAlert = { ["en"] = "alert {0}" } },
         });
 
     private sealed class RecordingGateway : ISmsGateway

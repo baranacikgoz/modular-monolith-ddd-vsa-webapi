@@ -364,7 +364,7 @@ public sealed class NetGsmSmsGatewayTests
                 MaxPerDay = 0,
                 MsgHeader = "TESTHEADER",
                 ThrottleCounterTtlHours = 25,
-                Templates = new SmsTemplatesOptions { Otp = { ["en"] = "code {0}" } },
+                Templates = new SmsTemplatesOptions { Otp = { ["en"] = "code {0}" }, CriticalAlert = { ["en"] = "alert {0}" } },
             };
             configureOptions?.Invoke(smsOptions);
             Gateway = new NetGsmSmsGateway(_httpClient, Options.Create(smsOptions), NullLogger<NetGsmSmsGateway>.Instance);

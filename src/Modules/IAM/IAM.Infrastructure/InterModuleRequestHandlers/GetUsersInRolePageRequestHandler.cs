@@ -45,7 +45,7 @@ public class GetUsersInRolePageRequestHandler(
         var users = members
             .Take(request.Take)
             .Where(m => m.Enabled)
-            .Select(m => new RoleUserSummary(m.Id, m.Email))
+            .Select(m => new RoleUserSummary(m.Id, m.Email, m.PhoneNumber))
             .ToList();
 
         return new GetUsersInRolePageResponse(users, hasMore);
@@ -146,11 +146,11 @@ public class GetUsersInRolePageRequestHandler(
 
     private static RoleMember ToMember(KeycloakUser user)
     {
-        return new RoleMember(user.Id, user.Email, user.Enabled);
+        return new RoleMember(user.Id, user.Email, user.PhoneNumber, user.Enabled);
     }
 
-    /// <summary>The three fields a page needs of a member; <see cref="Enabled" /> is kept so a disabled user still takes its place in the sequence.</summary>
-    private sealed record RoleMember(ApplicationUserId Id, string? Email, bool Enabled);
+    /// <summary>The fields a page needs of a member; <see cref="Enabled" /> is kept so a disabled user still takes its place in the sequence.</summary>
+    private sealed record RoleMember(ApplicationUserId Id, string? Email, string? PhoneNumber, bool Enabled);
 
     /// <summary>
     ///     What one role's members look like for a window: either "nobody holds the role indirectly, ask Keycloak for the page"

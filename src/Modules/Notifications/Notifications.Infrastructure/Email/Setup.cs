@@ -4,7 +4,6 @@ using Common.Infrastructure.Resiliency;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Notifications.Infrastructure.Otp;
 using Notifications.Application.Email;
 using Notifications.Infrastructure.Email.Brevo;
 using ZiggyCreatures.Caching.Fusion;
@@ -19,7 +18,7 @@ internal static class Setup
     {
         var emailOptions = configuration.GetSection(nameof(EmailOptions)).Get<EmailOptions>()
             ?? throw new InvalidOperationException($"Configuration for {nameof(EmailOptions)} is null.");
-        configuration.RequireOtpTemplateForDefaultCulture(() => emailOptions.Templates.Otp.Keys, nameof(EmailOptions));
+        configuration.RequireTemplateForDefaultCulture(() => emailOptions.Templates.Otp.Keys, $"{nameof(EmailOptions)}:Templates:Otp");
 
         return emailOptions.Provider switch
         {

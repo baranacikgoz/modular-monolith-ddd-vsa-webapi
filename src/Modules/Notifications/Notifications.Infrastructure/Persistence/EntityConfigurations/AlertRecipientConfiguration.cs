@@ -24,8 +24,11 @@ internal sealed class AlertRecipientConfiguration : AuditableEntityConfiguration
 
         builder
             .Property(r => r.Email)
-            .HasMaxLength(AlertRecipient.EmailMaxLength)
-            .IsRequired();
+            .HasMaxLength(AlertRecipient.EmailMaxLength);
+
+        builder
+            .Property(r => r.PhoneNumber)
+            .HasMaxLength(AlertRecipient.PhoneNumberMaxLength);
 
         builder
             .Property(r => r.LastSeenOn)

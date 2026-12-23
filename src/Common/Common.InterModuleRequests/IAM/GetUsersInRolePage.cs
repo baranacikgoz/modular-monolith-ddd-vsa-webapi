@@ -16,4 +16,4 @@ public sealed record GetUsersInRolePageRequest(string RoleName, int Skip, int Ta
 /// <summary><see cref="HasMore" /> is true when the role has members past this page.</summary>
 public sealed record GetUsersInRolePageResponse(ICollection<RoleUserSummary> Users, bool HasMore);
 
-public sealed record RoleUserSummary(ApplicationUserId Id, string? Email);
+public sealed record RoleUserSummary(ApplicationUserId Id, string? Email, string? PhoneNumber);
