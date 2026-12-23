@@ -35,6 +35,13 @@
       ]
     },
     {
+      "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_DeliveredAgainAfterACancellation_LeavesTheRowsToTheMessageThatContinuesTheJob",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Inventory.Tests.BulkAdjustments.StockBulkAdjustJobRunnerTests.Consume_FileBiggerThanOneMessage_QueuesItselfAgainAndKeepsTheUpload",
       "rows": [
         "StockBulkAdjustJob Modified: LastProcessedRow, Progress, RequeueCount, RowErrors, RowsAdjusted, RowsRejected",

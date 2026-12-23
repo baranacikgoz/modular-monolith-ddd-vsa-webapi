@@ -169,6 +169,108 @@ public sealed class InboxIdempotencyTests(IntegrationTestWebAppFactory factory) 
         Assert.Equal(1, await InboxRowsAsync(nameof(LogProductCatalogChangeHandler), @event.Id));
     }
 
+    // Clears the change tracker before it saves, once or after a first save, as a handler does that drops failed work.
+    private sealed class ClearingHandler(
+        IFusionCache cache,
+        IOptions<CachingOptions> cachingOptions,
+        IInboxStore<IInventoryDbContext> inbox,
+        IInventoryDbContext db,
+        ILogger<ClearingHandler> logger,
+        int saves
+    ) : IntegrationEventHandlerBase<ProductCreatedIntegrationEvent>(cache, cachingOptions, inbox, logger)
+    {
+        protected override async Task ProcessAsync(ProductCreatedIntegrationEvent @event, CancellationToken cancellationToken)
+        {
+            for (var i = 0; i < saves; i++)
+            {
+                db.ChangeTracker.Clear();
+                db.StockLevels.Add(StockLevel.Create(i == 0 ? @event.ProductId : TestIds.Next(), @event.Quantity));
+                await db.SaveChangesAsync(cancellationToken);
+            }
+
+            db.ChangeTracker.Clear();
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task Consume_HandlerThatClearsTheChangeTracker_StillWritesOneInboxRowAndHandlesTheMessageOnce(int saves)
+    {
+        var @event = NewEvent();
+        for (var delivery = 0; delivery < 2; delivery++)
+        {
+            await using var scope = Factory.Services.CreateAsyncScope();
+            var sp = scope.ServiceProvider;
+            await new ClearingHandler(
+                sp.GetRequiredService<IFusionCache>(),
+                sp.GetRequiredService<IOptions<CachingOptions>>(),
+                sp.GetRequiredService<IInboxStore<IInventoryDbContext>>(),
+                sp.GetRequiredService<IInventoryDbContext>(),
+                sp.GetRequiredService<ILogger<ClearingHandler>>(),
+                saves).Consume(DeliveryOf(@event));
+            await sp.GetRequiredService<IFusionCache>().RemoveAsync(CacheKeyOf<ClearingHandler>(@event));
+        }
+
+        Assert.Equal(1, await InboxRowsAsync(nameof(ClearingHandler), @event.Id));
+        Assert.Equal(Math.Min(saves, 1), await StockLevelRowsAsync(@event.ProductId));
+    }
+
+    // Saves in a transaction it gives up, and then drops that work or leaves it tracked, before a last save of its own.
+    private sealed class RolledBackHandler(
+        IFusionCache cache,
+        IOptions<CachingOptions> cachingOptions,
+        IInboxStore<IInventoryDbContext> inbox,
+        IInventoryDbContext db,
+        ILogger<RolledBackHandler> logger,
+        bool clears,
+        bool savesAgain
+    ) : IntegrationEventHandlerBase<ProductCreatedIntegrationEvent>(cache, cachingOptions, inbox, logger)
+    {
+        protected override async Task ProcessAsync(ProductCreatedIntegrationEvent @event, CancellationToken cancellationToken)
+        {
+            await using (await db.Database.BeginTransactionAsync(cancellationToken))
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+
+            if (clears)
+            {
+                db.ChangeTracker.Clear();
+            }
+
+            if (savesAgain)
+            {
+                db.StockLevels.Add(StockLevel.Create(@event.ProductId, @event.Quantity));
+                await db.SaveChangesAsync(cancellationToken);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task Consume_HandlerWhoseFirstTransactionRolledBack_StillWritesTheInboxRow(bool clears, bool savesAgain)
+    {
+        var @event = NewEvent();
+        await using var scope = Factory.Services.CreateAsyncScope();
+        var sp = scope.ServiceProvider;
+
+        await new RolledBackHandler(
+            sp.GetRequiredService<IFusionCache>(),
+            sp.GetRequiredService<IOptions<CachingOptions>>(),
+            sp.GetRequiredService<IInboxStore<IInventoryDbContext>>(),
+            sp.GetRequiredService<IInventoryDbContext>(),
+            sp.GetRequiredService<ILogger<RolledBackHandler>>(),
+            clears,
+            savesAgain).Consume(DeliveryOf(@event));
+
+        Assert.Equal(1, await InboxRowsAsync(nameof(RolledBackHandler), @event.Id));
+    }
+
     [Fact]
     public async Task CleanupAsync_DeletesOnlyRowsOlderThanTheCutoff_InBatches()
     {

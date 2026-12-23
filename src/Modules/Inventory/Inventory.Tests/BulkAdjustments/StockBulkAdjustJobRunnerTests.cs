@@ -454,6 +454,29 @@ public class StockBulkAdjustJobRunnerTests(IntegrationTestWebAppFactory factory)
     }
 
     [Fact]
+    public async Task Consume_DeliveredAgainAfterACancellation_LeavesTheRowsToTheMessageThatContinuesTheJob()
+    {
+        var store = await StockPushTestData.SeedStoreAsync(Root);
+        var job = await QueueJobAsync(Workbooks.Build([store.StockLevels[0].ProductId, 5]));
+        var message = new StockBulkAdjustRequestedIntegrationEvent(job.Id.Value);
+        PrivateStore.BeforeNextDownload = () => throw new OperationCanceledException();
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            ConsumerHarness.DeliverAsync<RunStockBulkAdjustJobHandler, StockBulkAdjustRequestedIntegrationEvent>(Root, message));
+
+        using (Act())
+        {
+            await ConsumerHarness.DeliverAsync<RunStockBulkAdjustJobHandler, StockBulkAdjustRequestedIntegrationEvent>(Root, message);
+        }
+
+        Assert.Equal(JobStatus.Queued, (await ReadJobAsync(job.Id)).Status);
+        await ConsumeAsync(job.Id);
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal(0, finished.RowsRejected);
+        Assert.Equal(15, await QuantityOfAsync(store.StockLevels[0]));
+    }
+
+    [Fact]
     public async Task Consume_FileOverTheHostsRowCap_FailsWithTooManyRowsAndAdjustsNothing()
     {
         var job = await QueueJobAsync(WorkbookOfUnreadableRows(50_001));

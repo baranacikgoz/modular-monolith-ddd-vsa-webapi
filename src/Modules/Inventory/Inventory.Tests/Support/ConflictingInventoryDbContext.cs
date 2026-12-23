@@ -1,3 +1,4 @@
+using Common.Application.Persistence.Inbox;
 using Common.Domain.Entities;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
@@ -16,12 +17,25 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 namespace Inventory.Tests.Support;
 
 /// <summary>
-///     Wraps a real context and runs <paramref name="beforeFirstSave" /> right before its first save, so a test can play
+///     Wraps a real context and runs <paramref name="beforeFirstSave" /> right before the first save of its own rows, so a test can play
 ///     the concurrent writer that commits between a runner's read and its save (the save then fails its concurrency token).
+///     The claim of a job saves only the inbox row of its message and comes before that read.
 /// </summary>
 internal sealed class ConflictingInventoryDbContext(IInventoryDbContext inner, Func<Task> beforeFirstSave) : IInventoryDbContext
 {
     private bool _conflictInjected;
+
+    public event EventHandler<SavingChangesEventArgs>? SavingChanges
+    {
+        add => inner.SavingChanges += value;
+        remove => inner.SavingChanges -= value;
+    }
+
+    public event EventHandler<SavedChangesEventArgs>? SavedChanges
+    {
+        add => inner.SavedChanges += value;
+        remove => inner.SavedChanges -= value;
+    }
 
     public DbSet<StockLevel> StockLevels => inner.StockLevels;
     public DbSet<StockMovement> StockMovements => inner.StockMovements;
@@ -43,7 +57,7 @@ internal sealed class ConflictingInventoryDbContext(IInventoryDbContext inner, F
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        if (!_conflictInjected)
+        if (!_conflictInjected && inner.ChangeTracker.Entries().Any(e => e.Entity is not ProcessedMessage))
         {
             _conflictInjected = true;
             await beforeFirstSave();

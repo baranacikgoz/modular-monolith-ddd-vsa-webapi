@@ -19,6 +19,18 @@ internal sealed class ConflictingProductsDbContext(IProductsDbContext inner, Fun
 {
     private bool _conflictInjected;
 
+    public event EventHandler<SavingChangesEventArgs>? SavingChanges
+    {
+        add => inner.SavingChanges += value;
+        remove => inner.SavingChanges -= value;
+    }
+
+    public event EventHandler<SavedChangesEventArgs>? SavedChanges
+    {
+        add => inner.SavedChanges += value;
+        remove => inner.SavedChanges -= value;
+    }
+
     public DbSet<Store> Stores => inner.Stores;
     public DbSet<ProductTemplate> ProductTemplates => inner.ProductTemplates;
     public DbSet<Product> Products => inner.Products;

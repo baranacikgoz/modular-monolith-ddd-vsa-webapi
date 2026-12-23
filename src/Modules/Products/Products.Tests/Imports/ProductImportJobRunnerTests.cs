@@ -520,6 +520,28 @@ public class ProductImportJobRunnerTests(IntegrationTestWebAppFactory factory) :
     }
 
     [Fact]
+    public async Task Run_DeliveredAgainAfterACancellation_LeavesTheRowsToTheMessageThatContinuesTheJob()
+    {
+        var (job, seeded) = await QueueJobAsync(Workbooks.Build(["P1", "", 1, 5m]));
+        var message = new ProductImportRequestedIntegrationEvent(job.Id.Value);
+        PrivateStore.OnNextDownload(() => throw new OperationCanceledException());
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            ConsumerHarness.DeliverAsync<RunProductImportJobHandler, ProductImportRequestedIntegrationEvent>(Factory.Services, message));
+
+        using (Act())
+        {
+            await ConsumerHarness.DeliverAsync<RunProductImportJobHandler, ProductImportRequestedIntegrationEvent>(Factory.Services, message);
+        }
+
+        Assert.Equal(JobStatus.Queued, (await ReadJobAsync(job.Id)).Status);
+        await DeliverAsync(job.Id);
+        var finished = await ReadJobAsync(job.Id);
+        Assert.Equal(JobStatus.Succeeded, finished.Status);
+        Assert.Equal(0, finished.RowsRejected);
+        Assert.Contains(await ProductsOfAsync(seeded.Store.Id), p => p.Name == "P1");
+    }
+
+    [Fact]
     public async Task Run_SkuColumn_CreatesProductsThatCarryTheirSku()
     {
         var (job, seeded) = await QueueJobAsync(Workbooks.Build(

@@ -6,6 +6,7 @@ using EntityFramework.Exceptions.PostgreSQL;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 
 namespace Common.Infrastructure.Persistence.DbContext;
@@ -18,6 +19,7 @@ public static class Setup
         where TContextInterface : IDbContext
         where TContextImplementation : Microsoft.EntityFrameworkCore.DbContext
     {
+        services.TryAddScoped<CommittedTransactions>();
         services.AddDbContext<TContextImplementation>((sp, options) =>
         {
             options
@@ -27,7 +29,8 @@ public static class Setup
                 .UseExceptionProcessor()
                 .AddInterceptors(
                     sp.GetRequiredService<ApplyAuditingInterceptor>(),
-                    sp.GetRequiredService<ApplySearchLanguageInterceptor>());
+                    sp.GetRequiredService<ApplySearchLanguageInterceptor>(),
+                    sp.GetRequiredService<CommittedTransactions>());
         });
 
         var descriptor = services.FirstOrDefault(d => d.ServiceType == typeof(TContextImplementation));
@@ -45,6 +48,7 @@ public static class Setup
         services
             .AddScoped(sp => new InboxStore<TContextInterface>(
                 sp.GetRequiredService<TContextInterface>(),
+                sp.GetRequiredService<CommittedTransactions>(),
                 sp.GetRequiredService<TimeProvider>(),
                 moduleName))
             .AddScoped<IInboxStore<TContextInterface>>(sp => sp.GetRequiredService<InboxStore<TContextInterface>>())

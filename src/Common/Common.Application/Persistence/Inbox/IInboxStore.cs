@@ -9,7 +9,7 @@ public interface IInboxStore
 {
     void Mark(string consumerName, DefaultIdType messageId);
 
-    /// <summary>Saves only when the row tracked by <see cref="Mark"/> is still unsaved (state Added).</summary>
+    /// <summary>Saves only when no save has written the row of <see cref="Mark"/> yet.</summary>
     Task SaveIfPendingAsync(CancellationToken cancellationToken);
 
     /// <summary>Deletes up to <paramref name="batchSize"/> rows processed before <paramref name="olderThan"/>.</summary>

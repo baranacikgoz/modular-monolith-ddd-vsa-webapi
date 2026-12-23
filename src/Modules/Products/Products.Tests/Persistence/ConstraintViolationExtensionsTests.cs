@@ -1,3 +1,4 @@
+using Common.Application.Persistence.Inbox;
 using Common.Domain.ResultMonad;
 using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,20 @@ public class ConstraintViolationExtensionsTests(IntegrationTestWebAppFactory fac
         Assert.Single(results, r => !r.IsFailure);
         Assert.Same(ProductErrors.SkuAlreadyExists, Assert.Single(results, r => r.IsFailure).Error);
         Assert.Equal(1, await Db.Products.CountAsync(p => p.Sku == "SKU-1"));
+    }
+
+    [Fact]
+    public async Task SaveChangesDetectingConflict_MessageHandledBefore_IsNoConflictOfTheProductAndThrows()
+    {
+        var messageId = TestIds.Next();
+        Db.Set<ProcessedMessage>().Add(ProcessedMessage.Create("handler", messageId, HostNow));
+        await Db.SaveChangesAsync();
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IProductsDbContext>();
+        db.Set<ProcessedMessage>().Add(ProcessedMessage.Create("handler", messageId, HostNow));
+
+        await Assert.ThrowsAnyAsync<DbUpdateException>(() => db.SaveChangesDetectingConflictAsync(
+            ProductErrors.SkuAlreadyExists, ProductErrors.ParentNoLongerExists, CancellationToken.None));
     }
 
     [Fact]

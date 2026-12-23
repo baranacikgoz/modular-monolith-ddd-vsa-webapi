@@ -63,6 +63,13 @@
       ]
     },
     {
+      "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_DeliveredAgainAfterACancellation_LeavesTheRowsToTheMessageThatContinuesTheJob",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Products.Tests.Imports.ProductImportJobRunnerTests.Run_FileOverTheRowCap_FailsWithTooManyRowsAndImportsNothing",
       "rows": [
         "ProductImportJob Modified: FailureKey, FinishedOn, Status=Failed",

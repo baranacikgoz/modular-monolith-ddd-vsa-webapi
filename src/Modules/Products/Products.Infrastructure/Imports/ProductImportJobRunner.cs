@@ -42,7 +42,8 @@ public sealed partial class ProductImportJobRunner(
 {
     public async Task RunAsync(ProductImportJobId jobId, CancellationToken cancellationToken)
     {
-        if (!await dbContext.ImportJobs.TryClaimAsync(jobId, timeProvider.GetUtcNow(), cancellationToken))
+        if (!await dbContext.TryClaimWithMessageAsync<ProductImportJob, ProductImportJobId>(
+                jobId, timeProvider.GetUtcNow(), cancellationToken))
         {
             LogNotClaimable(logger, jobId.Value);
             return;
@@ -63,8 +64,8 @@ public sealed partial class ProductImportJobRunner(
         }
         catch (OperationCanceledException)
         {
-            // Shutdown mid-file. The consumer's inbox row may already be committed with the first batch, so a redelivery of
-            // this message can be dropped as a duplicate: the job is handed back with a message of its own instead.
+            // Shutdown mid-file. The consumer's inbox row is committed with the claim, so a redelivery of this message is
+            // dropped as a duplicate: the job is handed back with a message of its own instead.
             dbContext.ChangeTracker.Clear();
             await ContinueAsync(jobId);
             throw;
