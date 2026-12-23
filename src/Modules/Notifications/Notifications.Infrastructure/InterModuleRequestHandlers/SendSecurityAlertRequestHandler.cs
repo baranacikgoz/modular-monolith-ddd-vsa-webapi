@@ -1,4 +1,3 @@
-using System.Globalization;
 using Common.Application.Options;
 using Common.Infrastructure.Persistence.Extensions;
 using Common.InterModuleRequests.Contracts;
@@ -42,7 +41,7 @@ public class SendSecurityAlertRequestHandler(
             var templates = pushOptionsProvider.Value.Templates.SecurityAlert;
             // The application's configured default, not RequestLocalizationOptions: nothing configures that
             // DI-registered instance, so its default culture is the process culture (invariant in a container).
-            var language = new CultureInfo(localizationOptionsProvider.Value.DefaultCulture).TwoLetterISOLanguageName;
+            var language = DefaultCultureTemplate.LanguageOf(localizationOptionsProvider.Value.DefaultCulture);
             if (!templates.TryGetValue(language, out var template))
             {
                 template = templates.Values.First();

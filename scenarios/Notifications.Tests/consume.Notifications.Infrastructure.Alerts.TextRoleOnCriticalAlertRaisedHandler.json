@@ -102,6 +102,15 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "Notifications.Tests.Alerts.TextRoleOnCriticalAlertRaisedHandlerTests.Consume_TwoRecipientsWithOnePhoneNumber_TextsItOnce",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "ISmsGateway.SendAsync"
+      ]
     }
   ]
 }

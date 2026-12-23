@@ -38,13 +38,13 @@ public sealed partial class NotifyRoleOnCriticalAlertRaisedHandler(
     {
         await PushAsync(@event, cancellationToken);
 
-        if (!directory.KeepsListOf(@event.RoleName))
+        if (directory.ListOf(@event.RoleName) is not { } list)
         {
             LogNoEmailListForRole(logger, @event.Id, @event.RoleName);
             return;
         }
 
-        var recipients = await directory.EmailsAsync(cancellationToken);
+        var recipients = await list.EmailsAsync(cancellationToken);
         if (recipients.Count == 0)
         {
             LogNoRecipients(logger, @event.Id, @event.RoleName);

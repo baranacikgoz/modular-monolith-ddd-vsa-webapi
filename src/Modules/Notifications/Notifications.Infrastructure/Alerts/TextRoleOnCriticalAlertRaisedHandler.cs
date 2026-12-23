@@ -1,4 +1,3 @@
-using System.Globalization;
 using Common.Application.EventBus;
 using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
@@ -30,13 +29,13 @@ public sealed partial class TextRoleOnCriticalAlertRaisedHandler(
 {
     protected override async Task ProcessAsync(CriticalAlertRaisedIntegrationEvent @event, CancellationToken cancellationToken)
     {
-        if (!directory.KeepsListOf(@event.RoleName))
+        if (directory.ListOf(@event.RoleName) is not { } list)
         {
             LogNoPhoneListForRole(logger, @event.Id, @event.RoleName);
             return;
         }
 
-        var phoneNumbers = await directory.PhoneNumbersAsync(cancellationToken);
+        var phoneNumbers = await list.PhoneNumbersAsync(cancellationToken);
         if (phoneNumbers.Count == 0)
         {
             LogNoRecipients(logger, @event.Id, @event.RoleName);
@@ -51,11 +50,8 @@ public sealed partial class TextRoleOnCriticalAlertRaisedHandler(
     }
 
     // The startup check of Sms/Setup.cs refuses a configuration without a text in the default culture.
-    private string Template()
-    {
-        var language = new CultureInfo(localizationOptions.Value.DefaultCulture).TwoLetterISOLanguageName;
-        return smsOptions.Value.Templates.CriticalAlert[language];
-    }
+    private string Template() =>
+        smsOptions.Value.Templates.CriticalAlert[DefaultCultureTemplate.LanguageOf(localizationOptions.Value.DefaultCulture)];
 
     private async Task SendAsync(CriticalAlertRaisedIntegrationEvent @event, SmsMessage message, CancellationToken cancellationToken)
     {
