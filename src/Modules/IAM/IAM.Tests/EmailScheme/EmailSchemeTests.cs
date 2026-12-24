@@ -192,9 +192,9 @@ public class EmailSchemeTests(EmailSchemeWebAppFactory factory) : BaseIntegratio
     }
 
     [Theory]
-    [InlineData("not-a-captcha-token", "NotHuman")]
-    [InlineData(FaultInjectingCaptchaService.ServiceDownToken, "CaptchaServiceUnavailable")]
-    public async Task RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(string captchaToken, string errorKey)
+    [InlineData("not-a-captcha-token", "NotHuman", HttpStatusCode.BadRequest)]
+    [InlineData(FaultInjectingCaptchaService.ServiceDownToken, "CaptchaServiceUnavailable", HttpStatusCode.BadGateway)]
+    public async Task RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(string captchaToken, string errorKey, HttpStatusCode status)
     {
         var email = IamTestClient.NewEmail();
         var token = await IamTestClient.SeedEmailVerificationTokenAsync(Factory, email, "email_verified_register");
@@ -206,7 +206,7 @@ public class EmailSchemeTests(EmailSchemeWebAppFactory factory) : BaseIntegratio
                 Factory, email, emailVerificationToken: token, captchaToken: captchaToken);
         }
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(status, response.StatusCode);
         Assert.Equal(errorKey, await IamTestClient.ReadErrorKeyAsync(response));
         Assert.Null(await FindUserAsync(email));
     }

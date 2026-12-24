@@ -1,11 +1,10 @@
 using Common.Application.Auth;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
+using Common.Infrastructure.Resiliency;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.Telemetry;
 using Microsoft.Extensions.Logging;
-using Polly.CircuitBreaker;
-using Polly.Timeout;
 
 namespace IAM.Infrastructure.Keycloak;
 
@@ -33,8 +32,8 @@ public static partial class RegistrationCompletion
         {
             await adminClient.DeleteUserAsync(userId, cancellationToken);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
-                                       or BrokenCircuitException or TimeoutRejectedException)
+        // A caller that left during the rollback leaves the same roleless user behind, so it is recorded as well.
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken) || ex is OperationCanceledException)
         {
             LogRegistrationRollbackFailed(logger, userId, ex);
             IamTelemetry.RecordOrphanedUserLeftRoleless();

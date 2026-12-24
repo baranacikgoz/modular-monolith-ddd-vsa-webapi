@@ -5,11 +5,11 @@ using System.Text.Json.Serialization;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Extensions;
+using Common.Infrastructure.Resiliency;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Telemetry;
-using Polly;
 
 namespace Notifications.Infrastructure.Sms.NetGsm;
 
@@ -72,12 +72,7 @@ internal sealed partial class NetGsmSmsGateway(
             httpResponse = await httpClient.PostAsJsonAsync(
                 new Uri(SendPath, UriKind.Relative), body, SerializerOptions, cancellationToken);
         }
-        catch (Exception ex) when (ex is HttpRequestException or ExecutionRejectedException)
-        {
-            LogRequestFailed(logger, MaskPhoneNumber(body.Messages[0].No), ex);
-            return SmsErrors.ProviderUnavailable;
-        }
-        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
         {
             LogRequestFailed(logger, MaskPhoneNumber(body.Messages[0].No), ex);
             return SmsErrors.ProviderUnavailable;

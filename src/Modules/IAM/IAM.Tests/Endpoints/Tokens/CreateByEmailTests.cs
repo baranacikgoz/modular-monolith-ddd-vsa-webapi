@@ -8,6 +8,7 @@ using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
+using Polly.RateLimiting;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
 using CreateByEmailRequest = IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail.Request;
@@ -146,6 +147,23 @@ public class CreateByEmailTests(IntegrationTestWebAppFactory factory) : BaseInte
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var sessionsAfter = (await adminClient.GetUserSessionsAsync(staff.Id, CancellationToken.None)).Count;
         Assert.Equal(sessionsBefore, sessionsAfter);
+    }
+
+    [Fact]
+    public async Task CreateTokensByEmail_WrongTokenAndTheSessionCannotBeRevoked_StillReturns400()
+    {
+        const string password = "A-Valid-Password-1";
+        var email = await CreateThrowawayUserAsync(password);
+        FaultInjectingKeycloakTokenClient.FailRevocationOfNextSessionOf(email, new RateLimiterRejectedException("too many at once"));
+
+        HttpResponseMessage response;
+        using (Act())
+        {
+            response = await IamTestClient.LoginByEmailRawAsync(
+                Factory, email, password, emailVerificationToken: "definitely-not-a-token");
+        }
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     /// <summary>

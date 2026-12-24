@@ -2,6 +2,7 @@ using Common.Application.Extensions;
 using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Extensions;
+using Common.Infrastructure.Resiliency;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Constants = IAM.Infrastructure.RateLimiting.Constants;
@@ -13,8 +14,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
-using Polly.CircuitBreaker;
-using Polly.Timeout;
 
 namespace IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail;
 
@@ -96,8 +95,7 @@ internal static partial class Endpoint
             await adminClient.DeleteSessionAsync(tokens.SessionId, cancellationToken);
             IamTelemetry.RecordSessionRevoked(SessionRevokedReasons.EmailVerificationFailed);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
-                                       or BrokenCircuitException or TimeoutRejectedException)
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
         {
             LogOrphanSessionRevocationFailed(logger, tokens.SessionId, ex);
         }

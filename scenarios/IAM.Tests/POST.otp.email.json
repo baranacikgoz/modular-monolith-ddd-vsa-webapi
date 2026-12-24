@@ -17,8 +17,8 @@
       ]
     },
     {
-      "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_CaptchaServiceDown_IsRefusedAndSendsNoEmail",
-      "status": 400,
+      "test": "IAM.Tests.Endpoints.Otp.SendForEmailTests.SendOtpForEmail_CaptchaServiceDown_Returns502AndSendsNoEmail",
+      "status": 502,
       "errorKey": "CaptchaServiceUnavailable",
       "rows": [],
       "domainEvents": [],

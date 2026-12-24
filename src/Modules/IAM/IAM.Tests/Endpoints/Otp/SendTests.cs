@@ -105,7 +105,7 @@ public class SendForLoginTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task SendOtpForLogin_CaptchaServiceDown_IsRefusedAndSendsNoSms()
+    public async Task SendOtpForLogin_CaptchaServiceDown_Returns502AndSendsNoSms()
     {
         HttpResponseMessage response;
         using (Act())
@@ -113,7 +113,7 @@ public class SendForLoginTests : BaseIntegrationTest
             response = await PostAsync(TestData.PhoneNumber(), FaultInjectingCaptchaService.ServiceDownToken);
         }
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         Assert.Equal("CaptchaServiceUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
     }
 
@@ -253,7 +253,7 @@ public class SendForRegistrationTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task SendOtpForRegistration_CaptchaServiceDown_IsRefusedAndSendsNoSms()
+    public async Task SendOtpForRegistration_CaptchaServiceDown_Returns502AndSendsNoSms()
     {
         HttpResponseMessage response;
         using (Act())
@@ -261,7 +261,7 @@ public class SendForRegistrationTests : BaseIntegrationTest
             response = await PostAsync(TestData.PhoneNumber(), FaultInjectingCaptchaService.ServiceDownToken);
         }
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         Assert.Equal("CaptchaServiceUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
     }
 

@@ -1,13 +1,12 @@
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
+using Common.Infrastructure.Resiliency;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.Telemetry;
 using MassTransit;
 using Microsoft.Extensions.Logging;
-using Polly.CircuitBreaker;
-using Polly.Timeout;
 
 namespace IAM.Endpoints.Tokens;
 
@@ -55,8 +54,7 @@ internal static partial class LoginCompletion
             await adminClient.DeleteSessionAsync(supersededSessionId, cancellationToken);
             IamTelemetry.RecordSessionRevoked(SessionRevokedReasons.SupersededByNewLogin);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
-                                       or BrokenCircuitException or TimeoutRejectedException)
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
         {
             LogSupersededSessionRevocationFailed(logger, supersededSessionId, ex);
         }

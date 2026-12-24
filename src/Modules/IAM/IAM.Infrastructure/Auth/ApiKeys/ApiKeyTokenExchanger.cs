@@ -5,14 +5,13 @@ using System.Threading.RateLimiting;
 using Common.Application.Auth;
 using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
+using Common.Infrastructure.Resiliency;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
-using Polly.CircuitBreaker;
-using Polly.Timeout;
 
 namespace IAM.Infrastructure.Auth.ApiKeys;
 
@@ -146,8 +145,7 @@ public sealed partial class ApiKeyTokenExchanger : IDisposable
             var user = await requestServices.GetRequiredService<IKeycloakAdminClient>().GetUserAsync(id, cancellationToken);
             return !user.IsFailure && user.Value!.Enabled;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
-                                       or BrokenCircuitException or TimeoutRejectedException)
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
         {
             LogUserCheckFailed(_logger, ex);
             return null;

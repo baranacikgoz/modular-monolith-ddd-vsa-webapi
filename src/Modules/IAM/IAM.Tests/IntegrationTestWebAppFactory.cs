@@ -97,6 +97,7 @@ internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inn
     private static readonly ConcurrentDictionary<string, byte> PhonesToFailRoleAssignmentFor = new();
     private static readonly ConcurrentDictionary<ApplicationUserId, byte> UserIdsPendingRoleAssignmentFailure = new();
     private static readonly ConcurrentDictionary<string, Error> UsernamesToRefuseCreationFor = new();
+    private static readonly ConcurrentDictionary<string, Exception> SessionsToFailRevocationOf = new();
 
     public static void FailNextRoleAssignmentFor(string username)
     {
@@ -111,6 +112,11 @@ internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inn
     public static void RefuseNextCreationOf(string username, Error error)
     {
         UsernamesToRefuseCreationFor[username] = error;
+    }
+
+    public static void FailNextRevocationOf(string sessionId, Exception failure)
+    {
+        SessionsToFailRevocationOf[sessionId] = failure;
     }
 
     public async Task<Result<ApplicationUserId>> CreateUserAsync(CreateKeycloakUser user, CancellationToken cancellationToken)
@@ -198,7 +204,9 @@ internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inn
 
     public Task DeleteSessionAsync(string sessionId, CancellationToken cancellationToken)
     {
-        return inner.DeleteSessionAsync(sessionId, cancellationToken);
+        return SessionsToFailRevocationOf.TryRemove(sessionId, out var failure)
+            ? Task.FromException(failure)
+            : inner.DeleteSessionAsync(sessionId, cancellationToken);
     }
 
     public Task LogoutUserAsync(ApplicationUserId userId, CancellationToken cancellationToken)

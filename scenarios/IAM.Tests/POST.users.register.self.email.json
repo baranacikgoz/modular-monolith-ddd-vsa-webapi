@@ -3,8 +3,8 @@
   "handler": "IAM.Endpoints.Users.VersionNeutral.SelfRegisterByEmail.Endpoint.RegisterAsync",
   "scenarios": [
     {
-      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"captcha-service-down\", errorKey: \"CaptchaServiceUnavailable\")",
-      "status": 400,
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"captcha-service-down\", errorKey: \"CaptchaServiceUnavailable\", status: BadGateway)",
+      "status": 502,
       "errorKey": "CaptchaServiceUnavailable",
       "rows": [],
       "domainEvents": [],
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"not-a-captcha-token\", errorKey: \"NotHuman\")",
+      "test": "IAM.Tests.EmailScheme.EmailSchemeTests.RegisterByEmail_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"not-a-captcha-token\", errorKey: \"NotHuman\", status: BadRequest)",
       "status": 400,
       "errorKey": "NotHuman",
       "rows": [],

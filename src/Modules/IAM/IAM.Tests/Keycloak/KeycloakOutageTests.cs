@@ -1,0 +1,192 @@
+using System.Net;
+using System.Text;
+using Common.Application.Auth;
+using Common.Application.Options;
+using Common.Domain.StronglyTypedIds;
+using Common.InterModuleRequests.Contracts;
+using Common.InterModuleRequests.Notifications;
+using Common.Tests.Helpers;
+using IAM.Application.Keycloak;
+using IAM.Domain.Errors;
+using IAM.Endpoints.Tokens;
+using IAM.Infrastructure.Keycloak;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using Xunit;
+
+namespace IAM.Tests.Keycloak;
+
+/// <summary>What a call answers when Keycloak cannot be asked: an error result, and never less than what already succeeded.</summary>
+public sealed class KeycloakOutageTests
+{
+    private readonly IKeycloakAdminClient _adminClient = Substitute.For<IKeycloakAdminClient>();
+
+    [Theory]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
+    public async Task TrustedLogin_ThePipelineGivesUp_ReturnsIdentityProviderUnavailable(string thrown)
+    {
+        using var keycloak = new StubKeycloak(() => throw PipelineRejections.Named(thrown));
+
+        var result = await TokenClient(keycloak).TrustedLoginAsync("+905000000000", TestContext.Current.CancellationToken);
+
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
+    }
+
+    [Fact]
+    public async Task TrustedLogin_TheCallerCancels_IsNotReportedAsAnOutage()
+    {
+        using var caller = new CancellationTokenSource();
+        await caller.CancelAsync();
+        using var keycloak = new StubKeycloak(() => new HttpResponseMessage(HttpStatusCode.OK));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            TokenClient(keycloak).TrustedLoginAsync("+905000000000", caller.Token));
+    }
+
+    [Fact]
+    public async Task AssignBasicRoleOrRollback_TheCallerCancelsDuringTheRollback_ReturnsWhyTheRoleWasNotAssigned()
+    {
+        using var caller = new CancellationTokenSource();
+        await caller.CancelAsync();
+        var userId = new ApplicationUserId(TestIds.Next());
+        _adminClient.AssignRealmRoleAsync(userId, KeycloakRoles.Basic, Arg.Any<CancellationToken>())
+            .Returns(IdentityErrors.IdentityProviderUnavailable);
+        _adminClient.DeleteUserAsync(userId, Arg.Any<CancellationToken>()).ThrowsAsync(new TaskCanceledException("cancelled"));
+
+        var result = await RegistrationCompletion.AssignBasicRoleOrRollbackAsync(
+            userId, _adminClient, NullLogger.Instance, caller.Token);
+
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
+    }
+
+    [Theory]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
+    public async Task ClientCredentials_ThePipelineGivesUp_ReturnsIdentityProviderUnavailable(string thrown)
+    {
+        using var keycloak = new StubKeycloak(() => throw PipelineRejections.Named(thrown));
+
+        var result = await TokenClient(keycloak).ClientCredentialsAsync("client", "secret", TestContext.Current.CancellationToken);
+
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
+    }
+
+    [Theory]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
+    public async Task Refresh_AReplayedTokenWhoseSessionCannotBeRevoked_IsStillRefusedAsInvalid(string thrown)
+    {
+        _adminClient.DeleteSessionAsync("sid-1", Arg.Any<CancellationToken>()).ThrowsAsync(PipelineRejections.Named(thrown));
+        using var keycloak = new StubKeycloak(() => new HttpResponseMessage(HttpStatusCode.BadRequest)
+        {
+            Content = new StringContent(
+                """{ "error": "invalid_grant", "error_description": "Stale token" }""", Encoding.UTF8, "application/json")
+        });
+
+        var result = await TokenClient(keycloak).RefreshAsync(RefreshToken("sid-1"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(TokenErrors.InvalidRefreshToken, result.Error);
+        await _adminClient.Received(1).DeleteSessionAsync("sid-1", Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
+    public async Task AssignBasicRoleOrRollback_TheRollbackCannotBeSent_ReturnsWhyTheRoleWasNotAssigned(string thrown)
+    {
+        var userId = new ApplicationUserId(TestIds.Next());
+        _adminClient.AssignRealmRoleAsync(userId, KeycloakRoles.Basic, Arg.Any<CancellationToken>())
+            .Returns(IdentityErrors.IdentityProviderUnavailable);
+        _adminClient.DeleteUserAsync(userId, Arg.Any<CancellationToken>()).ThrowsAsync(PipelineRejections.Named(thrown));
+
+        var result = await RegistrationCompletion.AssignBasicRoleOrRollbackAsync(
+            userId, _adminClient, NullLogger.Instance, TestContext.Current.CancellationToken);
+
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
+    }
+
+    [Theory]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
+    public async Task BindDevice_TheSupersededSessionCannotBeRevoked_ReturnsTheTokens(string thrown)
+    {
+        var now = TestClock.Start;
+        var tokens = new KeycloakTokens(
+            "access", now.AddMinutes(5), "refresh", now.AddDays(1), new ApplicationUserId(TestIds.Next()), "sid-new");
+        var deviceClient = Substitute.For<IInterModuleRequestClient<BindDeviceSessionRequest, BindDeviceSessionResponse>>();
+        deviceClient.SendAsync(Arg.Any<BindDeviceSessionRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new BindDeviceSessionResponse("sid-old"));
+        _adminClient.DeleteSessionAsync("sid-old", Arg.Any<CancellationToken>()).ThrowsAsync(PipelineRejections.Named(thrown));
+
+        var result = await LoginCompletion.BindDeviceAsync(
+            tokens, TestIds.Next(), "mobile-app-1", deviceName: null, pushToken: null,
+            deviceClient, _adminClient, NullLogger.Instance, TestContext.Current.CancellationToken);
+
+        Assert.Same(tokens, result.Value);
+    }
+
+    private KeycloakTokenClient TokenClient(StubKeycloak keycloak) => new(
+        keycloak.Client,
+        _adminClient,
+        Substitute.For<IInterModuleRequestClient<DeactivateDeviceSessionsRequest, DeactivateDeviceSessionsResponse>>(),
+        Substitute.For<IInterModuleRequestClient<SendSecurityAlertRequest, SendSecurityAlertResponse>>(),
+        Options.Create(new KeycloakOptions
+        {
+            BaseUrl = "https://keycloak.test",
+            Realm = "modular-monolith",
+            ResourceClientId = "backend-api",
+            ResourceClientSecret = "secret",
+            TrustedLoginClientId = "backend-trusted-login",
+            TrustedLoginClientSecret = "secret",
+            RequireHttpsMetadata = false,
+            DecisionCacheMaxDurationSeconds = 300,
+            ServiceAccountTokenRefreshSkewSeconds = 30,
+            AttemptTimeoutSeconds = 5,
+            TotalRequestTimeoutSeconds = 15,
+            UserLookupConcurrency = 8,
+            UserDisplayCacheDurationSeconds = 300,
+            UserDisplayCacheDistributedDurationSeconds = 86400,
+            UserDisplayNegativeCacheDurationSeconds = 300,
+            RoleGraphCacheSeconds = 60,
+            ApiKeyPrefix = "ak",
+            ApiKeyTokenCacheSeconds = 60,
+            ApiKeyFailedAttemptsPerMinute = 2
+        }),
+        new TestClock(),
+        NullLogger<KeycloakTokenClient>.Instance);
+
+    private static string RefreshToken(string sessionId) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+    {
+        Claims = new Dictionary<string, object>
+        {
+            [JwtClaimNames.AuthorizedParty] = "backend-api",
+            [JwtClaimNames.SessionId] = sessionId
+        }
+    });
+
+    private sealed class StubKeycloak : HttpMessageHandler
+    {
+        private readonly Func<HttpResponseMessage> _answer;
+
+        public StubKeycloak(Func<HttpResponseMessage> answer)
+        {
+            _answer = answer;
+            Client = new HttpClient(this, disposeHandler: false) { BaseAddress = new Uri("https://keycloak.test/") };
+        }
+
+        public HttpClient Client { get; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(_answer());
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                Client.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+}
