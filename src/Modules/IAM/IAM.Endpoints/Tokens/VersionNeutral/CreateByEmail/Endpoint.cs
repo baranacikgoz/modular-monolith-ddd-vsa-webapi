@@ -2,13 +2,13 @@ using Common.Application.Extensions;
 using Common.Application.Logging;
 using Common.Domain.ResultMonad;
 using Common.Infrastructure.Extensions;
-using Common.Infrastructure.Resiliency;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Constants = IAM.Infrastructure.RateLimiting.Constants;
 using IAM.Application.Keycloak;
 using IAM.Endpoints.Common;
 using IAM.Endpoints.Otp;
+using IAM.Infrastructure.Keycloak;
 using IAM.Infrastructure.Telemetry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -17,7 +17,7 @@ using Microsoft.Extensions.Logging;
 
 namespace IAM.Endpoints.Tokens.VersionNeutral.CreateByEmail;
 
-internal static partial class Endpoint
+internal static class Endpoint
 {
     internal static void MapEndpoint(RouteGroupBuilder tokensApiGroup)
     {
@@ -67,11 +67,11 @@ internal static partial class Endpoint
     }
 
     /// <summary>
-    ///     The password grant above already opened a real Keycloak session. If the verification token then
-    ///     fails, that session must not outlive this request: otherwise a caller who knows the password but
-    ///     not the mailbox could pile up live (refresh-token-bearing) sessions with every attempt.
+    ///     The password grant above already opened a real Keycloak session. If the verification token is then
+    ///     refused or cannot be checked, that session must not outlive this request: otherwise a caller who knows the
+    ///     password but not the mailbox could pile up live (refresh-token-bearing) sessions with every attempt.
     /// </summary>
-    private static async Task<Result<KeycloakTokens>> VerifyEmailVerificationTokenAsync(
+    internal static async Task<Result<KeycloakTokens>> VerifyEmailVerificationTokenAsync(
         KeycloakTokens tokens,
         string email,
         string emailVerificationToken,
@@ -80,30 +80,29 @@ internal static partial class Endpoint
         ILogger logger,
         CancellationToken cancellationToken)
     {
-        var response = await otpClient.SendAsync(
-            new VerifyEmailOtpRequest(
-                EmailNormalization.Normalize(email), emailVerificationToken, OtpPurposes.EmailVerifiedLogin),
-            cancellationToken);
+        VerifyEmailOtpResponse response;
+        try
+        {
+            response = await otpClient.SendAsync(
+                new VerifyEmailOtpRequest(
+                    EmailNormalization.Normalize(email), emailVerificationToken, OtpPurposes.EmailVerifiedLogin),
+                cancellationToken);
+        }
+        catch
+        {
+            await RevokeAsync();
+            throw;
+        }
 
         if (response.ToResult().Error is not { } error)
         {
             return tokens;
         }
 
-        try
-        {
-            await adminClient.DeleteSessionAsync(tokens.SessionId, cancellationToken);
-            IamTelemetry.RecordSessionRevoked(SessionRevokedReasons.EmailVerificationFailed);
-        }
-        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
-        {
-            LogOrphanSessionRevocationFailed(logger, tokens.SessionId, ex);
-        }
-
+        await RevokeAsync();
         return Result<KeycloakTokens>.Failure(error);
-    }
 
-    [LoggerMessage(Level = LogLevel.Warning,
-        Message = "Email verification token rejected but the just-opened Keycloak session {SessionId} could not be revoked; it will expire on its own.")]
-    private static partial void LogOrphanSessionRevocationFailed(ILogger logger, string sessionId, Exception ex);
+        Task RevokeAsync() => SessionRevocation.TryRevokeAsync(
+            adminClient, tokens.SessionId, SessionRevokedReasons.EmailVerificationFailed, logger);
+    }
 }
