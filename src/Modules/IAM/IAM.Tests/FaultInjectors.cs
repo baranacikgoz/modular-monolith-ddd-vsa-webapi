@@ -70,6 +70,7 @@ internal sealed class FaultInjectingKeycloakTokenClient(IKeycloakTokenClient inn
 {
     private static readonly ConcurrentDictionary<string, Error> Refusals = new();
     private static readonly ConcurrentDictionary<string, Func<IKeycloakTokenClient, Task>> BeforeTrustedLogin = new();
+    private static readonly ConcurrentDictionary<string, Exception> RevocationFailures = new();
 
     public static void RefuseNext(string usernameOrRefreshToken, Error error)
     {
@@ -83,6 +84,12 @@ internal sealed class FaultInjectingKeycloakTokenClient(IKeycloakTokenClient inn
     public static void RunBeforeNextTrustedLogin(string username, Func<IKeycloakTokenClient, Task> concurrent)
     {
         BeforeTrustedLogin[username] = concurrent;
+    }
+
+    /// <summary>The session that the next password login of <paramref name="username" /> opens cannot be revoked, once.</summary>
+    public static void FailRevocationOfNextSessionOf(string username, Exception failure)
+    {
+        RevocationFailures[username] = failure;
     }
 
     public async Task<Result<KeycloakTokens>> TrustedLoginAsync(string username, CancellationToken cancellationToken)
@@ -100,11 +107,20 @@ internal sealed class FaultInjectingKeycloakTokenClient(IKeycloakTokenClient inn
         return await inner.TrustedLoginAsync(username, cancellationToken);
     }
 
-    public Task<Result<KeycloakTokens>> PasswordLoginAsync(string username, string password, CancellationToken cancellationToken)
+    public async Task<Result<KeycloakTokens>> PasswordLoginAsync(string username, string password, CancellationToken cancellationToken)
     {
-        return Refusals.TryRemove(username, out var error)
-            ? Task.FromResult<Result<KeycloakTokens>>(error)
-            : inner.PasswordLoginAsync(username, password, cancellationToken);
+        if (Refusals.TryRemove(username, out var error))
+        {
+            return error;
+        }
+
+        var result = await inner.PasswordLoginAsync(username, password, cancellationToken);
+        if (result.Value is { } tokens && RevocationFailures.TryRemove(username, out var failure))
+        {
+            FaultInjectingKeycloakAdminClient.FailNextRevocationOf(tokens.SessionId, failure);
+        }
+
+        return result;
     }
 
     public Task<Result<KeycloakTokens>> RefreshAsync(string refreshToken, CancellationToken cancellationToken)

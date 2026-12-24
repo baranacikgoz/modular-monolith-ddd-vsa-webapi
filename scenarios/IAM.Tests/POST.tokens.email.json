@@ -141,6 +141,22 @@
       ]
     },
     {
+      "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_WrongTokenAndTheSessionCannotBeRevoked_StillReturns400",
+      "status": 400,
+      "errorKey": "InvalidOtp",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync",
+        "IKeycloakTokenClient.PasswordLoginAsync",
+        "IOtpService.VerifyThenRemoveAsync"
+      ],
+      "requests": [
+        "VerifyEmailOtpRequest"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.Tokens.CreateByEmailTests.CreateTokensByEmail_WrongToken_Returns400AndLeavesNoKeycloakSessionBehind",
       "status": 400,
       "errorKey": "InvalidOtp",

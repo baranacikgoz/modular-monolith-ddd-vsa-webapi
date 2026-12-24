@@ -5,6 +5,7 @@ using Common.Application.Auth;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
+using Common.Infrastructure.Resiliency;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using IAM.Application.Keycloak;
@@ -15,8 +16,6 @@ using MassTransit;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
-using Polly.CircuitBreaker;
-using Polly.Timeout;
 
 namespace IAM.Infrastructure.Keycloak;
 
@@ -149,8 +148,7 @@ internal sealed partial class KeycloakTokenClient(
             LogUnexpectedTokenResponse(logger, (int)response.StatusCode, null, null);
             return IdentityErrors.IdentityProviderUnavailable;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException
-                                       or BrokenCircuitException or TimeoutRejectedException)
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken) || ex is JsonException)
         {
             LogTokenEndpointUnreachable(logger, ex);
             return IdentityErrors.IdentityProviderUnavailable;
@@ -196,8 +194,7 @@ internal sealed partial class KeycloakTokenClient(
             LogUnexpectedTokenResponse(logger, (int)response.StatusCode, null, null);
             return IdentityErrors.IdentityProviderUnavailable;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException
-                                       or BrokenCircuitException or TimeoutRejectedException)
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken) || ex is JsonException)
         {
             // Transport failures, timeouts and open circuits all mean the same thing to the caller: try again later.
             LogTokenEndpointUnreachable(logger, ex);
@@ -261,8 +258,7 @@ internal sealed partial class KeycloakTokenClient(
             await adminClient.DeleteSessionAsync(sessionId, cancellationToken);
             IamTelemetry.RecordSessionRevoked(SessionRevokedReasons.TokenReuseDetected);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
-                                       or BrokenCircuitException or TimeoutRejectedException)
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
         {
             LogReplayedSessionRevocationFailed(logger, sessionId, ex);
         }

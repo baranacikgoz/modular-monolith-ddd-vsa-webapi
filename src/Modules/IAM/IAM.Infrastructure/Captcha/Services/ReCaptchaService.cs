@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
+using Common.Infrastructure.Resiliency;
 using IAM.Application.Captcha.Services;
 using IAM.Domain.Captcha;
 using Microsoft.Extensions.Logging;
@@ -23,15 +24,11 @@ internal partial class ReCaptchaService(
 
     public async Task<Result> ValidateAsync(string captchaToken, CancellationToken cancellationToken)
     {
-        using var requestContent = GetRequestParameters(captchaToken, captchaOptionsProvider.Value.SecretKey);
-
-        // A relative URI is used here so that the resilient HttpClient pipeline (retry, circuit
-        // breaker, timeout) still applies. The base address is configured where this HttpClient
-        // is registered, in the Captcha module setup.
-        using var httpResponseMessage = await httpClient.PostAsync(
-            new Uri(captchaOptionsProvider.Value.CaptchaEndpoint, UriKind.RelativeOrAbsolute),
-            requestContent,
-            cancellationToken);
+        using var httpResponseMessage = await AskGoogleAsync(captchaToken, cancellationToken);
+        if (httpResponseMessage is null)
+        {
+            return CaptchaErrors.CaptchaServiceUnavailable;
+        }
 
         if (httpResponseMessage is not { IsSuccessStatusCode: true } succeededResult)
         {
@@ -73,12 +70,39 @@ internal partial class ReCaptchaService(
         return Result.Success;
     }
 
+    /// <summary>Null when Google could not be asked or did not answer. A caller that cancelled is not that case.</summary>
+    private async Task<HttpResponseMessage?> AskGoogleAsync(string captchaToken, CancellationToken cancellationToken)
+    {
+        using var requestContent = GetRequestParameters(captchaToken, captchaOptionsProvider.Value.SecretKey);
+
+        try
+        {
+            // A relative URI is used here so that the resilient HttpClient pipeline (retry, circuit
+            // breaker, timeout) still applies. The base address is configured where this HttpClient
+            // is registered, in the Captcha module setup.
+            return await httpClient.PostAsync(
+                new Uri(captchaOptionsProvider.Value.CaptchaEndpoint, UriKind.RelativeOrAbsolute),
+                requestContent,
+                cancellationToken);
+        }
+        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
+        {
+            LogCaptchaServiceUnreachable(logger, ex);
+            return null;
+        }
+    }
+
     private static FormUrlEncodedContent GetRequestParameters(string captchaToken, string secretKey)
     {
         var parameters = new Dictionary<string, string> { ["secret"] = secretKey, ["response"] = captchaToken };
 
         return new FormUrlEncodedContent(parameters);
     }
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Captcha service could not be reached")]
+    private static partial void LogCaptchaServiceUnreachable(ILogger logger, Exception ex);
 
     [LoggerMessage(
         Level = LogLevel.Error,
