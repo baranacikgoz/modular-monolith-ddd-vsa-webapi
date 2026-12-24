@@ -3,14 +3,12 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Common.Application.Options;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Sms.NetGsm;
 using Notifications.Infrastructure.Telemetry;
-using Polly.CircuitBreaker;
-using Polly.RateLimiting;
-using Polly.Timeout;
 using Xunit;
 
 namespace Notifications.Tests.Sms;
@@ -156,13 +154,10 @@ public sealed class NetGsmSmsGatewayTests
 
     // What the resilience pipeline of the client throws (HttpClientResilienceTests).
     [Theory]
-    [InlineData(nameof(TimeoutRejectedException))]
-    [InlineData(nameof(BrokenCircuitException))]
-    [InlineData(nameof(RateLimiterRejectedException))]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
     public async Task SendAsync_ThePipelineGivesUp_ReturnsProviderUnavailable(string thrown)
     {
-        Exception[] kinds = [new TimeoutRejectedException("no answer in time"), new BrokenCircuitException("open"), new RateLimiterRejectedException("too many at once")];
-        using var ctx = BuildSut((_, _) => throw kinds.Single(kind => kind.GetType().Name == thrown));
+        using var ctx = BuildSut((_, _) => throw PipelineRejections.Named(thrown));
 
         var result = await ctx.Gateway.SendAsync(new SmsMessage(PhoneNumber, "text", SmsCategory.Transactional), CancellationToken.None);
 

@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using Common.Application.Options;
+using Common.Tests.Helpers;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Email;
@@ -212,8 +213,7 @@ public sealed class BrevoEmailGatewayTests
     [InlineData(nameof(RateLimiterRejectedException))]
     public async Task SendAsync_ThePipelineRefusesTheCall_ReturnsProviderUnavailable(string thrown)
     {
-        Exception[] kinds = [new BrokenCircuitException("open"), new RateLimiterRejectedException("too many at once")];
-        using var ctx = BuildSut((_, _) => throw kinds.Single(kind => kind.GetType().Name == thrown));
+        using var ctx = BuildSut((_, _) => throw PipelineRejections.Named(thrown));
 
         var result = await ctx.Gateway.SendAsync(Message(), CancellationToken.None);
 

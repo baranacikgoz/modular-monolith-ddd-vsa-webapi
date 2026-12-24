@@ -1,7 +1,5 @@
 using Common.Infrastructure.Resiliency;
-using Polly.CircuitBreaker;
-using Polly.RateLimiting;
-using Polly.Timeout;
+using Common.Tests.Helpers;
 using Xunit;
 
 #pragma warning disable CA1515, CA1707 // Test types are public for xUnit; underscores in test names
@@ -13,23 +11,24 @@ public sealed class HttpClientOutageTests
     private static readonly Exception[] Outages =
     [
         new HttpRequestException("connection reset"),
-        new TaskCanceledException("the client's own timeout"),
-        new TimeoutRejectedException("no answer in time"),
-        new BrokenCircuitException("open"),
-        new RateLimiterRejectedException("too many at once")
+        new TaskCanceledException("the client's own timeout")
     ];
 
     [Theory]
     [InlineData(nameof(HttpRequestException))]
     [InlineData(nameof(TaskCanceledException))]
-    [InlineData(nameof(TimeoutRejectedException))]
-    [InlineData(nameof(BrokenCircuitException))]
-    [InlineData(nameof(RateLimiterRejectedException))]
     public void IsCauseOf_TheOtherSideDidNotAnswer_IsTrue(string thrown)
     {
         var exception = Outages.Single(outage => outage.GetType().Name == thrown);
 
         Assert.True(HttpClientOutage.IsCauseOf(exception, CancellationToken.None));
+    }
+
+    [Theory]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
+    public void IsCauseOf_ThePipelineGivesUp_IsTrue(string thrown)
+    {
+        Assert.True(HttpClientOutage.IsCauseOf(PipelineRejections.Named(thrown), CancellationToken.None));
     }
 
     [Fact]

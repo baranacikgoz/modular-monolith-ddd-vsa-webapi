@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using Common.Application.Options;
+using Common.Tests.Helpers;
 using IAM.Domain.Captcha;
 using IAM.Infrastructure.Captcha.Services;
 using Microsoft.Extensions.Logging.Abstractions;

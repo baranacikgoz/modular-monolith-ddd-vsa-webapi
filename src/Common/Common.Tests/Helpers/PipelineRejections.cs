@@ -3,10 +3,10 @@ using Polly.RateLimiting;
 using Polly.Timeout;
 using Xunit;
 
-namespace IAM.Tests;
+namespace Common.Tests.Helpers;
 
 /// <summary>Every way the resilience pipeline of an HTTP client gives up: out of time, an open circuit, too many calls at once.</summary>
-internal static class PipelineRejections
+public static class PipelineRejections
 {
     public static TheoryData<string> Names =>
         [nameof(TimeoutRejectedException), nameof(BrokenCircuitException), nameof(RateLimiterRejectedException)];

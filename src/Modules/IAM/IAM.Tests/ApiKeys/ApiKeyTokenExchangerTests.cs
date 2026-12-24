@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Common.Application.Auth;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
+using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
 using IAM.Infrastructure.Auth.ApiKeys;
