@@ -5,11 +5,14 @@ using Common.Domain.StronglyTypedIds;
 using Common.InterModuleRequests.Notifications;
 using Common.Tests.Helpers;
 using Common.Tests.Scenarios;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Notifications.Application.Hubs;
+using Notifications.Application.Persistence;
 using Notifications.Application.Push;
 using Notifications.Infrastructure.InterModuleRequestHandlers;
+using Notifications.Infrastructure.Push;
 using Notifications.Tests.Support;
 using NSubstitute;
 using Xunit;
@@ -66,6 +69,32 @@ public sealed class SendSecurityAlertRequestHandlerTests(NotificationsTestFactor
         await PushGateway.Received(1).SendAsync(
             Arg.Is<PushMessage>(m => m.Title == expected.Title && m.Body == expected.Body),
             Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    ///     How the provider's answer is read is proven with the gateway itself, so here a stand-in finds the token dead.
+    /// </summary>
+    [Fact]
+    public async Task SendSecurityAlert_TheAppIsGoneFromTheDevice_TakesTheTokenOffIt()
+    {
+        var userId = new ApplicationUserId(TestIds.Next());
+        await BindAsync(userId, "fcm-gone");
+        var deadTokens = ActivatorUtilities.CreateInstance<DeviceDeadPushTokens>(Root);
+        PushGateway.SendAsync(Arg.Any<PushMessage>(), Arg.Any<CancellationToken>()).Returns(async call =>
+        {
+            await deadTokens.ForgetAsync(call.Arg<PushMessage>().Tokens);
+            return Result.Failure(PushErrors.ProviderUnavailable);
+        });
+
+        using (Act())
+        {
+            await SendAlertAsync(userId);
+        }
+
+        await using var scope = Root.CreateAsyncScope();
+        Assert.False(await scope.ServiceProvider.GetRequiredService<INotificationsDbContext>()
+            .DeviceRegistrations.AsNoTracking()
+            .AnyAsync(r => r.PushToken == "fcm-gone", TestContext.Current.CancellationToken));
     }
 
     [Fact]

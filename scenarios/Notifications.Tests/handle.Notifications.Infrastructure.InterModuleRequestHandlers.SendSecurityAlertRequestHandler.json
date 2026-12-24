@@ -15,6 +15,21 @@
       ]
     },
     {
+      "test": "Notifications.Tests.InterModuleRequestHandlers.SendSecurityAlertRequestHandlerTests.SendSecurityAlert_TheAppIsGoneFromTheDevice_TakesTheTokenOffIt",
+      "rows": [
+        "DeviceRegistration Modified: PushToken, PushTokenUpdatedOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "INotificationDispatcher.SendToUserAsync",
+        "IPushGateway.SendAsync"
+      ],
+      "refusals": [
+        "ProviderUnavailable"
+      ]
+    },
+    {
       "test": "Notifications.Tests.InterModuleRequestHandlers.SendSecurityAlertRequestHandlerTests.SendSecurityAlert_UserHasAnActivePushToken_TellsTheUsersConnectionsAndSendsOneMulticastPush",
       "rows": [],
       "domainEvents": [],
