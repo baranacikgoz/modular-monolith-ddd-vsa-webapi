@@ -104,7 +104,7 @@ public class SendForEmailTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task SendOtpForEmail_CaptchaServiceDown_IsRefusedAndSendsNoEmail()
+    public async Task SendOtpForEmail_CaptchaServiceDown_Returns502AndSendsNoEmail()
     {
         HttpResponseMessage response;
         using (Act())
@@ -112,7 +112,7 @@ public class SendForEmailTests : BaseIntegrationTest
             response = await PostAsync(TestData.Email(), FaultInjectingCaptchaService.ServiceDownToken);
         }
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         Assert.Equal("CaptchaServiceUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
     }
 

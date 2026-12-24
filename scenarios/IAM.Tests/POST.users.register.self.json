@@ -25,8 +25,8 @@
       ]
     },
     {
-      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"captcha-service-down\", errorKey: \"CaptchaServiceUnavailable\")",
-      "status": 400,
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"captcha-service-down\", errorKey: \"CaptchaServiceUnavailable\", status: BadGateway)",
+      "status": 502,
       "errorKey": "CaptchaServiceUnavailable",
       "rows": [],
       "domainEvents": [],
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"not-a-captcha-token\", errorKey: \"NotHuman\")",
+      "test": "IAM.Tests.Endpoints.Users.SelfRegisterTests.Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(captchaToken: \"not-a-captcha-token\", errorKey: \"NotHuman\", status: BadRequest)",
       "status": 400,
       "errorKey": "NotHuman",
       "rows": [],

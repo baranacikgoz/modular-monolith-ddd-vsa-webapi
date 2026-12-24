@@ -17,8 +17,8 @@
       ]
     },
     {
-      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_CaptchaServiceDown_IsRefusedAndSendsNoSms",
-      "status": 400,
+      "test": "IAM.Tests.Endpoints.Otp.SendForRegistrationTests.SendOtpForRegistration_CaptchaServiceDown_Returns502AndSendsNoSms",
+      "status": 502,
       "errorKey": "CaptchaServiceUnavailable",
       "rows": [],
       "domainEvents": [],

@@ -166,9 +166,9 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
     }
 
     [Theory]
-    [InlineData("not-a-captcha-token", "NotHuman")]
-    [InlineData(FaultInjectingCaptchaService.ServiceDownToken, "CaptchaServiceUnavailable")]
-    public async Task Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(string captchaToken, string errorKey)
+    [InlineData("not-a-captcha-token", "NotHuman", HttpStatusCode.BadRequest)]
+    [InlineData(FaultInjectingCaptchaService.ServiceDownToken, "CaptchaServiceUnavailable", HttpStatusCode.BadGateway)]
+    public async Task Register_CaptchaNotPassed_IsRefusedAndCreatesNoUser(string captchaToken, string errorKey, HttpStatusCode status)
     {
         var phone = IamTestClient.NewPhoneNumber();
         await IamTestClient.SeedOtpAsync(Factory, phone, "registration");
@@ -179,7 +179,7 @@ public class SelfRegisterTests(IntegrationTestWebAppFactory factory) : BaseInteg
             response = await PostRegisterAsync(Factory, phone, captchaToken: captchaToken);
         }
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(status, response.StatusCode);
         Assert.Equal(errorKey, await IamTestClient.ReadErrorKeyAsync(response));
         Assert.Null(await FindUserAsync(phone));
     }
