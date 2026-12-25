@@ -109,6 +109,7 @@ internal sealed class JwtBearerConfigureOptions(IOptions<KeycloakOptions> keyclo
                 HttpStatusCode.Forbidden => localizer.Forbidden,
                 HttpStatusCode.TooManyRequests => localizer.TooManyRequests,
                 HttpStatusCode.ServiceUnavailable => localizer.IdentityProviderUnavailable,
+                HttpStatusCode.InternalServerError => localizer.InternalServerError,
                 _ => localizer.Unauthorized
             }
         };

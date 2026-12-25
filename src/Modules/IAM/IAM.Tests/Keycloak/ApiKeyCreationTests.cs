@@ -1,17 +1,12 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.Resiliency;
 using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
-using IAM.Infrastructure.Auth.ApiKeys;
 using IAM.Infrastructure.Keycloak;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Xunit;
-using ZiggyCreatures.Caching.Fusion;
 
 namespace IAM.Tests.Keycloak;
 
@@ -21,20 +16,20 @@ namespace IAM.Tests.Keycloak;
 /// </summary>
 public sealed class ApiKeyCreationTests : IDisposable
 {
-    private readonly FusionCache _cache = new(new FusionCacheOptions());
+    private readonly CancellationTokenSource _caller = new();
     private readonly AnsweringKeycloak _keycloak = new();
-    private readonly HttpClient _http;
+    private readonly StandInAdminClient _admin;
 
     public ApiKeyCreationTests()
     {
-        _http = new HttpClient(_keycloak) { BaseAddress = new Uri("https://keycloak.test/") };
+        _admin = new StandInAdminClient(_keycloak);
     }
 
     public void Dispose()
     {
-        _http.Dispose();
+        _admin.Dispose();
         _keycloak.Dispose();
-        _cache.Dispose();
+        _caller.Dispose();
     }
 
     [Fact]
@@ -84,48 +79,22 @@ public sealed class ApiKeyCreationTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, failure.StatusCode);
     }
 
-    private Task<CreatedKeycloakApiKey> CreateKeyAsync()
+    // A creation that is cut off can still be finished by Keycloak after the delete found nothing.
+    [Fact]
+    public async Task Create_TheCallerLeavesDuringTheCreation_FinishesItAndDeletesTheKey()
     {
-        var client = new KeycloakAdminClient(
-            _http,
-            new FixedTokenProvider(),
-            Options.Create(new KeycloakOptions
-            {
-                BaseUrl = "https://keycloak.test",
-                Realm = "modular-monolith",
-                ResourceClientId = "backend-api",
-                ResourceClientSecret = "secret",
-                TrustedLoginClientId = "backend-trusted-login",
-                TrustedLoginClientSecret = "secret",
-                RequireHttpsMetadata = false,
-                DecisionCacheMaxDurationSeconds = 300,
-                ServiceAccountTokenRefreshSkewSeconds = 30,
-                AttemptTimeoutSeconds = 5,
-                TotalRequestTimeoutSeconds = 15,
-                UserLookupConcurrency = 8,
-                UserDisplayCacheDurationSeconds = 300,
-                UserDisplayCacheDistributedDurationSeconds = 86400,
-                UserDisplayNegativeCacheDurationSeconds = 300,
-                RoleGraphCacheSeconds = 60,
-                ApiKeyPrefix = "ak",
-                ApiKeyTokenCacheSeconds = 60,
-                ApiKeyFailedAttemptsPerMinute = 10
-            }),
-            Options.Create(new IdentitySchemeOptions { Scheme = IdentityScheme.PhoneNumber }),
-            _cache,
-            new ApiKeyTokenCache(),
-            new TestClock(),
-            NullLogger<KeycloakAdminClient>.Instance);
+        _keycloak.OnCreation = _caller.Cancel;
 
-        return new OutageReportingKeycloakApiKeyStore(client).CreateAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(CreateKeyAsync);
+
+        Assert.True(_keycloak.HasStoredAKey);
+        Assert.Empty(_keycloak.Keys);
+    }
+
+    private Task<CreatedKeycloakApiKey> CreateKeyAsync() =>
+        new OutageReportingKeycloakApiKeyStore(_admin.Client).CreateAsync(
             new NewKeycloakApiKey("Accounting", [], ActsForUserId: null, ExpiresAt: null, new ApplicationUserId(TestIds.Next())),
-            TestContext.Current.CancellationToken);
-    }
-
-    private sealed class FixedTokenProvider : IServiceAccountTokenProvider
-    {
-        public Task<string> GetAccessTokenAsync(bool forceRefresh, CancellationToken cancellationToken) => Task.FromResult("token");
-    }
+            _caller.Token);
 
     /// <summary>
     ///     The few answers of the Admin REST API that the creation of a key without scopes reads. Like Keycloak it takes the id
@@ -145,6 +114,8 @@ public sealed class ApiKeyCreationTests : IDisposable
         /// <summary>One answer is lost: that of the creation itself (0) or that of a later call.</summary>
         public int? SilentAfter { get; set; }
 
+        public Action? OnCreation { get; set; }
+
         public HashSet<string> Keys { get; } = new(StringComparer.Ordinal);
 
         public bool HasStoredAKey => _answersSinceTheCreation >= 0;
@@ -152,6 +123,12 @@ public sealed class ApiKeyCreationTests : IDisposable
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+            if (request.Method == HttpMethod.Post)
+            {
+                OnCreation?.Invoke();
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
             var answer = Answer(request.Method, request.RequestUri!, body);
             if (HasStoredAKey && _answersSinceTheCreation++ == SilentAfter)
             {

@@ -5,6 +5,8 @@ using Common.Application.Auth;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
 using Common.Tests.Helpers;
+using IAM.Application.Keycloak;
+using IAM.Tests.Keycloak;
 using Xunit;
 
 namespace IAM.Tests.Endpoints.ApiKeys;
@@ -250,6 +252,38 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         Assert.Equal(HttpStatusCode.BadRequest, another.StatusCode);
     }
 
+    /// <summary>The key is good and the fault is ours, so the caller is not told to replace it.</summary>
+    [Fact]
+    public async Task UserKey_KeycloakRefusesTheCheckOfItsUser_Returns500AndNot401()
+    {
+        var key = await CreateUserKeyAsync();
+
+        HttpResponseMessage response;
+        using (SilentKeycloak.Refusing(Factory, nameof(IKeycloakAdminClient)))
+        using (Act())
+        {
+            response = await KeyClient(key.Key).GetAsync(Search);
+        }
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("InternalServerError", await IamTestClient.ReadErrorKeyAsync(response));
+    }
+
+    [Fact]
+    public async Task UserKey_KeycloakRefusesTheCheckOfItsUser_LeavesAnAnonymousEndpointOpen()
+    {
+        var key = await CreateUserKeyAsync();
+
+        HttpResponseMessage response;
+        using (SilentKeycloak.Refusing(Factory, nameof(IKeycloakAdminClient)))
+        using (Act())
+        {
+            response = await KeyClient(key.Key).GetAsync(new Uri("/captcha/client-key", UriKind.Relative));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     [Theory]
     [InlineData(KeycloakScopes.Stores.ViewOwn, false)]
     [InlineData(KeycloakScopes.Users.View, true)]
@@ -398,6 +432,13 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
     {
         var tokens = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.AdminPhone);
         return ClientWith(tokens.AccessToken);
+    }
+
+    private async Task<Secret> CreateUserKeyAsync()
+    {
+        var phone = await IamTestClient.RegisterFreshUserAsync(Factory);
+        var userId = (await IamTestClient.LoginByPhoneAsync(Factory, phone)).Subject;
+        return await CreateAsync(await AdminClientAsync(), [KeycloakScopes.Stores.ViewOwn], userId);
     }
 
     private HttpClient KeyClient(string key) => ClientWith(key);

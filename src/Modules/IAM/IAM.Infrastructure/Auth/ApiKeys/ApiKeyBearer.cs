@@ -65,6 +65,9 @@ internal static class ApiKeyBearer
             case ApiKeyExchangeStatus.Unavailable:
                 httpContext.Items[RefusalItem] = HttpStatusCode.ServiceUnavailable;
                 break;
+            case ApiKeyExchangeStatus.Faulted:
+                httpContext.Items[RefusalItem] = HttpStatusCode.InternalServerError;
+                break;
         }
     }
 

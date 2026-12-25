@@ -10,10 +10,10 @@ public interface IKeycloakAdminClient
 {
     Task<Result<ApplicationUserId>> CreateUserAsync(CreateKeycloakUser user, CancellationToken cancellationToken);
 
-    /// <summary>Assigns a realm role. An already-held role is accepted. A user Keycloak does not know is <c>NotFound</c>; any other rejection is <c>IdentityProviderUnavailable</c>.</summary>
+    /// <summary>Assigns a realm role. An already-held role is accepted. A user Keycloak does not know is <c>NotFound</c>; any other failure throws.</summary>
     Task<Result> AssignRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken);
 
-    /// <summary>Removes a realm role. A role the user does not hold is accepted. A user Keycloak does not know is <c>NotFound</c>; any other rejection is <c>IdentityProviderUnavailable</c>.</summary>
+    /// <summary>Removes a realm role. A role the user does not hold is accepted. A user Keycloak does not know is <c>NotFound</c>; any other failure throws.</summary>
     Task<Result> RemoveRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken);
 
     /// <summary>

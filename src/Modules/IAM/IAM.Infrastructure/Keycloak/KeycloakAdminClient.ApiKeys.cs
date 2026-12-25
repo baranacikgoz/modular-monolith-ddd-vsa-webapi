@@ -128,7 +128,8 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
         };
         try
         {
-            await WriteAsync(HttpMethod.Post, ClientsResource, client, cancellationToken);
+            // A caller that leaves does not cut it off: Keycloak could finish it after the delete below found nothing.
+            await WriteAsync(HttpMethod.Post, ClientsResource, client, CancellationToken.None);
             var serviceAccount = await ServiceAccountAsync(client.Id, cancellationToken);
             await NameServiceAccountAsync(serviceAccount, keyId, key.Name, cancellationToken);
             await ChangeRolesAsync(HttpMethod.Post, serviceAccount, resourceClient, roles, cancellationToken);
@@ -414,11 +415,13 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
                 () => new HttpRequestMessage(HttpMethod.Delete, AdminUri($"{ClientsResource}/{clientUuid}")),
                 CancellationToken.None);
 
-            // 404: the creation never reached Keycloak.
-            if (response.StatusCode != HttpStatusCode.NotFound)
+            if (response.StatusCode == HttpStatusCode.NotFound)
             {
-                response.EnsureSuccessStatusCode();
+                LogHalfMadeKeyNotFound(logger, keyId);
+                return;
             }
+
+            response.EnsureSuccessStatusCode();
         }
         catch (Exception ex) when (KeycloakFailure.IsFailedCall(ex, CancellationToken.None))
         {
@@ -446,7 +449,11 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
         response.EnsureSuccessStatusCode();
     }
 
+    [LoggerMessage(Level = LogLevel.Warning,
+        Message = "API key {KeyId} could not be made and Keycloak has no trace of it; if it finishes the creation late, the half-made key is listed until it is revoked.")]
+    private static partial void LogHalfMadeKeyNotFound(ILogger logger, string keyId);
+
     [LoggerMessage(Level = LogLevel.Error,
-        Message = "API key {KeyId} could not be made and the compensating delete also failed; the half-made key stays listed until it is revoked.")]
+        Message = "API key {KeyId} could not be made and the compensating delete also failed; a half-made key may be listed until it is revoked.")]
     private static partial void LogHalfMadeKeyLeft(ILogger logger, string keyId, Exception ex);
 }

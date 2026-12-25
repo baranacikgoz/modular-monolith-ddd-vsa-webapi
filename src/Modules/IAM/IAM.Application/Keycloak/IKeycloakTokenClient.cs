@@ -3,7 +3,11 @@ using Common.Domain.ResultMonad;
 
 namespace IAM.Application.Keycloak;
 
-/// <summary>Keycloak token endpoint. Failures come back as <see cref="Result" /> errors, never exceptions.</summary>
+/// <summary>
+///     Keycloak token endpoint. What a caller can act on comes back as a <see cref="Result" /> error: wrong credentials,
+///     and an outage as <c>IdentityProviderUnavailable</c>. A request that Keycloak refuses for another reason means that
+///     the realm or a setting is wrong, and throws an <see cref="HttpRequestException" />.
+/// </summary>
 [Outbound(OutboundKind.Calls)]
 public interface IKeycloakTokenClient
 {

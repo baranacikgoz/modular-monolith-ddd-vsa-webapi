@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Security.Claims;
 using Common.Application.Auth;
 using Common.Application.Options;
@@ -153,13 +154,24 @@ public sealed class ApiKeyTokenExchangerTests : IDisposable
     }
 
     [Fact]
-    public async Task ExchangeAsync_KeycloakRefusesTheUserCheck_IsNotReportedAsAnOutage()
+    public async Task ExchangeAsync_KeycloakRefusesTheUserCheck_IsOurFaultAndNoOutage()
     {
-        var refusal = new HttpRequestException("refused", inner: null, System.Net.HttpStatusCode.Forbidden);
         KeycloakIssues(Token(actsFor: "0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"));
-        _adminClient.GetUserAsync(default, default).ThrowsAsyncForAnyArgs(refusal);
+        _adminClient.GetUserAsync(default, default).ThrowsAsyncForAnyArgs(Refusal());
 
-        Assert.Same(refusal, await Assert.ThrowsAsync<HttpRequestException>(() => ExchangeAsync(Key)));
+        var result = await ExchangeAsync(Key);
+
+        Assert.Equal(ApiKeyExchangeStatus.Faulted, result.Status);
+    }
+
+    [Fact]
+    public async Task ExchangeAsync_KeycloakRefusesTheTokenRequestItself_IsOurFaultAndNoOutage()
+    {
+        _tokenClient.ClientCredentialsAsync(default!, default!, default).ThrowsAsyncForAnyArgs(Refusal());
+
+        var result = await ExchangeAsync(Key);
+
+        Assert.Equal(ApiKeyExchangeStatus.Faulted, result.Status);
     }
 
     [Theory]
@@ -182,6 +194,8 @@ public sealed class ApiKeyTokenExchangerTests : IDisposable
         _exchanger.Dispose();
         _services.Dispose();
     }
+
+    private static HttpRequestException Refusal() => new("refused", inner: null, HttpStatusCode.Forbidden);
 
     private Task<ApiKeyExchange> ExchangeAsync(string key) =>
         _exchanger.ExchangeAsync(key, Address, _services, CancellationToken.None);

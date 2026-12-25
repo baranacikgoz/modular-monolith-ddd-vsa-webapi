@@ -149,10 +149,13 @@ internal sealed partial class KeycloakAdminClient(
         LogRoleMappingFailed(logger, method.Method, userId, roleName, (int)mappingResponse.StatusCode);
 
         // Keycloak answers 404 on the role-mapping resource of an id it does not know: the user is gone, not the
-        // identity provider. Consumers distinguish the two (a missing user is skipped, an outage is retried).
-        return mappingResponse.StatusCode == HttpStatusCode.NotFound
-            ? Error.NotFound(nameof(KeycloakUser), userId)
-            : IdentityErrors.IdentityProviderUnavailable;
+        // identity provider. Consumers distinguish the two (a missing user is skipped, any other failure is retried).
+        if (mappingResponse.StatusCode != HttpStatusCode.NotFound)
+        {
+            mappingResponse.EnsureSuccessStatusCode();
+        }
+
+        return Error.NotFound(nameof(KeycloakUser), userId);
     }
 
     public async Task<Result> UpdateUserAsync(ApplicationUserId userId, UpdateKeycloakUser update,

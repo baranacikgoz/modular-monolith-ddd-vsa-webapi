@@ -51,7 +51,7 @@ public static class IdentityErrors
         };
     }
 
-    /// <summary>Keycloak is unreachable, timed out, the circuit is open, or it answered with something unexpected.</summary>
+    /// <summary>Keycloak is unreachable, timed out, the circuit is open, it had no room for the call, or its answer cannot be read.</summary>
     public static readonly Error IdentityProviderUnavailable = new()
     {
         Key = nameof(IdentityProviderUnavailable),

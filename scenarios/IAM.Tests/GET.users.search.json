@@ -39,6 +39,15 @@
       "outboundCalls": []
     },
     {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.UserKey_KeycloakRefusesTheCheckOfItsUser_Returns500AndNot401",
+      "status": 500,
+      "errorKey": "InternalServerError",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "IAM.Tests.Endpoints.Auth.PermissionDecisionTests.ProtectedEndpoint_DeniedPermissionIsAbsentFromTheCachedSet_NoSecondKeycloakCall",
       "status": 403,
       "errorKey": "Forbidden",

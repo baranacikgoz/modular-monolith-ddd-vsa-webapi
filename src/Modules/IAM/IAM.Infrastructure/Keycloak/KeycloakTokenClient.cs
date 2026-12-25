@@ -143,7 +143,7 @@ internal sealed partial class KeycloakTokenClient(
             }
 
             throw new HttpRequestException(
-                "Keycloak did not answer the token request with tokens.", inner: null, response.StatusCode);
+                $"Keycloak answered the token request with status {(int)response.StatusCode}.", inner: null, response.StatusCode);
         }
         catch (Exception ex) when (KeycloakFailure.IsOutage(ex, cancellationToken))
         {
@@ -188,7 +188,7 @@ internal sealed partial class KeycloakTokenClient(
             }
 
             throw new HttpRequestException(
-                "Keycloak did not answer the token request with tokens.", inner: null, response.StatusCode);
+                $"Keycloak answered the token request with status {(int)response.StatusCode}.", inner: null, response.StatusCode);
         }
         catch (Exception ex) when (KeycloakFailure.IsOutage(ex, cancellationToken))
         {
