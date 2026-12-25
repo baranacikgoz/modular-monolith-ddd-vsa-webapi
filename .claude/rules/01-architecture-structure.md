@@ -13,7 +13,7 @@ These exist. Never build a second one beside them.
 | Consume | `IntegrationEventHandlerBase<T>` with `IInboxStore<I{M}DbContext>` of your own module | Inject the non-generic `IInboxStore`. A module without a database takes `StatelessInboxStore`, and its consumer must be idempotent on its own |
 | Save transaction | `OutboxSaveHelper` opens it before it dispatches the domain events, so their handlers run inside it, also one that writes its own SQL | Open, commit or roll back a transaction you did not open |
 | Audit | `ApplyAuditingInterceptor`, `AuditLogRetentionService` | Set audit fields or delete `AuditLog` rows by hand |
-| Identity | Keycloak. `.RequireScope(KeycloakScopes.X.Y)`, the scope in the realm file first (`keycloak/README.md`) | Call the Keycloak REST API outside `IAM.Infrastructure/Keycloak`. Expect a deployed realm to import a changed file: it does not |
+| Identity | Keycloak. `.RequireScope(KeycloakScopes.X.Y)`, the scope in the realm file first (`keycloak/README.md`). `.RequireAnyScope(...)` where one of several is enough | Call the Keycloak REST API outside `IAM.Infrastructure/Keycloak`. Expect a deployed realm to import a changed file: it does not. Accept a scope for some records beside the one for all of them without checking the record |
 | A secret the system reads back | `SecretProtector`, key rotation through `PreviousEncryptionKeys` | Store it in clear, put it on the bus in clear, write crypto by hand. A secret that is only compared is hashed, not encrypted |
 | A credential a caller presents | `SecretGenerator` | Invent one |
 | User names on a page | `ActorNames.ResolveAsync`, one request per page | Ask per row, or fail the read when IAM does not answer |

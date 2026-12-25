@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Common.Application.Auth;
 using Common.Tests;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -32,9 +31,9 @@ public class ApiKeyScopeCoverageTests(HostTestFactory factory)
     public void EveryEndpointScope_IsGrantableOrExplicitlyNot()
     {
         var required = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
-            .SelectMany(e => e.Metadata.GetOrderedMetadata<IAuthorizeData>())
-            .Select(a => KeycloakPermission.TryParse(a.Policy, out var permission) ? permission.Scope : null)
-            .OfType<string>()
+            .SelectMany(e => AcceptedPermissions.AskedBy(e.Metadata))
+            .SelectMany(accepted => accepted.AnyOf)
+            .Select(permission => permission.Scope)
             .ToHashSet(StringComparer.Ordinal);
         var grantable = LoadKeyRoles().Select(r => r.Name).ToHashSet(StringComparer.Ordinal);
 

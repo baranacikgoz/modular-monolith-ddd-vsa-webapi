@@ -10,8 +10,8 @@ using Microsoft.AspNetCore.Http;
 namespace IAM.Infrastructure.Auth;
 
 /// <summary>
-///     Answers a <c>resource#scope</c> requirement from the permissions <see cref="GrantedPermissionReader" /> holds for
-///     the caller's token. A transport failure propagates, so an unreachable Keycloak fails closed (500) instead of
+///     Meets a requirement when the permissions <see cref="GrantedPermissionReader" /> holds for the caller's token have
+///     one that it accepts. A transport failure propagates, so an unreachable Keycloak fails closed (500) instead of
 ///     silently denying or allowing.
 /// </summary>
 internal sealed class KeycloakPermissionAuthorizationHandler(
@@ -42,10 +42,7 @@ internal sealed class KeycloakPermissionAuthorizationHandler(
             return;
         }
 
-        var permission = requirement.Permission.PolicyName();
-        var cancellationToken = httpContext.RequestAborted;
-
-        var granted = await DecideAsync(context.User, accessToken, permission, cancellationToken);
+        var granted = await DecideAsync(context.User, accessToken, requirement.Accepted, httpContext.RequestAborted);
 
         if (granted)
         {
@@ -53,18 +50,31 @@ internal sealed class KeycloakPermissionAuthorizationHandler(
         }
     }
 
-    private async Task<bool> DecideAsync(ClaimsPrincipal user, string accessToken, string permission,
+    private async Task<bool> DecideAsync(ClaimsPrincipal user, string accessToken, AcceptedPermissions accepted,
         CancellationToken cancellationToken)
     {
         var cached = await grantedPermissions.ReadCachedAsync(user, accessToken, cancellationToken);
 
-        // A token whose set cannot be cached is asked about this one permission only.
+        // A token whose set cannot be cached is asked about the accepted permissions only.
         var granted = cached is null
-            ? await permissionClient.DecideAsync(accessToken, permission, cancellationToken)
-            : cached.PolicyNames.Contains(permission, StringComparer.Ordinal);
+            ? await IsAnyGrantedAsync(accessToken, accepted, cancellationToken)
+            : accepted.AnyOf.Any(permission => cached.PolicyNames.Contains(permission.PolicyName(), StringComparer.Ordinal));
 
         IamTelemetry.RecordAuthorizationDecision(granted, cached?.FromCache ?? false);
         return granted;
+    }
+
+    private async Task<bool> IsAnyGrantedAsync(string accessToken, AcceptedPermissions accepted, CancellationToken cancellationToken)
+    {
+        foreach (var permission in accepted.AnyOf)
+        {
+            if (await permissionClient.DecideAsync(accessToken, permission.PolicyName(), cancellationToken))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 

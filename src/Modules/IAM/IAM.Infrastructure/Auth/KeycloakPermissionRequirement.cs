@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace IAM.Infrastructure.Auth;
 
-internal sealed class KeycloakPermissionRequirement(KeycloakPermission permission) : IAuthorizationRequirement
+internal sealed class KeycloakPermissionRequirement(AcceptedPermissions accepted) : IAuthorizationRequirement
 {
-    public KeycloakPermission Permission { get; } = permission;
+    public AcceptedPermissions Accepted { get; } = accepted;
 }

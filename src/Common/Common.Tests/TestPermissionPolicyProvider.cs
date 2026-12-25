@@ -6,9 +6,9 @@ using Microsoft.Extensions.Options;
 namespace Common.Tests;
 
 /// <summary>
-///     Resolves <c>resource#scope</c> policy names (see <see cref="KeycloakPermission" />) when the IAM module,
-///     which owns the real Keycloak-backed provider, is not part of the test host. The policy only requires an
-///     authenticated user; <see cref="AllowAllAuthorizationHandler" /> then satisfies it for slice tests.
+///     Resolves the policy names of <see cref="AcceptedPermissions" /> when the IAM module, which owns the real
+///     Keycloak-backed provider, is not part of the test host. The policy only requires an authenticated user;
+///     <see cref="AllowAllAuthorizationHandler" /> then satisfies it for slice tests.
 /// </summary>
 public sealed class TestPermissionPolicyProvider(IOptions<AuthorizationOptions> options) : IAuthorizationPolicyProvider
 {
@@ -27,7 +27,7 @@ public sealed class TestPermissionPolicyProvider(IOptions<AuthorizationOptions> 
 
     public Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
     {
-        if (!KeycloakPermission.TryParse(policyName, out _))
+        if (!AcceptedPermissions.TryParse(policyName, out _))
         {
             return _fallback.GetPolicyAsync(policyName);
         }

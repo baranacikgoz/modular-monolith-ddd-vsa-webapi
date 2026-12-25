@@ -3,7 +3,6 @@ using Common.Application.Auth;
 using Common.Application.Extensions;
 using Common.Domain.ResultMonad;
 using IAM.Application.Keycloak;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
@@ -50,12 +49,10 @@ internal static class Endpoint
     private static ILookup<string, ScopeEndpoint> EndpointsByScope(EndpointDataSource endpointDataSource) =>
         endpointDataSource.Endpoints
             .OfType<RouteEndpoint>()
-            .SelectMany(endpoint => endpoint.Metadata
-                .GetOrderedMetadata<IAuthorizeData>()
-                .Select(data => KeycloakPermission.TryParse(data.Policy, out var permission) ? permission.Scope : null)
-                .OfType<string>()
-                .SelectMany(scope => (endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [])
-                    .Select(method => (Scope: scope, Endpoint: new ScopeEndpoint
+            .SelectMany(endpoint => AcceptedPermissions.AskedBy(endpoint.Metadata)
+                .SelectMany(accepted => accepted.AnyOf)
+                .SelectMany(permission => (endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? [])
+                    .Select(method => (permission.Scope, Endpoint: new ScopeEndpoint
                     {
                         Method = method,
                         Route = RouteOf(endpoint),

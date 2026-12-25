@@ -148,6 +148,17 @@ public sealed class AuthorizationMatrixGeneratorTests : IDisposable
     }
 
     [Fact]
+    public void ARouteThatAcceptsOneOfTwoScopes_StandsUnderBoth()
+    {
+        var api = Api(("/orders", "get", """[{"oauth2":["orders:read"]},{"oauth2":["orders:write"]}]"""));
+
+        var result = Generate(api, Realm());
+
+        Assert.Equal([new RouteRef("GET", "/orders")], Scope(result, "orders:read").Routes);
+        Assert.Equal([new RouteRef("GET", "/orders")], Scope(result, "orders:write").Routes);
+    }
+
+    [Fact]
     public void AScope_NamesItsPermissionsAndTheirPolicies()
     {
         var write = Scope(Generate(_defaultApi, Realm()), "orders:write");

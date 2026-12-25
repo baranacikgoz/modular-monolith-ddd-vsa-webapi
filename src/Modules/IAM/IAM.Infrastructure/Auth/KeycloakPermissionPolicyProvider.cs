@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace IAM.Infrastructure.Auth;
 
 /// <summary>
-///     Turns a policy name of the form <c>resource#scope</c> (see <see cref="KeycloakPermission" />) into a
+///     Turns the policy name of <see cref="AcceptedPermissions" /> into a
 ///     <see cref="KeycloakPermissionRequirement" /> on the fly, so endpoints never register policies by hand.
 ///     Every other name, plus the default and fallback policies, is handled by ASP.NET Core's default provider,
 ///     which keeps <c>RequireAuthorization()</c> and test overrides working unchanged.
@@ -28,14 +28,14 @@ internal sealed class KeycloakPermissionPolicyProvider(IOptions<AuthorizationOpt
 
     public Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
     {
-        if (!KeycloakPermission.TryParse(policyName, out var permission))
+        if (!AcceptedPermissions.TryParse(policyName, out var accepted))
         {
             return _fallback.GetPolicyAsync(policyName);
         }
 
         var policy = _policies.GetOrAdd(policyName, _ => new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
-            .AddRequirements(new KeycloakPermissionRequirement(permission))
+            .AddRequirements(new KeycloakPermissionRequirement(accepted))
             .Build());
 
         return Task.FromResult<AuthorizationPolicy?>(policy);
