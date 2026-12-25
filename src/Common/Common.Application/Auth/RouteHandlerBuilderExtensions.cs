@@ -11,6 +11,16 @@ public static class RouteHandlerBuilderExtensions
     /// </summary>
     public static RouteHandlerBuilder RequireScope(this RouteHandlerBuilder builder, string scope)
     {
-        return builder.RequireAuthorization(KeycloakPermission.FromScope(scope).PolicyName());
+        return builder.RequireAnyScope(scope);
+    }
+
+    /// <summary>
+    ///     Requires the caller to hold at least one of <paramref name="scopes" />. This says nothing about the records the
+    ///     caller may reach: a route that accepts a scope for some records beside the one for all of them checks the
+    ///     record itself.
+    /// </summary>
+    public static RouteHandlerBuilder RequireAnyScope(this RouteHandlerBuilder builder, params string[] scopes)
+    {
+        return builder.RequireAuthorization(AcceptedPermissions.FromScopes(scopes).PolicyName());
     }
 }

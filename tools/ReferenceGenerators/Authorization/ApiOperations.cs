@@ -3,6 +3,7 @@ using System.Text.Json;
 namespace ReferenceGenerators.Authorization;
 
 /// <summary>One route of the API document and what it asks of the caller.</summary>
+/// <param name="Scopes">Every scope the document names for it. One is enough where each stands in an entry of its own.</param>
 /// <param name="Anonymous">The document says <c>security: []</c>: the route lets everyone in.</param>
 internal sealed record ApiOperation(string Method, string Path, bool Anonymous, IReadOnlyList<string> Scopes)
 {
@@ -11,7 +12,7 @@ internal sealed record ApiOperation(string Method, string Path, bool Anonymous, 
 
 /// <summary>
 ///     Reads the routes from the API document. The host writes the document from the metadata of every endpoint, the
-///     scopes of <c>RequireScope</c> included (<c>AuthorizationOperationFilter</c>), and a test holds the committed file equal
+///     scopes of <c>RequireAnyScope</c> included (<c>AuthorizationOperationFilter</c>), and a test holds the committed file equal
 ///     to a fresh one, so reading it sees every route the host maps without starting a host.
 /// </summary>
 internal static class ApiOperations

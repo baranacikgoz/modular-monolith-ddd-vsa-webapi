@@ -18,7 +18,9 @@ internal sealed record MatrixSources(string OpenApi, string Realm, string Client
 internal sealed record RoleEntry(string Name, string? Description, IReadOnlyList<string> Includes);
 
 /// <param name="DeclaredInRealm">False when a route asks for the scope and no resource of the realm declares it: nobody is let in.</param>
-/// <param name="Routes">The routes that ask for the scope. Empty for a scope that is enforced outside the endpoints.</param>
+/// <param name="Routes">
+///     The routes that ask for the scope, also when another one would do. Empty for a scope that is enforced outside the endpoints.
+/// </param>
 internal sealed record ScopeEntry(
     string Scope,
     string? Resource,
