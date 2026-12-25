@@ -62,7 +62,7 @@ internal static class Endpoint
 
         return await dbContext.WarehouseConnections
             .AsNoTracking()
-            .TagWith(nameof(HandleWarehouseWebhookAsync), route.ConnectionId)
+            .TagWithCallSite()
             .Where(c => c.Id == route.ConnectionId)
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken)
             .BindAsync(connection => Task.FromResult(

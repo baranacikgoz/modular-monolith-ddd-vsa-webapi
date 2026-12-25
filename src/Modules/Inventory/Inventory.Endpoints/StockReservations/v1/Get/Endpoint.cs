@@ -40,7 +40,7 @@ internal static class Endpoint
     {
         return await reservations
             .AsNoTracking()
-            .TagWith(nameof(ReadAsync), id)
+            .TagWithCallSite()
             .Where(r => r.Id == id)
             .Select(r => new Response
             {

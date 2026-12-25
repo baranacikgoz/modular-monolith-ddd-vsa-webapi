@@ -51,7 +51,7 @@ internal static class Endpoint
 
         return await dbContext.WarehouseConnections
             .AsNoTracking()
-            .TagWith(nameof(CreateAsync), "GetActiveByStoreId", request.StoreId)
+            .TagWithCallSite()
             .Where(c => c.StoreId == request.StoreId && c.Status == WarehouseConnectionStatus.Active)
             .AnyAsResultAsync(cancellationToken)
             .TapAsync(any => any ? Error.ViolatesUniqueConstraint(nameof(WarehouseConnection)) : Result.Success)

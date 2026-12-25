@@ -35,7 +35,7 @@ internal static class Endpoint
         return await dbContext
             .OfActiveStoresOwnedBy(currentUser.Id)
             .AsNoTracking()
-            .TagWith(nameof(SearchMyWarehouseConnectionsAsync), currentUser.Id)
+            .TagWithCallSite()
             .PaginateAsync(
                 request: request,
                 selector: c => new WarehouseConnectionResponse

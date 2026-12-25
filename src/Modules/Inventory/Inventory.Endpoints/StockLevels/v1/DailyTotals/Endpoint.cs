@@ -2,7 +2,6 @@ using Common.Application.Auth;
 using Common.Application.Extensions;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
-using Common.Infrastructure.Persistence.Extensions;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockCounters;
 using Microsoft.AspNetCore.Builder;
@@ -53,7 +52,7 @@ internal static class Endpoint
 
         IReadOnlyCollection<Response> days = await totals
             .AsNoTracking()
-            .TagWith(nameof(ReadDaysAsync), request.StoreId)
+            .TagWithCallSite()
             .Where(t => t.StoreId == request.StoreId && t.Day >= request.From && t.Day <= lastDay)
             .OrderBy(t => t.Day)
             .Select(t => new Response

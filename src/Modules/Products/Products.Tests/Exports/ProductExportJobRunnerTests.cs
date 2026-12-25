@@ -162,7 +162,7 @@ public class ProductExportJobRunnerTests(IntegrationTestWebAppFactory factory) :
 
         await RunMessageAsync(queued.Id, TestOptions.Products(o => o.ExportPageSize = 2));
 
-        var reads = CommandLog.Queries.Where(sql => sql.Contains("BuildAsync", StringComparison.Ordinal)).ToList();
+        var reads = CommandLog.Queries.Where(sql => sql.Contains("FROM \"Products\".\"Products\"", StringComparison.Ordinal)).ToList();
         Assert.Equal(1, reads.Count(sql => sql.Contains("count(*)", StringComparison.OrdinalIgnoreCase)));
         Assert.Equal(3, reads.Count(sql => !sql.Contains("count(*)", StringComparison.OrdinalIgnoreCase)));
     }

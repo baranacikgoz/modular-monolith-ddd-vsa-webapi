@@ -9,6 +9,7 @@ using Inventory.Infrastructure.Telemetry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Endpoints.StockReservations.v1.Commit;
 
@@ -36,7 +37,7 @@ internal static class Endpoint
     {
         return await dbContext
             .StockReservations
-            .TagWith(nameof(CommitStockReservationAsync), request.Id)
+            .TagWithCallSite()
             .Where(r => r.Id == request.Id)
             .SingleAsResultAsync(nameof(StockReservation), cancellationToken)
             .BindAsync(reservation => dbContext.ApplyAndSaveAsync(

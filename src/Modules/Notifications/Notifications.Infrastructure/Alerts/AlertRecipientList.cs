@@ -16,7 +16,7 @@ public sealed class AlertRecipientList
     public Task<List<string>> EmailsAsync(CancellationToken cancellationToken) =>
         _dbContext.AlertRecipients
             .AsNoTracking()
-            .TagWith(nameof(EmailsAsync))
+            .TagWithCallSite()
             .Where(r => r.Email != null)
             .Select(r => r.Email!)
             .ToListAsync(cancellationToken);
@@ -25,7 +25,7 @@ public sealed class AlertRecipientList
     public Task<List<string>> PhoneNumbersAsync(CancellationToken cancellationToken) =>
         _dbContext.AlertRecipients
             .AsNoTracking()
-            .TagWith(nameof(PhoneNumbersAsync))
+            .TagWithCallSite()
             .Where(r => r.PhoneNumber != null)
             .Select(r => r.PhoneNumber!)
             .Distinct()

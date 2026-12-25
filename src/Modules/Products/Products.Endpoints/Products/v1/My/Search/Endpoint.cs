@@ -53,7 +53,7 @@ internal static class Endpoint
         return await dbContext
             .Products
             .AsNoTracking()
-            .TagWith(nameof(SearchMyProductsAsync))
+            .TagWithCallSite()
             .Where(p => p.Store.OwnerId == currentUser.Id)
             .WhereIf(
                 p => EF.Property<NpgsqlTsVector>(p, FullTextSearchOptions.SearchVectorColumn)

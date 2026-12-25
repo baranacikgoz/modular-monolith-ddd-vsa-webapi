@@ -9,6 +9,7 @@ using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Products.Application.Exports;
 using Products.Domain.Stores;
+using Products.Infrastructure.Exports;
 using Products.Tests.Support;
 using Xunit;
 using ExportResponse = Products.Endpoints.Products.v1.Export.Response;
@@ -118,7 +119,7 @@ public class ExportTests(IntegrationTestWebAppFactory factory) : ProductsIntegra
         {
             await SetStatusAsync(winner.Id, JobStatus.Queued);
             // The next lookup of the active job is the one after the failed save: the winner is done by then.
-            ConcurrentWriter.BeforeQueryTagged("FindActiveAsync", () => SetStatusAsync(winner.Id, JobStatus.Succeeded));
+            ConcurrentWriter.BeforeQueryTagged(nameof(ProductExportJobEnqueuer), () => SetStatusAsync(winner.Id, JobStatus.Succeeded));
         });
 
         HttpResponseMessage response;

@@ -33,7 +33,7 @@ internal static class Endpoint
         return await dbContext
             .Stores
             .AsNoTracking()
-            .TagWith(nameof(CreateMyStoreAsync), "GetStoreByOwnerId", currentUser.Id)
+            .TagWithCallSite()
             .Where(s => s.OwnerId == currentUser.Id)
             .AnyAsResultAsync(cancellationToken)
             .TapAsync(any => any ? Error.ViolatesUniqueConstraint(nameof(Store)) : Result.Success)

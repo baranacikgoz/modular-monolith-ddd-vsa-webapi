@@ -27,7 +27,7 @@ public class GetStoresPageRequestHandler(IProductsDbContext dbContext, IOptions<
 
         var page = await dbContext.Stores
             .AsNoTracking()
-            .TagWith(nameof(GetStoresPageRequestHandler))
+            .TagWithCallSite()
             .WhereIf(s => s.Id < after, request.AfterStoreId is not null)
             .OrderByDescending(s => s.Id)
             .Take(pageSize)

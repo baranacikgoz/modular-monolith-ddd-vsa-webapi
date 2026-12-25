@@ -4,7 +4,6 @@ using Common.Application.Jobs;
 using Common.Application.Options;
 using Common.Application.Storage;
 using Common.Domain.ResultMonad;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.IntegrationEvents;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
@@ -51,7 +50,7 @@ public sealed partial class StockBulkAdjustJobRunner(
         {
             var job = await dbContext.StockBulkAdjustJobs
                 .AsNoTracking()
-                .TagWith(nameof(RunAsync), jobId)
+                .TagWithCallSite()
                 .Where(j => j.Id == jobId)
                 .SingleAsync(cancellationToken);
 
@@ -90,7 +89,7 @@ public sealed partial class StockBulkAdjustJobRunner(
         if (job.TotalRows == 0)
         {
             await dbContext.StockBulkAdjustJobs
-                .TagWith(nameof(ProcessSliceAsync), job.Id)
+                .TagWithCallSite()
                 .Where(j => j.Id == job.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(j => j.TotalRows, slice.TotalRows), cancellationToken);
         }
@@ -155,7 +154,7 @@ public sealed partial class StockBulkAdjustJobRunner(
 
         // One bounded IN per batch, tracked: the aggregates change in memory and are saved with the batch.
         var stockLevels = await dbContext.StockLevels
-            .TagWith(nameof(AdjustBatchAsync), job.Id)
+            .TagWithCallSite()
             .Where(s => productIds.Contains(s.ProductId))
             .ToDictionaryAsync(s => s.ProductId, cancellationToken);
 
@@ -217,7 +216,7 @@ public sealed partial class StockBulkAdjustJobRunner(
             .ToList();
 
         return dbContext.StockBulkAdjustJobs
-            .TagWith(nameof(RecordBatchAsync), jobId)
+            .TagWithCallSite()
             .Where(j => j.Id == jobId)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(j => j.LastProcessedRow, lastRow)
@@ -249,7 +248,7 @@ public sealed partial class StockBulkAdjustJobRunner(
     {
         var now = timeProvider.GetUtcNow();
         await dbContext.StockBulkAdjustJobs
-            .TagWith(nameof(FinishAsync), jobId)
+            .TagWithCallSite()
             .Where(j => j.Id == jobId)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(j => j.Status, status)
@@ -267,7 +266,7 @@ public sealed partial class StockBulkAdjustJobRunner(
         {
             var objectKey = await dbContext.StockBulkAdjustJobs
                 .AsNoTracking()
-                .TagWith(nameof(DeleteUploadAsync), jobId)
+                .TagWithCallSite()
                 .Where(j => j.Id == jobId)
                 .Select(j => j.ObjectKey)
                 .SingleAsync(CancellationToken.None);
@@ -275,7 +274,7 @@ public sealed partial class StockBulkAdjustJobRunner(
             await objectStore.DeleteAsync(objectKey, CancellationToken.None);
 
             await dbContext.StockBulkAdjustJobs
-                .TagWith(nameof(DeleteUploadAsync), jobId)
+                .TagWithCallSite()
                 .Where(j => j.Id == jobId)
                 .ExecuteUpdateAsync(s => s.SetProperty(j => j.ObjectKey, string.Empty), CancellationToken.None);
         }

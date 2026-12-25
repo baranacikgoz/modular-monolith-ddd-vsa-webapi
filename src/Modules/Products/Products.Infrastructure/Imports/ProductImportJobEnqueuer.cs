@@ -77,7 +77,7 @@ public sealed partial class ProductImportJobEnqueuer(
         // Not a lookup by id: the job of this client request if there is one, else the active one.
         return dbContext.ImportJobs
             .AsNoTracking()
-            .TagWith(nameof(FindExistingAsync), requestedBy)
+            .TagWithCallSite()
             .Where(j => j.RequestedBy == requestedBy
                 && (j.ClientRequestId == clientRequestId || j.Status == JobStatus.Queued || j.Status == JobStatus.Running))
             .OrderByDescending(j => j.ClientRequestId == clientRequestId)

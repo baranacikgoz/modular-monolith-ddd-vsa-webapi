@@ -1,6 +1,5 @@
 using Common.Application.Extensions;
 using Common.Domain.ResultMonad;
-using Common.Infrastructure.Persistence.Extensions;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockLevels;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +25,7 @@ internal static class StockLevelRowLock
     {
         var stockLevels = await dbContext.StockLevels
             .FromSql($"SELECT * FROM \"Inventory\".\"StockLevels\" WHERE \"ProductId\" = {productId} FOR UPDATE")
-            .TagWith(nameof(LoadForUpdateAsync), productId)
+            .TagWithCallSite()
             .ToListAsync(cancellationToken);
 
         return stockLevels.SingleAsResult(_ => true);
@@ -37,7 +36,7 @@ internal static class StockLevelRowLock
     {
         return dbContext.StockMovements
             .AsNoTracking()
-            .TagWith(nameof(HasDeductionAsync), reservationId)
+            .TagWithCallSite()
             .AnyAsync(
                 m => m.ReservationId == reservationId && m.Type == StockMovementType.ReservationCommitted,
                 cancellationToken);

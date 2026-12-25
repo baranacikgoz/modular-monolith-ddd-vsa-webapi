@@ -1,5 +1,4 @@
 using Common.Application.Options;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Microsoft.EntityFrameworkCore;
@@ -28,7 +27,7 @@ public class SendSecurityAlertRequestHandler(
 
         var pushTokens = await dbContext.DeviceRegistrations
             .AsNoTracking()
-            .TagWith(nameof(SendSecurityAlertRequestHandler), request.UserId)
+            .TagWithCallSite()
             .Where(r => r.UserId == request.UserId && r.IsActive && r.PushToken != null)
 #pragma warning disable S8969 // EF translates this to SQL; the null-forgiving operator is not redundant here,
                               // the preceding Where clause runs in a separate expression tree the compiler cannot see through.

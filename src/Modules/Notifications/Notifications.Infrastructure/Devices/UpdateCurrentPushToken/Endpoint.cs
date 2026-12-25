@@ -36,7 +36,7 @@ internal static class Endpoint
         return await Result<string>.Success(sessionId ?? string.Empty)
             .Bind(sid => sid.Length > 0 ? Result<string>.Success(sid) : DeviceErrors.RegistrationNotFound)
             .BindAsync(sid => dbContext.DeviceRegistrations
-                .TagWith(nameof(UpdateCurrentPushToken), currentUser.Id)
+                .TagWithCallSite()
                 .Where(r => r.UserId == currentUser.Id && r.SessionId == sid && r.IsActive)
                 .SingleAsResultAsync(nameof(DeviceRegistration), cancellationToken))
             .TapAsync(registration => registration.SetPushToken(request.PushToken, timeProvider.GetUtcNow()))

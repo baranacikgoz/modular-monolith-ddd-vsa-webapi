@@ -17,7 +17,7 @@ public class GetStockLevelRequestHandler(IInventoryDbContext dbContext)
         // A product nobody created a stock level for yet has no stock, which is an answer, not a failure.
         var quantityOnHand = (await dbContext.StockLevels
                 .AsNoTracking()
-                .TagWith(nameof(HandleAsync), request.ProductId)
+                .TagWithCallSite()
                 .Where(s => s.ProductId == request.ProductId)
                 .Select(s => new { s.QuantityOnHand })
                 .SingleAsResultAsync(nameof(StockLevel), cancellationToken))
@@ -25,7 +25,7 @@ public class GetStockLevelRequestHandler(IInventoryDbContext dbContext)
 
         var activeReservedQuantity = await dbContext.StockReservations
             .AsNoTracking()
-            .TagWith(nameof(HandleAsync), request.ProductId)
+            .TagWithCallSite()
             .Where(r => r.ProductId == request.ProductId && r.Status == ReservationStatus.Active)
             .SumAsync(r => (int?)r.Quantity, cancellationToken) ?? 0;
 

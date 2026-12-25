@@ -43,7 +43,7 @@ internal static class Endpoint
         return dbContext
             .ActiveStoresOwnedBy(currentUser.Id)
             .AsNoTracking()
-            .TagWith(nameof(CreateMyWarehouseConnectionAsync), currentUser.Id, request.StoreId)
+            .TagWithCallSite()
             .Where(access => access.StoreId == request.StoreId)
             .AnyAsResultAsync(cancellationToken)
             .TapAsync(owned => owned ? Result.Success : WarehouseConnectionErrors.StoreNotAccessible)

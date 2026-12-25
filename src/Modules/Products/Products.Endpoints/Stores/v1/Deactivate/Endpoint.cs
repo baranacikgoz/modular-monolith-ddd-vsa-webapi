@@ -30,7 +30,7 @@ internal static class Endpoint
         // Store.Deactivate counts the products with stock to pick its event, so exactly those must be loaded.
         return await dbContext
             .Stores
-            .TagWith(nameof(DeactivateStoreAsync), request.Id)
+            .TagWithCallSite()
             .Where(s => s.Id == request.Id)
             .Include(s => s.Products.Where(p => p.Quantity > 0))
             .SingleAsResultAsync(nameof(Store), cancellationToken)

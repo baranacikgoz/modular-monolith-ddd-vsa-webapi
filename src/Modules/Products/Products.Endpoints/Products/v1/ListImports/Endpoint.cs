@@ -33,7 +33,7 @@ internal static class Endpoint
     {
         return await dbContext.ImportJobs
             .AsNoTracking()
-            .TagWith(nameof(ListImportsAsync), currentUser.Id)
+            .TagWithCallSite()
             .Where(j => j.RequestedBy == currentUser.Id)
             .PaginateAsync(
                 request: request,

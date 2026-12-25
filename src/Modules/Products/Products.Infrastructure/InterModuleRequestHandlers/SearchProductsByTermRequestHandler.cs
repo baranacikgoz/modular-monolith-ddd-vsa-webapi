@@ -51,7 +51,7 @@ public class SearchProductsByTermRequestHandler(
         // Newest first keeps the cut deterministic.
         var ids = await dbContext.Products
             .AsNoTracking()
-            .TagWith(nameof(SearchProductsByTermRequestHandler))
+            .TagWithCallSite()
             .Where(p =>
                 EF.Property<NpgsqlTsVector>(p, FullTextSearchOptions.SearchVectorColumn)
                     .Matches(EF.Functions.WebSearchToTsQuery(universalConfig, term))

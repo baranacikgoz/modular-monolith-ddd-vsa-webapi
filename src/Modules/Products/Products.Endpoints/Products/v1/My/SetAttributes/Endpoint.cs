@@ -38,7 +38,7 @@ internal static class Endpoint
         return await dbContext
             .Products
             .Include(p => p.Store)
-            .TagWith(nameof(SetMyProductAttributesAsync), request.Id)
+            .TagWithCallSite()
             .Where(p => p.Store.OwnerId == currentUser.Id && p.Id == request.Id)
             .SingleAsResultAsync(nameof(Product), cancellationToken)
             .TapAsync(product => product.Store.SetProductAttributes(product, attributes, options.Value.MaxAttributesPerProduct))

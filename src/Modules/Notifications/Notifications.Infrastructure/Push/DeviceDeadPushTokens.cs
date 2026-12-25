@@ -20,7 +20,7 @@ internal sealed partial class DeviceDeadPushTokens(
             var now = timeProvider.GetUtcNow();
             await scope.ServiceProvider.GetRequiredService<INotificationsDbContext>()
                 .DeviceRegistrations
-                .TagWith(nameof(ForgetAsync))
+                .TagWithCallSite()
                 .Where(r => r.PushToken != null && tokens.Contains(r.PushToken))
                 .ExecuteUpdateAsync(
                     s => s.SetProperty(r => r.PushToken, (string?)null).SetProperty(r => r.PushTokenUpdatedOn, now),

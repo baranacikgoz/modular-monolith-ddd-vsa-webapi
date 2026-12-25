@@ -34,7 +34,7 @@ internal static class Endpoint
 
         return await dbContext
             .Stores
-            .TagWith(nameof(RemoveProductAsync), "StoreById", request.Id)
+            .TagWithCallSite()
             .Where(s => s.Id == request.Id)
             .Include(s => s.Products.Where(p => p.Id == request.ProductId))
             .ThenInclude(p => p.Images)

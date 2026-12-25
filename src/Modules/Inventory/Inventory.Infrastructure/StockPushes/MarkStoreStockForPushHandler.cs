@@ -39,7 +39,7 @@ public sealed partial class MarkStoreStockForPushHandler(
 
         var connection = await dbContext.WarehouseConnections
             .AsNoTracking()
-            .TagWith(nameof(ProcessAsync), connectionId)
+            .TagWithCallSite()
             .Where(c => c.Id == connectionId && c.Status == WarehouseConnectionStatus.Active)
             .Select(c => new { c.StoreId })
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken);

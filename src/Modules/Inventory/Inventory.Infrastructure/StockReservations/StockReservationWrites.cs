@@ -33,7 +33,7 @@ public static class StockReservationWrites
             dbContext.Entry(loaded).State = EntityState.Detached;
 
             return await dbContext.StockReservations
-                .TagWith(nameof(ApplyAndSaveAsync), loaded.Id)
+                .TagWithCallSite()
                 .Where(r => r.Id == loaded.Id)
                 .SingleAsResultAsync(nameof(StockReservation), cancellationToken)
                 .BindAsync(fresh => ApplyOnceAsync(dbContext, fresh, command, cancellationToken));

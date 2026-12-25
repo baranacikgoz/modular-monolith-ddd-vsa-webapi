@@ -24,7 +24,7 @@ public sealed partial class StockReservationExpirySweepService(
         var batchSize = inventoryOptionsProvider.Value.StockReservationExpirySweepBatchSize;
 
         var expired = await dbContext.StockReservations
-            .TagWith(nameof(StockReservationExpirySweepService))
+            .TagWithCallSite()
             .Where(r => r.Status == ReservationStatus.Active && !r.IsReadOnly && r.ReservationDeadline < utcNow)
             .Take(batchSize)
             .ToListAsync(cancellationToken);

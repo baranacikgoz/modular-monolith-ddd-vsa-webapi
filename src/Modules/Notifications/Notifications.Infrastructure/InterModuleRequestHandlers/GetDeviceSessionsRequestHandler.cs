@@ -1,4 +1,3 @@
-using Common.Infrastructure.Persistence.Extensions;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +13,7 @@ public class GetDeviceSessionsRequestHandler(INotificationsDbContext dbContext)
     {
         var sessions = await dbContext.DeviceRegistrations
             .AsNoTracking()
-            .TagWith(nameof(GetDeviceSessionsRequestHandler), request.UserId)
+            .TagWithCallSite()
             .Where(r => r.UserId == request.UserId && r.IsActive)
             .Select(r => new DeviceSession(r.SessionId, r.ClientId, r.DeviceName))
             .ToListAsync(cancellationToken);

@@ -52,7 +52,7 @@ internal static class Endpoint
         return await dbContext
             .Stores
             .AsNoTracking()
-            .TagWith(nameof(SearchStoresAsync))
+            .TagWithCallSite()
             // Only an Active store is listed, like Get: an application is not a store yet, and a suspended or closed store
             // is not public. The owner's own "my" route and the application routes still show them.
             .Where(s => s.Status == StoreStatus.Active)

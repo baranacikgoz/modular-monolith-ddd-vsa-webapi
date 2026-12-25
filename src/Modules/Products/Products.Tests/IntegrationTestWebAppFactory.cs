@@ -34,6 +34,8 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
 
     public CommandLog CommandLog { get; } = new();
 
+    public CompilationLog CompilationLog { get; } = new();
+
     /// <summary>Stands in for IAM's account provisioning, which the store application calls. IAM's own tests cover the
     /// handler; a test sets what the substitute answers after <see cref="ResetIamClients" />.</summary>
     public IInterModuleRequestClient<ProvisionUserRequest, ProvisionUserResponse> ProvisionUserClient { get; } =
@@ -88,7 +90,7 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
         // The S3 stores are replaced by in-memory ones: no storage engine runs in the tests.
         builder.ConfigureTestServices(services =>
         {
-            services.ConfigureDbContext<ProductsDbContext>(options => options.AddInterceptors(ConcurrentWriter, CommandLog));
+            services.ConfigureDbContext<ProductsDbContext>(options => options.AddInterceptors(ConcurrentWriter, CommandLog, CompilationLog));
             services.RemoveAll<IPublicObjectStore>();
             services.RemoveAll<IPrivateObjectStore>();
             services.AddSingleton<IPublicObjectStore>(new InMemoryObjectStore());

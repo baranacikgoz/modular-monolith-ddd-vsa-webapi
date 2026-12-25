@@ -5,6 +5,7 @@ using Common.Infrastructure.Persistence.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Products.Application.Persistence;
 using Products.Domain.Products;
 
@@ -29,7 +30,7 @@ internal static class Endpoint
     {
         return await dbContext
             .Products
-            .TagWith(nameof(GetMyProductAsync), request.Id)
+            .TagWithCallSite()
             .Where(p => p.Store.OwnerId == currentUser.Id && p.Id == request.Id)
             .Select(p => new Response
             {

@@ -5,6 +5,7 @@ using Common.Infrastructure.Persistence.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Products.Application.Persistence;
 using Products.Domain.Stores;
 
@@ -28,7 +29,7 @@ internal static class Endpoint
     {
         return await dbContext
             .Stores
-            .TagWith(nameof(ApproveStoreAsync), request.Id)
+            .TagWithCallSite()
             .Where(s => s.Id == request.Id)
             .SingleAsResultAsync(nameof(Store), cancellationToken)
             .TapAsync(store => store.Approve())

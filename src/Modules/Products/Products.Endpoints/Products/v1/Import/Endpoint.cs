@@ -57,20 +57,20 @@ internal static class Endpoint
         return await EnsureWithinSizeLimit(request.File, options.Value.MaxFileBytes)
             .BindAsync(() => dbContext.Stores
                 .AsNoTracking()
-                .TagWith(nameof(ImportAsync), "StoreByOwner", currentUser.Id)
+                .TagWithCallSite()
                 .Where(s => s.OwnerId == currentUser.Id)
                 .SingleAsResultAsync(nameof(Store), cancellationToken))
             .TapAsync(store => store.EnsureActive())
             .CombineAsync(store => dbContext.ProductTemplates
                 .AsNoTracking()
-                .TagWith(nameof(ImportAsync), "ActiveProductTemplateById", productTemplateId)
+                .TagWithCallSite()
                 .Where(pt => pt.IsActive && pt.Id == productTemplateId)
                 .SingleAsResultAsync(nameof(ProductTemplate), cancellationToken))
             .BindAsync(pair => enqueuer.EnqueueAsync(
                 currentUser.Id, pair.Item1.Id, pair.Item2.Id, request.ClientRequestId, request.File.FileName, request.File.OpenReadStream(), cancellationToken))
             .BindAsync(jobId => dbContext.ImportJobs
                 .AsNoTracking()
-                .TagWith(nameof(ImportAsync), jobId)
+                .TagWithCallSite()
                 .Where(j => j.Id == jobId)
                 .Select(Response.Projection)
                 .SingleAsResultAsync(nameof(ProductImportJob), cancellationToken));

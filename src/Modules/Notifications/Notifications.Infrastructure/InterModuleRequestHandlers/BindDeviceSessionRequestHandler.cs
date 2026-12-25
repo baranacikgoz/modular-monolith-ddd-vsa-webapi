@@ -1,5 +1,4 @@
 using Common.Application.EventBus;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.IntegrationEvents;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
@@ -21,7 +20,7 @@ public class BindDeviceSessionRequestHandler(
         var now = timeProvider.GetUtcNow();
 
         var registration = await dbContext.DeviceRegistrations
-            .TagWith(nameof(BindDeviceSessionRequestHandler), request.UserId)
+            .TagWithCallSite()
             .SingleOrDefaultAsync(
                 r => r.UserId == request.UserId && r.DeviceId == request.DeviceId && r.ClientId == request.ClientId,
                 cancellationToken);

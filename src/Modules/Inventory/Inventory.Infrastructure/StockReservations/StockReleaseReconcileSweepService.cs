@@ -1,6 +1,5 @@
 using Common.Application.EventBus;
 using Common.Application.Options;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.IntegrationEvents;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
@@ -37,7 +36,7 @@ public sealed partial class StockReleaseReconcileSweepService(
         {
             var page = await dbContext.StockReservations
                 .AsNoTracking()
-                .TagWith(nameof(SweepAsync), published)
+                .TagWithCallSite()
                 .Where(r => r.Status == ReservationStatus.Active
                             && !r.IsReadOnly
                             && r.LastReleaseAttemptReference != null

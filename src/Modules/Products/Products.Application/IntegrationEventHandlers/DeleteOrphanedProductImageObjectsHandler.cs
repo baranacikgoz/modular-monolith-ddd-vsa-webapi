@@ -35,7 +35,7 @@ public sealed class DeleteOrphanedProductImageObjectsHandler(
 
         var stillReferenced = await dbContext.Set<ProductImage>()
             .AsNoTracking()
-            .TagWith(nameof(ProcessAsync))
+            .TagWithCallSite()
             .Where(image => keys.Contains(image.ObjectKey))
             .Select(image => image.ObjectKey)
             .ToListAsync(cancellationToken);

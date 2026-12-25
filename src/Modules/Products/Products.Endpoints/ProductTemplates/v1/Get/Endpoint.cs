@@ -30,7 +30,7 @@ internal static class Endpoint
         return await dbContext
             .ProductTemplates
             .AsNoTracking()
-            .TagWith(nameof(GetProductTemplateAsync), request.Id)
+            .TagWithCallSite()
             .Where(p => p.Id == request.Id)
             .Select(pt => new Response
             {

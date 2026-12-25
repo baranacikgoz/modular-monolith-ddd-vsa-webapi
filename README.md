@@ -197,7 +197,7 @@ Routes, scopes, events, requests, jobs and settings are written from the code by
 
 | Capability | What you get |
 | :-- | :-- |
-| EF Core 10 on PostgreSQL | One `DbContext` per module, queries tagged with `TagWith`, unique-violation mapping through `EntityFrameworkCore.Exceptions`. |
+| EF Core 10 on PostgreSQL | One `DbContext` per module, queries tagged with their call site, unique-violation mapping through `EntityFrameworkCore.Exceptions`. |
 | Multilingual full-text search | Per-row authored language, generated `tsvector` columns with GIN indexes, accent folding, relevance ranking. See [`docs/full-text-search.md`](docs/full-text-search.md). |
 | Trigram and pattern indexes | `HasTrigramIndex` and `HasPatternIndex` plus `LikePattern.Contains` and `LikePattern.StartsWith` for names, codes and barcodes a user types a fragment of. |
 | Automatic audit trail | Every domain event an aggregate raises is stored in `AuditLog` (type, version, payload, actor) in the same transaction. A retention job prunes it (90 days by default, per-schema overrides) and history endpoints page it with a keyset cursor. |

@@ -34,7 +34,7 @@ internal static class Endpoint
         return await dbContext
             .Products
             .AsNoTracking()
-            .TagWith(nameof(GetProductAsync), request.Id)
+            .TagWithCallSite()
             .Where(p => p.Id == request.Id)
             .Select(p => new Response
             {

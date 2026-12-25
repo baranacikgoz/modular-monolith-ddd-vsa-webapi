@@ -29,7 +29,7 @@ public sealed partial class DeviceRegistryReconciliationService(
         var batchSize = devicesOptionsProvider.Value.ReconcileBatchSize;
         var userIds = await dbContext.DeviceRegistrations
             .AsNoTracking()
-            .TagWith(nameof(DeviceRegistryReconciliationService))
+            .TagWithCallSite()
             .Where(r => r.IsActive)
             .GroupBy(r => r.UserId)
             // COALESCE puts never-reconciled users ahead of everyone else (Postgres sorts NULL last on ASC).
@@ -48,7 +48,7 @@ public sealed partial class DeviceRegistryReconciliationService(
             .ToDictionary(u => u.UserId, u => u.SessionIds.ToHashSet(StringComparer.Ordinal));
 
         var registrations = await dbContext.DeviceRegistrations
-            .TagWith(nameof(DeviceRegistryReconciliationService))
+            .TagWithCallSite()
             .Where(r => r.IsActive && userIds.Contains(r.UserId))
             .ToListAsync(cancellationToken);
 

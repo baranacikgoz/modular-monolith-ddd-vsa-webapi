@@ -12,7 +12,7 @@
           tr: 'İstek doğrulayıcısı, boru hattı başlamadan önce başarısız oldu. Hata, yerelleştirilmiş bir ProblemDetails olur.' } } },
     { parts: [['return await ', 'k'], ['dbContext', '']] },
     { parts: [['    .ProductTemplates', '']] },
-    { parts: [['    .', ''], ['TagWith', 'f'], ['(nameof(ActivateProductTemplateAsync), request.Id)', '']] },
+    { parts: [['    .', ''], ['TagWithCallSite', 'f'], ['()', '']] },
     { parts: [['    .', ''], ['Where', 'f'], ['(p => p.Id == request.Id)', '']] },
     { parts: [['    .', ''], ['SingleAsResultAsync', 'f'], ['(nameof(ProductTemplate), cancellationToken)', '']],
       fail: { code: '404', key: 'NotFound', on: { en: 'no row with that id', tr: 'bu id\'ye sahip satır yok' },

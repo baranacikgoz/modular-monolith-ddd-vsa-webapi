@@ -47,7 +47,7 @@ public sealed class StockReleaseReconciler(
     public Task<Result<ReleaseReconcileOutcome>> ReconcileAsync(StockReservationId id, CancellationToken cancellationToken)
     {
         return dbContext.StockReservations
-            .TagWith(nameof(ReconcileAsync), id)
+            .TagWithCallSite()
             .Where(r => r.Id == id)
             .SingleAsResultAsync(nameof(StockReservation), cancellationToken)
             .BindAsync(reservation => ReconcileAsync(reservation, cancellationToken))
@@ -116,7 +116,7 @@ public sealed class StockReleaseReconciler(
         return dbContext
             .ActiveConnectionOfProduct(productId)
             .AsNoTracking()
-            .TagWith(nameof(ResolveGatewayAsync), productId)
+            .TagWithCallSite()
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken)
             .BindAsync(connection => Task.FromResult(gatewayFactory.Create(connection)));
     }

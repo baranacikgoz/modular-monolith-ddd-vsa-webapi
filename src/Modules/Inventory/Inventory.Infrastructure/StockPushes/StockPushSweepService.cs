@@ -1,6 +1,5 @@
 using Common.Application.EventBus;
 using Common.Application.Options;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.IntegrationEvents;
 using Inventory.Application.Persistence;
 using Inventory.Domain.WarehouseConnections;
@@ -39,7 +38,7 @@ public sealed partial class StockPushSweepService(
         {
             var page = await dbContext.StockPushDirtyItems
                 .AsNoTracking()
-                .TagWith(nameof(SweepAsync), published)
+                .TagWithCallSite()
                 .Where(d => d.MarkedOn <= cutoff && d.PushAttempts < maxAttempts)
                 .Join(
                     dbContext.WarehouseConnections.Where(c => c.Status == WarehouseConnectionStatus.Active),

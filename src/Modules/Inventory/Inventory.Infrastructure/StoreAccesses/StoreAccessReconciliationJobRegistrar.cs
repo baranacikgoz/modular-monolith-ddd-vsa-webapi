@@ -62,7 +62,7 @@ public sealed partial class StoreAccessReconciliationJobRegistrar(
 
             var isEmpty = !await dbContext.StoreAccess
                 .AsNoTracking()
-                .TagWith(nameof(QueueFirstRunWhenEmptyAsync))
+                .TagWithCallSite()
                 .AnyAsync(cancellationToken);
             if (!isEmpty)
             {

@@ -21,7 +21,7 @@ public static class JobClaimExtensions
         where TId : IStronglyTypedId
     {
         var claimed = await jobs
-            .TagWith(nameof(TryClaimAsync))
+            .TagWithCallSite()
             .Where(HasId<TJob, TId>(id))
             .Where(j => j.Status == JobStatus.Queued)
             .ExecuteUpdateAsync(s => s
@@ -63,7 +63,7 @@ public static class JobClaimExtensions
         where TId : IStronglyTypedId
     {
         var requeued = await jobs
-            .TagWith(nameof(RequeueAsync))
+            .TagWithCallSite()
             .Where(HasId<TJob, TId>(id))
             .Where(j => j.Status == JobStatus.Running)
             .ExecuteUpdateAsync(s => s
@@ -86,7 +86,7 @@ public static class JobClaimExtensions
         where TId : IStronglyTypedId
     {
         var requeued = await jobs
-            .TagWith(nameof(RequeueAsync))
+            .TagWithCallSite()
             .Where(HasId<TJob, TId>(id))
             .Where(j => j.Status == JobStatus.Running && j.StartedOn < startedBefore)
             .ExecuteUpdateAsync(setters =>
@@ -109,7 +109,7 @@ public static class JobClaimExtensions
         where TId : IStronglyTypedId
     {
         return jobs
-            .TagWith(nameof(MarkStaleFailedAsync))
+            .TagWithCallSite()
             .Where(j => j.Status == JobStatus.Running && j.StartedOn < olderThan)
             .ExecuteUpdateAsync(s => s
                     .SetProperty(j => j.Status, JobStatus.Failed)

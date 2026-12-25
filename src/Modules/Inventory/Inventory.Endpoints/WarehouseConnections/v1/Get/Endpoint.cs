@@ -29,7 +29,7 @@ internal static class Endpoint
     {
         return await dbContext.WarehouseConnections
             .AsNoTracking()
-            .TagWith(nameof(GetWarehouseConnectionAsync), request.Id)
+            .TagWithCallSite()
             .Where(c => c.Id == request.Id)
             .Select(c => new WarehouseConnectionResponse
             {

@@ -5,6 +5,7 @@ using Common.Infrastructure.Persistence.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Products.Application.Persistence;
 using Products.Domain.Products;
 using Products.Domain.Products.Errors;
@@ -33,13 +34,13 @@ internal static class Endpoint
     {
         return await dbContext
             .Stores
-            .TagWith(nameof(AddProductToMyStoreAsync), "StoreByOwner", currentUser.Id)
+            .TagWithCallSite()
             .Where(s => s.OwnerId == currentUser.Id)
             .SingleAsResultAsync(resourceName: nameof(Store), cancellationToken)
 
             .CombineAsync(store => dbContext
                 .ProductTemplates
-                .TagWith(nameof(AddProductToMyStoreAsync), "ActiveProductTemplateById", request.ProductTemplateId)
+                .TagWithCallSite()
                 .Where(pt => pt.IsActive)
                 .Where(pt => pt.Id == request.ProductTemplateId)
                 .SingleAsResultAsync(resourceName: nameof(ProductTemplate), cancellationToken))

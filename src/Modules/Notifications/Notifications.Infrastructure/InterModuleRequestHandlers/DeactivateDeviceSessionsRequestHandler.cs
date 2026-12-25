@@ -14,7 +14,7 @@ public class DeactivateDeviceSessionsRequestHandler(INotificationsDbContext dbCo
         DeactivateDeviceSessionsRequest request, CancellationToken cancellationToken)
     {
         var registrations = await dbContext.DeviceRegistrations
-            .TagWith(nameof(DeactivateDeviceSessionsRequestHandler), request.UserId)
+            .TagWithCallSite()
             .Where(r => r.UserId == request.UserId && r.IsActive)
             .WhereIf(r => request.SessionIds!.Contains(r.SessionId), request.SessionIds is not null)
             .ToListAsync(cancellationToken);

@@ -59,7 +59,7 @@ internal static class Endpoint
             .BindAsync(image => dbContext.Products
                 .Include(p => p.Images)
                 .Include(p => p.Store)
-                .TagWith(nameof(AddImageAsync), request.Id)
+                .TagWithCallSite()
                 .Where(p => p.Id == request.Id && p.Store.OwnerId == currentUser.Id)
                 .SingleAsResultAsync(nameof(Product), cancellationToken)
                 .BindAsync(product => Task.FromResult(product.Store.AddProductImage(

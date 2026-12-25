@@ -5,6 +5,7 @@ using Common.Infrastructure.Persistence.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Products.Application.Persistence;
 using Products.Domain.ProductTemplates;
 
@@ -28,7 +29,7 @@ internal static class Endpoint
     {
         return await dbContext
             .ProductTemplates
-            .TagWith(nameof(ActivateProductTemplateAsync), request.Id)
+            .TagWithCallSite()
             .Where(p => p.Id == request.Id)
             .SingleAsResultAsync(nameof(ProductTemplate), cancellationToken)
             .TapAsync(productTemplate => productTemplate.Activate())

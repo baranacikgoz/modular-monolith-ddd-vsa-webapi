@@ -53,7 +53,7 @@ internal static class Endpoint
         return await dbContext
             .Products
             .AsNoTracking()
-            .TagWith(nameof(SearchStoreProductsAsync))
+            .TagWithCallSite()
             .WhereIf(p => p.StoreId == request.StoreId, request.StoreId is not null)
             .WhereIf(p => p.Store.OwnerId == request.OwnerId, request.OwnerId is not null)
             .WhereIf(

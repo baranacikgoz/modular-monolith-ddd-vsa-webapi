@@ -7,6 +7,7 @@ using Inventory.Domain.WarehouseConnections;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Endpoints.WarehouseConnections.v1.Deactivate;
 
@@ -27,7 +28,7 @@ internal static class Endpoint
         CancellationToken cancellationToken)
     {
         return await dbContext.WarehouseConnections
-            .TagWith(nameof(DeactivateAsync), request.Id)
+            .TagWithCallSite()
             .Where(c => c.Id == request.Id)
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken)
             .TapAsync(connection => connection.Deactivate())

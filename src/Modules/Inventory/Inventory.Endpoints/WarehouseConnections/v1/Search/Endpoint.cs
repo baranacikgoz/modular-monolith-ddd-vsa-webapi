@@ -29,7 +29,7 @@ internal static class Endpoint
     {
         return await dbContext.WarehouseConnections
             .AsNoTracking()
-            .TagWith(nameof(SearchWarehouseConnectionsAsync))
+            .TagWithCallSite()
             .WhereIf(c => c.StoreId == request.StoreId!.Value, request.StoreId is not null)
             .WhereIf(c => c.Status == request.Status!.Value, request.Status is not null)
             .PaginateAsync(

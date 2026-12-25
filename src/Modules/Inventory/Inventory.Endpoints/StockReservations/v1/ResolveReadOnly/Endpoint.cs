@@ -34,7 +34,7 @@ internal static class Endpoint
     {
         return await dbContext
             .StockReservations
-            .TagWith(nameof(ResolveReadOnlyStockReservationAsync), request.Id)
+            .TagWithCallSite()
             .Where(r => r.Id == request.Id)
             .SingleAsResultAsync(nameof(StockReservation), cancellationToken)
             .TapAsync(reservation => reservation.ResolveReadOnly(
