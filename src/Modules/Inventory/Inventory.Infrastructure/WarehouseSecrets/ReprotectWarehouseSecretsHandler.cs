@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using Common.Application.EventBus;
 using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.Infrastructure.Security;
 using Common.IntegrationEvents;
 using Inventory.Application.Persistence;

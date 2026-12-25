@@ -4,7 +4,6 @@ using Common.Application.Jobs;
 using Common.Application.Options;
 using Common.Application.Storage;
 using Common.Domain.ResultMonad;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.IntegrationEvents;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;

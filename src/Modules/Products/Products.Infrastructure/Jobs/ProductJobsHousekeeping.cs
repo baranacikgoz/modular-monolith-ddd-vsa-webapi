@@ -1,7 +1,6 @@
 using Common.Application.Jobs;
 using Common.Application.Options;
 using Common.Application.Storage;
-using Common.Infrastructure.Persistence.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
