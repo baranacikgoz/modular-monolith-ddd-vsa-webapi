@@ -59,6 +59,17 @@
       "domainEvents": [],
       "integrationEvents": [],
       "outboundCalls": []
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakAdminClient\", method: \"GET\", address: \"/users/me\", body: null)",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ]
     }
   ]
 }

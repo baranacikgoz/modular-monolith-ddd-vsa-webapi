@@ -9,6 +9,18 @@
       "outboundCalls": [
         "IKeycloakAdminClient.GetUserIdsInRoleAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.GetSeedUserIds_KeycloakDoesNotAnswer_Faults",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserIdsInRoleAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
+      ]
     }
   ]
 }
