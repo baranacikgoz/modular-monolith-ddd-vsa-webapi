@@ -27,7 +27,7 @@ internal sealed record ScopeEntry(
     bool DeclaredInRealm,
     IReadOnlyList<PermissionEntry> Permissions,
     HeldBy HeldBy,
-    IReadOnlyList<RouteRef> Routes);
+    IReadOnlyList<ScopeRoute> Routes);
 
 internal sealed record PermissionEntry(string Name, string DecisionStrategy, IReadOnlyList<string> Policies);
 
@@ -37,3 +37,8 @@ internal sealed record PermissionEntry(string Name, string DecisionStrategy, IRe
 internal sealed record HeldBy(IReadOnlyList<string> RealmRoles, bool ApiKey, IReadOnlyList<string> Clients);
 
 internal sealed record RouteRef(string Method, string Path);
+
+/// <param name="TogetherWith">
+///     Left out when the scope opens the route on its own. Otherwise a caller needs every scope of one of these lists as well.
+/// </param>
+internal sealed record ScopeRoute(string Method, string Path, IReadOnlyList<IReadOnlyList<string>>? TogetherWith);

@@ -16,4 +16,15 @@ public sealed record ScopeEndpoint
     public required string Method { get; init; }
     public required string Route { get; init; }
     public string? Description { get; init; }
+
+    /// <summary>
+    ///     What the endpoint asks for besides the scope: a key needs one of each. Only scopes that a key of the same mode may
+    ///     hold are named. Empty when the scope is enough.
+    /// </summary>
+    public required IReadOnlyList<ScopeChoice> AlsoNeeds { get; init; }
+}
+
+public sealed record ScopeChoice
+{
+    public required IReadOnlyList<string> AnyOf { get; init; }
 }

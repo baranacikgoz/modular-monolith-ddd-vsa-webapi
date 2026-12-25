@@ -3,6 +3,56 @@
   "handler": "IAM.Endpoints.ApiKeys.v1.ListScopes.Endpoint.ListApiKeyScopesAsync",
   "scenarios": [
     {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_EndpointThatAsksTwice_NamesUnderAScopeWhatElseItNeeds(route: \"/tests/needs-two-scopes\", scope: \"users:search\", alsoNeeds: \"users:view\")",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_EndpointThatAsksTwice_NamesUnderAScopeWhatElseItNeeds(route: \"/tests/needs-two-scopes\", scope: \"users:view\", alsoNeeds: \"users:search or products:view\")",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_EndpointThatAsksTwice_NamesUnderAScopeWhatElseItNeeds(route: \"/tests/one-scope-meets-both\", scope: \"users:search\", alsoNeeds: \"users:view\")",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_EndpointThatAsksTwice_NamesUnderAScopeWhatElseItNeeds(route: \"/tests/one-scope-meets-both\", scope: \"users:view\", alsoNeeds: \"\")",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
+    },
+    {
+      "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_EndpointThatNoKeyCanOpen_StandsUnderNoScope",
+      "status": 200,
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.ApiKeys.ApiKeyTests.ScopeCatalog_ListsTheGrantableScopesThatOpenAnEndpoint",
       "status": 200,
       "rows": [],

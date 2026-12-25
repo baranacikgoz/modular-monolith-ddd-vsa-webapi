@@ -19,7 +19,7 @@
         "tags": [
           "ApiKeys"
         ],
-        "description": "List the scopes an API key may hold, with the endpoints each one opens.",
+        "description": "List the scopes an API key may hold, with the endpoints each one opens and what else an endpoint asks for.",
         "operationId": "GetV1ApiKeysScopes",
         "responses": {
           "200": {
@@ -9468,8 +9468,24 @@
         },
         "additionalProperties": false
       },
+      "ApiKeys.v1.ListScopes.ScopeChoice": {
+        "required": [
+          "anyOf"
+        ],
+        "type": "object",
+        "properties": {
+          "anyOf": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ApiKeys.v1.ListScopes.ScopeEndpoint": {
         "required": [
+          "alsoNeeds",
           "method",
           "route"
         ],
@@ -9484,6 +9500,12 @@
           "description": {
             "type": "string",
             "nullable": true
+          },
+          "alsoNeeds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiKeys.v1.ListScopes.ScopeChoice"
+            }
           }
         },
         "additionalProperties": false

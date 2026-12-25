@@ -3,11 +3,26 @@ using System.Text.Json;
 namespace ReferenceGenerators.Authorization;
 
 /// <summary>One route of the API document and what it asks of the caller.</summary>
-/// <param name="Scopes">Every scope the document names for it. One is enough where each stands in an entry of its own.</param>
 /// <param name="Anonymous">The document says <c>security: []</c>: the route lets everyone in.</param>
-internal sealed record ApiOperation(string Method, string Path, bool Anonymous, IReadOnlyList<string> Scopes)
+/// <param name="WaysIn">The scopes of each entry under <c>security</c>. A caller needs every scope of one of them.</param>
+internal sealed record ApiOperation(string Method, string Path, bool Anonymous, IReadOnlyList<IReadOnlyList<string>> WaysIn)
 {
     public RouteRef Route => new(Method, Path);
+
+    /// <summary>Every scope the document names for the route.</summary>
+    public IReadOnlyList<string> Scopes { get; } =
+        WaysIn.SelectMany(way => way).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+
+    /// <summary>The route as it stands under one of its scopes.</summary>
+    public ScopeRoute Under(string scope)
+    {
+        var others = WaysIn
+            .Where(way => way.Contains(scope, StringComparer.Ordinal))
+            .Select(way => way.Where(other => other != scope).ToList())
+            .ToList();
+
+        return new ScopeRoute(Method, Path, others.Exists(way => way.Count == 0) ? null : others);
+    }
 }
 
 /// <summary>
@@ -31,7 +46,7 @@ internal static class ApiOperations
         {
             foreach (var method in path.Value.EnumerateObject().Where(m => _httpMethods.Contains(m.Name)))
             {
-                operations.Add(new ApiOperation(method.Name.ToUpperInvariant(), path.Name, IsAnonymous(method.Value), ScopesOf(method.Value)));
+                operations.Add(new ApiOperation(method.Name.ToUpperInvariant(), path.Name, IsAnonymous(method.Value), WaysInto(method.Value)));
             }
         }
 
@@ -48,7 +63,7 @@ internal static class ApiOperations
                && security.GetArrayLength() == 0;
     }
 
-    private static List<string> ScopesOf(JsonElement operation)
+    private static List<IReadOnlyList<string>> WaysInto(JsonElement operation)
     {
         if (!operation.TryGetProperty("security", out var security) || security.ValueKind != JsonValueKind.Array)
         {
@@ -56,11 +71,11 @@ internal static class ApiOperations
         }
 
         return security.EnumerateArray()
-            .SelectMany(requirement => requirement.EnumerateObject())
-            .SelectMany(scheme => scheme.Value.EnumerateArray())
-            .Select(scope => scope.GetString()!)
-            .Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal)
+            .Select(IReadOnlyList<string> (requirement) => requirement.EnumerateObject()
+                .SelectMany(scheme => scheme.Value.EnumerateArray())
+                .Select(scope => scope.GetString()!)
+                .Order(StringComparer.Ordinal)
+                .ToList())
             .ToList();
     }
 }

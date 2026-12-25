@@ -77,7 +77,7 @@ internal sealed class AuthorizationMatrixGenerator(string openApiFile, string re
                 .Select(permission => new PermissionEntry(permission.Name, permission.DecisionStrategy, permission.List("applyPolicies")))
                 .ToList(),
             new HeldBy(heldBy.RealmRoles.Order(StringComparer.Ordinal).ToList(), heldBy.ApiKey, heldBy.Clients.Order(StringComparer.Ordinal).ToList()),
-            operations.Where(o => o.Scopes.Contains(scope, StringComparer.Ordinal)).Select(o => o.Route).ToList());
+            operations.Where(o => o.Scopes.Contains(scope, StringComparer.Ordinal)).Select(o => o.Under(scope)).ToList());
     }
 
     private string RelativeToRoot(string file) => Path.GetRelativePath(root, file).Replace('\\', '/');

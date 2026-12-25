@@ -7,6 +7,7 @@ using IAM.Application.Captcha.Services;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
 using IAM.Infrastructure.Captcha.Services;
+using IAM.Tests.Endpoints.ApiKeys;
 using IAM.Tests.Keycloak;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -87,6 +88,7 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
             services.Decorate<IKeycloakTokenClient, FaultInjectingKeycloakTokenClient>();
             services.Decorate<IKeycloakAdminClient, FaultInjectingKeycloakAdminClient>();
             SilentKeycloak.AddTo(services);
+            services.AddSingleton<IStartupFilter, RoutesThatAskTwice>();
         });
     }
 }

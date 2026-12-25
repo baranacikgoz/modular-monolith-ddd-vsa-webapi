@@ -26,7 +26,9 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
 
     private sealed record ListedPage(List<Listed> Data);
 
-    private sealed record CatalogEndpoint(string Method, string Route);
+    private sealed record CatalogChoice(List<string> AnyOf);
+
+    private sealed record CatalogEndpoint(string Method, string Route, List<CatalogChoice> AlsoNeeds);
 
     private sealed record CatalogScope(string Name, string Mode, string Description, List<CatalogEndpoint> Endpoints);
 
@@ -352,11 +354,46 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         var view = Assert.Single(catalog!, s => s.Name == KeycloakScopes.Users.View);
         Assert.Equal("Platform", view.Mode);
         Assert.NotEmpty(view.Description);
-        Assert.Contains(view.Endpoints, e => e is { Method: "GET", Route: "/users/{id}" });
+        Assert.Contains(view.Endpoints, e => e is { Method: "GET", Route: "/users/{id}", AlsoNeeds: [] });
         // No Products module in this host, and nothing about a key or an own account is ever grantable.
         Assert.DoesNotContain(catalog!, s => s.Name.StartsWith("stores:", StringComparison.Ordinal));
         Assert.DoesNotContain(catalog!, s => s.Name.StartsWith("api-keys:", StringComparison.Ordinal));
         Assert.DoesNotContain(catalog!, s => s.Name == KeycloakScopes.Users.ViewOwn);
+    }
+
+    [Theory]
+    [InlineData(RoutesThatAskTwice.NeedsTwoScopes, KeycloakScopes.Users.View, "users:search or products:view")]
+    [InlineData(RoutesThatAskTwice.NeedsTwoScopes, KeycloakScopes.Users.Search, "users:view")]
+    [InlineData(RoutesThatAskTwice.OneScopeMeetsBoth, KeycloakScopes.Users.View, "")]
+    [InlineData(RoutesThatAskTwice.OneScopeMeetsBoth, KeycloakScopes.Users.Search, "users:view")]
+    public async Task ScopeCatalog_EndpointThatAsksTwice_NamesUnderAScopeWhatElseItNeeds(string route, string scope, string alsoNeeds)
+    {
+        var admin = await AdminClientAsync();
+
+        List<CatalogScope>? catalog;
+        using (Act())
+        {
+            catalog = await admin.GetFromJsonAsync<List<CatalogScope>>(new Uri("/v1/api-keys/scopes", UriKind.Relative));
+        }
+
+        var endpoint = Assert.Single(Assert.Single(catalog!, s => s.Name == scope).Endpoints, e => e.Route == route);
+        Assert.Equal(alsoNeeds, string.Join(" and ", endpoint.AlsoNeeds.Select(choice => string.Join(" or ", choice.AnyOf))));
+    }
+
+    [Fact]
+    public async Task ScopeCatalog_EndpointThatNoKeyCanOpen_StandsUnderNoScope()
+    {
+        var admin = await AdminClientAsync();
+
+        List<CatalogScope>? catalog;
+        using (Act())
+        {
+            catalog = await admin.GetFromJsonAsync<List<CatalogScope>>(new Uri("/v1/api-keys/scopes", UriKind.Relative));
+        }
+
+        Assert.DoesNotContain(catalog!.SelectMany(s => s.Endpoints), e => e.Route == RoutesThatAskTwice.NoKeyOpensIt);
+        // Only a user's key may hold this one, and the endpoint that asks for it needs a scope of the platform as well.
+        Assert.DoesNotContain(catalog!, s => s.Name == KeycloakScopes.Products.ViewOwn);
     }
 
     [Fact]
