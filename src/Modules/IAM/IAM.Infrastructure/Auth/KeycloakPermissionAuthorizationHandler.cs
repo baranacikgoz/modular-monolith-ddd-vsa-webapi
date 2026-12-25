@@ -11,7 +11,7 @@ namespace IAM.Infrastructure.Auth;
 
 /// <summary>
 ///     Answers a <c>resource#scope</c> requirement from the permissions <see cref="GrantedPermissionReader" /> holds for
-///     the caller's token. A transport failure propagates, so an unreachable Keycloak fails closed (500) instead of
+///     the caller's token. A transport failure propagates, so an unreachable Keycloak fails the request instead of
 ///     silently denying or allowing.
 /// </summary>
 internal sealed class KeycloakPermissionAuthorizationHandler(
