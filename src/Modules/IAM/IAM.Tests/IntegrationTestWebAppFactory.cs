@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
+using Common.Infrastructure.Resiliency;
 using Common.Tests;
 using IAM.Application.Captcha.Services;
 using IAM.Application.Keycloak;
@@ -13,6 +14,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Notifications.Application.Email;
 using Notifications.Application.Sms;
+using Polly.Timeout;
 
 namespace IAM.Tests;
 
@@ -140,7 +142,8 @@ internal sealed class FaultInjectingKeycloakAdminClient(IKeycloakAdminClient inn
     public Task<Result> AssignRealmRoleAsync(ApplicationUserId userId, string roleName, CancellationToken cancellationToken)
     {
         return UserIdsPendingRoleAssignmentFailure.TryRemove(userId, out _)
-            ? Task.FromResult<Result>(IdentityErrors.IdentityProviderUnavailable)
+            ? Task.FromException<Result>(new DependencyOutageException(
+                IdentityErrors.IdentityProviderUnavailable, new TimeoutRejectedException("no answer in time")))
             : inner.AssignRealmRoleAsync(userId, roleName, cancellationToken);
     }
 

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Common.Application.Auth;
 using Common.Domain.StronglyTypedIds;
 using Common.Tests;
@@ -266,7 +267,9 @@ public class ApiKeyTests(IntegrationTestWebAppFactory factory) : BaseIntegration
         }
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.Equal("InternalServerError", await IamTestClient.ReadErrorKeyAsync(response));
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("InternalServerError", problem.GetProperty("errorKey").GetString());
+        Assert.Contains(problem.GetProperty("traceId").GetString()!, problem.GetProperty("title").GetString(), StringComparison.Ordinal);
     }
 
     [Fact]

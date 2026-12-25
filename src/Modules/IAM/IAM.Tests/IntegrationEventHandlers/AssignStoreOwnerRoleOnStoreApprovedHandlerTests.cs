@@ -1,5 +1,6 @@
 using Common.Application.Auth;
 using Common.Domain.StronglyTypedIds;
+using Common.Infrastructure.Resiliency;
 using Common.IntegrationEvents;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.IAM;
@@ -112,7 +113,7 @@ public class AssignStoreOwnerRoleOnStoreApprovedHandlerTests(IntegrationTestWebA
 
         using (Act())
         {
-            await Assert.ThrowsAsync<InvalidOperationException>(
+            await Assert.ThrowsAsync<DependencyOutageException>(
                 () => ConsumeAsync(new StoreApprovedIntegrationEvent(TestIds.Next(), ownerId)));
         }
 

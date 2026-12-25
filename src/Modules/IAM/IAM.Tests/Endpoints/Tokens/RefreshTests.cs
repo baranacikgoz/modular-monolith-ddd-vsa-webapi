@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using Common.Tests;
+using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
 using IAM.Endpoints.Tokens.VersionNeutral.Refresh;
+using IAM.Tests.Keycloak;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Notifications.Application.Persistence;
@@ -28,6 +30,23 @@ public class RefreshTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         Assert.Equal("IdentityProviderUnavailable", await IamTestClient.ReadErrorKeyAsync(response));
         Assert.Equal(login.SessionId, (await RefreshAsync(login.RefreshToken)).SessionId);
+    }
+
+    /// <summary>The realm or a setting is wrong, which waiting does not change, so nobody is told to try again later.</summary>
+    [Fact]
+    public async Task Refresh_KeycloakRefusesTheCallItself_Returns500()
+    {
+        var login = await IamTestClient.LoginByPhoneAsync(Factory, SeedUsers.BasicPhone);
+
+        HttpResponseMessage response;
+        using (SilentKeycloak.Refusing(Factory, nameof(IKeycloakTokenClient)))
+        using (Act())
+        {
+            response = await RefreshRawAsync(login.RefreshToken);
+        }
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("InternalServerError", await IamTestClient.ReadErrorKeyAsync(response));
     }
 
     [Fact]

@@ -43,6 +43,17 @@
       ]
     },
     {
+      "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_KeycloakRefusesTheCallItself_Returns500",
+      "status": 500,
+      "errorKey": "InternalServerError",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakTokenClient.RefreshAsync"
+      ]
+    },
+    {
       "test": "IAM.Tests.Endpoints.Tokens.RefreshTests.Refresh_SameTokenTwice_IsToleratedAsLostResponseRetry",
       "status": 200,
       "rows": [],

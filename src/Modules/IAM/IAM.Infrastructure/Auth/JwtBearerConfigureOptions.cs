@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Net;
 using Common.Application.Auth;
 using Common.Application.Extensions;
 using Common.Application.Localization.Resources;
+using Common.Application.Logging;
 using Common.Application.Options;
 using IAM.Infrastructure.Auth.ApiKeys;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -109,7 +111,8 @@ internal sealed class JwtBearerConfigureOptions(IOptions<KeycloakOptions> keyclo
                 HttpStatusCode.Forbidden => localizer.Forbidden,
                 HttpStatusCode.TooManyRequests => localizer.TooManyRequests,
                 HttpStatusCode.ServiceUnavailable => localizer.IdentityProviderUnavailable,
-                HttpStatusCode.InternalServerError => localizer.InternalServerError,
+                HttpStatusCode.InternalServerError => string.Format(
+                    CultureInfo.CurrentCulture, localizer.InternalServerError, RequestTraceId.Of(httpContext)),
                 _ => localizer.Unauthorized
             }
         };

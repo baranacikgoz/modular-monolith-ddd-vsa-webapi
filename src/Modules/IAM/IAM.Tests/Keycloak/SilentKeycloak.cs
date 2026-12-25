@@ -19,7 +19,11 @@ internal sealed class SilentKeycloak
     public static void AddTo(IServiceCollection services)
     {
         services.AddSingleton<SilentKeycloak>();
-        foreach (var client in new[] { nameof(IKeycloakAdminClient), nameof(IKeycloakApiKeyStore), nameof(IKeycloakPermissionClient) })
+        foreach (var client in new[]
+                 {
+                     nameof(IKeycloakAdminClient), nameof(IKeycloakApiKeyStore), nameof(IKeycloakPermissionClient),
+                     nameof(IKeycloakTokenClient)
+                 })
         {
             services.AddHttpClient(client).ConfigureAdditionalHttpMessageHandlers((handlers, provider) =>
                 handlers.Insert(0, new Handler(provider.GetRequiredService<SilentKeycloak>(), client)));

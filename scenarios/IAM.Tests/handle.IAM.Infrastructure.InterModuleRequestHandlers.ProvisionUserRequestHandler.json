@@ -26,6 +26,15 @@
       ]
     },
     {
+      "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_KeycloakRefusesTheCall_Faults",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.CreateUserAsync"
+      ]
+    },
+    {
       "test": "IAM.Tests.InterModuleRequestHandlers.ProvisionUserRequestHandlerTests.ProvisionUser_PasswordViolatesPolicy_ReportsRejectedWithTheIdentityProviderMessage",
       "rows": [],
       "domainEvents": [],

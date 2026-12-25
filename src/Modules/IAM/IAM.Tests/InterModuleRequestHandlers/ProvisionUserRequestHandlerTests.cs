@@ -4,7 +4,8 @@ using Common.InterModuleRequests.IAM;
 using Common.Tests;
 using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
-using IAM.Domain.Errors;
+using IAM.Tests.Keycloak;
+using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -150,11 +151,10 @@ public class ProvisionUserRequestHandlerTests(IntegrationTestWebAppFactory facto
     [Fact]
     public async Task ProvisionUser_IdentityProviderDown_ReportsUnavailableAndAssignsNoRole()
     {
-        var phone = IamTestClient.NewPhoneNumber();
-        FaultInjectingKeycloakAdminClient.RefuseNextCreationOf(phone, IdentityErrors.IdentityProviderUnavailable);
-        var request = Request($"{TestIds.Token()}@example.com", phone, ValidPassword);
+        var request = Request($"{TestIds.Token()}@example.com", IamTestClient.NewPhoneNumber(), ValidPassword);
 
         ProvisionUserResponse response;
+        using (SilentKeycloak.For(Factory, nameof(IKeycloakAdminClient)))
         using (Act())
         {
             response = await SendAsync(request);
@@ -162,6 +162,19 @@ public class ProvisionUserRequestHandlerTests(IntegrationTestWebAppFactory facto
 
         Assert.Equal(ProvisionUserFailureReason.IdentityProviderUnavailable, response.FailureReason);
         Assert.Null(response.UserId);
+    }
+
+    /// <summary>The realm or a setting is wrong: the asking module is not told to try again later.</summary>
+    [Fact]
+    public async Task ProvisionUser_KeycloakRefusesTheCall_Faults()
+    {
+        var request = Request($"{TestIds.Token()}@example.com", IamTestClient.NewPhoneNumber(), ValidPassword);
+
+        using (SilentKeycloak.Refusing(Factory, nameof(IKeycloakAdminClient)))
+        using (Act())
+        {
+            await Assert.ThrowsAsync<RequestFaultException>(() => SendAsync(request));
+        }
     }
 
     private ProvisionUserRequest Request(
