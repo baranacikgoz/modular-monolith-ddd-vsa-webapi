@@ -119,18 +119,7 @@ internal static partial class Setup
                 })
                 .AddHttpClientInstrumentation()
                 .AddEntityFrameworkCoreInstrumentation(cfg =>
-                {
-                    cfg.EnrichWithIDbCommand = (activity, command) =>
-                    {
-                        var sql = command.CommandText?.TrimStart();
-                        var firstWord = sql?.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
-                        if (firstWord is { Length: > 0 })
-                        {
-                            activity.DisplayName = $"{firstWord} {activity.DisplayName}";
-                            activity.SetTag("db.command_type", firstWord);
-                        }
-                    };
-                })
+                    cfg.EnrichWithIDbCommand = (span, command) => DatabaseSpans.NameAfterStatement(span, command.CommandText))
                 .AddOtlpExporter(o =>
                 {
                     o.Endpoint = new Uri(options.OtlpEndpoint!);
