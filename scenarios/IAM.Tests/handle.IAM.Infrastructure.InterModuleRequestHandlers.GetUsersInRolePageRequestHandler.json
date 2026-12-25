@@ -11,6 +11,18 @@
         "IKeycloakAdminClient.GetUsersInGroupsHoldingRolesAsync",
         "IKeycloakAdminClient.GetUsersInRoleAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.GetUsersInRolePage_KeycloakDoesNotAnswer_Faults",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetRolesContainingAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
+      ]
     }
   ]
 }

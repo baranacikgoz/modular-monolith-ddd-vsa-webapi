@@ -21,6 +21,11 @@ public static class Setup
         services.AddKeycloakHttpClient<IKeycloakAdminClient, KeycloakAdminClient>();
         services.AddKeycloakHttpClient<IKeycloakApiKeyStore, KeycloakAdminClient>();
 
+        // The token client answers an outage with a result of its own.
+        services.Decorate<IKeycloakPermissionClient, OutageReportingKeycloakPermissionClient>();
+        services.Decorate<IKeycloakAdminClient, OutageReportingKeycloakAdminClient>();
+        services.Decorate<IKeycloakApiKeyStore, OutageReportingKeycloakApiKeyStore>();
+
         return services;
     }
 

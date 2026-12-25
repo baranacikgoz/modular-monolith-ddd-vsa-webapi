@@ -126,6 +126,17 @@
       "requests": [
         "VerifyEmailOtpRequest"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakAdminClient\", method: \"POST\", address: \"/otp/email/verify\", body: \"{ \\\"email\\\": \\\"someone@modular-monolith.local\\\", \\\"otp\\\"\"···)",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.FindUserByEmailAsync"
+      ]
     }
   ]
 }

@@ -29,6 +29,17 @@
       "outboundCalls": [
         "IKeycloakApiKeyStore.ListAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakApiKeyStore\", method: \"GET\", address: \"/v1/api-keys?pageNumber=1&pageSize=10\", body: null)",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListAsync"
+      ]
     }
   ]
 }

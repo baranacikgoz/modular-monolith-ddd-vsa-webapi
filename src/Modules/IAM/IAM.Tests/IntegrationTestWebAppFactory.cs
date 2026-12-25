@@ -6,6 +6,7 @@ using IAM.Application.Captcha.Services;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
 using IAM.Infrastructure.Captcha.Services;
+using IAM.Tests.Keycloak;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -83,6 +84,7 @@ public class IntegrationTestWebAppFactory : IntegrationTestFactory
             services.Decorate<IEmailGateway, FaultInjectingEmailGateway>();
             services.Decorate<IKeycloakTokenClient, FaultInjectingKeycloakTokenClient>();
             services.Decorate<IKeycloakAdminClient, FaultInjectingKeycloakAdminClient>();
+            SilentKeycloak.AddTo(services);
         });
     }
 }

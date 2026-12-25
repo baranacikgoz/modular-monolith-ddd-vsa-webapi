@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Net;
+using Common.Application.EndpointFilters;
 using Common.Application.Extensions;
 using Common.Application.Localization.Resources;
 using Common.Application.Logging;
 using Common.Application.Options;
+using Common.Infrastructure.Resiliency;
 using EntityFramework.Exceptions.Common;
 using MassTransit;
 using Microsoft.AspNetCore.Mvc;
@@ -105,6 +107,10 @@ internal sealed partial class GlobalExceptionHandlingMiddleware(
             // No module answered within InterModuleRequestOptions.TimeoutSeconds: same client-facing outcome.
             await HandleDependencyUnavailableAsync(context, ex);
         }
+        catch (DependencyOutageException ex)
+        {
+            await HandleDependencyOutageAsync(context, ex);
+        }
         catch (BadHttpRequestException ex)
         {
             await HandleExceptionAsync(
@@ -155,6 +161,20 @@ internal sealed partial class GlobalExceptionHandlingMiddleware(
             nameof(localizer.DependencyUnavailable),
             localizer.DependencyUnavailable,
             retryAfterSeconds: interModuleRequestOptions.Value.DependencyUnavailableRetryAfterSeconds);
+    }
+
+    /// <summary>A third party did not answer: the module that asked it says what the client is told.</summary>
+    private async Task HandleDependencyOutageAsync(HttpContext context, DependencyOutageException outage)
+    {
+        LogError(logger, outage);
+
+        if (context.Response.HasStarted)
+        {
+            LogCantWriteResponse(logger);
+            return;
+        }
+
+        await ProblemResponse.From(outage.Answer, context).ExecuteAsync(context);
     }
 
     private async Task HandleExceptionAsync(

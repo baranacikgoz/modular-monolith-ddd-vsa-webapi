@@ -18,6 +18,18 @@
       "outboundCalls": [
         "IKeycloakAdminClient.DeleteUserAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.DeprovisionUser_KeycloakDoesNotAnswer_Faults",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteUserAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
+      ]
     }
   ]
 }

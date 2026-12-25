@@ -5,6 +5,7 @@ using System.Reflection.PortableExecutable;
 using System.Runtime.ExceptionServices;
 using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
+using Common.Infrastructure.Resiliency;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Common.Tests.Scenarios;
@@ -347,8 +348,8 @@ internal class OutboundProxy : DispatchProxy, IStandIn
 }
 
 /// <summary>
-///     Notes the refusal that a call on a stand-in answers with. A test makes the failed result its fake answers with while
-///     it arranges, so the act only hears it.
+///     Notes the refusal that a call on a stand-in answers with: a failed result, or the error an outage carries out as an
+///     exception. A test makes the failed result its fake answers with while it arranges, so the act only hears it.
 /// </summary>
 internal static class HeardAnswers
 {
@@ -361,7 +362,22 @@ internal static class HeardAnswers
             return answer;
         }
 
-        if (answer is null || !declared.IsGenericType || !declared.GenericTypeArguments[0].IsAssignableTo(typeof(IResult)))
+        if (answer is null)
+        {
+            return answer;
+        }
+
+        if (declared == typeof(Task))
+        {
+            return Awaited((Task)answer, log);
+        }
+
+        if (declared == typeof(ValueTask))
+        {
+            return new ValueTask(Awaited(((ValueTask)answer).AsTask(), log));
+        }
+
+        if (!declared.IsGenericType)
         {
             return answer;
         }
@@ -369,7 +385,7 @@ internal static class HeardAnswers
         var shape = declared.GetGenericTypeDefinition();
         if (shape == typeof(Task<>))
         {
-            return Listening(nameof(Awaited), declared).Invoke(null, [answer, log]);
+            return Listening(nameof(AwaitedAnswer), declared).Invoke(null, [answer, log]);
         }
 
         return shape == typeof(ValueTask<>)
@@ -381,15 +397,29 @@ internal static class HeardAnswers
         typeof(HeardAnswers).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static)!
             .MakeGenericMethod(declared.GenericTypeArguments);
 
-    private static async Task<T> Awaited<T>(Task<T> answer, ScenarioLog log) where T : IResult
+    private static async Task Awaited(Task answer, ScenarioLog log)
     {
-        var result = await answer;
-        Note(result, log);
-        return result;
+        try
+        {
+            await answer;
+        }
+        catch (DependencyOutageException outage)
+        {
+            log.NoteRefusal(outage.Answer.Key);
+            throw;
+        }
     }
 
-    private static ValueTask<T> AwaitedValue<T>(ValueTask<T> answer, ScenarioLog log) where T : IResult =>
-        new(Awaited(answer.AsTask(), log));
+    private static async Task<T> AwaitedAnswer<T>(Task<T> answer, ScenarioLog log)
+    {
+        await Awaited(answer, log);
+        var value = await answer;
+        Note(value as IResult, log);
+        return value;
+    }
+
+    private static ValueTask<T> AwaitedValue<T>(ValueTask<T> answer, ScenarioLog log) =>
+        new(AwaitedAnswer(answer.AsTask(), log));
 
     private static void Note(IResult? result, ScenarioLog log)
     {

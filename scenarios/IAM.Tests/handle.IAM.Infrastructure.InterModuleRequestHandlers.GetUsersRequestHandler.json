@@ -13,6 +13,18 @@
       "refusals": [
         "NotFound"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.GetUsers_KeycloakDoesNotAnswer_Faults",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
+      ]
     }
   ]
 }
