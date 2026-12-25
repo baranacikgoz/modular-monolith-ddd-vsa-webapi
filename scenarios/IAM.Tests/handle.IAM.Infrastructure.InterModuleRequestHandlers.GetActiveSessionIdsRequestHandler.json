@@ -10,6 +10,18 @@
         "IKeycloakAdminClient.GetUserSessionsAsync",
         "IKeycloakAdminClient.GetUserSessionsAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.GetActiveSessionIds_KeycloakDoesNotAnswer_Faults",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserSessionsAsync"
+      ],
+      "refusals": [
+        "IdentityProviderUnavailable"
+      ]
     }
   ]
 }

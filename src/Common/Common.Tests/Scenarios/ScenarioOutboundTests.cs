@@ -2,6 +2,7 @@ using System.Text.Json;
 using Common.Application.Storage;
 using Common.Domain.Outbound;
 using Common.Domain.ResultMonad;
+using Common.Infrastructure.Resiliency;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,6 +46,9 @@ public sealed class ScenarioOutboundTests : IDisposable
         Result Judge(Result answer);
         Task<Result> AskAsync(Result answer);
         ValueTask<Result<int>> AskCountAsync(Result<int> answer);
+        Task OpenAsync(Exception failure);
+        ValueTask CloseAsync(Exception failure);
+        Task<int> CountAsync(Exception failure);
     }
 
     private sealed class ShopGateway : IShopGateway
@@ -54,6 +58,12 @@ public sealed class ScenarioOutboundTests : IDisposable
         public Task<Result> AskAsync(Result answer) => Task.FromResult(answer);
 
         public ValueTask<Result<int>> AskCountAsync(Result<int> answer) => ValueTask.FromResult(answer);
+
+        public Task OpenAsync(Exception failure) => Task.FromException(failure);
+
+        public ValueTask CloseAsync(Exception failure) => ValueTask.FromException(failure);
+
+        public Task<int> CountAsync(Exception failure) => Task.FromException<int>(failure);
     }
 
     private sealed class ShopSender : IShopSender
@@ -162,6 +172,34 @@ public sealed class ScenarioOutboundTests : IDisposable
         using var file = JsonDocument.Parse(await ScenarioTextAsync());
         Assert.Equal(
             ["ShopClosed"],
+            file.RootElement.GetProperty("scenarios")[0].GetProperty("refusals").EnumerateArray().Select(key => key.GetString()));
+    }
+
+    [Theory]
+    [InlineData("task")]
+    [InlineData("value task")]
+    [InlineData("task with an answer")]
+    public async Task Call_ThatEndsInAnOutage_IsARefusalOfTheAct(string shape)
+    {
+        var (log, provider) = Host(s => s.AddSingleton<IShopGateway, ShopGateway>());
+        var outage = new DependencyOutageException(new Error { Key = "ShopUnavailable" }, new TimeoutException("no answer in time"));
+
+        using (log.Begin("Shop.Tests", "T"))
+        {
+            var gateway = provider.GetRequiredService<IShopGateway>();
+            var thrown = await Assert.ThrowsAsync<DependencyOutageException>(() => shape switch
+            {
+                "task" => gateway.OpenAsync(outage),
+                "value task" => gateway.CloseAsync(outage).AsTask(),
+                _ => gateway.CountAsync(outage)
+            });
+            Assert.Same(outage, thrown);
+            log.NoteRequest(Entry, 204, null);
+        }
+
+        using var file = JsonDocument.Parse(await ScenarioTextAsync());
+        Assert.Equal(
+            ["ShopUnavailable"],
             file.RootElement.GetProperty("scenarios")[0].GetProperty("refusals").EnumerateArray().Select(key => key.GetString()));
     }
 

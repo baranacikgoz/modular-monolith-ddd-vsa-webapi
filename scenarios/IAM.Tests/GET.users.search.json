@@ -75,6 +75,17 @@
       "outboundCalls": [
         "IKeycloakAdminClient.SearchUsersAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakAdminClient\", method: \"GET\", address: \"/users/search?pageNumber=1&pageSize=10\", body: null)",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.SearchUsersAsync"
+      ]
     }
   ]
 }

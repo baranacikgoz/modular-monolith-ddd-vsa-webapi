@@ -2,6 +2,8 @@ using System.Net;
 using System.Text.Json;
 using Common.Application.Localization.Resources;
 using Common.Application.Options;
+using Common.Domain.ResultMonad;
+using Common.Infrastructure.Resiliency;
 using EntityFramework.Exceptions.Common;
 using Host.Middlewares;
 using MassTransit;
@@ -11,6 +13,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NSubstitute;
@@ -122,7 +125,12 @@ public class GlobalExceptionHandlingMiddlewareTests
                 HandlerConcurrentMessageLimit = 32,
                 DependencyUnavailableRetryAfterSeconds = RetryAfterSeconds
             }));
-        var context = new DefaultHttpContext();
+        await using var services = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton(Substitute.For<IStringLocalizer<ResxLocalizer>>())
+            .AddSingleton(Substitute.For<IWebHostEnvironment>())
+            .BuildServiceProvider();
+        var context = new DefaultHttpContext { RequestServices = services };
 
         await middleware.InvokeAsync(context, _ => throw thrown);
 
@@ -168,6 +176,20 @@ public class GlobalExceptionHandlingMiddlewareTests
     {
         var (logger, statusCode, response) = await InvokeAsync(
             new RequestFaultException("GetProductRequest", Substitute.For<Fault>()));
+
+        Assert.Equal(StatusCodes.Status502BadGateway, statusCode);
+        Assert.False(response.Headers.ContainsKey("Retry-After"));
+        Assert.Equal([LogLevel.Error], logger.Levels);
+    }
+
+    // The module that asked the third party names the error, so the status is the one of that error.
+    [Fact]
+    public async Task InvokeAsync_DependencyOutage_AnswersWithTheErrorOfTheOutage()
+    {
+        var answer = new Error { Key = "ProviderUnavailable", StatusCode = HttpStatusCode.BadGateway };
+
+        var (logger, statusCode, response) = await InvokeAsync(
+            new DependencyOutageException(answer, new TimeoutException("no answer in time")));
 
         Assert.Equal(StatusCodes.Status502BadGateway, statusCode);
         Assert.False(response.Headers.ContainsKey("Retry-After"));

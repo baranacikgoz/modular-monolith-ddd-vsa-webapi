@@ -39,7 +39,7 @@ internal sealed class ResultToResponseTransformer(IServiceProvider serviceProvid
 
         return result.Match(
             () => Results.NoContent(),
-            error => ProblemResponse.From(error, context, serviceProvider, env)
+            error => ProblemResponse.From(error, context.HttpContext, serviceProvider, env)
         );
     }
 }
@@ -65,7 +65,7 @@ internal sealed class ResultToCreatedResponseTransformer<T>(IServiceProvider ser
 
         return result.Match(
             value => Results.Created((Uri?)null, value),
-            error => ProblemResponse.From(error, context, serviceProvider, env)
+            error => ProblemResponse.From(error, context.HttpContext, serviceProvider, env)
         );
     }
 }
@@ -91,14 +91,22 @@ internal sealed class ResultToResponseTransformer<T>(IServiceProvider servicePro
 
         return result.Match(
             value => Results.Ok(value),
-            error => ProblemResponse.From(error, context, serviceProvider, env)
+            error => ProblemResponse.From(error, context.HttpContext, serviceProvider, env)
         );
     }
 }
 
-internal static class ProblemResponse
+/// <summary>The one answer to an <see cref="Error" />, whether a handler returned it or an exception carried it out.</summary>
+public static class ProblemResponse
 {
-    public static AspNetResult From(Error error, EndpointFilterInvocationContext context, IServiceProvider serviceProvider, IWebHostEnvironment env)
+    public static AspNetResult From(Error error, HttpContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        return From(error, context, context.RequestServices, context.RequestServices.GetRequiredService<IWebHostEnvironment>());
+    }
+
+    internal static AspNetResult From(Error error, HttpContext context, IServiceProvider serviceProvider, IWebHostEnvironment env)
     {
         var localizer = serviceProvider.GetRequiredService<IStringLocalizer<ResxLocalizer>>();
 
@@ -106,7 +114,7 @@ internal static class ProblemResponse
         {
             Status = (int)error.StatusCode,
             Title = localizer.LocalizeFromError(error),
-            Instance = $"{context.HttpContext.Request.Method} {context.HttpContext.Request.Path.Value}"
+            Instance = $"{context.Request.Method} {context.Request.Path.Value}"
         };
 
         problemDetails.AddErrorKey(error.Key);
@@ -117,7 +125,7 @@ internal static class ProblemResponse
             problemDetails.Extensions.TryAdd("detail", error.Value);
         }
 
-        problemDetails.Extensions.TryAdd("traceId", RequestTraceId.Of(context.HttpContext));
+        problemDetails.Extensions.TryAdd("traceId", RequestTraceId.Of(context));
         problemDetails.Extensions.TryAdd("environment", env.EnvironmentName);
 
         return Results.Problem(problemDetails);
@@ -146,7 +154,7 @@ internal sealed class ResultToAcceptedResponseTransformer<T>(IServiceProvider se
 
         return result.Match(
             value => Results.Accepted((string?)null, value),
-            error => ProblemResponse.From(error, context, serviceProvider, env)
+            error => ProblemResponse.From(error, context.HttpContext, serviceProvider, env)
         );
     }
 }

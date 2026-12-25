@@ -114,6 +114,17 @@
         "IKeycloakAdminClient.GetUserAsync",
         "IKeycloakApiKeyStore.ListScopesAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakApiKeyStore\", method: \"POST\", address: \"/v1/api-keys\", body: \"{ \\\"name\\\": \\\"a key\\\", \\\"scopes\\\": [\\\"users:view\\\"] }\")",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.ListScopesAsync"
+      ]
     }
   ]
 }

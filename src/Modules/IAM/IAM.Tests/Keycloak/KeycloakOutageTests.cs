@@ -48,19 +48,67 @@ public sealed class KeycloakOutageTests
     }
 
     [Fact]
-    public async Task AssignBasicRoleOrRollback_TheCallerCancelsDuringTheRollback_ReturnsWhyTheRoleWasNotAssigned()
+    public async Task AssignBasicRoleOrRollback_TheCallerHasLeft_StillDeletesTheUser()
     {
         using var caller = new CancellationTokenSource();
         await caller.CancelAsync();
         var userId = new ApplicationUserId(TestIds.Next());
+        var deleted = DeletionOf(userId);
         _adminClient.AssignRealmRoleAsync(userId, KeycloakRoles.Basic, Arg.Any<CancellationToken>())
             .Returns(IdentityErrors.IdentityProviderUnavailable);
-        _adminClient.DeleteUserAsync(userId, Arg.Any<CancellationToken>()).ThrowsAsync(new TaskCanceledException("cancelled"));
 
         var result = await RegistrationCompletion.AssignBasicRoleOrRollbackAsync(
             userId, _adminClient, NullLogger.Instance, caller.Token);
 
         Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
+        Assert.True(deleted());
+    }
+
+    [Fact]
+    public async Task AssignBasicRoleOrRollback_TheCallerLeavesDuringTheRoleCall_DeletesTheUser()
+    {
+        using var caller = new CancellationTokenSource();
+        await caller.CancelAsync();
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deleted = DeletionOf(userId);
+        _adminClient.AssignRealmRoleAsync(userId, KeycloakRoles.Basic, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new TaskCanceledException("cancelled"));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => RegistrationCompletion.AssignBasicRoleOrRollbackAsync(
+            userId, _adminClient, NullLogger.Instance, caller.Token));
+
+        Assert.True(deleted());
+    }
+
+    [Theory]
+    [MemberData(nameof(PipelineRejections.Names), MemberType = typeof(PipelineRejections))]
+    public async Task AssignBasicRoleOrRollback_TheRoleCallThrows_DeletesTheUserAndLetsTheFailureOut(string thrown)
+    {
+        var failure = PipelineRejections.Named(thrown);
+        var userId = new ApplicationUserId(TestIds.Next());
+        var deleted = DeletionOf(userId);
+        _adminClient.AssignRealmRoleAsync(userId, KeycloakRoles.Basic, Arg.Any<CancellationToken>()).ThrowsAsync(failure);
+
+        var left = await Assert.ThrowsAnyAsync<Exception>(() => RegistrationCompletion.AssignBasicRoleOrRollbackAsync(
+            userId, _adminClient, NullLogger.Instance, TestContext.Current.CancellationToken));
+
+        Assert.Same(failure, left);
+        Assert.True(deleted());
+    }
+
+    [Fact]
+    public async Task AssignBasicRoleOrRollback_TheRoleCallThrowsAndTheRollbackCannotBeSent_LetsTheFirstFailureOut()
+    {
+        var failure = new HttpRequestException("connection reset");
+        var userId = new ApplicationUserId(TestIds.Next());
+        _adminClient.AssignRealmRoleAsync(userId, KeycloakRoles.Basic, Arg.Any<CancellationToken>()).ThrowsAsync(failure);
+        _adminClient.DeleteUserAsync(userId, Arg.Any<CancellationToken>()).ThrowsAsync(new HttpRequestException("still down"));
+
+        var left = await Assert.ThrowsAsync<HttpRequestException>(() => RegistrationCompletion.AssignBasicRoleOrRollbackAsync(
+            userId, _adminClient, NullLogger.Instance, TestContext.Current.CancellationToken));
+
+        Assert.Same(failure, left);
+        await _adminClient.Received(1).DeleteUserAsync(userId, Arg.Any<CancellationToken>());
     }
 
     [Theory]
@@ -123,6 +171,19 @@ public sealed class KeycloakOutageTests
             deviceClient, _adminClient, NullLogger.Instance, TestContext.Current.CancellationToken);
 
         Assert.Same(tokens, result.Value);
+    }
+
+    /// <summary>Keycloak deletes the user unless the call is cancelled. The answer tells whether it did.</summary>
+    private Func<bool> DeletionOf(ApplicationUserId userId)
+    {
+        var deleted = false;
+        _adminClient.DeleteUserAsync(userId, Arg.Any<CancellationToken>()).Returns(call =>
+        {
+            call.Arg<CancellationToken>().ThrowIfCancellationRequested();
+            deleted = true;
+            return Task.CompletedTask;
+        });
+        return () => deleted;
     }
 
     private KeycloakTokenClient TokenClient(StubKeycloak keycloak) => new(

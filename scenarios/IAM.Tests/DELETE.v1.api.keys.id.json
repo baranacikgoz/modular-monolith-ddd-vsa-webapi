@@ -11,6 +11,17 @@
       "outboundCalls": [
         "IKeycloakApiKeyStore.RevokeAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakApiKeyStore\", method: \"DELETE\", address: \"/v1/api-keys/0199a5b200007000\", body: null)",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.RevokeAsync"
+      ]
     }
   ]
 }

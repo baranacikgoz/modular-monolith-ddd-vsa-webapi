@@ -1,5 +1,7 @@
+using Common.Domain.ResultMonad;
 using Common.Infrastructure.Resiliency;
 using Common.Tests.Helpers;
+using Polly.Timeout;
 using Xunit;
 
 #pragma warning disable CA1515, CA1707 // Test types are public for xUnit; underscores in test names
@@ -29,6 +31,14 @@ public sealed class HttpClientOutageTests
     public void IsCauseOf_ThePipelineGivesUp_IsTrue(string thrown)
     {
         Assert.True(HttpClientOutage.IsCauseOf(PipelineRejections.Named(thrown), CancellationToken.None));
+    }
+
+    [Fact]
+    public void IsCauseOf_AnOutageThatWasAlreadyNamed_IsTrue()
+    {
+        var named = new DependencyOutageException(new Error { Key = "ProviderUnavailable" }, new TimeoutRejectedException("no answer in time"));
+
+        Assert.True(HttpClientOutage.IsCauseOf(named, CancellationToken.None));
     }
 
     [Fact]

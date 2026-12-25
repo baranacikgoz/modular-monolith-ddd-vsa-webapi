@@ -25,6 +25,17 @@
       "requests": [
         "DeactivateDeviceSessionsRequest"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakAdminClient\", method: \"POST\", address: \"/tokens/revoke\", body: null)",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.DeleteSessionAsync"
+      ]
     }
   ]
 }

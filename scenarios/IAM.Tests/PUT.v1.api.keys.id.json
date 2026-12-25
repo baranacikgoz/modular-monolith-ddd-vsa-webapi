@@ -26,6 +26,17 @@
         "IKeycloakApiKeyStore.GetAsync",
         "IKeycloakApiKeyStore.ListScopesAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakApiKeyStore\", method: \"PUT\", address: \"/v1/api-keys/0199a5b200007000\", body: \"{ \\\"name\\\": \\\"a key\\\", \\\"scopes\\\": [\\\"users:view\\\"] }\")",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakApiKeyStore.GetAsync"
+      ]
     }
   ]
 }

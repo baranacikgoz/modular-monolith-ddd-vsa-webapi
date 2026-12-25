@@ -44,6 +44,17 @@
       "outboundCalls": [
         "IKeycloakAdminClient.GetUserSessionsAsync"
       ]
+    },
+    {
+      "test": "IAM.Tests.Keycloak.SilentKeycloakTests.Request_KeycloakDoesNotAnswer_Returns502(silentClient: \"IKeycloakAdminClient\", method: \"DELETE\", address: \"/tokens/sessions/0199a5b2-0000-7000-8000-000000000\"···, body: null)",
+      "status": 502,
+      "errorKey": "IdentityProviderUnavailable",
+      "rows": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IKeycloakAdminClient.GetUserSessionsAsync"
+      ]
     }
   ]
 }
