@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using Common.Application.Auth;
 using Common.Domain.ResultMonad;
@@ -8,6 +9,7 @@ using IAM.Domain.ApiKeys;
 using IAM.Domain.Errors;
 using IAM.Infrastructure.Auth.ApiKeys;
 using IAM.Infrastructure.Keycloak.Representations;
+using Microsoft.Extensions.Logging;
 
 namespace IAM.Infrastructure.Keycloak;
 
@@ -111,6 +113,8 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
 
         var client = new ClientRepresentation
         {
+            // Chosen here and not by Keycloak: a client whose creation was not answered can only be deleted by its id.
+            Id = DefaultIdType.CreateVersion7().ToString(),
             ClientId = ApiKeyClients.ClientIdPrefix + keyId,
             Name = key.Name,
             Enabled = true,
@@ -122,24 +126,20 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
             ProtocolMappers = mappers,
             Other = ClientCredentialsOnly()
         };
-        await WriteAsync(HttpMethod.Post, ClientsResource, client, cancellationToken);
-
-        var created = await FindClientAsync(keyId, cancellationToken)
-                      ?? throw new HttpRequestException($"Keycloak does not list the client '{client.ClientId}' it just created.");
         try
         {
-            var serviceAccount = await ServiceAccountAsync(created.Id!, cancellationToken);
+            await WriteAsync(HttpMethod.Post, ClientsResource, client, cancellationToken);
+            var serviceAccount = await ServiceAccountAsync(client.Id, cancellationToken);
             await NameServiceAccountAsync(serviceAccount, keyId, key.Name, cancellationToken);
             await ChangeRolesAsync(HttpMethod.Post, serviceAccount, resourceClient, roles, cancellationToken);
             var secret = await ReadAsync<CredentialRepresentation>(
-                $"{ClientsResource}/{created.Id}/client-secret", cancellationToken);
+                $"{ClientsResource}/{client.Id}/client-secret", cancellationToken);
 
             return new CreatedKeycloakApiKey(keyId, ApiKeyFormat.Compose(options.ApiKeyPrefix, keyId, secret.Value));
         }
         catch
         {
-            // A half-made key would be listed and could not be used.
-            await WriteAsync(HttpMethod.Delete, $"{ClientsResource}/{created.Id}", body: null, CancellationToken.None);
+            await DeleteHalfMadeKeyAsync(client.Id, keyId);
             throw;
         }
     }
@@ -402,6 +402,30 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
         }
     }
 
+    /// <summary>
+    ///     A half-made key would be listed and could not be used. A caller that has left does not stop the delete, and a
+    ///     delete that fails does not hide why the key was not made.
+    /// </summary>
+    private async Task DeleteHalfMadeKeyAsync(string clientUuid, string keyId)
+    {
+        try
+        {
+            using var response = await SendAsync(
+                () => new HttpRequestMessage(HttpMethod.Delete, AdminUri($"{ClientsResource}/{clientUuid}")),
+                CancellationToken.None);
+
+            // 404: the creation never reached Keycloak.
+            if (response.StatusCode != HttpStatusCode.NotFound)
+            {
+                response.EnsureSuccessStatusCode();
+            }
+        }
+        catch (Exception ex) when (KeycloakFailure.IsFailedCall(ex, CancellationToken.None))
+        {
+            LogHalfMadeKeyLeft(logger, keyId, ex);
+        }
+    }
+
     private async Task<T> ReadAsync<T>(string path, CancellationToken cancellationToken)
     {
         using var response = await SendAsync(
@@ -421,4 +445,8 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
             cancellationToken);
         response.EnsureSuccessStatusCode();
     }
+
+    [LoggerMessage(Level = LogLevel.Error,
+        Message = "API key {KeyId} could not be made and the compensating delete also failed; the half-made key stays listed until it is revoked.")]
+    private static partial void LogHalfMadeKeyLeft(ILogger logger, string keyId, Exception ex);
 }

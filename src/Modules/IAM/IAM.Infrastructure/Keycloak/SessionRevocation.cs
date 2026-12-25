@@ -1,4 +1,3 @@
-using Common.Infrastructure.Resiliency;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.Telemetry;
 using Microsoft.Extensions.Logging;
@@ -21,7 +20,7 @@ public static partial class SessionRevocation
             await adminClient.DeleteSessionAsync(sessionId, CancellationToken.None);
             IamTelemetry.RecordSessionRevoked(reason);
         }
-        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, CancellationToken.None))
+        catch (Exception ex) when (KeycloakFailure.IsFailedCall(ex, CancellationToken.None))
         {
             LogRevocationFailed(logger, sessionId, reason, ex);
         }

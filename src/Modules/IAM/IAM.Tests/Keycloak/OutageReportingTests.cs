@@ -1,5 +1,6 @@
 using System.Net;
 using System.Reflection;
+using System.Text.Json;
 using Common.Infrastructure.Resiliency;
 using Common.Tests.Helpers;
 using IAM.Application.Keycloak;
@@ -49,12 +50,24 @@ public sealed class OutageReportingTests
     [InlineData(null)]
     [InlineData(HttpStatusCode.InternalServerError)]
     [InlineData(HttpStatusCode.ServiceUnavailable)]
-    public async Task ALostConnectionOrAServerError_IsAnOutageThatKeepsTheStatus(HttpStatusCode? status)
+    [InlineData(HttpStatusCode.RequestTimeout)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task ALostConnectionOrAServerThatCannotAnswerNow_IsAnOutageThatKeepsTheStatus(HttpStatusCode? status)
     {
         var outage = await Assert.ThrowsAsync<DependencyOutageException>(() =>
             FailWithAsync(new HttpRequestException("failed", inner: null, status)));
 
         Assert.Equal(status, outage.StatusCode);
+    }
+
+    [Fact]
+    public async Task AnAnswerThatCannotBeRead_IsAnOutage()
+    {
+        var unreadable = new JsonException("'<' is an invalid start of a value.");
+
+        var outage = await Assert.ThrowsAsync<DependencyOutageException>(() => FailWithAsync(unreadable));
+
+        Assert.Same(unreadable, outage.InnerException);
     }
 
     // Keycloak is up and refused the call: consumers read the status, and nobody is told to try again later.

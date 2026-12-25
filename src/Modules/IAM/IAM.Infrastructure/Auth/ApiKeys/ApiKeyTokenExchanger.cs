@@ -5,9 +5,9 @@ using System.Threading.RateLimiting;
 using Common.Application.Auth;
 using Common.Application.Options;
 using Common.Domain.StronglyTypedIds;
-using Common.Infrastructure.Resiliency;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
+using IAM.Infrastructure.Keycloak;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -145,7 +145,7 @@ public sealed partial class ApiKeyTokenExchanger : IDisposable
             var user = await requestServices.GetRequiredService<IKeycloakAdminClient>().GetUserAsync(id, cancellationToken);
             return !user.IsFailure && user.Value!.Enabled;
         }
-        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken))
+        catch (Exception ex) when (KeycloakFailure.IsOutage(ex, cancellationToken))
         {
             LogUserCheckFailed(_logger, ex);
             return null;

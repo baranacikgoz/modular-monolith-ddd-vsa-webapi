@@ -36,6 +36,60 @@ public sealed class KeycloakOutageTests
         Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.RequestTimeout)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task TokenEndpoint_CannotAnswerNow_ReturnsIdentityProviderUnavailable(HttpStatusCode status)
+    {
+        using var keycloak = new StubKeycloak(() => new HttpResponseMessage(status));
+        var client = TokenClient(keycloak);
+
+        var login = await client.TrustedLoginAsync("+905000000000", TestContext.Current.CancellationToken);
+        var key = await client.ClientCredentialsAsync("client", "secret", TestContext.Current.CancellationToken);
+
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, login.Error);
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, key.Error);
+    }
+
+    [Fact]
+    public async Task TokenEndpoint_AnswersWithSomethingUnreadable_ReturnsIdentityProviderUnavailable()
+    {
+        using var keycloak = new StubKeycloak(() => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("<html>", Encoding.UTF8, "application/json")
+        });
+        var client = TokenClient(keycloak);
+
+        var login = await client.TrustedLoginAsync("+905000000000", TestContext.Current.CancellationToken);
+        var key = await client.ClientCredentialsAsync("client", "secret", TestContext.Current.CancellationToken);
+
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, login.Error);
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, key.Error);
+    }
+
+    // The realm or the settings are wrong: nobody is told to try again later.
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest)]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.NotFound)]
+    public async Task TokenEndpoint_RefusesTheCallItself_IsNotReportedAsAnOutage(HttpStatusCode status)
+    {
+        using var keycloak = new StubKeycloak(() => new HttpResponseMessage(status)
+        {
+            Content = new StringContent("""{ "error": "invalid_request" }""", Encoding.UTF8, "application/json")
+        });
+        var client = TokenClient(keycloak);
+
+        var login = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.TrustedLoginAsync("+905000000000", TestContext.Current.CancellationToken));
+        var key = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            client.ClientCredentialsAsync("client", "secret", TestContext.Current.CancellationToken));
+
+        Assert.Equal(status, login.StatusCode);
+        Assert.Equal(status, key.StatusCode);
+    }
+
     [Fact]
     public async Task TrustedLogin_TheCallerCancels_IsNotReportedAsAnOutage()
     {
@@ -152,6 +206,33 @@ public sealed class KeycloakOutageTests
             userId, _adminClient, NullLogger.Instance, TestContext.Current.CancellationToken);
 
         Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
+    }
+
+    // Neither step may end the request, so a refusal is logged like an outage.
+    [Fact]
+    public async Task AssignBasicRoleOrRollback_TheRollbackIsRefused_ReturnsWhyTheRoleWasNotAssigned()
+    {
+        var userId = new ApplicationUserId(TestIds.Next());
+        _adminClient.AssignRealmRoleAsync(userId, KeycloakRoles.Basic, Arg.Any<CancellationToken>())
+            .Returns(IdentityErrors.IdentityProviderUnavailable);
+        _adminClient.DeleteUserAsync(userId, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new HttpRequestException("refused", inner: null, HttpStatusCode.Forbidden));
+
+        var result = await RegistrationCompletion.AssignBasicRoleOrRollbackAsync(
+            userId, _adminClient, NullLogger.Instance, TestContext.Current.CancellationToken);
+
+        Assert.Equal(IdentityErrors.IdentityProviderUnavailable, result.Error);
+    }
+
+    [Fact]
+    public async Task RevokeSession_KeycloakRefuses_DoesNotThrow()
+    {
+        _adminClient.DeleteSessionAsync("sid-1", Arg.Any<CancellationToken>())
+            .ThrowsAsync(new HttpRequestException("refused", inner: null, HttpStatusCode.Forbidden));
+
+        await SessionRevocation.TryRevokeAsync(_adminClient, "sid-1", "test", NullLogger.Instance);
+
+        await _adminClient.Received(1).DeleteSessionAsync("sid-1", Arg.Any<CancellationToken>());
     }
 
     [Theory]

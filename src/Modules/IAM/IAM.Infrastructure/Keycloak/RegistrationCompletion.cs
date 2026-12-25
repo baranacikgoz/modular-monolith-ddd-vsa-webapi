@@ -1,7 +1,6 @@
 using Common.Application.Auth;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
-using Common.Infrastructure.Resiliency;
 using IAM.Application.Keycloak;
 using IAM.Infrastructure.Telemetry;
 using Microsoft.Extensions.Logging;
@@ -49,7 +48,7 @@ public static partial class RegistrationCompletion
         {
             await adminClient.DeleteUserAsync(userId, CancellationToken.None);
         }
-        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, CancellationToken.None))
+        catch (Exception ex) when (KeycloakFailure.IsFailedCall(ex, CancellationToken.None))
         {
             LogRegistrationRollbackFailed(logger, userId, ex);
             IamTelemetry.RecordOrphanedUserLeftRoleless();

@@ -1,11 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Common.Application.Auth;
 using Common.Application.Options;
 using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
-using Common.Infrastructure.Resiliency;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using IAM.Application.Keycloak;
@@ -142,13 +140,12 @@ internal sealed partial class KeycloakTokenClient(
                 }
 
                 LogUnexpectedTokenResponse(logger, (int)response.StatusCode, error?.Error, error?.ErrorDescription);
-                return IdentityErrors.IdentityProviderUnavailable;
             }
 
-            LogUnexpectedTokenResponse(logger, (int)response.StatusCode, null, null);
-            return IdentityErrors.IdentityProviderUnavailable;
+            throw new HttpRequestException(
+                "Keycloak did not answer the token request with tokens.", inner: null, response.StatusCode);
         }
-        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken) || ex is JsonException)
+        catch (Exception ex) when (KeycloakFailure.IsOutage(ex, cancellationToken))
         {
             LogTokenEndpointUnreachable(logger, ex);
             return IdentityErrors.IdentityProviderUnavailable;
@@ -188,13 +185,12 @@ internal sealed partial class KeycloakTokenClient(
                 }
 
                 LogUnexpectedTokenResponse(logger, (int)response.StatusCode, error?.Error, error?.ErrorDescription);
-                return IdentityErrors.IdentityProviderUnavailable;
             }
 
-            LogUnexpectedTokenResponse(logger, (int)response.StatusCode, null, null);
-            return IdentityErrors.IdentityProviderUnavailable;
+            throw new HttpRequestException(
+                "Keycloak did not answer the token request with tokens.", inner: null, response.StatusCode);
         }
-        catch (Exception ex) when (HttpClientOutage.IsCauseOf(ex, cancellationToken) || ex is JsonException)
+        catch (Exception ex) when (KeycloakFailure.IsOutage(ex, cancellationToken))
         {
             // Transport failures, timeouts and open circuits all mean the same thing to the caller: try again later.
             LogTokenEndpointUnreachable(logger, ex);

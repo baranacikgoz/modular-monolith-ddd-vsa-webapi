@@ -152,6 +152,16 @@ public sealed class ApiKeyTokenExchangerTests : IDisposable
         Assert.Equal(ApiKeyExchangeStatus.Unavailable, result.Status);
     }
 
+    [Fact]
+    public async Task ExchangeAsync_KeycloakRefusesTheUserCheck_IsNotReportedAsAnOutage()
+    {
+        var refusal = new HttpRequestException("refused", inner: null, System.Net.HttpStatusCode.Forbidden);
+        KeycloakIssues(Token(actsFor: "0197a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"));
+        _adminClient.GetUserAsync(default, default).ThrowsAsyncForAnyArgs(refusal);
+
+        Assert.Same(refusal, await Assert.ThrowsAsync<HttpRequestException>(() => ExchangeAsync(Key)));
+    }
+
     [Theory]
     [InlineData("apikey-0123456789abcdef", "0123456789abcdef", "owner")]
     [InlineData("backend-api", null, null)]

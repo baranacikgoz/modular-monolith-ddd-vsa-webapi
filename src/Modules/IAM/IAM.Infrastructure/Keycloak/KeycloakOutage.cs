@@ -1,4 +1,3 @@
-using System.Net;
 using Common.Infrastructure.Resiliency;
 using IAM.Domain.Errors;
 
@@ -13,7 +12,7 @@ internal static class KeycloakOutage
         {
             return await call();
         }
-        catch (Exception ex) when (IsCauseOf(ex, cancellationToken))
+        catch (Exception ex) when (KeycloakFailure.IsOutage(ex, cancellationToken))
         {
             throw new DependencyOutageException(IdentityErrors.IdentityProviderUnavailable, ex);
         }
@@ -26,12 +25,5 @@ internal static class KeycloakOutage
             await call();
             return true;
         }, cancellationToken);
-    }
-
-    // A refusal (4xx) is an answer: Keycloak is up, and the request or the realm is wrong.
-    private static bool IsCauseOf(Exception exception, CancellationToken cancellationToken)
-    {
-        return HttpClientOutage.IsCauseOf(exception, cancellationToken)
-               && exception is not HttpRequestException { StatusCode: < HttpStatusCode.InternalServerError };
     }
 }
