@@ -91,7 +91,7 @@ public sealed partial class StockPushRunner(
         {
             var outcome = await dbContext.WarehouseConnections
                 .AsNoTracking()
-                .TagWith(nameof(PushUnderLeaseAsync), connectionId)
+                .TagWithCallSite()
                 .Where(c => c.Id == connectionId)
                 .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken)
                 .BindAsync(connection => CreateGatewayAsync(connection, cancellationToken))
@@ -226,7 +226,7 @@ public sealed partial class StockPushRunner(
 
         return dbContext.StockPushDirtyItems
             .AsNoTracking()
-            .TagWith(nameof(ReadOldestMarksAsync), storeId)
+            .TagWithCallSite()
             .Where(d => d.StoreId == storeId && d.PushAttempts < maxAttempts && !skipped.Contains(d.StockLevelId))
             .Join(dbContext.StockLevels, d => d.StockLevelId, s => s.Id, (mark, stockLevel) => new { mark, stockLevel })
             .OrderBy(x => x.mark.MarkedOn)
@@ -260,7 +260,7 @@ public sealed partial class StockPushRunner(
 
         return await dbContext.StockPushDirtyItems
             .AsNoTracking()
-            .TagWith(nameof(MarksRemainAsync), storeId)
+            .TagWithCallSite()
             .AnyAsync(d => d.StoreId == storeId && d.PushAttempts < maxAttempts && !skipped.Contains(d.StockLevelId), cancellationToken);
     }
 

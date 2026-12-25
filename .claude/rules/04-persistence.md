@@ -14,8 +14,8 @@ paths:
 ### Reads
 
 - Never track a read: `AsNoTracking`, projected in `.Select`.
-- Never `Find` or `FirstOrDefault` for a lookup by id: `.TagWith(...).SingleAsResultAsync(...)`. `FindAsync` is right only where rows added earlier in the same unsaved batch must be seen (projection upserts and reconciliation jobs). A `FirstOrDefaultAsync` that is not a lookup by id says so in a comment.
-- Never leave raw SQL untagged: `pg_stat_activity` cannot name its caller.
+- Never `Find` or `FirstOrDefault` for a lookup by id: `.TagWithCallSite().SingleAsResultAsync(...)`. `FindAsync` is right only where rows added earlier in the same unsaved batch must be seen (projection upserts and reconciliation jobs). A `FirstOrDefaultAsync` that is not a lookup by id says so in a comment.
+- Never leave a query untagged, raw SQL included: `pg_stat_activity` cannot name its caller. The tag is `TagWithCallSite()`, never `TagWith`: EF Core compiles a query again for every new text of its tag.
 - Never write an outer join as `GroupJoin` plus `SelectMany`: `LeftJoin` and `RightJoin` are native.
 - Never search prose with a bare `ILIKE '%term%'`: `docs/full-text-search.md`. Short codes and names get `HasTrigramIndex` or `HasPatternIndex` and are queried through `LikePattern`.
 - Never page a joined projection by a key that is not unique: `PaginateKeyedAsync` takes a sort key and a tiebreaker.

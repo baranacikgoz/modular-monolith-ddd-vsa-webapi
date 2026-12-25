@@ -10,6 +10,7 @@ using Inventory.Endpoints.StockReservations.v1.WebhookCallback;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Endpoints.WarehouseConnections.v1.RotateWebhookSecret;
 
@@ -34,7 +35,7 @@ internal static class Endpoint
         var webhookSecret = SecretGenerator.GenerateSecret();
 
         return await dbContext.WarehouseConnections
-            .TagWith(nameof(RotateWebhookSecretAsync), request.Id)
+            .TagWithCallSite()
             .Where(c => c.Id == request.Id)
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken)
             .TapAsync(connection => connection.RotateWebhookSecret(protector.Encrypt(webhookSecret)))

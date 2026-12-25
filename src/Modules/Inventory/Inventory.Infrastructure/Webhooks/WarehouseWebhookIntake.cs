@@ -81,7 +81,7 @@ public sealed class WarehouseWebhookIntake(IInventoryDbContext dbContext, TimePr
 
         // A reservation of another store is not found: a connection's secret only reaches the reservations of its own store.
         return await dbContext.StockReservations
-            .TagWith(nameof(ReceiveAsync), reservationId)
+            .TagWithCallSite()
             .Where(r => r.Id == reservationId
                         && dbContext.ProductSummaries.Any(p => p.ProductId == r.ProductId && p.StoreId == connection.StoreId))
             .SingleAsResultAsync(nameof(StockReservation), cancellationToken)
@@ -182,7 +182,7 @@ public sealed class WarehouseWebhookIntake(IInventoryDbContext dbContext, TimePr
     {
         return dbContext.WebhookDeliveries
             .AsNoTracking()
-            .TagWith(nameof(IsRecordedAsync), connectionId)
+            .TagWithCallSite()
             .AnyAsync(d => d.ConnectionId == connectionId && d.DeliveryId == deliveryId, cancellationToken);
     }
 }

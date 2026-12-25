@@ -51,7 +51,7 @@ public sealed class CountCommittedStockOnReservationCommittedHandler(
     {
         var store = await dbContext.ProductSummaries
             .AsNoTracking()
-            .TagWith(nameof(StoreOfAsync), productId)
+            .TagWithCallSite()
             .Where(p => p.ProductId == productId)
             .Select(p => new { p.StoreId })
             .SingleAsResultAsync(nameof(ProductSummary), cancellationToken);

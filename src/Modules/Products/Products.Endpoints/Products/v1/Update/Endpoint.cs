@@ -30,7 +30,7 @@ internal static class Endpoint
         return await dbContext
             .Products
             .Include(p => p.Store)
-            .TagWith(nameof(UpdateProductAsync), request.Id)
+            .TagWithCallSite()
             .Where(p => p.Id == request.Id)
             .SingleAsResultAsync(nameof(Product), cancellationToken)
             .TapAsync(product => product.Store.UpdateProduct(product, request.Body.Name, request.Body.Description,

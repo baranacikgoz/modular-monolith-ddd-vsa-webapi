@@ -48,7 +48,7 @@ public sealed partial class ProductExportJobRunner(
         {
             var job = await dbContext.ExportJobs
                 .AsNoTracking()
-                .TagWith(nameof(RunAsync), jobId)
+                .TagWithCallSite()
                 .Where(j => j.Id == jobId)
                 .SingleAsync(cancellationToken);
 
@@ -77,7 +77,7 @@ public sealed partial class ProductExportJobRunner(
         // CreatedOn <= QueuedOn freezes the set against products added while the export pages through it.
         var query = dbContext.Products
             .AsNoTracking()
-            .TagWith(nameof(BuildAsync), job.Id)
+            .TagWithCallSite()
             .Where(p => p.CreatedOn <= job.QueuedOn)
             .WhereIf(p => p.StoreId == storeId, job.StoreId is not null);
 
@@ -149,7 +149,7 @@ public sealed partial class ProductExportJobRunner(
     private Task<int> ReportProgressAsync(ProductExportJobId jobId, int written, CancellationToken cancellationToken)
     {
         return dbContext.ExportJobs
-            .TagWith(nameof(ReportProgressAsync), jobId)
+            .TagWithCallSite()
             .Where(j => j.Id == jobId)
             .ExecuteUpdateAsync(s => s.SetProperty(j => j.Progress, written), cancellationToken);
     }
@@ -159,7 +159,7 @@ public sealed partial class ProductExportJobRunner(
     {
         var now = timeProvider.GetUtcNow();
         return dbContext.ExportJobs
-            .TagWith(nameof(FinishSucceededAsync), jobId)
+            .TagWithCallSite()
             .Where(j => j.Id == jobId)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(j => j.Status, JobStatus.Succeeded)
@@ -173,7 +173,7 @@ public sealed partial class ProductExportJobRunner(
     {
         var now = timeProvider.GetUtcNow();
         return dbContext.ExportJobs
-            .TagWith(nameof(FailAsync), jobId)
+            .TagWithCallSite()
             .Where(j => j.Id == jobId)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(j => j.Status, JobStatus.Failed)

@@ -31,7 +31,7 @@ internal static class Endpoint
         return await dbContext
             .Stores
             .AsNoTracking()
-            .TagWith(nameof(GetApplicationAsync), request.Id)
+            .TagWithCallSite()
             .Where(store => store.Id == request.Id && store.Status == StoreStatus.PendingApproval)
             .Select(store => new Response
             {

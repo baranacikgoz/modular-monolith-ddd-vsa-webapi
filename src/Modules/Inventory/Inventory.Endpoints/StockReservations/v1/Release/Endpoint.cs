@@ -45,7 +45,7 @@ internal static class Endpoint
     {
         var loadResult = await dbContext
             .StockReservations
-            .TagWith(nameof(ReleaseStockReservationAsync), request.Id)
+            .TagWithCallSite()
             .Where(r => r.Id == request.Id)
             .SingleAsResultAsync(nameof(StockReservation), cancellationToken);
 
@@ -122,7 +122,7 @@ internal static class Endpoint
         return dbContext
             .ActiveConnectionOfProduct(productId)
             .AsNoTracking()
-            .TagWith(nameof(ResolveGatewayAsync), productId)
+            .TagWithCallSite()
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken)
             .BindAsync(connection => Task.FromResult(gatewayFactory.Create(connection)));
     }

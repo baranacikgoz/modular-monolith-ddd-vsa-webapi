@@ -43,7 +43,7 @@ public abstract partial class JobHousekeepingJob<TJob, TId>(
                 .Select(j => j.Id);
 
             batch = await jobs
-                .TagWith(nameof(JobHousekeepingJob<TJob, TId>))
+                .TagWithCallSite()
                 .Where(j => expiredIds.Contains(j.Id))
                 .ExecuteDeleteAsync(cancellationToken);
             deleted += batch;

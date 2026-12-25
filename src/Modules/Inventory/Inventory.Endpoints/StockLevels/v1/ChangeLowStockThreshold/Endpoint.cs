@@ -28,7 +28,7 @@ internal static class Endpoint
         CancellationToken cancellationToken)
     {
         return await dbContext.StockLevels
-            .TagWith(nameof(ChangeLowStockThresholdAsync), request.Id)
+            .TagWithCallSite()
             .Where(s => s.Id == request.Id)
             .SingleAsResultAsync(nameof(StockLevel), cancellationToken)
             .TapAsync(stockLevel => stockLevel.ChangeLowStockThreshold(request.Body.Threshold))

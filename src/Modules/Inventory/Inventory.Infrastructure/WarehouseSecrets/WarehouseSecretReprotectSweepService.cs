@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using Common.Application.EventBus;
 using Common.Application.Options;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.Infrastructure.Security;
 using Common.IntegrationEvents;
 using Inventory.Application.Persistence;
@@ -39,7 +38,7 @@ public sealed partial class WarehouseSecretReprotectSweepService(
         {
             var page = await dbContext.WarehouseConnections
                 .AsNoTracking()
-                .TagWith(nameof(SweepAsync), visited)
+                .TagWithCallSite()
                 .OrderBy(c => c.Id)
                 .Skip(visited)
                 .Take(pageSize)

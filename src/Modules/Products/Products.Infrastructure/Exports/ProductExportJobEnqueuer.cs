@@ -54,7 +54,7 @@ public sealed class ProductExportJobEnqueuer(
     {
         return dbContext.ExportJobs
             .AsNoTracking()
-            .TagWith(nameof(FindActiveAsync), requestedBy)
+            .TagWithCallSite()
             .Where(j => j.RequestedBy == requestedBy && (j.Status == JobStatus.Queued || j.Status == JobStatus.Running))
             .Select(j => (ProductExportJobId?)j.Id)
             .SingleOrDefaultAsync(cancellationToken);

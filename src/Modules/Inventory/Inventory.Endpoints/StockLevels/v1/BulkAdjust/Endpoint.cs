@@ -54,7 +54,7 @@ internal static class Endpoint
                 currentUser.Id, request.Reason, request.ClientRequestId, request.File.FileName, request.File.OpenReadStream(), cancellationToken))
             .BindAsync(jobId => dbContext.StockBulkAdjustJobs
                 .AsNoTracking()
-                .TagWith(nameof(BulkAdjustAsync), jobId)
+                .TagWithCallSite()
                 .Where(j => j.Id == jobId)
                 .Select(Response.Projection)
                 .SingleAsResultAsync(nameof(StockBulkAdjustJob), cancellationToken));

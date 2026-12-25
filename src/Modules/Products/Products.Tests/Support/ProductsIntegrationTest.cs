@@ -33,6 +33,8 @@ public abstract class ProductsIntegrationTest(IntegrationTestWebAppFactory facto
 
     protected CommandLog CommandLog => factory.CommandLog;
 
+    protected CompilationLog CompilationLog => factory.CompilationLog;
+
     /// <summary>What another process writes while an act runs is no part of its scenario. Raw SQL stays out of the record,
     /// where <c>ExecuteUpdate</c> and <c>ExecuteDelete</c> through the host are part of it.</summary>
     protected async Task WriteAsAnotherProcessAsync(FormattableString sql)

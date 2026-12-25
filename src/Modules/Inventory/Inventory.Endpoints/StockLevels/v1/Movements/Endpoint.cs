@@ -53,13 +53,13 @@ internal static class Endpoint
     {
         return await stockLevels
             .AsNoTracking()
-            .TagWith(nameof(PageMovementsAsync), request.Id)
+            .TagWithCallSite()
             .Where(s => s.Id == request.Id)
             .Select(s => new { s.Id })
             .SingleAsResultAsync(nameof(StockLevel), cancellationToken)
             .BindAsync(stockLevel => dbContext.StockMovements
                 .AsNoTracking()
-                .TagWith(nameof(PageMovementsAsync), request.Id)
+                .TagWithCallSite()
                 .Where(m => m.StockLevelId == stockLevel.Id)
                 .PaginateAsync(
                     request: request,

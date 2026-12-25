@@ -31,7 +31,7 @@ internal static class Endpoint
         return await dbContext
             .Stores
             .AsNoTracking()
-            .TagWith(nameof(ListApplicationsAsync))
+            .TagWithCallSite()
             .Where(s => s.Status == StoreStatus.PendingApproval)
             .PaginateAsync(
                 request: request,

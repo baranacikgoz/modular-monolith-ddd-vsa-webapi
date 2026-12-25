@@ -1,7 +1,6 @@
 using Common.Application.EventBus;
 using Common.Application.Jobs;
 using Common.Application.Options;
-using Common.Infrastructure.Persistence.Extensions;
 using Common.IntegrationEvents;
 using Inventory.Application.BulkAdjustments;
 using Inventory.Application.Persistence;
@@ -47,7 +46,7 @@ public sealed partial class StockJobRequeueService(
             // A handled job is no longer Running, so the next read is the next page; a page nothing in changed state ends the sweep.
             var stuck = await dbContext.StockBulkAdjustJobs
                 .AsNoTracking()
-                .TagWith(nameof(SweepAsync), requeued + abandoned)
+                .TagWithCallSite()
                 .Where(j => j.Status == JobStatus.Running && j.StartedOn < leaseExpiredBefore)
                 .OrderBy(j => j.StartedOn)
                 .Take(pageSize)
@@ -96,7 +95,7 @@ public sealed partial class StockJobRequeueService(
         StockBulkAdjustJobId jobId, DateTimeOffset leaseExpiredBefore, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var changed = await dbContext.StockBulkAdjustJobs
-            .TagWith(nameof(AbandonAsync), jobId)
+            .TagWithCallSite()
             .Where(j => j.Id == jobId && j.Status == JobStatus.Running && j.StartedOn < leaseExpiredBefore)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(j => j.Status, JobStatus.Failed)

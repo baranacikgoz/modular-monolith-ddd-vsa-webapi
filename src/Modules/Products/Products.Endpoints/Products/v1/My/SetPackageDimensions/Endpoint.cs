@@ -33,7 +33,7 @@ internal static class Endpoint
             .BindAsync(dimensions => dbContext
                 .Products
                 .Include(p => p.Store)
-                .TagWith(nameof(SetMyProductPackageDimensionsAsync), request.Id)
+                .TagWithCallSite()
                 .Where(p => p.Store.OwnerId == currentUser.Id && p.Id == request.Id)
                 .SingleAsResultAsync(nameof(Product), cancellationToken)
                 .TapAsync(product => product.Store.SetProductPackageDimensions(product, dimensions))

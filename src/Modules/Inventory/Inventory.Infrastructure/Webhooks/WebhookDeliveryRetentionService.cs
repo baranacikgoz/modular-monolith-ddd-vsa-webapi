@@ -22,7 +22,7 @@ public sealed partial class WebhookDeliveryRetentionService(
         var cutoff = timeProvider.GetUtcNow().AddDays(-inventoryOptionsProvider.Value.WebhookDeliveryRetentionDays);
 
         var deleted = await dbContext.WebhookDeliveries
-            .TagWith(nameof(WebhookDeliveryRetentionService))
+            .TagWithCallSite()
             .Where(d => d.ReceivedOn < cutoff)
             .ExecuteDeleteAsync(cancellationToken);
 

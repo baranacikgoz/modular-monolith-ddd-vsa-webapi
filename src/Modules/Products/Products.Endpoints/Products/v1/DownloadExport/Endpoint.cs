@@ -40,7 +40,7 @@ internal static class Endpoint
     {
         var file = await dbContext.ExportJobs
             .AsNoTracking()
-            .TagWith(nameof(DownloadExportAsync), request.Id)
+            .TagWithCallSite()
             .Where(j => j.Id == request.Id && j.RequestedBy == currentUser.Id)
             .Select(j => new FileRow(j.Status, j.FileName, j.ObjectKey))
             .SingleAsResultAsync(nameof(ProductExportJob), cancellationToken)

@@ -26,7 +26,7 @@ public static class V1ProductNameUpdatedDomainEventHandlers
                 ? tracked.StoreId
                 : await dbContext.Products
                     .AsNoTracking()
-                    .TagWith(nameof(HandleAsync))
+                    .TagWithCallSite()
                     .Where(p => p.Id == @event.ProductId)
                     .Select(p => p.StoreId)
                     .SingleAsync(cancellationToken);

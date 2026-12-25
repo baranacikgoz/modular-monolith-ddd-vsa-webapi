@@ -36,7 +36,7 @@ internal static class Endpoint
         return await dbContext
             .StockReservationsOfActiveStoresOwnedBy(currentUser.Id)
             .AsNoTracking()
-            .TagWith(nameof(SearchMyStockReservationsAsync), currentUser.Id)
+            .TagWithCallSite()
             .WhereIf(r => r.ProductId == request.ProductId, request.ProductId is not null)
             .WhereIf(r => r.Status == request.Status, request.Status is not null)
             .PaginateAsync(

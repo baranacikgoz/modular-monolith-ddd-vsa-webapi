@@ -66,7 +66,7 @@ public class RawSqlTagTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         Assert.False(loaded.IsFailure);
         Assert.Equal(stockLevel.Id, loaded.Value!.Id);
         var command = Assert.Single(recorder.Commands, c => c.Contains("FOR UPDATE", StringComparison.Ordinal));
-        Assert.StartsWith($"-- ({nameof(StockLevelRowLock.LoadForUpdateAsync)})-({stockLevel.ProductId})", command, StringComparison.Ordinal);
+        AssertNamesItsCaller(nameof(StockLevelRowLock), command);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class RawSqlTagTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         Assert.Equal([store.Connection!.Id.Value], connections);
         Assert.Single(await StockPushTestData.DirtyItemsAsync(Factory.Services));
         var command = Assert.Single(recorder.Commands);
-        Assert.StartsWith($"-- ({nameof(StockPushMarks.MarkForActiveConnectionAsync)})-({stockLevel.Id})", command, StringComparison.Ordinal);
+        AssertNamesItsCaller(nameof(StockPushMarks), command);
     }
 
     [Fact]
@@ -99,6 +99,9 @@ public class RawSqlTagTests(IntegrationTestWebAppFactory factory) : BaseIntegrat
         Assert.Equal(3, page.Count);
         Assert.Equal(3, (await StockPushTestData.DirtyItemsAsync(Factory.Services)).Count);
         var command = Assert.Single(recorder.Commands);
-        Assert.StartsWith($"-- ({nameof(StockPushMarks.MarkStorePageAsync)})-({store.StoreId})", command, StringComparison.Ordinal);
+        AssertNamesItsCaller(nameof(StockPushMarks), command);
     }
+
+    private static void AssertNamesItsCaller(string file, string command) =>
+        Assert.Matches($@"^-- File: .*{file}\.cs:[0-9]+\r?\n", command);
 }

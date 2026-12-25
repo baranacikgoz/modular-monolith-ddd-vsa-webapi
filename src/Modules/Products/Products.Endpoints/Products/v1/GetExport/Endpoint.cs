@@ -33,7 +33,7 @@ internal static class Endpoint
     {
         return await dbContext.ExportJobs
             .AsNoTracking()
-            .TagWith(nameof(GetExportAsync), request.Id)
+            .TagWithCallSite()
             .Where(j => j.Id == request.Id && j.RequestedBy == currentUser.Id)
             .Select(ExportResponse.Projection)
             .SingleAsResultAsync(nameof(ProductExportJob), cancellationToken);

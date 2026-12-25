@@ -33,7 +33,7 @@ internal static class Endpoint
     {
         return await dbContext.ImportJobs
             .AsNoTracking()
-            .TagWith(nameof(GetImportAsync), request.Id)
+            .TagWithCallSite()
             .Where(j => j.Id == request.Id && j.RequestedBy == currentUser.Id)
             .Select(ImportResponse.Projection)
             .SingleAsResultAsync(nameof(ProductImportJob), cancellationToken);

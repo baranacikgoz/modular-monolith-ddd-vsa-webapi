@@ -46,7 +46,7 @@ public sealed class StockJobsHousekeeping(
         {
             var page = await dbContext.StockBulkAdjustJobs
                 .AsNoTracking()
-                .TagWith(nameof(DeleteExpiredUploadsAsync))
+                .TagWithCallSite()
                 .Where(j => (j.Status == JobStatus.Succeeded || j.Status == JobStatus.Failed)
                     && j.FinishedOn < retentionCutoff && j.ObjectKey != string.Empty)
                 .OrderBy(j => j.FinishedOn)
@@ -64,7 +64,7 @@ public sealed class StockJobsHousekeeping(
 
             var ids = page.Select(p => p.Id).ToList();
             await dbContext.StockBulkAdjustJobs
-                .TagWith(nameof(DeleteExpiredUploadsAsync))
+                .TagWithCallSite()
                 .Where(j => ids.Contains(j.Id))
                 .ExecuteUpdateAsync(s => s.SetProperty(j => j.ObjectKey, string.Empty), cancellationToken);
         } while (count == pageSize);

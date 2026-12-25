@@ -17,8 +17,8 @@ public sealed class ConcurrentWriter : SaveChangesInterceptor, IDbCommandInterce
 
     public void BeforeSaveOf<TEntity>(Func<Task> write) where TEntity : class => _beforeSave = new Armed(typeof(TEntity), write);
 
-    /// <summary>Runs <paramref name="write" /> once, right before the next Products query whose <c>TagWith</c> text carries
-    /// <paramref name="tag" />.</summary>
+    /// <summary>Runs <paramref name="write" /> once, right before the next Products query whose tag, the call site,
+    /// carries <paramref name="tag" />.</summary>
     public void BeforeQueryTagged(string tag, Func<Task> write) => _beforeQuery = new TaggedQuery(tag, write);
 
     public void Reset()

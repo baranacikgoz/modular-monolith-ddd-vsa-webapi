@@ -36,7 +36,7 @@ internal static class Endpoint
         return await enqueuer.EnqueueAsync(currentUser.Id, request.StoreId, cancellationToken)
             .BindAsync(jobId => dbContext.ExportJobs
                 .AsNoTracking()
-                .TagWith(nameof(ExportAsync), jobId)
+                .TagWithCallSite()
                 .Where(j => j.Id == jobId)
                 .Select(Response.Projection)
                 .SingleAsResultAsync(nameof(ProductExportJob), cancellationToken));

@@ -61,7 +61,7 @@ public sealed class ProductJobsHousekeeping(
         {
             var page = await dbContext.ImportJobs
                 .AsNoTracking()
-                .TagWith(nameof(DeleteExpiredImportUploadsAsync))
+                .TagWithCallSite()
                 .Where(j => (j.Status == JobStatus.Succeeded || j.Status == JobStatus.Failed)
                     && j.FinishedOn < retentionCutoff && j.ObjectKey != string.Empty)
                 .OrderBy(j => j.FinishedOn)
@@ -79,7 +79,7 @@ public sealed class ProductJobsHousekeeping(
 
             var ids = page.Select(p => p.Id).ToList();
             await dbContext.ImportJobs
-                .TagWith(nameof(DeleteExpiredImportUploadsAsync))
+                .TagWithCallSite()
                 .Where(j => ids.Contains(j.Id))
                 .ExecuteUpdateAsync(s => s.SetProperty(j => j.ObjectKey, string.Empty), cancellationToken);
         } while (count == pageSize);
@@ -94,7 +94,7 @@ public sealed class ProductJobsHousekeeping(
         {
             var page = await dbContext.ExportJobs
                 .AsNoTracking()
-                .TagWith(nameof(DeleteExpiredExportFilesAsync))
+                .TagWithCallSite()
                 .Where(j => (j.Status == JobStatus.Succeeded || j.Status == JobStatus.Failed)
                     && j.FinishedOn < retentionCutoff && j.ObjectKey != null)
                 .OrderBy(j => j.FinishedOn)
@@ -112,7 +112,7 @@ public sealed class ProductJobsHousekeeping(
 
             var ids = page.Select(p => p.Id).ToList();
             await dbContext.ExportJobs
-                .TagWith(nameof(DeleteExpiredExportFilesAsync))
+                .TagWithCallSite()
                 .Where(j => ids.Contains(j.Id))
                 .ExecuteUpdateAsync(s => s.SetProperty(j => j.ObjectKey, (string?)null), cancellationToken);
         } while (count == pageSize);

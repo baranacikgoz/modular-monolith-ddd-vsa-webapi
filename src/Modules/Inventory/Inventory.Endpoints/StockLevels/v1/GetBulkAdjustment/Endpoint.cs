@@ -33,7 +33,7 @@ internal static class Endpoint
     {
         return await dbContext.StockBulkAdjustJobs
             .AsNoTracking()
-            .TagWith(nameof(GetBulkAdjustmentAsync), request.Id)
+            .TagWithCallSite()
             .Where(j => j.Id == request.Id && j.RequestedBy == currentUser.Id)
             .Select(BulkAdjustResponse.Projection)
             .SingleAsResultAsync(nameof(StockBulkAdjustJob), cancellationToken);

@@ -50,7 +50,7 @@ internal static class Endpoint
 
         var rows = stockLevels
             .AsNoTracking()
-            .TagWith(nameof(SearchAsync))
+            .TagWithCallSite()
             // null: no ProductName given, no filter. An empty list: nothing matched, so zero rows.
             .WhereIf(s => matchedProductIds!.Contains(s.ProductId), matchedProductIds is not null)
             // LEFT JOIN: a stock level whose product is not projected yet is still listed, with a null name.

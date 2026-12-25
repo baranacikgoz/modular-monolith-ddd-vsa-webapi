@@ -42,7 +42,7 @@ public sealed partial class AlertRecipientsReconciliationJob(
         if (_readWholeRole && applied > 0)
         {
             var removed = await dbContext.AlertRecipients
-                .TagWith(nameof(ReconcileAsync))
+                .TagWithCallSite()
                 .Where(r => r.LastSeenOn < _runStartedOn)
                 .ExecuteDeleteAsync(cancellationToken);
             if (removed > 0)
@@ -89,7 +89,7 @@ public sealed partial class AlertRecipientsReconciliationJob(
         var userIds = users.Select(u => u.Id).ToList();
 
         var existing = await dbContext.AlertRecipients
-            .TagWith(nameof(ApplyPageAsync))
+            .TagWithCallSite()
             .Where(r => userIds.Contains(r.UserId))
             .ToDictionaryAsync(r => r.UserId, cancellationToken);
 

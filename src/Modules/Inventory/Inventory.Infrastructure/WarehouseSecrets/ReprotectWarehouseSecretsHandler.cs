@@ -45,7 +45,7 @@ public sealed partial class ReprotectWarehouseSecretsHandler(
             .ToList();
 
         var connections = await dbContext.WarehouseConnections
-            .TagWith(nameof(ProcessAsync), ids.Count)
+            .TagWithCallSite()
             .Where(c => ids.Contains(c.Id))
             .ToListAsync(cancellationToken);
 

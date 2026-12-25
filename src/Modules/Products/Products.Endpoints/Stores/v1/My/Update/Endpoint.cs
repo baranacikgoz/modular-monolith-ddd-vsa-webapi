@@ -5,6 +5,7 @@ using Common.Infrastructure.Persistence.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Products.Application.Persistence;
 using Products.Domain.Stores;
 
@@ -29,7 +30,7 @@ internal static class Endpoint
     {
         return await dbContext
             .Stores
-            .TagWith(nameof(UpdateMyStoreAsync), currentUser.Id)
+            .TagWithCallSite()
             .Where(s => s.OwnerId == currentUser.Id)
             .SingleAsResultAsync(nameof(Store), cancellationToken)
             .TapAsync(store => store.Update(request.Name, request.Description, request.Address))

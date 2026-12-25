@@ -44,20 +44,6 @@ public static class PersistenceQueryableExtensions
     {
         return await Result<bool>.CreateAsync(() => queryable.AnyAsync(cancellationToken));
     }
-
-    public static IQueryable<T> TagWith<T>(this IQueryable<T> queryable, params object[] parameters)
-    {
-        return parameters.Length switch
-        {
-            1 => queryable.TagWith(tag: parameters[0].ToString() ?? string.Empty),
-            2 => queryable.TagWith(tag: $"({parameters[0]})-({parameters[1]})"),
-            3 => queryable.TagWith(tag: $"({parameters[0]})-({parameters[1]})-({parameters[2]})"),
-            _ => queryable.TagWith(tag: parameters.Aggregate(
-                string.Empty,
-                (acc, next) => acc + $"({next})-",
-                acc => acc[..^1]))
-        };
-    }
 }
 
 /// <summary>

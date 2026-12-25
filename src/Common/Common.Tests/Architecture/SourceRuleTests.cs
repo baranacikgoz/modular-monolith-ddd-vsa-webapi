@@ -106,6 +106,14 @@ public sealed partial class SourceRuleTests
         Assert.Empty(SolutionSources.FilesNaming("BuildServiceProvider"));
     }
 
+    // EF Core compiles a query again for every new text of its tag, so an id in the tag costs a compilation per id. The
+    // call site is a constant, and it tells the callers apart that all have a HandleAsync.
+    [Fact]
+    public void Queries_AreTaggedWithTheirCallSiteOnly()
+    {
+        Assert.Empty(SolutionSources.FilesNaming("TagWith"));
+    }
+
     [Fact]
     public void Aggregates_AreNotEventSourced()
     {

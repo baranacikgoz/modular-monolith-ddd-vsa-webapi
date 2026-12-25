@@ -62,7 +62,7 @@ public sealed partial class ProductSummariesReconciliationJobRegistrar(
 
             var isEmpty = !await dbContext.ProductSummaries
                 .AsNoTracking()
-                .TagWith(nameof(QueueFirstRunWhenEmptyAsync))
+                .TagWithCallSite()
                 .AnyAsync(cancellationToken);
             if (!isEmpty)
             {

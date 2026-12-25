@@ -49,7 +49,7 @@ internal static class Endpoint
         return await dbContext
             .ProductTemplates
             .AsNoTracking()
-            .TagWith(nameof(SearchProductTemplatesAsync))
+            .TagWithCallSite()
             .WhereIf(
                 p => EF.Property<NpgsqlTsVector>(p, FullTextSearchOptions.SearchVectorColumn)
                     .Matches(EF.Functions.WebSearchToTsQuery(universalConfig, searchTerm)),

@@ -30,7 +30,7 @@ internal static class Endpoint
         return await dbContext
             .Stores
             .AsNoTracking()
-            .TagWith(nameof(GetMyStoreAsync), currentUser.Id)
+            .TagWithCallSite()
             .Where(store => store.OwnerId == currentUser.Id)
             .Select(store => new Response
             {

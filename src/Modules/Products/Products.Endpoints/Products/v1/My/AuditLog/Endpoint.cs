@@ -32,7 +32,7 @@ internal static class Endpoint
     {
         return await dbContext
             .Products
-            .TagWith(nameof(GetMyProductAuditLogAsync), request.Id)
+            .TagWithCallSite()
             .AsNoTracking()
             .Where(p => p.Store.OwnerId == currentUser.Id && p.Id == request.Id)
             .SingleAsResultAsync(resourceName: nameof(Product), cancellationToken)

@@ -30,7 +30,7 @@ internal static class Endpoint
         return await dbContext
             .Stores
             .AsNoTracking()
-            .TagWith(nameof(GetStoreAsync), request.Id)
+            .TagWithCallSite()
             // An application waiting for a decision (and a store that was suspended or closed) is not public: only the
             // application routes and the owner's own "my" route show it.
             .Where(store => store.Id == request.Id && store.Status == StoreStatus.Active)

@@ -9,6 +9,7 @@ using Inventory.Domain.WarehouseConnections;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 
 namespace Inventory.Endpoints.WarehouseConnections.v1.ReplaceCredentials;
 
@@ -31,7 +32,7 @@ internal static class Endpoint
         CancellationToken cancellationToken)
     {
         return await dbContext.WarehouseConnections
-            .TagWith(nameof(ReplaceCredentialsAsync), request.Id)
+            .TagWithCallSite()
             .Where(c => c.Id == request.Id)
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken)
             .TapAsync(connection => connection.ReplaceCredentials(protector.Encrypt(request.Body.ApiCredential)))
