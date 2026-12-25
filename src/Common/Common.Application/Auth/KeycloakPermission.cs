@@ -3,8 +3,9 @@ namespace Common.Application.Auth;
 /// <summary>
 ///     A Keycloak Authorization Services permission request: one resource and one scope on it.
 ///     Scopes are named <c>{resource}:{action}</c> (see <see cref="KeycloakScopes" />), so the resource is
-///     always the prefix and callers only ever pass the scope. Serialized as the ASP.NET Core policy name
-///     <c>{resource}#{scope}</c>, the same shape the Keycloak token endpoint accepts in its <c>permission</c> parameter.
+///     always the prefix and callers only ever pass the scope. Written as <c>{resource}#{scope}</c>, the shape the
+///     Keycloak token endpoint accepts in its <c>permission</c> parameter and <see cref="AcceptedPermissions" /> puts into
+///     the policy name of a route.
 /// </summary>
 public readonly record struct KeycloakPermission(string Resource, string Scope)
 {

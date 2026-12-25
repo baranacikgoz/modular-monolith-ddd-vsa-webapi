@@ -318,7 +318,8 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
         var clientId = keycloakOptionsProvider.Value.ResourceClientId;
         var found = await ReadAsync<List<ClientRepresentation>>(
             $"{ClientsResource}?clientId={Uri.EscapeDataString(clientId)}", cancellationToken);
-        return found.FirstOrDefault()?.Id ?? throw new HttpRequestException($"Keycloak has no client '{clientId}'.");
+        // Keycloak answered: the realm or the setting is wrong, which is no outage.
+        return found.FirstOrDefault()?.Id ?? throw new InvalidOperationException($"Keycloak has no client '{clientId}'.");
     }
 
     private async Task<List<ClientRoleRepresentation>> KeyRolesAsync(
@@ -396,7 +397,8 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
             cancellationToken);
         if (named.IsFailure)
         {
-            throw new HttpRequestException($"Keycloak refused the service account's name: {named.Error!.Key}.");
+            throw new HttpRequestException(
+                $"Keycloak refused the service account's name: {named.Error!.Key}.", inner: null, named.Error.StatusCode);
         }
     }
 

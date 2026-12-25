@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Common.Tests;
 using Common.Application.Auth;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -77,11 +76,9 @@ public class PermissionCoverageTests(HostTestFactory factory)
     {
         var dataSource = factory.Services.GetRequiredService<EndpointDataSource>();
         return dataSource.Endpoints
-            .SelectMany(e => e.Metadata.GetOrderedMetadata<IAuthorizeData>())
-            .Select(a => a.Policy)
+            .SelectMany(e => AcceptedPermissions.AskedBy(e.Metadata))
+            .SelectMany(accepted => accepted.AnyOf)
             .Distinct()
-            .Select(policy => KeycloakPermission.TryParse(policy, out var permission) ? permission : (KeycloakPermission?)null)
-            .OfType<KeycloakPermission>()
             .ToList();
     }
 
