@@ -51,7 +51,7 @@
       "status": 200,
       "rows": [
         "DeviceRegistration Added: IsActive=True",
-        "DeviceRegistration Modified: DeviceName, SessionId"
+        "DeviceRegistration Modified: DeviceName, LastSeenOn, SessionId"
       ],
       "domainEvents": [],
       "integrationEvents": [

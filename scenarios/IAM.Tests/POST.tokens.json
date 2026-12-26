@@ -99,7 +99,7 @@
       "test": "IAM.Tests.Endpoints.Tokens.SessionsTests.Login_SameDeviceAgain_SupersedesPreviousSession",
       "status": 200,
       "rows": [
-        "DeviceRegistration Modified: SessionId"
+        "DeviceRegistration Modified: LastSeenOn, SessionId"
       ],
       "domainEvents": [],
       "integrationEvents": [
