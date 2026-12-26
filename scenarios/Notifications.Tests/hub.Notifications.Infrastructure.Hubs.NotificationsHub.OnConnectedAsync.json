@@ -2,6 +2,17 @@
   "entry": "hub Notifications.Infrastructure.Hubs.NotificationsHub.OnConnectedAsync",
   "scenarios": [
     {
+      "test": "Notifications.Tests.Devices.DeviceSightingsTests.Connect_DeviceOfTheSession_IsSeenNowAndNoOtherDeviceIs",
+      "rows": [
+        "DeviceRegistration Modified: LastSeenOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": [
+        "IGroupManager.AddToGroupAsync"
+      ]
+    },
+    {
       "test": "Notifications.Tests.Hubs.NotificationsHubConnectionTests.Connect_MemberOfAnAddressableRole_JoinsTheGroupOfTheUserAndTheGroupOfTheRole",
       "rows": [],
       "domainEvents": [],

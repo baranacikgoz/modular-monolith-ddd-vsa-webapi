@@ -180,6 +180,11 @@ namespace Notifications.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("LastReconciledOn")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset>("LastSeenOn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
                     b.Property<string>("PushToken")
                         .HasMaxLength(4096)
                         .HasColumnType("character varying(4096)");

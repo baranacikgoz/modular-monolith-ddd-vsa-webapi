@@ -16,6 +16,11 @@ internal static class Setup
         UpdateCurrentPushToken.Endpoint.MapEndpoint(devicesApiGroup);
     }
 
+    public static IServiceCollection AddDeviceSightings(this IServiceCollection services)
+    {
+        return services.AddScoped<IDeviceSightings, DeviceSightings>();
+    }
+
     public static IServiceCollection AddDeviceRegistryReconciliation(this IServiceCollection services)
     {
         services.AddScoped<DeviceRegistryReconciliationService>();

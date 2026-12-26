@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using Notifications.Application.Hubs;
+using Notifications.Infrastructure.Devices;
 using Notifications.Infrastructure.Telemetry;
 
 namespace Notifications.Infrastructure.Hubs;
 
 [Authorize]
-internal sealed partial class NotificationsHub(ILogger<NotificationsHub> logger)
+internal sealed partial class NotificationsHub(IDeviceSightings sightings, ILogger<NotificationsHub> logger)
     : Hub<INotificationsClient>
 {
     public override async Task OnConnectedAsync()
@@ -32,6 +33,7 @@ internal sealed partial class NotificationsHub(ILogger<NotificationsHub> logger)
 
             NotificationsTelemetry.ActiveConnections.Add(1);
             LogConnected(logger, userId, Context.ConnectionId);
+            await sightings.RecordAsync(Context.User);
 
             await base.OnConnectedAsync();
         }
@@ -46,6 +48,7 @@ internal sealed partial class NotificationsHub(ILogger<NotificationsHub> logger)
     {
         NotificationsTelemetry.ActiveConnections.Add(-1);
         LogDisconnected(logger, Context.UserIdentifier ?? "unknown", Context.ConnectionId, exception);
+        await sightings.RecordAsync(Context.User);
         await base.OnDisconnectedAsync(exception);
     }
 

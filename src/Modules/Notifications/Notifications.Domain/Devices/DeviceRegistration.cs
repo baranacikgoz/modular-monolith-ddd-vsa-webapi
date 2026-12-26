@@ -47,6 +47,13 @@ public sealed class DeviceRegistration : AuditableEntity<DeviceRegistrationId>
     public bool IsActive { get; private set; }
 
     /// <summary>
+    ///     When this device last signed in, or last opened or closed its connection to the notifications hub. A client app
+    ///     that keeps no connection is seen at its sign-ins only. It stays after the session ends, which Keycloak's own
+    ///     last access does not.
+    /// </summary>
+    public DateTimeOffset LastSeenOn { get; private set; }
+
+    /// <summary>
     ///     When the recurring reconcile last checked this row's session against Keycloak. Null until the first
     ///     run; the reconcile picks the least recently checked users first, so no row starves behind a batch cap.
     /// </summary>
@@ -64,7 +71,8 @@ public sealed class DeviceRegistration : AuditableEntity<DeviceRegistrationId>
             ClientId = clientId,
             SessionId = sessionId,
             DeviceName = deviceName,
-            IsActive = true
+            IsActive = true,
+            LastSeenOn = now
         };
 
         if (pushToken is not null)
@@ -85,6 +93,7 @@ public sealed class DeviceRegistration : AuditableEntity<DeviceRegistrationId>
 
         SessionId = sessionId;
         IsActive = true;
+        LastSeenOn = now;
 
         // Only overwrite the friendly label when a new one is actually supplied: a re-login that omits
         // DeviceName must not silently wipe a name the user set on a prior login.

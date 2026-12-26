@@ -37,6 +37,12 @@ internal sealed class DeviceRegistrationConfiguration : AuditableEntityConfigura
             .Property(r => r.PushToken)
             .HasMaxLength(DeviceSessionConstants.PushTokenMaxLength);
 
+        // The default is for a row the previous version inserts while a release replaces it: it only inserts at a sign-in.
+        builder
+            .Property(r => r.LastSeenOn)
+            .HasDefaultValueSql("now()")
+            .IsRequired();
+
         // One row per (user, device, client app); a re-login rebinds it instead of inserting a sibling.
         builder
             .HasIndex(r => new { r.UserId, r.DeviceId, r.ClientId })

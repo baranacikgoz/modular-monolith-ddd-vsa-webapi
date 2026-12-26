@@ -3,6 +3,7 @@ using Common.Application.Auth;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 using Notifications.Application.Hubs;
+using Notifications.Infrastructure.Devices;
 using Notifications.Infrastructure.Hubs;
 using NSubstitute;
 using Xunit;
@@ -18,7 +19,7 @@ public sealed class NotificationsHubTests : IDisposable
     public NotificationsHubTests()
     {
         var logger = Substitute.For<ILogger<NotificationsHub>>();
-        _hub = new NotificationsHub(logger);
+        _hub = new NotificationsHub(Substitute.For<IDeviceSightings>(), logger);
         _groups = Substitute.For<IGroupManager>();
         _context = Substitute.For<HubCallerContext>();
         _hub.Groups = _groups;

@@ -2,6 +2,15 @@
   "entry": "hub Notifications.Infrastructure.Hubs.NotificationsHub.OnDisconnectedAsync",
   "scenarios": [
     {
+      "test": "Notifications.Tests.Devices.DeviceSightingsTests.Disconnect_DeviceOfTheSession_IsSeenNow",
+      "rows": [
+        "DeviceRegistration Modified: LastSeenOn"
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "outboundCalls": []
+    },
+    {
       "test": "Notifications.Tests.Hubs.NotificationsHubConnectionTests.Disconnect_ConnectedUser_EndsTheConnectionOfTheHub",
       "rows": [],
       "domainEvents": [],

@@ -34,6 +34,7 @@ public sealed class NotificationsModule : IModule
         services.AddNotificationsSignalR(configuration);
         services.AddOtpServices(configuration);
         services.AddPushServices(configuration);
+        services.AddDeviceSightings();
         services.AddDeviceRegistryReconciliation();
         services.AddAlertRecipients();
     }

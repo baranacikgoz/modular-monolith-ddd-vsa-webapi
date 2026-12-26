@@ -4,7 +4,7 @@
     {
       "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Bind_AfterDeactivation_DoesNotReportSupersededSession",
       "rows": [
-        "DeviceRegistration Modified: IsActive=True, SessionId"
+        "DeviceRegistration Modified: IsActive=True, LastSeenOn, SessionId"
       ],
       "domainEvents": [],
       "integrationEvents": [
@@ -26,7 +26,7 @@
     {
       "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Bind_SameDeviceAgain_RebindsAndReportsSupersededSession",
       "rows": [
-        "DeviceRegistration Modified: SessionId"
+        "DeviceRegistration Modified: LastSeenOn, SessionId"
       ],
       "domainEvents": [],
       "integrationEvents": [
@@ -37,7 +37,7 @@
     {
       "test": "Notifications.Tests.Devices.DeviceRegistrationTests.Bind_SameDeviceWithANewNameAndToken_ReplacesBoth",
       "rows": [
-        "DeviceRegistration Modified: DeviceName, PushToken, PushTokenUpdatedOn, SessionId"
+        "DeviceRegistration Modified: DeviceName, LastSeenOn, PushToken, PushTokenUpdatedOn, SessionId"
       ],
       "domainEvents": [],
       "integrationEvents": [
