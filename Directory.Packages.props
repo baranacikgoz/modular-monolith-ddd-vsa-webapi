@@ -116,8 +116,8 @@
     <PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" LeavesSystem="false" />
     <PackageVersion Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" LeavesSystem="false" />
     <!-- Pinned to last free v8 (Apache 2.0). v9+ requires a commercial license (MT_LICENSE). Do not bump to 9.x. -->
-    <PackageVersion Include="MassTransit" Version="8.5.12" LeavesSystem="true" />
-    <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.12" LeavesSystem="true" />
+    <PackageVersion Include="MassTransit" Version="8.5.13" LeavesSystem="true" />
+    <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.13" LeavesSystem="true" />
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.15" LeavesSystem="true" />
     <PackageVersion Include="Testcontainers.RabbitMq" Version="4.17.0" LeavesSystem="true" />
     <PackageVersion Include="AspNetCore.HealthChecks.RabbitMQ" Version="9.0.0" LeavesSystem="false" />
