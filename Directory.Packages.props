@@ -101,14 +101,14 @@
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="11.0.1" LeavesSystem="false" />
     <!-- Transitive pin: Microsoft.OpenApi <2.7.5 has GHSA-v5pm-xwqc-g5wc (high, circular schema ref DoS). Pulled via Swashbuckle.AspNetCore. -->
     <PackageVersion Include="Microsoft.OpenApi" Version="3.11.1" LeavesSystem="false" />
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" LeavesSystem="false" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" LeavesSystem="false" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" LeavesSystem="false" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" LeavesSystem="false" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" LeavesSystem="false" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" LeavesSystem="false" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" LeavesSystem="false" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" LeavesSystem="false" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Process" Version="1.15.1-beta.1" LeavesSystem="false" />
     <PackageVersion Include="Npgsql.OpenTelemetry" Version="10.0.4" LeavesSystem="false" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.15.1-beta.1" LeavesSystem="false" />
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" LeavesSystem="false" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" LeavesSystem="false" />
     <PackageVersion Include="Asp.Versioning.Http" Version="10.2.3" LeavesSystem="false" />
     <PackageVersion Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" LeavesSystem="false" />
     <PackageVersion Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" LeavesSystem="false" />
