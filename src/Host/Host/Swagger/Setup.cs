@@ -29,6 +29,7 @@ internal static class Setup
                 cfg.CustomOperationIds(OperationIdGenerator);
                 cfg.OperationFilter<DefaultResponsesOperationFilter>();
                 cfg.OperationFilter<AuthorizationOperationFilter>();
+                cfg.OperationFilter<RouteRequirementOperationFilter>();
                 cfg.SchemaFilter<StronglyTypedIdSchemaFilter>();
                 cfg.SchemaFilter<FlagsEnumSchemaFilter>();
                 cfg.SchemaFilter<NullableReferenceSchemaFilter>();

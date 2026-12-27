@@ -219,7 +219,7 @@ Routes, scopes, events, requests, jobs and settings are written from the code by
 | Security headers | Configurable response headers from `securityHeaders.json`: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. |
 | Reverse proxy support | Forwarded headers honoured only from configured trusted networks. |
 | Request and response logging | Size-capped body logging with per-path redaction for tokens, OTP codes, registrations, store applications and warehouse connection credentials, and path exclusions. |
-| Feature management | `Microsoft.FeatureManagement` with targeting and variants, plus a `.RequireFeature(...)` endpoint filter. |
+| Feature management | `Microsoft.FeatureManagement` with targeting and variants, plus a `.RequireFeature(...)` endpoint filter. The API document names the feature on the operation. |
 | Health checks | Separate live, ready, startup and dependency probes. PostgreSQL, RabbitMQ and Redis (when configured) gate readiness. Keycloak is reported on the dependency probe only, and only in a process that runs the IAM module, so an outage never takes the whole API out of rotation. |
 
 ### Notifications and background work

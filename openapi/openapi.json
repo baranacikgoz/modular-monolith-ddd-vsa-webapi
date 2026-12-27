@@ -706,7 +706,10 @@
             }
           }
         },
-        "security": []
+        "security": [],
+        "x-required-features": [
+          "IAM.Captcha"
+        ]
       }
     },
     "/notifications/devices/current/push-token": {

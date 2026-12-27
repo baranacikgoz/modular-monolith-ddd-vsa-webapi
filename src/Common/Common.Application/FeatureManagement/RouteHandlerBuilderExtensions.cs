@@ -7,6 +7,8 @@ public static class RouteHandlerBuilderExtensions
 {
     public static RouteHandlerBuilder RequireFeature(this RouteHandlerBuilder builder, string featureName)
     {
-        return builder.AddEndpointFilter(new RequireFeatureFilter(featureName));
+        return builder
+            .WithMetadata(new RequiredFeature(featureName))
+            .AddEndpointFilter(new RequireFeatureFilter(featureName));
     }
 }

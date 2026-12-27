@@ -3,7 +3,8 @@ namespace ReferenceGenerators.Authorization;
 /// <summary>
 ///     Who may call what. The routes and the scope each one asks come from the API document, the permission behind every
 ///     scope and the roles it lets in come from the realm file. The two meet on the scope name, so the template's scopes and
-///     those of a product that forks it are both in the matrix whichever repository the tool runs in.
+///     those of a product that forks it are both in the matrix whichever repository the tool runs in. What a route asks beside
+///     a scope (<c>IRouteRequirement</c>) is listed too, in whatever kinds the API document names.
 /// </summary>
 internal sealed class AuthorizationMatrixGenerator(string openApiFile, string realmFile, string root) : IReferenceGenerator
 {
@@ -42,6 +43,7 @@ internal sealed class AuthorizationMatrixGenerator(string openApiFile, string re
                 .OrderBy(role => role.Name, StringComparer.Ordinal)
                 .ToList(),
             scopes,
+            RequirementsOf(operations),
             operations.Where(o => o.Anonymous).Select(o => o.Route).ToList(),
             operations.Where(o => !o.Anonymous && o.Scopes.Count == 0).Select(o => o.Route).ToList());
 
@@ -51,6 +53,17 @@ internal sealed class AuthorizationMatrixGenerator(string openApiFile, string re
             $"{scopes.Count} scopes ({withoutPermission} with no permission, {undeclared} asked by a route and not declared in the realm), {operations.Count} routes ({matrix.AnonymousRoutes.Count} anonymous, {matrix.RoutesWithoutScope.Count} signed-in only).";
 
         return new GeneratedReference(matrix, problems, summary);
+    }
+
+    private static List<RequirementEntry> RequirementsOf(IReadOnlyList<ApiOperation> operations)
+    {
+        return operations
+            .SelectMany(operation => operation.Requirements.Select(requirement => (requirement, operation.Route)))
+            .GroupBy(asked => asked.requirement, asked => asked.Route)
+            .OrderBy(group => group.Key.Kind, StringComparer.Ordinal)
+            .ThenBy(group => group.Key.Value, StringComparer.Ordinal)
+            .Select(group => new RequirementEntry(group.Key.Kind, group.Key.Value, group.ToList()))
+            .ToList();
     }
 
     private static ScopeEntry EntryOf(

@@ -269,6 +269,20 @@ public sealed class AuthorizationMatrixGeneratorTests : IDisposable
     }
 
     [Fact]
+    public void WhatARouteAsksBesideAScope_IsListedWithEveryRouteThatAsksIt()
+    {
+        var api = JsonNode.Parse(_defaultApi)!;
+        api["paths"]!["/orders"]!["post"]!["x-required-features"] = new JsonArray("Checkout", "Refunds");
+        api["paths"]!["/me"]!["get"]!["x-required-features"] = new JsonArray("Checkout");
+
+        var requirements = Matrix(Generate(api.ToJsonString(), Realm())).Requirements;
+
+        Assert.Equal([("features", "Checkout"), ("features", "Refunds")], requirements.Select(r => (r.Kind, r.Value)));
+        Assert.Equal([new RouteRef("GET", "/me"), new RouteRef("POST", "/orders")], requirements[0].Routes);
+        Assert.Equal([new RouteRef("POST", "/orders")], requirements[1].Routes);
+    }
+
+    [Fact]
     public void TheRoles_ListWhatTheyIncludeAllTheWayDown()
     {
         var roles = Matrix(Generate(_defaultApi, Realm())).Roles;

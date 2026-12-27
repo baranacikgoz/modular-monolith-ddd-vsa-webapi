@@ -6,6 +6,7 @@ internal sealed record AuthorizationMatrix(
     MatrixSources Sources,
     IReadOnlyList<RoleEntry> Roles,
     IReadOnlyList<ScopeEntry> Scopes,
+    IReadOnlyList<RequirementEntry> Requirements,
     IReadOnlyList<RouteRef> AnonymousRoutes,
     IReadOnlyList<RouteRef> RoutesWithoutScope);
 
@@ -35,6 +36,9 @@ internal sealed record PermissionEntry(string Name, string DecisionStrategy, IRe
 /// <param name="ApiKey">True when a key can be given the scope (a client role of the resource server stands for it).</param>
 /// <param name="Clients">Machine clients named by a policy.</param>
 internal sealed record HeldBy(IReadOnlyList<string> RealmRoles, bool ApiKey, IReadOnlyList<string> Clients);
+
+/// <summary>Something routes ask beside a scope, a feature flag for instance, and the routes that are closed without it.</summary>
+internal sealed record RequirementEntry(string Kind, string Value, IReadOnlyList<RouteRef> Routes);
 
 internal sealed record RouteRef(string Method, string Path);
 
