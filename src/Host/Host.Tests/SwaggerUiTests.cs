@@ -1,3 +1,5 @@
+using Asp.Versioning;
+using Asp.Versioning.Builder;
 using Common.Endpoints.Versioning;
 using Host.Swagger;
 using Microsoft.AspNetCore.Builder;
@@ -31,9 +33,9 @@ public class SwaggerUiTests
     public async Task Page_OfTheRunningHost_NamesTheDocumentOfEveryVersion()
     {
         await using var app = Build();
-        app.MapGet("v{version:apiVersion}/things", () => Results.Ok())
-            .WithApiVersionSet(app.GetApiVersionSet())
-            .MapToApiVersion(1);
+        var versions = app.NewApiVersionSet().HasApiVersion(new ApiVersion(1)).HasApiVersion(new ApiVersion(2)).Build();
+        app.MapGet("v{version:apiVersion}/things", () => Results.Ok()).WithApiVersionSet(versions).MapToApiVersion(1);
+        app.MapGet("v{version:apiVersion}/others", () => Results.Ok()).WithApiVersionSet(versions).MapToApiVersion(2);
         app.UseCustomSwagger(app.Environment);
         await app.StartAsync(TestContext.Current.CancellationToken);
 
@@ -41,6 +43,7 @@ public class SwaggerUiTests
             .GetStringAsync(new Uri("/swagger/index.js", UriKind.Relative), TestContext.Current.CancellationToken);
 
         Assert.Contains("/swagger/v1/swagger.json", script, StringComparison.Ordinal);
+        Assert.Contains("/swagger/v2/swagger.json", script, StringComparison.Ordinal);
     }
 
     private static WebApplication Build()
