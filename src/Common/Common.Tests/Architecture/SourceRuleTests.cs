@@ -130,6 +130,26 @@ public sealed partial class SourceRuleTests
         Assert.Empty(SolutionSources.FilesNaming("TagWith"));
     }
 
+    // The database shows a running statement by its text only, and one of ExecuteSql takes no tag: it starts with a
+    // comment that names its method.
+    [Fact]
+    public void RawStatements_NameTheMethodThatSendsThem()
+    {
+        var senders = SolutionSources.Production
+            .SelectMany(file => file.Root.DescendantNodes().OfType<IdentifierNameSyntax>())
+            .Where(name => name.Identifier.ValueText.StartsWith("ExecuteSql", StringComparison.Ordinal))
+            .Select(name => name.FirstAncestorOrSelf<MethodDeclarationSyntax>()!)
+            .Select(method => (
+                Name: $"{method.FirstAncestorOrSelf<TypeDeclarationSyntax>()!.Identifier.ValueText}.{method.Identifier.ValueText}",
+                Text: method.ToString()))
+            .ToList();
+
+        Assert.NotEmpty(senders);
+        Assert.Empty(senders
+            .Where(sender => !sender.Text.Contains($"-- {sender.Name}\n", StringComparison.Ordinal))
+            .Select(sender => sender.Name));
+    }
+
     [Fact]
     public void Aggregates_AreNotEventSourced()
     {
