@@ -4,7 +4,7 @@
 roles, clients, the `trusted-login` authentication flow, Authorization Services (resources,
 scopes, policies, permissions), the user profile schema and the dev/test seed users.
 
-It is imported by `docker compose` (dev), by `Testcontainers.Keycloak` (IAM and Host tests)
+It is imported by `docker compose` (dev), by the image of the IAM and Host tests (`test.Dockerfile`)
 and by the production `--import-realm` startup. Keycloak skips the import when the realm
 already exists, so a changed file only lands on a fresh database (dev: `rm -rf .containers/mm.keycloak`).
 

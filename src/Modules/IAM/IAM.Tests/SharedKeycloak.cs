@@ -11,17 +11,10 @@ namespace IAM.Tests;
 internal static class SharedKeycloak
 {
     private static readonly Lazy<Task<KeycloakContainer>> Instance =
-        new(StartAsync, LazyThreadSafetyMode.ExecutionAndPublication);
+        new(KeycloakTestImage.StartAsync, LazyThreadSafetyMode.ExecutionAndPublication);
 
     public static Task<KeycloakContainer> GetAsync()
     {
         return Instance.Value;
-    }
-
-    private static async Task<KeycloakContainer> StartAsync()
-    {
-        var container = new KeycloakBuilder(TestImages.Keycloak).WithRealm(TestPaths.RealmFile).Build();
-        await container.StartAsync();
-        return container;
     }
 }

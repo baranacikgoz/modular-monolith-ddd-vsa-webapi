@@ -15,6 +15,7 @@
     <PackageReference Include="NSubstitute"/>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp"/>
     <PackageReference Include="Testcontainers.PostgreSql"/>
+    <PackageReference Include="Testcontainers.Keycloak"/>
     <PackageReference Include="Testcontainers.LocalStack"/>
     <PackageReference Include="Testcontainers.Redis"/>
     <PackageReference Include="Respawn"/>
