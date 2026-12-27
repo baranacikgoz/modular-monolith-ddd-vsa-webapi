@@ -25,11 +25,13 @@ public sealed partial class OutboxMetricsJob(
         var db = scope.ServiceProvider.GetRequiredService<IOutboxDbContext>();
 
         var count = await db.OutboxMessages
+            .TagWithCallSite()
             .CountAsync(m => !m.IsProcessed && m.FailedOn == null && m.CreatedOn < cutoff, cancellationToken);
 
         OutboxTelemetry.SetLagCount(count);
 
         var stuckCount = await db.OutboxMessages
+            .TagWithCallSite()
             .CountAsync(m => !m.IsProcessed && m.FailedOn != null, cancellationToken);
 
         OutboxTelemetry.SetStuckCount(stuckCount);

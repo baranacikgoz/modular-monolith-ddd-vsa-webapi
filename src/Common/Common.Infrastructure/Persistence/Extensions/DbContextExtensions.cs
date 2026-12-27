@@ -75,6 +75,7 @@ public static class DbContextExtensions
 
         var query = auditLog
             .AsNoTracking()
+            .TagWithCallSite()
             .Where(e => e.AggregateId == id.Value && e.AggregateType == aggregateType);
 
         var totalCount = request.ShouldIncludeTotal ? await query.CountAsync(cancellationToken) : -1;

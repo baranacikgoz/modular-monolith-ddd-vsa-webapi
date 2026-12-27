@@ -26,7 +26,12 @@ internal static class StockPushLease
     public static async Task ReleaseAsync(IInventoryDbContext dbContext, WarehouseConnectionId connectionId)
     {
         var key = KeyOf(connectionId);
-        await dbContext.Database.ExecuteSqlAsync($"SELECT pg_advisory_unlock(hashtextextended({key}, 0))", CancellationToken.None);
+        await dbContext.Database.ExecuteSqlAsync(
+            $"""
+             -- StockPushLease.ReleaseAsync
+             SELECT pg_advisory_unlock(hashtextextended({key}, 0))
+             """,
+            CancellationToken.None);
     }
 
     /// <summary>Hashed to the lock's number in SQL; a key space of its own, so it cannot collide with another feature's lock.</summary>

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Common.Infrastructure.Outbound;
 using Common.Tests;
@@ -279,7 +280,8 @@ public class ReleaseTests(IntegrationTestWebAppFactory factory) : BaseIntegratio
         await using var scope = Factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<InventoryDbContext>();
 
-        Assert.Equal(1, await context.Database.ExecuteSqlAsync(sql));
+        Assert.Equal(1, await context.Database.ExecuteSqlAsync(
+            FormattableStringFactory.Create("-- another process\n" + sql.Format, sql.GetArguments()!)));
     }
 
     // The warehouse's answers and the connection's own refusals that leave the reservation as it was.

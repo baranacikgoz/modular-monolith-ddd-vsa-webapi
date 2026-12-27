@@ -31,6 +31,7 @@ internal static class StockCounterWriter
     {
         return dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
+             -- StockCounterWriter.AddCommittedAsync
              INSERT INTO "Inventory"."StoreDailyStockTotals" ("StoreId", "Day", "CommittedReservations", "CommittedUnits", "CreatedOn")
              VALUES ({storeId}, {day}, 1, {quantity}, {now})
              ON CONFLICT ("StoreId", "Day") DO UPDATE SET

@@ -39,6 +39,9 @@ internal sealed class ActState(string project, string test)
     /// <summary>The keys of the failed results made while the act was open, and of the errors it stored as data.</summary>
     public SortedSet<string> Refusals { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The queries the entry point ran without a tag, each once.</summary>
+    public SortedSet<string> UntaggedQueries { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Adds what the database now holds.</summary>
     public void Keep(Written written)
     {
@@ -240,6 +243,20 @@ internal sealed class ScenarioLog(ScenarioStore store)
         }
     }
 
+    /// <summary>A query ran that does not say who sent it (<see cref="ScenarioQueryTagInterceptor" />).</summary>
+    public void NoteUntagged(string query)
+    {
+        if (Current is not { } act)
+        {
+            return;
+        }
+
+        lock (act.Gate)
+        {
+            act.UntaggedQueries.Add(query);
+        }
+    }
+
     /// <summary>A call went through a listed interface (<see cref="OutboundRecording" />).</summary>
     public void NoteOutbound(string call)
     {
@@ -269,6 +286,11 @@ internal sealed class ScenarioLog(ScenarioStore store)
     private void End(ActState act)
     {
         Volatile.Write(ref _current, null);
+
+        foreach (var query in act.UntaggedQueries)
+        {
+            _violations.Enqueue($"'{act.Test}' ran a query without a tag, which needs TagWithCallSite(): {query}");
+        }
 
         if (act.EntryPoints == 0)
         {

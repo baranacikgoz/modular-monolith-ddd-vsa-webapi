@@ -126,6 +126,7 @@ public static partial class OutboxSaveHelper
 
                 const string InsertOutboxMessagesSql =
                     """
+                    -- OutboxSaveHelper
                     INSERT INTO "Outbox"."OutboxMessages" ("CreatedOn", "Event", "IsProcessed", "TraceId", "ParentSpanId")
                     SELECT c, e, false, ti, psi
                     FROM UNNEST({0}::timestamptz[], {1}::text[], {2}::text[], {3}::text[]) AS t(c, e, ti, psi)

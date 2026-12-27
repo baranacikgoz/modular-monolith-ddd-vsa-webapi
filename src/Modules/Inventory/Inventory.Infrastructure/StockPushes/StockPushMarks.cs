@@ -26,6 +26,7 @@ internal static class StockPushMarks
     {
         return dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
+             -- StockPushMarks.MarkAsync
              INSERT INTO "Inventory"."StockPushDirtyItems"
                  ("StockLevelId", "StoreId", "ProductId", "MarkVersion", "MarkedOn", "CreatedOn")
              VALUES ({stockLevelId.Value}, {storeId}, {productId}, nextval('"Inventory"."StockPushMarkVersions"'), {now}, {now})
@@ -128,6 +129,7 @@ internal static class StockPushMarks
 
         return dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
+             -- StockPushMarks.RecordRefusalAsync
              UPDATE "Inventory"."StockPushDirtyItems"
              SET "PushAttempts" = "PushAttempts" + 1, "LastErrorKey" = {key}, "LastModifiedOn" = {now}
              WHERE "StockLevelId" = {refused.StockLevelId.Value} AND "MarkVersion" = {refused.MarkVersion}
@@ -149,6 +151,7 @@ internal static class StockPushMarks
 
         return dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
+             -- StockPushMarks.RecordConfigurationFailureAsync
              UPDATE "Inventory"."StockPushDirtyItems"
              SET "PushAttempts" = "PushAttempts" + 1, "LastErrorKey" = {key}, "LastModifiedOn" = {now}
              WHERE "StoreId" = {storeId} AND "PushAttempts" < {maxAttempts}
@@ -172,6 +175,7 @@ internal static class StockPushMarks
 
         return dbContext.Database.ExecuteSqlInterpolatedAsync(
             $"""
+             -- StockPushMarks.ClearAsync
              DELETE FROM "Inventory"."StockPushDirtyItems" AS d
              USING unnest({ids}, {versions}) AS p("StockLevelId", "MarkVersion")
              WHERE d."StockLevelId" = p."StockLevelId" AND d."MarkVersion" = p."MarkVersion"

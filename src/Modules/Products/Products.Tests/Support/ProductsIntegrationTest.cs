@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using Common.Application.Storage;
 using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.Persistence.Outbox;
@@ -42,7 +43,8 @@ public abstract class ProductsIntegrationTest(IntegrationTestWebAppFactory facto
         using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ProductsDbContext>();
 
-        Assert.Equal(1, await context.Database.ExecuteSqlAsync(sql));
+        Assert.Equal(1, await context.Database.ExecuteSqlAsync(
+            FormattableStringFactory.Create("-- another process\n" + sql.Format, sql.GetArguments()!)));
     }
 
     public override async ValueTask InitializeAsync()

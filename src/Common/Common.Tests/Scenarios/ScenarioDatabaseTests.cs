@@ -320,6 +320,53 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
         Assert.Equal(refusals, recorded);
     }
 
+    [Theory]
+    [InlineData("query")]
+    [InlineData("first by another column")]
+    [InlineData("set-based")]
+    [InlineData("raw")]
+    public async Task Query_WithoutATag_IsAProblemOfTheAct(string kind)
+    {
+        var problems = await ProblemsOfAsync(async context =>
+        {
+            switch (kind)
+            {
+                case "query":
+                    await context.Shops.AnyAsync();
+                    break;
+                case "first by another column":
+                    var name = "First";
+                    await context.Shops.FirstOrDefaultAsync(s => s.Name == name);
+                    break;
+                case "set-based":
+                    await context.Shops.Where(s => s.Id == Guid.Empty).ExecuteDeleteAsync();
+                    break;
+                default:
+                    await context.Database.ExecuteSqlRawAsync("""UPDATE "Shops" SET "Name" = 'x' WHERE false""");
+                    break;
+            }
+        });
+
+        Assert.Contains("without a tag", Assert.Single(problems), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Query_WithATag_AndWhatCannotCarryOne_AreNoProblemOfTheAct()
+    {
+        var problems = await ProblemsOfAsync(async context =>
+        {
+            await context.Shops.TagWithCallSite().AnyAsync();
+            await context.Shops.TagWithCallSite().Where(s => s.Id == Guid.Empty).ExecuteDeleteAsync();
+            await context.Database.ExecuteSqlRawAsync("""-- close""" + "\n" + """UPDATE "Shops" SET "Name" = 'x' WHERE false""");
+            await context.Shops.FindAsync(Guid.NewGuid());
+            await context.Shops.TagWithCallSite().ExecuteUpdateAsync(set => set.SetProperty(s => s.Name, "Second"));
+            context.Add(NewShop(Guid.NewGuid()));
+            await context.SaveChangesAsync();
+        });
+
+        Assert.Empty(problems);
+    }
+
     private static Shop NewShop(Guid id) => new()
     {
         Id = id,
@@ -368,19 +415,30 @@ public sealed class ScenarioDatabaseTests(ScenarioDatabase database) : IClassFix
         return [.. record.GetProperty("rows").EnumerateArray().Select(r => r.GetString()!)];
     }
 
+    private async Task<IReadOnlyList<string>> ProblemsOfAsync(Func<ShopContext, Task> act)
+    {
+        var log = new ScenarioLog(new ScenarioStore(_root, update: true));
+        await RunAsync(log, act);
+        return log.Drain();
+    }
+
+    private async Task RunAsync(ScenarioLog log, Func<ShopContext, Task> act)
+    {
+        await using var context = Context(new ScenarioDatabaseRecorder(log));
+        using (log.Begin("Shop.Tests", "T"))
+        using (log.EnterEntry("sweep Shop"))
+        {
+            await act(context);
+        }
+    }
+
     private async Task<JsonElement> RecordOfAsync(Func<ShopContext, Task> act)
     {
         var log = new ScenarioLog(new ScenarioStore(_root, update: true));
-        await using (var context = Context(new ScenarioDatabaseRecorder(log)))
-        {
-            using (log.Begin("Shop.Tests", "T"))
-            using (log.EnterEntry("sweep Shop"))
-            {
-                await act(context);
-            }
-        }
+        await RunAsync(log, act);
 
-        Assert.Empty(log.Drain());
+        // What is recorded is told by the statement, whether or not it says who sent it.
+        Assert.DoesNotContain(log.Drain(), problem => !problem.Contains("without a tag", StringComparison.Ordinal));
         using var file = JsonDocument.Parse(
             await File.ReadAllTextAsync(Path.Combine(_root, "Shop.Tests", ScenarioStore.FileName("sweep Shop"))));
         return file.RootElement.GetProperty("scenarios")[0].Clone();

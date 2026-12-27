@@ -38,6 +38,7 @@ public sealed partial class OutboxCleanupJob(
                 .Where(m => (m.IsProcessed && m.ProcessedOn < cutoff)
                          || (m.FailedOn != null && m.FailedOn < cutoff))
                 .Take(batchSize)
+                .TagWithCallSite()
                 .ExecuteDeleteAsync(cancellationToken);
 
             if (deleted == 0)

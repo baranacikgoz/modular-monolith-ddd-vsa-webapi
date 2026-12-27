@@ -19,6 +19,7 @@ public class GetProductRequestHandler(IProductsDbContext dbContext)
         var productId = new ProductId(request.ProductId);
         var result = await dbContext.Products
             .AsNoTracking()
+            .TagWithCallSite()
             .Where(p => p.Id == productId)
             .Select(p => new { p.Name, StoreIsActive = p.Store.Status == StoreStatus.Active })
             .SingleOrDefaultAsync(cancellationToken);

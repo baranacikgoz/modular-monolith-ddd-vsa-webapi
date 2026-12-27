@@ -82,5 +82,6 @@ public sealed class InboxStore<TDbContext>(
         => db.Set<ProcessedMessage>()
             .Where(m => m.ProcessedOn < olderThan)
             .Take(batchSize)
+            .TagWithCallSite()
             .ExecuteDeleteAsync(cancellationToken);
 }
