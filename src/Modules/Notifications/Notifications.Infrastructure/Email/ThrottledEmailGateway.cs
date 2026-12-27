@@ -57,15 +57,11 @@ internal sealed class ThrottledEmailGateway(
 
         addressPlace.Keep();
         globalPlace.Keep();
-        var result = await decoree.SendAsync(message, cancellationToken);
-
-        if (result.IsFailure)
+        return await decoree.SendAsync(message, cancellationToken).TapFailureAsync(async _ =>
         {
             await addressPlace.GiveBackAsync();
             await globalPlace.GiveBackAsync();
-        }
-
-        return result;
+        });
     }
 
     private static string Hash(string normalizedAddress) =>

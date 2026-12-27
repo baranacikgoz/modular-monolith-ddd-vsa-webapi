@@ -19,6 +19,13 @@ public sealed partial class SourceRuleTests
         "src/Common/Common.Application/Extensions/StringLocalizerExtensions.cs"
     };
 
+    // Module files that may ask a result whether it failed. Extended the same way.
+    private static readonly HashSet<string> _branchingFiles = new(StringComparer.Ordinal)
+    {
+        // Saves an attempt marker before the call to the warehouse and the outcome after it.
+        "src/Modules/Inventory/Inventory.Endpoints/StockReservations/v1/Release/Endpoint.cs"
+    };
+
     [Fact]
     public void TheScan_ReadsTheProductionSources()
     {
@@ -41,6 +48,15 @@ public sealed partial class SourceRuleTests
     public void Texts_AreReadThroughTheResxLocalizer()
     {
         var offenders = SolutionSources.FilesNaming("IStringLocalizer").Where(name => !_localizerFiles.Contains(name));
+
+        Assert.Empty(offenders);
+    }
+
+    [Fact]
+    public void Modules_ChainResultsInsteadOfBranchingOnThem()
+    {
+        var offenders = SolutionSources.FilesNaming("IsFailure")
+            .Where(name => name.StartsWith("src/Modules/", StringComparison.Ordinal) && !_branchingFiles.Contains(name));
 
         Assert.Empty(offenders);
     }

@@ -51,12 +51,9 @@ internal static class Endpoint
             return Result.Success;
         }
 
-        var user = await adminClient.GetUserAsync(id, cancellationToken);
-        if (user.IsFailure)
-        {
-            return user.Error!.Key == nameof(Error.NotFound) ? ApiKeyErrors.ApiKeyUserNotUsable : user.Error;
-        }
-
-        return user.Value!.Enabled ? Result.Success : ApiKeyErrors.ApiKeyUserNotUsable;
+        var found = await adminClient.GetUserAsync(id, cancellationToken);
+        return found.Match(
+            onSuccess: user => user.Enabled ? Result.Success : ApiKeyErrors.ApiKeyUserNotUsable,
+            onFailure: Result (error) => error.Key == nameof(Error.NotFound) ? ApiKeyErrors.ApiKeyUserNotUsable : error);
     }
 }

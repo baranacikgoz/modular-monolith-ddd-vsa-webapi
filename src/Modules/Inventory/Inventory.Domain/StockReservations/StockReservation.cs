@@ -295,13 +295,8 @@ public class StockReservation : AggregateRoot<StockReservationId>
             throw new ArgumentOutOfRangeException(nameof(reported), reported, "A provider cannot report this status.");
         }
 
-        var applied = ApplyProviderStatus(reported, providerReference, utcNow);
-        if (!applied.IsFailure)
-        {
-            RecordProviderEventTime(occurredOn, utcNow);
-        }
-
-        return applied;
+        return ApplyProviderStatus(reported, providerReference, utcNow)
+            .Tap(() => RecordProviderEventTime(occurredOn, utcNow));
     }
 
     /// <summary>
@@ -383,15 +378,13 @@ public class StockReservation : AggregateRoot<StockReservationId>
 
         var moved = target == Status ? Result.Success : MoveTo(target, providerReference, utcNow);
 
-        if (moved.IsFailure)
-        {
-            IsReadOnly = true;
-            ProviderStatus = previousProviderStatus;
-            return moved;
-        }
-
-        RaiseEvent(@event);
-        return Result.Success;
+        return moved
+            .TapFailure(_ =>
+            {
+                IsReadOnly = true;
+                ProviderStatus = previousProviderStatus;
+            })
+            .Tap(() => RaiseEvent(@event));
     }
 
     /// <summary>Keeps the provider's timestamp of an applied delivery; one that is not newer than the kept stamp changes nothing.</summary>

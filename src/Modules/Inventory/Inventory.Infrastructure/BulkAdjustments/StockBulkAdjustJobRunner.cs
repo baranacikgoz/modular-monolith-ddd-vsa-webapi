@@ -147,8 +147,7 @@ public sealed partial class StockBulkAdjustJobRunner(
     {
         var parsed = batch.Select(row => (row.RowNumber, Parsed: RowParser.Parse(row))).ToList();
         var productIds = parsed
-            .Where(p => !p.Parsed.IsFailure)
-            .Select(p => p.Parsed.Value!.ProductId)
+            .SelectMany(p => p.Parsed.Match<AdjustmentRow, DefaultIdType[]>(row => [row.ProductId], _ => []))
             .Distinct()
             .ToList();
 

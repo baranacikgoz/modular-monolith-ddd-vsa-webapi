@@ -1,6 +1,7 @@
 using Common.Application.EventBus;
 using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
+using Common.Domain.ResultMonad;
 using Common.IntegrationEvents;
 using Inventory.Application.Persistence;
 using Inventory.Domain.StockReservations;
@@ -29,13 +30,9 @@ public sealed partial class ReconcileStockReleaseHandler(
     {
         var outcome = await reconciler.ReconcileAsync(new StockReservationId(@event.ReservationId), cancellationToken);
 
-        if (outcome.IsFailure)
-        {
-            LogNotReconciled(logger, @event.ReservationId, outcome.Error!.Key);
-            return;
-        }
-
-        LogReconciled(logger, @event.ReservationId, outcome.Value);
+        outcome
+            .Tap(reached => LogReconciled(logger, @event.ReservationId, reached))
+            .TapFailure(error => LogNotReconciled(logger, @event.ReservationId, error.Key));
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Release of reservation {ReservationId} reconciled: {Outcome}.")]

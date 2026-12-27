@@ -182,17 +182,9 @@ public sealed partial class ProductImportJobRunner(
         ProductImportJob job, SheetRow[] batch, List<ProductImportRowError> storedErrors, CancellationToken cancellationToken)
     {
         var parsed = batch.Select(row => (row.RowNumber, Parsed: RowParser.Parse(row))).ToList();
-        var names = parsed
-            .Where(p => !p.Parsed.IsFailure)
-            .Select(p => p.Parsed.Value!.Name)
-            .Distinct()
-            .ToList();
-
-        var skus = parsed
-            .Where(p => !p.Parsed.IsFailure && p.Parsed.Value!.Sku is not null)
-            .Select(p => p.Parsed.Value!.Sku!)
-            .Distinct()
-            .ToList();
+        var readable = parsed.SelectMany(p => p.Parsed.Match<ProductRow, ProductRow[]>(row => [row], _ => [])).ToList();
+        var names = readable.Select(row => row.Name).Distinct().ToList();
+        var skus = readable.Select(row => row.Sku).OfType<string>().Distinct().ToList();
 
         // One bounded IN per batch, by name and by SKU. Names are not unique in the table, so every product of a name is
         // loaded and a row that matches several is rejected; a SKU is unique per store, so it names at most one product.

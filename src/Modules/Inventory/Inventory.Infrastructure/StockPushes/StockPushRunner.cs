@@ -177,24 +177,28 @@ public sealed partial class StockPushRunner(
         IWarehouseGateway gateway, IReadOnlyList<DirtyStock> items, List<StockLevelId> refused, CancellationToken cancellationToken)
     {
         var sent = await SendAsync(gateway, items, cancellationToken);
-        if (!sent.IsFailure)
-        {
-            await StockPushMarks.ClearAsync(
-                dbContext, [.. items.Select(m => new PushedMark(m.StockLevelId, m.MarkVersion))], cancellationToken);
-            InventoryTelemetry.StockPushItemsSent.Add(items.Count);
-            return Result.Success;
-        }
+        return await sent.Match(
+            onSuccess: async _ =>
+            {
+                await StockPushMarks.ClearAsync(
+                    dbContext, [.. items.Select(m => new PushedMark(m.StockLevelId, m.MarkVersion))], cancellationToken);
+                InventoryTelemetry.StockPushItemsSent.Add(items.Count);
+                return Result.Success;
+            },
+            onFailure: error => WarehouseRefusedTheItems(error)
+                ? IsolateRefusalAsync(gateway, items, error, refused, cancellationToken)
+                : Task.FromResult(Result.Failure(error)));
+    }
 
-        if (!WarehouseRefusedTheItems(sent.Error!))
-        {
-            return sent.Error!;
-        }
-
+    private async Task<Result> IsolateRefusalAsync(
+        IWarehouseGateway gateway, IReadOnlyList<DirtyStock> items, Error refusal, List<StockLevelId> refused,
+        CancellationToken cancellationToken)
+    {
         if (items.Count == 1)
         {
             var single = items[0];
             await StockPushMarks.RecordRefusalAsync(
-                dbContext, new PushedMark(single.StockLevelId, single.MarkVersion), sent.Error!.Key, timeProvider.GetUtcNow(), cancellationToken);
+                dbContext, new PushedMark(single.StockLevelId, single.MarkVersion), refusal.Key, timeProvider.GetUtcNow(), cancellationToken);
             refused.Add(single.StockLevelId);
             InventoryTelemetry.StockPushItemsRefused.Add(1);
             return Result.Success;

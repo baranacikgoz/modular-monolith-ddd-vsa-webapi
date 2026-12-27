@@ -1,6 +1,7 @@
 using Common.Application.EventBus;
 using Common.Application.Options;
 using Common.Application.Persistence.Inbox;
+using Common.Domain.ResultMonad;
 using Common.Infrastructure.Persistence.Extensions;
 using Common.IntegrationEvents;
 using Inventory.Application.Persistence;
@@ -44,21 +45,26 @@ public sealed partial class MarkStoreStockForPushHandler(
             .Select(c => new { c.StoreId })
             .SingleAsResultAsync(nameof(WarehouseConnection), cancellationToken);
 
-        if (connection.IsFailure)
-        {
-            LogNothingToMark(logger, @event.ConnectionId);
-            return;
-        }
+        await connection.Match(
+            onSuccess: found => MarkAndQueuePushAsync(@event.ConnectionId, found.StoreId, cancellationToken),
+            onFailure: _ =>
+            {
+                LogNothingToMark(logger, @event.ConnectionId);
+                return Task.CompletedTask;
+            });
+    }
 
-        var marked = await MarkStoreAsync(connection.Value!.StoreId, cancellationToken);
+    private async Task MarkAndQueuePushAsync(DefaultIdType connectionId, DefaultIdType storeId, CancellationToken cancellationToken)
+    {
+        var marked = await MarkStoreAsync(storeId, cancellationToken);
         if (marked > 0)
         {
-            outbox.Collect(new StockPushDueIntegrationEvent(@event.ConnectionId));
+            outbox.Collect(new StockPushDueIntegrationEvent(connectionId));
         }
 
         // Commits the queued push together with the inbox row the base class tracked before this method ran.
         await dbContext.SaveChangesAsync(cancellationToken);
-        LogMarked(logger, @event.ConnectionId, marked);
+        LogMarked(logger, connectionId, marked);
     }
 
     /// <summary>Walks the store in id order until a page comes back short. Returns how many stock levels were marked.</summary>

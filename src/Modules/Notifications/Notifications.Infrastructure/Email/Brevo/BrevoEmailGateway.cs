@@ -50,7 +50,7 @@ internal sealed partial class BrevoEmailGateway(
         };
 
         var result = await SendCoreAsync(body, cancellationToken).TapActivityAsync(activity);
-        NotificationsTelemetry.RecordEmailSent(result.IsFailure ? result.Error!.Key : "Sent");
+        NotificationsTelemetry.RecordEmailSent(result.Match(() => "Sent", error => error.Key));
         return result;
     }
 

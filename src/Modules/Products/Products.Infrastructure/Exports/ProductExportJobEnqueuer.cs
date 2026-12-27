@@ -37,13 +37,18 @@ public sealed class ProductExportJobEnqueuer(
         outbox.Collect(new ProductExportRequestedIntegrationEvent(job.Id.Value));
 
         var saved = await dbContext.SaveChangesDetectingUniqueViolationAsync(ProductExportErrors.AlreadyQueued, cancellationToken);
-        if (!saved.IsFailure)
-        {
-            return job.Id;
-        }
+        return await saved.Match(
+            onSuccess: () => Task.FromResult<Result<ProductExportJobId>>(job.Id),
+            onFailure: _ => FollowTheWinnerAsync(requestedBy, job, cancellationToken));
+    }
 
-        // Lost the race on the active-job index. The failed save dropped the collected event with the row, so only the
-        // entity is detached.
+    /// <summary>
+    ///     Lost the race on the active-job index. The failed save dropped the collected event with the row, so only the
+    ///     entity is detached.
+    /// </summary>
+    private async Task<Result<ProductExportJobId>> FollowTheWinnerAsync(
+        ApplicationUserId requestedBy, ProductExportJob job, CancellationToken cancellationToken)
+    {
         dbContext.Entry(job).State = EntityState.Detached;
 
         var winner = await FindActiveAsync(requestedBy, cancellationToken);

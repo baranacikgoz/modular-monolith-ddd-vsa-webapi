@@ -222,6 +222,35 @@ public static class SyncExtensions
         return result;
     }
 
+    /// <summary>
+    ///     Does what a failure leaves to do (put something back, write a log line, count it) and gives the failure on as it
+    ///     was. A success passes by.
+    /// </summary>
+    public static Result TapFailure(
+        this Result result,
+        Action<Error> action)
+    {
+        if (result.IsFailure)
+        {
+            action(result.Error!);
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc cref="TapFailure(Result,Action{Error})" />
+    public static Result<TCurrent> TapFailure<TCurrent>(
+        this Result<TCurrent> result,
+        Action<Error> action)
+    {
+        if (result.IsFailure)
+        {
+            action(result.Error!);
+        }
+
+        return result;
+    }
+
     public static Result<TOut> Map<TIn, TOut>(
         this Result<TIn> result,
         Func<TIn, TOut> mapperFunc)
@@ -711,6 +740,29 @@ public static class AsyncExtensions
         func(result.Value!);
 
         return result;
+    }
+
+    /// <inheritdoc cref="SyncExtensions.TapFailure(Result,Action{Error})" />
+    public static async Task<Result> TapFailureAsync(
+        this Result result,
+        Func<Error, Task> func)
+    {
+        if (result.IsFailure)
+        {
+            await func(result.Error!).ConfigureAwait(false);
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc cref="SyncExtensions.TapFailure(Result,Action{Error})" />
+    public static async Task<Result> TapFailureAsync(
+        this Task<Result> resultTask,
+        Func<Error, Task> func)
+    {
+        var result = await resultTask.ConfigureAwait(false);
+
+        return await result.TapFailureAsync(func).ConfigureAwait(false);
     }
 
     public static async Task<Result<TCurrent>> TapWhenAsync<TCurrent>(

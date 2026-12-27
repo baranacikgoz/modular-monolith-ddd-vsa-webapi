@@ -60,7 +60,7 @@ internal sealed partial class NetGsmSmsGateway(
         };
 
         var result = await SendCoreAsync(body, cancellationToken).TapActivityAsync(activity);
-        NotificationsTelemetry.RecordSmsSent(message.Category.ToString(), result.IsFailure ? result.Error!.Key : "Sent");
+        NotificationsTelemetry.RecordSmsSent(message.Category.ToString(), result.Match(() => "Sent", error => error.Key));
         return result;
     }
 

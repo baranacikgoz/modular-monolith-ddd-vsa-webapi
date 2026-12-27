@@ -119,7 +119,7 @@ This architecture removes "extract later" from the equation entirely, because th
 
 **Why:** Imperative early-return chains require reading every branch to understand the happy path. The functional pipeline makes the happy path the linear reading of the chain. Errors propagate automatically, a failed step short-circuits the rest of the chain without explicit checks at each step. The result is code where the reader understands the domain operation first and the error handling second.
 
-**Where it stops:** two cases stay imperative, and each is explained in the endpoint's own documentation. A compensation after a failed external call, and a flow that must save once before an external call and again after it, because the attempt marker has to be durable before the network call (see `Inventory.Endpoints/StockReservations/v1/Release`).
+**Where it stops:** one case stays imperative, and it is explained in the endpoint's own documentation: a flow that must save once before an external call and again after it, because the attempt marker has to be durable before the network call (see `Inventory.Endpoints/StockReservations/v1/Release`). A compensation after a failed call is a step of the chain like any other (`TapFailure`).
 
 ---
 

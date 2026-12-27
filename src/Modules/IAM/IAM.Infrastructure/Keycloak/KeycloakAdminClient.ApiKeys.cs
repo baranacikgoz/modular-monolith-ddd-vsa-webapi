@@ -396,11 +396,8 @@ internal sealed partial class KeycloakAdminClient : IKeycloakApiKeyStore
             UserId(serviceAccount) ?? throw new HttpRequestException("Keycloak returned a non-UUID service account id."),
             new UpdateKeycloakUser(shown.Length > 0 ? shown : keyId, ServiceAccountLastName),
             cancellationToken);
-        if (named.IsFailure)
-        {
-            throw new HttpRequestException(
-                $"Keycloak refused the service account's name: {named.Error!.Key}.", inner: null, named.Error.StatusCode);
-        }
+        named.TapFailure(error => throw new HttpRequestException(
+            $"Keycloak refused the service account's name: {error.Key}.", inner: null, error.StatusCode));
     }
 
     /// <summary>

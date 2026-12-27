@@ -134,13 +134,9 @@ internal static partial class Endpoint
             throw;
         }
 
-        if (saved.IsFailure)
-        {
-            await DeprovisionAsync(store.OwnerId, deprovisionClient, logger);
-            return saved.Error!;
-        }
-
-        return store;
+        return await saved
+            .TapFailureAsync(_ => DeprovisionAsync(store.OwnerId, deprovisionClient, logger))
+            .MapAsync(() => store);
     }
 
     // CancellationToken.None: the request may already be cancelled, which is often why the save failed. A compensation

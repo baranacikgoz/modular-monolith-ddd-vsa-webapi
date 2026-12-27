@@ -57,17 +57,22 @@ public sealed partial class ProductImportJobEnqueuer(
         outbox.Collect(new ProductImportRequestedIntegrationEvent(jobId.Value));
 
         var saved = await dbContext.SaveChangesDetectingUniqueViolationAsync(ProductImportErrors.AlreadyQueued, cancellationToken);
-        if (!saved.IsFailure)
-        {
-            return jobId;
-        }
+        return await saved.Match(
+            onSuccess: () => Task.FromResult<Result<ProductImportJobId>>(jobId),
+            onFailure: _ => FollowTheWinnerAsync(requestedBy, job, cancellationToken));
+    }
 
-        // Lost the race on a unique index. The failed save dropped the collected event with the row, so only the entity
-        // is detached and the file this attempt stored is removed.
+    /// <summary>
+    ///     Lost the race on a unique index. The failed save dropped the collected event with the row, so only the entity is
+    ///     detached and the file this attempt stored is removed.
+    /// </summary>
+    private async Task<Result<ProductImportJobId>> FollowTheWinnerAsync(
+        ApplicationUserId requestedBy, ProductImportJob job, CancellationToken cancellationToken)
+    {
         dbContext.Entry(job).State = EntityState.Detached;
-        await DeleteUploadAsync(objectKey);
+        await DeleteUploadAsync(job.ObjectKey);
 
-        var winner = await FindExistingAsync(requestedBy, clientRequestId, cancellationToken);
+        var winner = await FindExistingAsync(requestedBy, job.ClientRequestId, cancellationToken);
         return winner is { } winnerId ? Result<ProductImportJobId>.Success(winnerId) : ProductImportErrors.AlreadyQueued;
     }
 

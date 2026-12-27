@@ -1,6 +1,6 @@
-using System.Globalization;
 using Common.Application.Caching;
 using Common.Application.Options;
+using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Microsoft.Extensions.Options;
@@ -8,6 +8,7 @@ using Notifications.Application.Otp;
 using Notifications.Application.Quotas;
 using Notifications.Application.Sms;
 using Notifications.Infrastructure.Telemetry;
+using System.Globalization;
 
 namespace Notifications.Infrastructure.InterModuleRequestHandlers;
 
@@ -70,21 +71,21 @@ public sealed class SendPhoneOtpRequestHandler(
         var message = string.Format(CultureInfo.InvariantCulture, template, otp);
         resendPlace.Keep();
         phonePlace.Keep();
-        var sendResult = await smsGateway.SendAsync(
-            new SmsMessage(request.PhoneNumber, message, SmsCategory.Transactional), cancellationToken);
+        var sent = await smsGateway
+            .SendAsync(new SmsMessage(request.PhoneNumber, message, SmsCategory.Transactional), cancellationToken)
+            .TapFailureAsync(async _ =>
+            {
+                // A failed send must not lock the user out: the stored-but-undelivered OTP simply expires on its own.
+                await resendPlace.GiveBackAsync();
+                await phonePlace.GiveBackAsync();
+            });
 
-        if (sendResult.IsFailure)
-        {
-            // A failed send must not lock the user out: the stored-but-undelivered OTP simply expires on its own.
-            await resendPlace.GiveBackAsync();
-            await phonePlace.GiveBackAsync();
-            var outcome = sendResult.Error!.Key == SmsErrors.Throttled.Key
-                ? SmsOtpDispatchOutcome.Throttled
-                : SmsOtpDispatchOutcome.ProviderUnavailable;
-            return new SendPhoneOtpResponse(outcome);
-        }
-
-        NotificationsTelemetry.RecordOtpSent(request.Purpose);
-        return new SendPhoneOtpResponse(SmsOtpDispatchOutcome.Sent);
+        return new SendPhoneOtpResponse(sent
+            .Tap(() => NotificationsTelemetry.RecordOtpSent(request.Purpose))
+            .Match(
+                onSuccess: () => SmsOtpDispatchOutcome.Sent,
+                onFailure: error => error.Key == SmsErrors.Throttled.Key
+                    ? SmsOtpDispatchOutcome.Throttled
+                    : SmsOtpDispatchOutcome.ProviderUnavailable));
     }
 }

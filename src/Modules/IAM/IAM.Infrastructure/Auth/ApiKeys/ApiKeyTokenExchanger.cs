@@ -1,9 +1,6 @@
-using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.RateLimiting;
 using Common.Application.Auth;
 using Common.Application.Options;
+using Common.Domain.ResultMonad;
 using Common.Domain.StronglyTypedIds;
 using IAM.Application.Keycloak;
 using IAM.Domain.Errors;
@@ -12,6 +9,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.RateLimiting;
 
 namespace IAM.Infrastructure.Auth.ApiKeys;
 
@@ -107,14 +108,19 @@ public sealed partial class ApiKeyTokenExchanger : IDisposable
         var tokenClient = requestServices.GetRequiredService<IKeycloakTokenClient>();
         var granted = await tokenClient.ClientCredentialsAsync(
             ApiKeyClients.ClientIdPrefix + keyId, secret, cancellationToken);
-        if (granted.IsFailure)
-        {
-            return granted.Error!.Key == IdentityErrors.InvalidCredentials.Key
+        return await granted.Match(
+            onSuccess: accessToken => AcceptAsync(keyId, hash, accessToken, now, requestServices, cancellationToken),
+            onFailure: error => Task.FromResult(error.Key == IdentityErrors.InvalidCredentials.Key
                 ? Reject(clientAddress)
-                : new ApiKeyExchange(ApiKeyExchangeStatus.Unavailable);
-        }
+                : new ApiKeyExchange(ApiKeyExchangeStatus.Unavailable)));
+    }
 
-        var accessToken = granted.Value!;
+    /// <summary>Keycloak knows the key. It is still refused once it ran out or the account it acts for may not be used.</summary>
+    private async Task<ApiKeyExchange> AcceptAsync(
+        string keyId, byte[] keyHash, string accessToken, DateTimeOffset now, IServiceProvider requestServices,
+        CancellationToken cancellationToken)
+    {
+        var options = _keycloakOptions.Value;
         var token = new JsonWebToken(accessToken);
 
         var until = Earliest(now.AddSeconds(options.ApiKeyTokenCacheSeconds), new DateTimeOffset(token.ValidTo, TimeSpan.Zero));
@@ -136,7 +142,7 @@ public sealed partial class ApiKeyTokenExchanger : IDisposable
             return new ApiKeyExchange(ApiKeyExchangeStatus.Rejected);
         }
 
-        _tokens.Set(keyId, new CachedApiKeyToken(hash, accessToken, until));
+        _tokens.Set(keyId, new CachedApiKeyToken(keyHash, accessToken, until));
         return new ApiKeyExchange(ApiKeyExchangeStatus.Exchanged, accessToken);
     }
 
@@ -159,7 +165,7 @@ public sealed partial class ApiKeyTokenExchanger : IDisposable
         }
 
         var user = await requestServices.GetRequiredService<IKeycloakAdminClient>().GetUserAsync(id, cancellationToken);
-        return !user.IsFailure && user.Value!.Enabled;
+        return user.Match(onSuccess: account => account.Enabled, onFailure: _ => false);
     }
 
     private static DateTimeOffset Earliest(DateTimeOffset first, DateTimeOffset second) => first < second ? first : second;

@@ -1,5 +1,6 @@
 using Common.Application.Caching;
 using Common.Application.Options;
+using Common.Domain.ResultMonad;
 using Common.InterModuleRequests.Contracts;
 using Common.InterModuleRequests.Notifications;
 using Microsoft.Extensions.Options;
@@ -76,20 +77,19 @@ public sealed class SendEmailOtpRequestHandler(
             template.TextBody?.Replace("{0}", otp, StringComparison.Ordinal));
         resendPlace.Keep();
         emailPlace.Keep();
-        var sendResult = await emailGateway.SendAsync(message, cancellationToken);
-
-        if (sendResult.IsFailure)
+        var sent = await emailGateway.SendAsync(message, cancellationToken).TapFailureAsync(async _ =>
         {
             // A failed send must not lock the user out: the stored-but-undelivered OTP simply expires on its own.
             await resendPlace.GiveBackAsync();
             await emailPlace.GiveBackAsync();
-            var outcome = sendResult.Error!.Key == EmailErrors.Throttled.Key
-                ? EmailOtpDispatchOutcome.Throttled
-                : EmailOtpDispatchOutcome.ProviderUnavailable;
-            return new SendEmailOtpResponse(outcome);
-        }
+        });
 
-        NotificationsTelemetry.RecordOtpSent(request.Purpose);
-        return new SendEmailOtpResponse(EmailOtpDispatchOutcome.Sent);
+        return new SendEmailOtpResponse(sent
+            .Tap(() => NotificationsTelemetry.RecordOtpSent(request.Purpose))
+            .Match(
+                onSuccess: () => EmailOtpDispatchOutcome.Sent,
+                onFailure: error => error.Key == EmailErrors.Throttled.Key
+                    ? EmailOtpDispatchOutcome.Throttled
+                    : EmailOtpDispatchOutcome.ProviderUnavailable));
     }
 }

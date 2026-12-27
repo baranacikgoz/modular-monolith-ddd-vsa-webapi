@@ -48,15 +48,11 @@ internal sealed class ThrottledSmsGateway(
 
         phonePlace.Keep();
         globalPlace.Keep();
-        var result = await decoree.SendAsync(message, cancellationToken);
-
-        if (result.IsFailure)
+        return await decoree.SendAsync(message, cancellationToken).TapFailureAsync(async _ =>
         {
             await phonePlace.GiveBackAsync();
             await globalPlace.GiveBackAsync();
-        }
-
-        return result;
+        });
     }
 
     private static string Hash(string phoneNumber) =>

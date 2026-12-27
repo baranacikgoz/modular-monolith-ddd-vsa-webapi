@@ -82,17 +82,9 @@ public sealed class StockReleaseReconciler(
         try
         {
             var answer = await gateway.ReconcileReleaseAsync(reservationId, cancellationToken);
-            if (!answer.IsFailure)
-            {
-                return true;
-            }
-
-            if (answer.Error!.Key == nameof(Error.NotFound))
-            {
-                return false;
-            }
-
-            return answer.Error;
+            return answer.Match(
+                onSuccess: _ => Result<bool>.Success(true),
+                onFailure: error => error.Key == nameof(Error.NotFound) ? Result<bool>.Success(false) : error);
         }
         catch (WarehouseOutcomeUnknownException)
         {
