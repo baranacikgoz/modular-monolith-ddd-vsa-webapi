@@ -27,7 +27,7 @@ public sealed partial class OutboxProcessor(
         // Gate at runtime (not registration) so IsProcessor honours the fully-merged configuration,
         // including overrides supplied by tests. Integration test factories set IsProcessor = false to
         // keep this BackgroundService from opening "FOR UPDATE" transactions on OutboxMessages that
-        // would otherwise deadlock Respawn's between-test reset. Outbox.Tests opts back in.
+        // would otherwise deadlock the reset between two tests. Outbox.Tests opts back in.
         if (!options.Value.IsProcessor)
         {
             LogProcessorDisabled(logger);

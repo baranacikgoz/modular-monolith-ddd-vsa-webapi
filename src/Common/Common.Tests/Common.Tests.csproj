@@ -18,7 +18,6 @@
     <PackageReference Include="Testcontainers.Keycloak"/>
     <PackageReference Include="Testcontainers.LocalStack"/>
     <PackageReference Include="Testcontainers.Redis"/>
-    <PackageReference Include="Respawn"/>
     <PackageReference Include="xunit.v3"/>
     <PackageReference Include="NetArchTest.Rules" />
     <PackageReference Include="xunit.runner.visualstudio">

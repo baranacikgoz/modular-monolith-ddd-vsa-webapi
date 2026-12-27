@@ -6,6 +6,7 @@ using Common.Domain.StronglyTypedIds;
 using Common.Infrastructure.EventBus;
 using Common.Infrastructure.Persistence;
 using Common.IntegrationEvents;
+using Common.Tests;
 using Common.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,8 +18,6 @@ using Npgsql;
 using NSubstitute;
 using Outbox.Persistence;
 using Outbox.Telemetry;
-using Respawn;
-using Respawn.Graph;
 using Xunit;
 
 #pragma warning disable CA1707
@@ -31,12 +30,12 @@ namespace Outbox.Tests;
 public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFactory>, IAsyncLifetime
 {
     // This class doesn't inherit BaseIntegrationTest (it needs its own single-purpose factory, not the
-    // shared IntegrationTestCollection one), so it doesn't get that base's per-test Respawn reset for free.
+    // shared IntegrationTestCollection one), so it doesn't get that base's per-test reset for free.
     // Without it, messages left behind by one test (e.g. released/retried rows) leak into a later test's
     // claim batch (ORDER BY CreatedOn LIMIT batchSize has no per-test filter) and skew its
     // RetryCount/consecutiveFailures assertions. Scoped to the Outbox schema only: this class never
     // touches any other module's tables.
-    private static Respawner? _respawner;
+    private static DatabaseReset? _databaseReset;
 
     private readonly OutboxProcessorTestFactory _factory;
 
@@ -54,24 +53,11 @@ public sealed class OutboxProcessorTests : IClassFixture<OutboxProcessorTestFact
 
     public async ValueTask InitializeAsync()
     {
-        if (_respawner == null)
-        {
-            await using var conn = new NpgsqlConnection(_factory.ConnectionString);
-            await conn.OpenAsync();
-
-            _respawner = await Respawner.CreateAsync(conn,
-                new RespawnerOptions
-                {
-                    DbAdapter = DbAdapter.Postgres,
-                    SchemasToInclude = new[] { "Outbox" },
-                    TablesToIgnore = new[] { new Table("__EFMigrationsHistory") }
-                });
-        }
-
         await using var connection = new NpgsqlConnection(_factory.ConnectionString);
         await connection.OpenAsync();
 
-        await _respawner.ResetAsync(connection);
+        _databaseReset ??= await DatabaseReset.CreateAsync(connection, "Outbox");
+        await _databaseReset.RunAsync(connection);
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

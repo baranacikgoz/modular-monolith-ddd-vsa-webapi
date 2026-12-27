@@ -18,7 +18,7 @@ internal static partial class Setup
 
         // Integration tests run with no RabbitMQ broker. Against a real broker the bus blocks while the
         // OutboxProcessor publishes inside an open transaction holding "FOR UPDATE" locks on OutboxMessages,
-        // so Respawn's between-test DELETE deadlocks and times out. The in-memory transport delivers in-process,
+        // so the reset between two tests deadlocks and times out. The in-memory transport delivers in-process,
         // keeping publish/consume real (no mocking) while removing the broker dependency entirely.
         var useInMemoryTransport = configuration.GetValue<bool>("MassTransitOptions:UseInMemoryTransport");
 

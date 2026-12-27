@@ -97,7 +97,7 @@ public class GlobalRateLimiterPartitionTests
 
     private static async Task<HostTestFactory> StartAsync(int limit)
     {
-        var factory = new HostTestFactory().WithGlobalRateLimit(limit, periodInMs: 60_000);
+        var factory = new HostTestFactory().WithModules("Inventory").WithGlobalRateLimit(limit, periodInMs: 60_000);
         await factory.InitializeAsync();
         return factory;
     }

@@ -54,7 +54,6 @@
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" LeavesSystem="true" />
     <PackageVersion Include="Testcontainers.Redis" Version="4.17.0" LeavesSystem="true" />
     <PackageVersion Include="Testcontainers.Keycloak" Version="4.17.0" LeavesSystem="true" />
-    <PackageVersion Include="Respawn" Version="7.0.0" LeavesSystem="false" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" LeavesSystem="false">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -143,6 +142,7 @@
     <TransitivePackage Include="Serilog.Extensions.Hosting" LeavesSystem="false" />
     <TransitivePackage Include="StackExchange.Redis" LeavesSystem="false" />
     <TransitivePackage Include="Swashbuckle.AspNetCore.SwaggerGen" LeavesSystem="false" />
+    <TransitivePackage Include="Swashbuckle.AspNetCore.SwaggerUI" LeavesSystem="false" />
     <TransitivePackage Include="System.Diagnostics.DiagnosticSource" LeavesSystem="false" />
   </ItemGroup>
 </Project>
