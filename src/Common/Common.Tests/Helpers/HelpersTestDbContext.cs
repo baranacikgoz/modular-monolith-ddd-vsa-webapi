@@ -59,7 +59,7 @@ internal sealed class SampleProjectionConfiguration : AuditableEntityConfigurati
 
 /// <summary>
 ///     Minimal context for exercising the generic Common helpers against real Postgres without a module. Lives in its own
-///     schema (not reset by Respawn), so tests use unique keys. Tables are created once per test process.
+///     schema (not reset by DatabaseReset), so tests use unique keys. Tables are created once per test process.
 /// </summary>
 public sealed class HelpersTestDbContext(DbContextOptions<HelpersTestDbContext> options) : DbContext(options), IDbContext
 {

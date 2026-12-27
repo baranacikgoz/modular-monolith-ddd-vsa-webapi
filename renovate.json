@@ -34,8 +34,7 @@
       "matchPackageNames": [
         "xunit{/,}**",
         "NSubstitute{/,}**",
-        "Testcontainers{/,}**",
-        "Respawn{/,}**"
+        "Testcontainers{/,}**"
       ]
     },
     {

@@ -13,7 +13,7 @@ using Common.Tests.Scenarios;
 namespace Inventory.Tests.Support;
 
 /// <summary>Shared plumbing of the bulk adjustment tests: the in-memory object store (emptied before every test, it is not
-/// part of the database Respawn resets), an authorized client and the outbox read.</summary>
+/// part of the database that is reset), an authorized client and the outbox read.</summary>
 [Collection("IntegrationTestCollection")]
 public abstract class BulkAdjustIntegrationTest(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {

@@ -7,8 +7,6 @@ using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Npgsql;
-using Respawn;
-using Respawn.Graph;
 using Xunit;
 
 namespace Common.Tests;
@@ -16,7 +14,7 @@ namespace Common.Tests;
 [Collection("IntegrationTestCollection")]
 public abstract class BaseIntegrationTest : IAsyncLifetime
 {
-    private static Respawner? _respawner;
+    private static DatabaseReset? _databaseReset;
 
     private JsonSerializerOptions? _jsonSerializerOptions;
 
@@ -77,25 +75,12 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         var tracker = Scope.ServiceProvider.GetRequiredService<SeedingCompletionTracker>();
         await tracker.WaitForSeedingAsync();
 
-        if (_respawner == null)
-        {
-            await using var conn = new NpgsqlConnection(Factory.ConnectionString);
-            await conn.OpenAsync();
-
-            _respawner = await Respawner.CreateAsync(conn,
-                new RespawnerOptions
-                {
-                    DbAdapter = DbAdapter.Postgres,
-                    SchemasToInclude =
-                        new[] { "public", "Outbox", "Products", "BackgroundJobs", "Notifications", "Inventory" },
-                    TablesToIgnore = new[] { new Table("__EFMigrationsHistory") }
-                });
-        }
-
         await using var connection = new NpgsqlConnection(Factory.ConnectionString);
         await connection.OpenAsync();
 
-        await _respawner.ResetAsync(connection);
+        _databaseReset ??= await DatabaseReset.CreateAsync(connection,
+            "public", "Outbox", "Products", "BackgroundJobs", "Notifications", "Inventory");
+        await _databaseReset.RunAsync(connection);
     }
 
     public virtual ValueTask DisposeAsync()

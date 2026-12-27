@@ -98,7 +98,7 @@ public class IntegrationTestFactory : WebApplicationFactory<Program>, IAsyncLife
                 { "CaptchaOptions:BaseUrl", "" },
                 // Processor OFF for slice tests: the OutboxProcessor BackgroundService opens
                 // "FOR UPDATE" transactions on OutboxMessages every poll. On CPU-starved CI runners
-                // that transaction stays open long enough to block Respawn's between-test DELETE,
+                // that transaction stays open long enough to block the reset between two tests,
                 // which then fails with "Npgsql ... Timeout during reading attempt". Slice tests only
                 // assert the message was written (IsProcessed == false), so the processor must not run.
                 // Read at runtime by OutboxProcessor via IOptions, so this in-memory value applies.

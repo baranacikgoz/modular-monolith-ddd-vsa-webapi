@@ -18,7 +18,7 @@ using Common.Tests.Scenarios;
 namespace Products.Tests.Support;
 
 /// <summary>Shared plumbing of the Products slice tests: the in-memory object stores (emptied before every test, they are
-/// not part of the database Respawn resets), an authorized client and the outbox read.</summary>
+/// not part of the database that is reset), an authorized client and the outbox read.</summary>
 [Collection("IntegrationTestCollection")]
 public abstract class ProductsIntegrationTest(IntegrationTestWebAppFactory factory) : BaseIntegrationTest(factory)
 {

@@ -15,7 +15,7 @@ internal static class SolutionAssemblies
         "System.", "Microsoft.", "netstandard", "testhost", "xunit", "NetArchTest",
         "NSubstitute", "Bogus", "Castle.", "Newtonsoft", "Npgsql", "MassTransit",
         "Serilog", "OpenTelemetry", "FluentValidation", "Quartz", "Hangfire",
-        "Respawn", "Testcontainers", "Docker", "Polly", "StackExchange", "Aigamo",
+        "Testcontainers", "Docker", "Polly", "StackExchange", "Aigamo",
         "SonarAnalyzer", "coverlet", "DotNet", "Asp.Versioning", "Swashbuckle", "DnsClient",
     ];
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.Extensions.Options;
 using Swashbuckle.AspNetCore.SwaggerGen;
+using Swashbuckle.AspNetCore.SwaggerUI;
 
 namespace Host.Swagger;
 
@@ -143,17 +144,25 @@ internal static class Setup
             app.UseSwagger();
             app.UseSwaggerUI(options =>
             {
-                foreach (var description in webApplication.DescribeApiVersions())
-                {
-                    options.SwaggerEndpoint(
-                        $"/swagger/{description.GroupName}/swagger.json",
-                        description.GroupName);
-                }
-
+                options.ConfigObject.Urls = Documents(webApplication);
                 options.ConfigObject.AdditionalItems["persistAuthorization"] = true;
             });
         }
 
         return app;
+    }
+
+    // Read when the page is asked for, not while the pipeline is built: the versions come from the endpoints, and once
+    // those have been read the framework builds all of them again for every module it adds.
+    private static IEnumerable<UrlDescriptor> Documents(WebApplication app)
+    {
+        foreach (var description in app.DescribeApiVersions())
+        {
+            yield return new UrlDescriptor
+            {
+                Url = $"/swagger/{description.GroupName}/swagger.json",
+                Name = description.GroupName
+            };
+        }
     }
 }
