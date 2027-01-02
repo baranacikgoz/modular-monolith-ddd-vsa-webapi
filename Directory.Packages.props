@@ -108,8 +108,8 @@
     <PackageVersion Include="Npgsql.OpenTelemetry" Version="10.0.4" LeavesSystem="false" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.15.1-beta.1" LeavesSystem="false" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" LeavesSystem="false" />
-    <PackageVersion Include="Asp.Versioning.Http" Version="10.2.3" LeavesSystem="false" />
-    <PackageVersion Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" LeavesSystem="false" />
+    <PackageVersion Include="Asp.Versioning.Http" Version="10.2.4" LeavesSystem="false" />
+    <PackageVersion Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.3" LeavesSystem="false" />
     <PackageVersion Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" LeavesSystem="false" />
     <PackageVersion Include="AspNetCore.HealthChecks.Redis" Version="9.0.0" LeavesSystem="false" />
     <PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" LeavesSystem="false" />
