@@ -12,7 +12,7 @@
     <PackageVersion Include="MessagePack" Version="3.1.13" LeavesSystem="false" />
     <PackageVersion Include="MessagePack.Annotations" Version="3.1.13" LeavesSystem="false" />
     <!-- Transitive pin: Microsoft.Bcl.Cryptography <10.0.16 has GHSA-jhxf-6qff-p2jg (high). Pulled via Authentication.JwtBearer. -->
-    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" LeavesSystem="false" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" LeavesSystem="false" />
     <PackageVersion Include="ExcelDataReader" Version="3.9.0" LeavesSystem="false" />
     <!-- Test-only: builds .xlsx fixtures for bulk import tests. Production code only reads workbooks (ExcelDataReader above). -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" LeavesSystem="false" />
